@@ -358,6 +358,14 @@ class Notion_Concurrent_Network_Manager {
             CURLOPT_TCP_NODELAY    => 1,
             CURLOPT_ENCODING       => '',
         ]);
+
+        // 注入 WordPress 内置 CA 证书包，避免 Windows 或未配置 php.ini curl.cainfo 环境报 SSL errno 60
+        if (defined('ABSPATH') && defined('WPINC')) {
+            $ca_bundle = ABSPATH . WPINC . '/certificates/ca-bundle.crt';
+            if (file_exists($ca_bundle)) {
+                curl_setopt($curl_handle, CURLOPT_CAINFO, $ca_bundle);
+            }
+        }
         
         // 设置HTTP方法
         switch (strtoupper($args['method'])) {
@@ -462,17 +470,18 @@ class Notion_Concurrent_Network_Manager {
                 }
             }
 
-            if ($error_code !== 0) {
-                // cURL错误
+            if ($error_code !== 0 || $http_code === 0) {
+                // cURL错误或无 HTTP 响应（如 curl_multi 底层传输中断）
                 $this->pool_stats['connection_errors']++;
 
+                $err_desc = $error_message !== '' ? $error_message : 'HTTP status code 0 (connection or TLS handshake failed)';
                 $this->responses[$request_id] = new WP_Error(
                     'curl_error',
-                    sprintf('cURL错误 %d: %s', $error_code, $error_message)
+                    sprintf('cURL错误 %d: %s', $error_code, $err_desc)
                 );
 
                 Notion_Logger::error_log(
-                    "请求失败 (ID: {$request_id}): cURL错误 {$error_code} - {$error_message}",
+                    "请求失败 (ID: {$request_id}): cURL错误 {$error_code} - {$err_desc}",
                     'Concurrent Network'
                 );
 
@@ -896,7 +905,7 @@ class Notion_Concurrent_Network_Manager {
      * @return bool 连接是否健康
      */
     private function is_connection_healthy_enhanced($handle): bool {
-        if (!is_resource($handle)) {
+        if (!is_resource($handle) && !(class_exists('CurlHandle', false) && $handle instanceof CurlHandle)) {
             return false;
         }
 
@@ -992,7 +1001,7 @@ class Notion_Concurrent_Network_Manager {
      * @return bool 连接是否健康
      */
     private function is_connection_healthy($handle): bool {
-        if (!is_resource($handle)) {
+        if (!is_resource($handle) && !(class_exists('CurlHandle', false) && $handle instanceof CurlHandle)) {
             return false;
         }
 

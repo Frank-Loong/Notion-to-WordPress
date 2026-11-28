@@ -132,9 +132,19 @@ class Notion_Task_Executor {
         
         foreach ($pages as $pageData) {
             try {
-                // 使用现有的导入逻辑
-                if (class_exists('Notion_Import_Coordinator')) {
-                    $result = Notion_Import_Coordinator::import_single_page($pageData, $config);
+                // 使用现有的导入逻辑（兼容实例方法 import_notion_page）
+                if (is_array($pageData) && class_exists('Notion_Import_Coordinator')) {
+                    if (method_exists('Notion_Import_Coordinator', 'import_single_page')) {
+                        $result = Notion_Import_Coordinator::import_single_page($pageData, $config);
+                    } elseif (class_exists('Notion_API') && isset($pageData['id'])) {
+                        $options = get_option('notion_to_wordpress_options', []);
+                        $api = new Notion_API((string)($options['notion_api_key'] ?? ''));
+                        $coordinator = new Notion_Import_Coordinator($api, (string)($options['notion_database_id'] ?? ''), $options['field_mapping'] ?? []);
+                        $result = $coordinator->import_notion_page($pageData);
+                    } else {
+                        $basic = $this->basicPageImport($pageData, $config);
+                        $result = $basic['success'] ?? false;
+                    }
                     if ($result) {
                         $successCount++;
                     } else {
@@ -143,7 +153,7 @@ class Notion_Task_Executor {
                     }
                 } else {
                     // 基础导入逻辑
-                    $result = $this->basicPageImport($pageData, $config);
+                    $result = $this->basicPageImport(is_array($pageData) ? $pageData : ['id' => (string)$pageData], $config);
                     $successCount += $result['success'] ? 1 : 0;
                     $errorCount += $result['success'] ? 0 : 1;
                     if (!$result['success']) {
@@ -179,9 +189,19 @@ class Notion_Task_Executor {
         
         foreach ($pages as $pageData) {
             try {
-                // 使用现有的更新逻辑
-                if (class_exists('Notion_Import_Coordinator')) {
-                    $result = Notion_Import_Coordinator::update_single_page($pageData, $config);
+                // 使用现有的更新逻辑（兼容实例方法 import_notion_page）
+                if (is_array($pageData) && class_exists('Notion_Import_Coordinator')) {
+                    if (method_exists('Notion_Import_Coordinator', 'update_single_page')) {
+                        $result = Notion_Import_Coordinator::update_single_page($pageData, $config);
+                    } elseif (class_exists('Notion_API') && isset($pageData['id'])) {
+                        $options = get_option('notion_to_wordpress_options', []);
+                        $api = new Notion_API((string)($options['notion_api_key'] ?? ''));
+                        $coordinator = new Notion_Import_Coordinator($api, (string)($options['notion_database_id'] ?? ''), $options['field_mapping'] ?? []);
+                        $result = $coordinator->import_notion_page($pageData);
+                    } else {
+                        $basic = $this->basicPageUpdate($pageData, $config);
+                        $result = $basic['success'] ?? false;
+                    }
                     if ($result) {
                         $successCount++;
                     } else {

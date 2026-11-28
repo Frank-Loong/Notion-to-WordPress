@@ -281,13 +281,13 @@ class Notion_Security {
         }
         
         // 检查是否包含外部iframe
-        if (preg_match('/<iframe\b[^>]*src=["\\\']([^"\\\']+)["\\\'][^>]*>/i', $content, $matches)) {
-            foreach ($matches as $match) {
-                if (!self::is_iframe_url_allowed($match)) {
+        if (preg_match_all('/<iframe\b[^>]*src=["\\\']([^"\\\']+)["\\\'][^>]*>/i', $content, $matches)) {
+            foreach ($matches[1] as $iframe_src) {
+                if (!self::is_iframe_url_allowed($iframe_src)) {
                     $risks[] = [
                         'level' => 'medium',
                         'type' => 'external_iframe',
-                        'description' => '内容包含非白名单iframe：' . $match
+                        'description' => '内容包含非白名单iframe：' . $iframe_src
                     ];
                 }
             }
@@ -353,9 +353,11 @@ class Notion_Security {
             return false;
         }
 
-        // 检查是否为私有IP地址
-        if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
-            return false;
+        // 如果主机是 IP 地址，检查是否为私有或保留 IP 地址
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                return false;
+            }
         }
 
         return true;

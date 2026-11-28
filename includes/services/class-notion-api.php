@@ -79,7 +79,7 @@ class Notion_API {
 
         // 🚀 性能优化：单例模式初始化智能API合并器（避免重复初始化和内存泄漏）
         $options = get_option('notion_to_wordpress_options', []);
-        $this->enable_api_merging = $options['enable_api_merging'] ?? true;
+        $this->enable_api_merging = (bool) ($options['enable_api_merging'] ?? true);
 
         // 定义性能模式常量以减少日志记录
         if (!defined('NOTION_PERFORMANCE_MODE')) {
@@ -1121,10 +1121,10 @@ class Notion_API {
             'Batch Blocks'
         );
 
-        // 构建批量请求端点
+        // 构建批量请求端点（显式请求 page_size=100 减少分页请求）
         $endpoints = [];
         foreach ($block_ids as $block_id) {
-            $endpoints[] = 'blocks/' . $block_id . '/children';
+            $endpoints[] = 'blocks/' . $block_id . '/children?page_size=100';
         }
 
         try {
@@ -1137,15 +1137,32 @@ class Notion_API {
                 $block_id = $block_ids[$index];
 
                 if ($response instanceof Exception) {
-                    Notion_Logger::error_log(
-                        "获取块内容失败 ({$block_id}): " . $response->getMessage(),
+                    Notion_Logger::warning_log(
+                        "批量获取块内容失败 ({$block_id})，回退到常规请求: " . $response->getMessage(),
                         'Batch Blocks'
                     );
-                    $block_contents[$block_id] = [];
+                    try {
+                        $block_contents[$block_id] = $this->get_block_children($block_id);
+                    } catch (Exception $fallback_e) {
+                        Notion_Logger::error_log(
+                            "回退获取块内容仍失败 ({$block_id}): " . $fallback_e->getMessage(),
+                            'Batch Blocks'
+                        );
+                        $block_contents[$block_id] = [];
+                    }
                     continue;
                 }
 
-                $block_contents[$block_id] = $response['results'] ?? [];
+                // 若块数超过 100 存在分页，使用 get_block_children() 拉取完整分页
+                if (!empty($response['has_more'])) {
+                    try {
+                        $block_contents[$block_id] = $this->get_block_children($block_id);
+                    } catch (Exception $page_e) {
+                        $block_contents[$block_id] = $response['results'] ?? [];
+                    }
+                } else {
+                    $block_contents[$block_id] = $response['results'] ?? [];
+                }
             }
 
             return $block_contents;

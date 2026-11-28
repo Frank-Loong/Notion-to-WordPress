@@ -62,8 +62,8 @@ class IntegrationTestSuite {
             // 测试 8: 错误处理与恢复
             await this.testErrorHandling();
             
-            // 生成测试报告
-            this.generateTestReport();
+            // 生成测试报告并返回测试结果
+            return this.generateTestReport();
             
         } catch (error) {
             this.addError('测试套件执行失败', error.message);

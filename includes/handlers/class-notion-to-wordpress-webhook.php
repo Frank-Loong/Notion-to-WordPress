@@ -81,7 +81,7 @@ class Notion_To_WordPress_Webhook {
         $options = get_option('notion_to_wordpress_options', []);
         $expected_token = $options['webhook_token'] ?? '';
 
-        if (empty($expected_token) || $token_param !== $expected_token) {
+        if (empty($expected_token) || !hash_equals((string)$expected_token, (string)$token_param)) {
             return new WP_REST_Response(['status' => 'error', 'message' => __('Token mismatch', 'notion-to-wordpress')], 403);
         }
 
@@ -135,22 +135,23 @@ class Notion_To_WordPress_Webhook {
                 // 先快速响应webhook，避免超时
                 $response = new WP_REST_Response(['status' => 'success', 'message' => __('Webhook已接收，正在处理', 'notion-to-wordpress')], 200);
 
-                // 立即发送响应
-                if (!headers_sent()) {
+                // 仅在 PHP-FPM 支持 fastcgi_finish_request 且尚未发送响应头时提前刷出响应，避免双份 JSON 拼接
+                $early_responded = false;
+                if (!headers_sent() && function_exists('fastcgi_finish_request')) {
                     status_header(200);
-                    header('Content-Type: application/json');
-                    echo json_encode(['status' => 'success', 'message' => __('Webhook已接收，正在处理', 'notion-to-wordpress')]);
-
-                    // 刷新输出缓冲区，确保响应立即发送
-                    if (ob_get_level()) {
-                        ob_end_flush();
-                    }
-                    flush();
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo wp_json_encode(['status' => 'success', 'message' => __('Webhook已接收，正在处理', 'notion-to-wordpress')]);
+                    fastcgi_finish_request();
+                    $early_responded = true;
                 }
 
                 // 在后台处理同步
                 $result = $this->handle_specific_event($event_type, $body);
                 Notion_Logger::info_log('Webhook处理完成: ' . $result, 'Notion Webhook');
+
+                if ($early_responded) {
+                    exit;
+                }
 
                 return $response;
             } catch (Exception $e) {

@@ -38,7 +38,7 @@ class VersionBumper {
                 ]
             },
             {
-                path: 'includes/class-notion-to-wordpress.php',
+                path: 'includes/framework/class-notion-to-wordpress.php',
                 patterns: [
                     {
                         // 文件头部的 @version 注释

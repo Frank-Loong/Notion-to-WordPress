@@ -164,10 +164,26 @@ class Notion_Metadata_Extractor {
             'Status Processing'
         );
 
-        // 提取文章类型
+        // 提取文章类型（规范化大小写与中英文映射，确保匹配已注册的 WordPress post_type）
         $metadata['post_type'] = 'post';
         if (isset($field_mapping['post_type']) && is_array($field_mapping['post_type'])) {
-            $metadata['post_type'] = self::get_property_value($props, $field_mapping['post_type'], 'select', 'name') ?? 'post';
+            $raw_post_type = self::get_property_value($props, $field_mapping['post_type'], 'select', 'name');
+            if (is_string($raw_post_type) && trim($raw_post_type) !== '') {
+                $normalized_type = strtolower(trim($raw_post_type));
+                $type_map = [
+                    'post' => 'post',
+                    '文章' => 'post',
+                    'page' => 'page',
+                    '页面' => 'page',
+                ];
+                if (isset($type_map[$normalized_type])) {
+                    $metadata['post_type'] = $type_map[$normalized_type];
+                } elseif (function_exists('post_type_exists')) {
+                    $metadata['post_type'] = post_type_exists($normalized_type) ? $normalized_type : 'post';
+                } else {
+                    $metadata['post_type'] = $normalized_type;
+                }
+            }
         }
 
         // 提取日期
@@ -207,21 +223,21 @@ class Notion_Metadata_Extractor {
             if ($categories_prop) {
                 $categories = [];
                 foreach ($categories_prop as $category) {
-                    // 检查WordPress分类函数是否可用
-                    if (!function_exists('get_term_by') || !function_exists('wp_create_term')) {
-                        // 在测试环境中，直接使用分类名称
+                    // 检查WordPress分类函数是否可用（使用全环境可用的 wp_insert_term，而非仅限后台的 wp_create_term）
+                    if (!function_exists('get_term_by') || !function_exists('wp_insert_term')) {
+                        // 在纯单测环境中，直接使用分类名称
                         $categories[] = $category['name'];
                         continue;
                     }
 
                     $term = get_term_by('name', $category['name'], 'category');
                     if (!$term) {
-                        $term_data = wp_create_term($category['name'], 'category');
-                        if (!is_wp_error($term_data)) {
-                            $categories[] = $term_data['term_id'];
+                        $term_data = wp_insert_term($category['name'], 'category');
+                        if (!is_wp_error($term_data) && isset($term_data['term_id'])) {
+                            $categories[] = (int)$term_data['term_id'];
                         }
                     } else {
-                        $categories[] = $term->term_id;
+                        $categories[] = (int)$term->term_id;
                     }
                 }
                 $metadata['categories'] = array_filter($categories);
@@ -483,12 +499,16 @@ class Notion_Metadata_Extractor {
                 $options = get_option('notion_to_wordpress_options', []);
                 $field_mapping_saved = $options['field_mapping'] ?? [];
                 $field_mapping = array_merge(self::$default_field_mapping, $field_mapping_saved);
+            } else {
+                $field_mapping = array_merge(self::$default_field_mapping, $field_mapping);
             }
 
             // 标准化字段映射
             foreach ($field_mapping as $key => $value) {
                 if (is_string($value)) {
                     $field_mapping[$key] = array_map('trim', explode(',', $value));
+                } elseif (!is_array($value)) {
+                    $field_mapping[$key] = [$value];
                 }
             }
 
@@ -500,6 +520,11 @@ class Notion_Metadata_Extractor {
             $metadata = array_merge($metadata, $additional_metadata);
             if (empty($additional_metadata['title'])) {
                 $metadata['title'] = $page_title;
+            }
+
+            // 提取分类和标签（数据库条目在 Notion API 中 object 也为 page）
+            if (isset($field_mapping['categories']) || isset($field_mapping['tags'])) {
+                $metadata = self::extract_taxonomies($props, $field_mapping, $metadata);
             }
         }
 

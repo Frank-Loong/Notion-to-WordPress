@@ -103,6 +103,35 @@ class Notion_Incremental_Detector {
     }
     
     /**
+     * 从 Notion 页面属性中提取完整标题（兼容 Name / Title / 标题 等任意 title 类型列）
+     *
+     * @since 2.0.0-beta.1
+     * @param array $page Notion页面数据
+     * @return string 页面标题
+     */
+    private static function extract_page_title(array $page): string {
+        $properties = $page['properties'] ?? [];
+        if (!is_array($properties)) {
+            return '';
+        }
+
+        // 优先查找包含 title 数组的属性（任意列名）
+        foreach ($properties as $prop) {
+            if (is_array($prop) && isset($prop['title']) && is_array($prop['title'])) {
+                $parts = [];
+                foreach ($prop['title'] as $segment) {
+                    if (isset($segment['plain_text'])) {
+                        $parts[] = $segment['plain_text'];
+                    }
+                }
+                return implode('', $parts);
+            }
+        }
+
+        return '';
+    }
+
+    /**
      * 计算内容哈希
      * 
      * 计算页面的综合哈希值，包括标题、属性、内容、最后编辑时间
@@ -113,7 +142,7 @@ class Notion_Incremental_Detector {
      */
     private static function calculate_content_hash(array $page): string {
         $content_parts = [
-            $page['properties']['Name']['title'][0]['plain_text'] ?? '',
+            self::extract_page_title($page),
             json_encode($page['properties'] ?? []),
             $page['last_edited_time'] ?? '',
             json_encode($page['children'] ?? [])
@@ -137,25 +166,25 @@ class Notion_Incremental_Detector {
         $changes = [];
         
         // 检测标题变化
-        $title_changes = self::detect_title_changes($page, $post_id);
+        $title_changes = self::detect_title_changes($page, $post_id, $update_hashes);
         if (!empty($title_changes)) {
             $changes['title'] = $title_changes;
         }
         
         // 检测属性变化
-        $properties_changes = self::detect_properties_changes($page, $post_id);
+        $properties_changes = self::detect_properties_changes($page, $post_id, $update_hashes);
         if (!empty($properties_changes)) {
             $changes['properties'] = $properties_changes;
         }
         
         // 检测内容变化
-        $content_changes = self::detect_content_blocks_changes($page, $post_id);
+        $content_changes = self::detect_content_blocks_changes($page, $post_id, $update_hashes);
         if (!empty($content_changes)) {
             $changes['content'] = $content_changes;
         }
         
         // 检测最后编辑时间变化
-        $time_changes = self::detect_time_changes($page, $post_id);
+        $time_changes = self::detect_time_changes($page, $post_id, $update_hashes);
         if (!empty($time_changes)) {
             $changes['last_edited_time'] = $time_changes;
         }
@@ -169,15 +198,18 @@ class Notion_Incremental_Detector {
      * @since 2.0.0-beta.1
      * @param array $page Notion页面数据
      * @param int $post_id WordPress文章ID
+     * @param bool $update_hashes 是否更新哈希值
      * @return array 标题变化信息
      */
-    private static function detect_title_changes(array $page, int $post_id): array {
-        $current_title = $page['properties']['Name']['title'][0]['plain_text'] ?? '';
+    private static function detect_title_changes(array $page, int $post_id, bool $update_hashes = false): array {
+        $current_title = self::extract_page_title($page);
         $stored_title = get_the_title($post_id);
         
         if ($current_title !== $stored_title) {
             $current_title_hash = hash(self::HASH_ALGORITHM, $current_title);
-            update_post_meta($post_id, self::META_TITLE_HASH, $current_title_hash);
+            if ($update_hashes) {
+                update_post_meta($post_id, self::META_TITLE_HASH, $current_title_hash);
+            }
             
             return [
                 'old_title' => $stored_title,
@@ -195,9 +227,10 @@ class Notion_Incremental_Detector {
      * @since 2.0.0-beta.1
      * @param array $page Notion页面数据
      * @param int $post_id WordPress文章ID
+     * @param bool $update_hashes 是否更新哈希值
      * @return array 属性变化信息
      */
-    private static function detect_properties_changes(array $page, int $post_id): array {
+    private static function detect_properties_changes(array $page, int $post_id, bool $update_hashes = false): array {
         $current_properties = $page['properties'] ?? [];
         $current_properties_json = json_encode($current_properties);
         $current_properties_hash = hash(self::HASH_ALGORITHM, $current_properties_json);
@@ -206,12 +239,14 @@ class Notion_Incremental_Detector {
         $stored_properties_hash = get_post_meta($post_id, self::META_PROPERTIES_HASH, true);
         
         if ($stored_properties_hash !== $current_properties_hash) {
-            // 更新存储的属性和哈希
-            update_post_meta($post_id, self::META_PROPERTIES, $current_properties_json);
-            update_post_meta($post_id, self::META_PROPERTIES_HASH, $current_properties_hash);
+            // 仅在明确要求更新哈希时写入存储
+            if ($update_hashes) {
+                update_post_meta($post_id, self::META_PROPERTIES, $current_properties_json);
+                update_post_meta($post_id, self::META_PROPERTIES_HASH, $current_properties_hash);
+            }
             
             // 分析具体变化的属性
-            $changed_properties = self::analyze_properties_changes($stored_properties, $current_properties_json);
+            $changed_properties = self::analyze_properties_changes((string)$stored_properties, $current_properties_json);
             
             return [
                 'hash' => $current_properties_hash,
@@ -229,9 +264,10 @@ class Notion_Incremental_Detector {
      * @since 2.0.0-beta.1
      * @param array $page Notion页面数据
      * @param int $post_id WordPress文章ID
+     * @param bool $update_hashes 是否更新哈希值
      * @return array 内容变化信息
      */
-    private static function detect_content_blocks_changes(array $page, int $post_id): array {
+    private static function detect_content_blocks_changes(array $page, int $post_id, bool $update_hashes = false): array {
         $current_blocks = $page['children'] ?? [];
         $current_blocks_json = json_encode($current_blocks);
         $current_blocks_hash = hash(self::HASH_ALGORITHM, $current_blocks_json);
@@ -239,7 +275,9 @@ class Notion_Incremental_Detector {
         $stored_blocks_hash = get_post_meta($post_id, self::META_BLOCKS_HASH, true);
         
         if ($stored_blocks_hash !== $current_blocks_hash) {
-            update_post_meta($post_id, self::META_BLOCKS_HASH, $current_blocks_hash);
+            if ($update_hashes) {
+                update_post_meta($post_id, self::META_BLOCKS_HASH, $current_blocks_hash);
+            }
             
             return [
                 'hash' => $current_blocks_hash,
@@ -257,14 +295,17 @@ class Notion_Incremental_Detector {
      * @since 2.0.0-beta.1
      * @param array $page Notion页面数据
      * @param int $post_id WordPress文章ID
+     * @param bool $update_hashes 是否更新哈希值
      * @return array 时间变化信息
      */
-    private static function detect_time_changes(array $page, int $post_id): array {
+    private static function detect_time_changes(array $page, int $post_id, bool $update_hashes = false): array {
         $current_time = $page['last_edited_time'] ?? '';
         $stored_time = get_post_meta($post_id, '_notion_last_edited_time', true);
         
         if ($current_time !== $stored_time) {
-            update_post_meta($post_id, '_notion_last_edited_time', $current_time);
+            if ($update_hashes) {
+                update_post_meta($post_id, '_notion_last_edited_time', $current_time);
+            }
             
             return [
                 'old_time' => $stored_time,

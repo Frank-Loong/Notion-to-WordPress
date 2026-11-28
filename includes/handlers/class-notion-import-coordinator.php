@@ -336,7 +336,8 @@ class Notion_Import_Coordinator {
                 Notion_Logger::info_log('获取到所有页面数量: ' . count($pages), 'Pages Import');
             }
 
-            if (empty($pages)) {
+            // 非增量模式未获取到任何页面，返回错误；增量模式无变更页面时允许继续执行删除检测并平滑返回统计
+            if (empty($pages) && !($incremental && !$force_refresh)) {
                 return new WP_Error('no_pages', __('未检索到任何页面。', 'notion-to-wordpress'));
             }
 
@@ -351,17 +352,21 @@ class Notion_Import_Coordinator {
                 'errors' => 0
             ];
 
-            // 如果启用删除检测，先处理删除的页面（使用完整页面列表）
+            // 如果启用删除检测，必须基于 Notion 数据库全量页面列表比对，避免增量模式误删未修改页面
             if ($check_deletions) {
                 Notion_Logger::info_log('开始执行删除检测...', 'Pages Import');
 
-                // 安全检查：确保页面列表不为空，避免误删除所有文章
-                if (empty($pages)) {
-                    Notion_Logger::error_log('删除检测跳过：页面列表为空，可能是API调用失败', 'Pages Import');
+                $pages_for_deletion = ($incremental && !$force_refresh)
+                    ? $this->notion_api->get_database_pages($this->database_id)
+                    : $pages;
+
+                // 安全检查：确保全量页面列表不为空，避免误删除所有文章
+                if (empty($pages_for_deletion)) {
+                    Notion_Logger::error_log('删除检测跳过：全量页面列表为空，可能是API调用失败', 'Pages Import');
                     $stats['deleted'] = 0;
                 } else {
                     try {
-                        $deleted_count = $this->cleanup_deleted_pages($pages);
+                        $deleted_count = $this->cleanup_deleted_pages($pages_for_deletion);
                         $stats['deleted'] = $deleted_count;
                         Notion_Logger::info_log('删除检测完成，删除了 ' . $deleted_count . ' 个页面', 'Pages Import');
                     } catch (Exception $e) {
@@ -371,7 +376,7 @@ class Notion_Import_Coordinator {
 
                         // 记录详细的错误信息以便调试
                         Notion_Logger::error_log(
-                            '删除检测失败详情 - 页面数量: ' . count($pages) . ', 错误: ' . $e->getMessage(),
+                            '删除检测失败详情 - 页面数量: ' . count($pages_for_deletion) . ', 错误: ' . $e->getMessage(),
                             'Pages Import'
                         );
                     }
