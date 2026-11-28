@@ -402,6 +402,21 @@ class Security {
 	}
 
 	/**
+	 * 仅在 WordPress init 动作已触发后加载翻译，避免 WP 6.7+ 报过早加载文本域 Notice。
+	 *
+	 * @since 2.0.0-beta.2
+	 * @param string $message 原始消息
+	 * @return string 本地化消息或原文
+	 */
+	private static function translate_message( string $message ): string {
+		if ( function_exists( 'did_action' ) && did_action( 'init' ) && function_exists( '__' ) ) {
+			return __( $message, 'notion-to-wordpress' );
+		}
+
+		return $message;
+	}
+
+	/**
 	 * 验证Notion API Key格式
 	 *
 	 * @since 2.0.0-beta.1
@@ -413,7 +428,7 @@ class Security {
 		if ( $api_key !== trim( $api_key ) ) {
 			return array(
 				'is_valid'      => false,
-				'error_message' => __( 'API Key不能包含首尾空白字符', 'notion-to-wordpress' ),
+				'error_message' => self::translate_message( 'API Key不能包含首尾空白字符' ),
 			);
 		}
 		$api_key = trim( $api_key );
@@ -421,7 +436,7 @@ class Security {
 		if ( empty( $api_key ) ) {
 			return array(
 				'is_valid'      => false,
-				'error_message' => __( 'API Key不能为空', 'notion-to-wordpress' ),
+				'error_message' => self::translate_message( 'API Key不能为空' ),
 			);
 		}
 
@@ -431,7 +446,7 @@ class Security {
 			return array(
 				'is_valid'      => false,
 				'error_message' => sprintf(
-					__( 'API Key长度必须在%1$d到%2$d个字符之间', 'notion-to-wordpress' ),
+					self::translate_message( 'API Key长度必须在%1$d到%2$d个字符之间' ),
 					Validation_Rules::API_KEY_MIN_LENGTH,
 					Validation_Rules::API_KEY_MAX_LENGTH
 				),
@@ -442,7 +457,7 @@ class Security {
 		if ( ! preg_match( Validation_Rules::API_KEY_PATTERN, $api_key ) ) {
 			return array(
 				'is_valid'      => false,
-				'error_message' => __( 'API Key只能包含字母、数字、下划线和连字符', 'notion-to-wordpress' ),
+				'error_message' => self::translate_message( 'API Key只能包含字母、数字、下划线和连字符' ),
 			);
 		}
 

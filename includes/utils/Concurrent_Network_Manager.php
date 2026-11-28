@@ -351,6 +351,14 @@ class Concurrent_Network_Manager {
 			)
 		);
 
+		// 注入 WordPress 内置 CA 证书包，避免未配置全局 curl.cainfo 的环境触发 SSL 验证失败
+		if ( defined( 'ABSPATH' ) && defined( 'WPINC' ) ) {
+			$ca_bundle = ABSPATH . WPINC . '/certificates/ca-bundle.crt';
+			if ( file_exists( $ca_bundle ) ) {
+				curl_setopt( $curl_handle, CURLOPT_CAINFO, $ca_bundle );
+			}
+		}
+
 		// 设置HTTP方法
 		switch ( strtoupper( $args['method'] ) ) {
 			case 'POST':

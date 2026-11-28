@@ -762,7 +762,7 @@ class API implements API_Interface {
 
 		// 🚀 性能优化：单例模式初始化智能API合并器（避免重复初始化和内存泄漏）
 		$options                  = get_option( 'notion_to_wordpress_options', array() );
-		$this->enable_api_merging = $options['enable_api_merging'] ?? true;
+		$this->enable_api_merging = (bool) ( $options['enable_api_merging'] ?? true );
 
 		// 定义性能模式常量以减少日志记录
 		if ( ! defined( 'NOTION_PERFORMANCE_MODE' ) ) {

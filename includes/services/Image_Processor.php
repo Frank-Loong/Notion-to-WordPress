@@ -539,6 +539,12 @@ class Image_Processor {
 			if ( defined( 'CURLOPT_PROTOCOLS' ) ) {
 				$options[ CURLOPT_PROTOCOLS ] = ( defined( 'NTWP_INTEGRATION_TEST' ) && NTWP_INTEGRATION_TEST ) ? CURLPROTO_HTTP | CURLPROTO_HTTPS : CURLPROTO_HTTPS;
 			}
+			if ( defined( 'ABSPATH' ) && defined( 'WPINC' ) ) {
+				$ca_bundle = ABSPATH . WPINC . '/certificates/ca-bundle.crt';
+				if ( file_exists( $ca_bundle ) ) {
+					$options[ CURLOPT_CAINFO ] = $ca_bundle;
+				}
+			}
 
 			curl_setopt_array(
 				$ch,
@@ -563,8 +569,9 @@ class Image_Processor {
 			$content_type = curl_getinfo( $ch, CURLINFO_CONTENT_TYPE );
 			$error     = curl_error( $ch );
 
-			if ( ! empty( $error ) ) {
-				$responses[ $index ] = new WP_Error( 'curl_error', $error );
+			if ( ! empty( $error ) || 0 === (int) $http_code ) {
+				$err_msg             = ! empty( $error ) ? $error : 'HTTP status code 0 (connection or TLS handshake failed)';
+				$responses[ $index ] = new WP_Error( 'curl_error', $err_msg );
 			} else {
 				// 模拟WordPress HTTP API响应格式
 				$responses[ $index ] = array(

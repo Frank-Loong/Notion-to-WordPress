@@ -56,4 +56,24 @@ final class ApiContentReliabilityTest extends PHPUnit\Framework\TestCase {
         $this->expectExceptionMessage('批量请求和单页降级请求均失败');
         $api->batch_get_block_children(['page-1']);
     }
+
+    public function test_constructor_accepts_integer_enable_api_merging_option(): void {
+        $previous = $GLOBALS['__wp_options']['notion_to_wordpress_options'] ?? null;
+
+        try {
+            $GLOBALS['__wp_options']['notion_to_wordpress_options'] = ['enable_api_merging' => 0];
+            $apiDisabled = new API('');
+            $this->assertFalse($apiDisabled->is_api_key_set());
+
+            $GLOBALS['__wp_options']['notion_to_wordpress_options'] = ['enable_api_merging' => 1];
+            $apiEnabled = new API('');
+            $this->assertFalse($apiEnabled->is_api_key_set());
+        } finally {
+            if (null === $previous) {
+                unset($GLOBALS['__wp_options']['notion_to_wordpress_options']);
+            } else {
+                $GLOBALS['__wp_options']['notion_to_wordpress_options'] = $previous;
+            }
+        }
+    }
 }

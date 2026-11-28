@@ -5,11 +5,8 @@ module.exports = {
   // 根目录
   rootDir: '.',
 
-  // 测试文件匹配模式
-  testMatch: [
-    '<rootDir>/src/**/__tests__/**/*.{ts,js}',
-    '<rootDir>/src/**/*.{test,spec}.{ts,js}',
-  ],
+  // 测试文件匹配模式（使用跨平台正则，避免 Windows/隐藏目录路径下 glob 失配）
+  testRegex: 'src[/\\\\].*\\.(test|spec)\\.(ts|js)$',
 
   // 模块文件扩展名
   moduleFileExtensions: ['ts', 'js', 'json'],
