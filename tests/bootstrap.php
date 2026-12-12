@@ -41,6 +41,8 @@ if (!function_exists('wp_safe_remote_get')) {
 $GLOBALS['__wp_post_meta'] = [];
 $GLOBALS['__wp_options'] = [];
 $GLOBALS['__wp_posts'] = [];
+// 模拟 WordPress 已注册的文章类型；单测可在用例内增删以覆盖回落分支。
+$GLOBALS['__wp_registered_post_types'] = ['post', 'page'];
 
 if (!class_exists('WP_Error')) {
     class WP_Error {
@@ -145,7 +147,7 @@ if (!function_exists('size_format')) {
 
 if (!function_exists('post_type_exists')) {
     function post_type_exists($post_type): bool {
-        return $post_type === 'post';
+        return in_array($post_type, $GLOBALS['__wp_registered_post_types'], true);
     }
 }
 

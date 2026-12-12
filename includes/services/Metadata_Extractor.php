@@ -69,10 +69,12 @@ class Metadata_Extractor {
 			? self::get_property_value( $props, $field_mapping[ $key ], $type, $sub, $default )
 			: $default;
 
+		$post_type_val = $get( 'post_type', 'select', 'name', 'post' );
+
 		$metadata = array(
 			'title'          => $get( 'title', 'title', 'plain_text', '' ),
 			'status'         => 'draft',
-			'post_type'      => $get( 'post_type', 'select', 'name', 'post' ) ?? 'post',
+			'post_type'      => Helper::normalize_post_type( is_string( $post_type_val ) ? $post_type_val : 'post' ),
 			'date'           => $get( 'date', 'date', 'start', '' ),
 			'excerpt'        => $get( 'excerpt', 'rich_text', 'plain_text', '' ),
 			'featured_image' => $get( 'featured_image', 'files', 'url', '' ),
@@ -235,6 +237,15 @@ class Metadata_Extractor {
 			$metadata            = array_merge( $metadata, $additional_metadata );
 			if ( empty( $additional_metadata['title'] ) ) {
 				$metadata['title'] = $page_title;
+			}
+
+			// Notion database 里的页面 object 恒为 'page'，该分支此前直接返回，
+			// 从未调用 extract_taxonomies()，导致分类/标签全部丢失。
+			// 这里单独用「合并默认值」的映射解析分类/标签：显式留空的映射保持留空，
+			// 完全缺失的键回落到默认属性名，与非 page 分支行为一致，且不改变基础字段的现有取值。
+			$taxonomy_mapping = self::resolve_field_mapping( $field_mapping, true );
+			if ( isset( $taxonomy_mapping['categories'] ) || isset( $taxonomy_mapping['tags'] ) ) {
+				$metadata = self::extract_taxonomies( $props, $taxonomy_mapping, $metadata );
 			}
 		}
 		if ( ! empty( $custom_field_mappings ) && ! empty( $props ) ) {
