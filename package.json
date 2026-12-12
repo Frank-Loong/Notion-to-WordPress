@@ -1,6 +1,6 @@
 {
   "name": "notion-to-wordpress",
-  "version": "2.0.0-beta.2",
+  "version": "2.0.0-beta.3",
   "description": "The most advanced WordPress plugin for syncing Notion databases to WordPress. Features smart incremental sync, real-time webhooks, intelligent deletion detection, and enterprise-grade reliability.",
   "main": "notion-to-wordpress.php",
   "scripts": {
@@ -20,8 +20,8 @@
     "test:coverage": "jest --coverage",
     "type-check": "tsc --noEmit",
     "type-check:watch": "tsc --noEmit --watch",
-    "lint": "eslint src/**/*.{ts,js} --fix --max-warnings=0",
-    "lint:check": "eslint src/**/*.{ts,js} --max-warnings=0",
+    "lint": "eslint src --ext .ts,.js --fix --max-warnings=0",
+    "lint:check": "eslint src --ext .ts,.js --max-warnings=0",
     "format": "prettier --write src/**/*.{ts,js,scss,css}",
     "format:check": "prettier --check src/**/*.{ts,js,scss,css}",
     "check": "npm run format:check && npm run lint:check && npm run type-check && npm run test"

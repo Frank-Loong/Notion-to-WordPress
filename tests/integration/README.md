@@ -1,8 +1,9 @@
 # WordPress runtime integration tests
 
 These tests exercise the installed plugin inside a real WordPress runtime. They
-are separate from `scripts/integration-test.js`, which validates the release and
-packaging toolchain.
+are separate from the packaging toolchain (`scripts/build.js`,
+`scripts/verify-build.js`, `scripts/verify-reproducible-build.js`), which
+validates the release archive.
 
 ## Safety boundary
 

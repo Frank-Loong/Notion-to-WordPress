@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Plugin Name:       Notion to WordPress
  * Plugin URI:        https://github.com/Frank-Loong/Notion-to-WordPress
  * Description:       从 Notion 数据库同步内容到 WordPress 文章，支持增量同步、定时同步和 Webhook 同步。
- * Version:           2.0.0-beta.2
+ * Version:           2.0.0-beta.3
  * Author:            Frank-Loong
  * Author URI:        https://github.com/Frank-Loong
  * License:           GPL-3.0-or-later
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'NOTION_TO_WORDPRESS_FILE', __FILE__ );
-define( 'NOTION_TO_WORDPRESS_VERSION', '2.0.0-beta.2' );
+define( 'NOTION_TO_WORDPRESS_VERSION', '2.0.0-beta.3' );
 
 if ( ! defined( 'NOTION_PERFORMANCE_MODE' ) ) {
 	define( 'NOTION_PERFORMANCE_MODE', true );
