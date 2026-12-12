@@ -1,87 +1,46 @@
 <?php
-// 声明严格类型
 declare(strict_types=1);
 
-use NTWP\Services\API;
-use NTWP\Handlers\Import_Coordinator;
 use NTWP\Core\Logger;
-use NTWP\Utils\Helper;
-use NTWP\Utils\Config_Simplifier;
-use NTWP\Core\Memory_Manager;
 use NTWP\Core\Performance_Monitor;
+use NTWP\Core\Progress_Tracker;
+use NTWP\Core\Security;
+use NTWP\Handlers\Import_Coordinator;
+use NTWP\Services\API;
+use NTWP\Services\Database_Config;
+use NTWP\Utils\Config_Simplifier;
 use NTWP\Utils\Database_Helper;
 use NTWP\Utils\Database_Index_Manager;
-use NTWP\Core\Modern_Async_Engine;
-use NTWP\Core\Progress_Tracker;
+use NTWP\Utils\Helper;
 
 /**
  * 后台管理类。
- * 负责插件后台设置页面的功能，包括表单处理、选项保存等。
  *
  * @since      1.0.9
  * @version    2.0.0-beta.2
  * @package    Notion_To_WordPress
- * @author     Frank-Loong
- * @license    GPL-3.0-or-later
- * @link       https://github.com/Frank-Loong/Notion-to-WordPress
  */
 
-// 如果直接访问此文件，则退出
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 class Notion_To_WordPress_Admin {
 
-	/**
-	 * 插件名称
-	 *
-	 * @since    1.0.5
-	 * @access   private
-	 * @var      string    $plugin_name    插件名称
-	 */
 	private string $plugin_name;
-
-	/**
-	 * 插件版本
-	 *
-	 * @since    1.0.5
-	 * @access   private
-	 * @var      string    $version    插件版本
-	 */
 	private string $version;
 
-	/**
-	 * 初始化类并设置其属性
-	 *
-	 * @since    1.0.5
-	 * @param string             $plugin_name 插件名称
-	 * @param string             $version 插件版本
-	 * @param API                $notion_api Notion API实例
-	 * @param Import_Coordinator $notion_pages Notion导入协调器实例
-	 */
 	public function __construct( string $plugin_name, string $version, API $notion_api, Import_Coordinator $notion_pages ) {
-
 		$this->plugin_name = $plugin_name;
 		$this->version     = $version;
-		// 保留既有依赖注入签名，避免破坏外部初始化代码；后台类不再直接持有这些实例。
 		unset( $notion_api, $notion_pages );
 	}
-	/**
-	 * 注册管理区域的样式
-	 *
-	 * @since    1.0.5
-	 * @param    string $hook_suffix    当前管理页面的钩子后缀
-	 */
+
 	public function enqueue_styles( $hook_suffix ) {
-		// 仅在插件设置页面加载样式
 		if ( $hook_suffix !== 'toplevel_page_notion-to-wordpress' ) {
 			return;
 		}
 
-		// 收口迭代（2026-11-10 / E4-a）：后台现代化样式改由 SCSS 唯一来源构建。
-		// src/styles/admin/admin.scss 经 webpack(MiniCssExtractPlugin) 输出本文件；
-		// 旧的手写副本 assets/css/admin-modern.css 已删除，避免双份维护。
 		wp_enqueue_style(
 			$this->plugin_name . '-admin',
 			Helper::plugin_url( 'assets/dist/css/admin.css' ),
@@ -89,41 +48,15 @@ class Notion_To_WordPress_Admin {
 			Helper::asset_version( 'assets/dist/css/admin.css', $this->version ),
 			'all'
 		);
-
-		wp_enqueue_style(
-			$this->plugin_name . '-tooltip',
-			Helper::plugin_url( 'assets/css/tooltip.css' ),
-			array(),
-			Helper::asset_version( 'assets/css/tooltip.css', $this->version ),
-			'all'
-		);
-
-		wp_enqueue_style(
-			$this->plugin_name . '-custom',
-			Helper::plugin_url( 'assets/css/custom-styles.css' ),
-			array(),
-			Helper::asset_version( 'assets/css/custom-styles.css', $this->version ),
-			'all'
-		);
 	}
 
-	/**
-	 * 注册管理区域的脚本
-	 *
-	 * @since    1.0.5
-	 * @param    string $hook_suffix    当前管理页面的钩子后缀
-	 */
 	public function enqueue_scripts( $hook_suffix ) {
-		// 仅在插件设置页面加载脚本
 		if ( $hook_suffix !== 'toplevel_page_notion-to-wordpress' ) {
 			return;
 		}
 
-		// 创建nonce用于内联脚本安全
 		$script_nonce = wp_create_nonce( 'notion_wp_script_nonce' );
 
-		// 加载现代化TypeScript构建文件
-		// 运行时文件（必须首先加载）
 		wp_enqueue_script(
 			$this->plugin_name . '-runtime',
 			Helper::plugin_url( 'assets/dist/js/runtime.js' ),
@@ -131,8 +64,6 @@ class Notion_To_WordPress_Admin {
 			Helper::asset_version( 'assets/dist/js/runtime.js', $this->version ),
 			true
 		);
-
-		// 第三方库文件
 		wp_enqueue_script(
 			$this->plugin_name . '-vendors',
 			Helper::plugin_url( 'assets/dist/js/vendors.js' ),
@@ -140,102 +71,84 @@ class Notion_To_WordPress_Admin {
 			Helper::asset_version( 'assets/dist/js/vendors.js', $this->version ),
 			true
 		);
-
-		// 公共模块文件
-		wp_enqueue_script(
-			$this->plugin_name . '-common',
-			Helper::plugin_url( 'assets/dist/js/common.js' ),
-			array( $this->plugin_name . '-vendors' ),
-			Helper::asset_version( 'assets/dist/js/common.js', $this->version ),
-			true
-		);
-
-		// 管理界面主文件（现代化TypeScript版本）
 		wp_enqueue_script(
 			$this->plugin_name . '-admin',
 			Helper::plugin_url( 'assets/dist/js/admin.js' ),
-			array( 'jquery', $this->plugin_name . '-common' ),
+			array( 'jquery', $this->plugin_name . '-vendors' ),
 			Helper::asset_version( 'assets/dist/js/admin.js', $this->version ),
 			true
 		);
 
-		// 为JS提供统一的PHP数据对象
-		$localize_data = array(
-			'ajax_url'     => admin_url( 'admin-ajax.php' ),
-			'nonce'        => wp_create_nonce( 'notion_to_wordpress_nonce' ),
-			'version'      => $this->version,
-			'script_nonce' => $script_nonce, // 添加脚本nonce
-			'i18n'         => array( // 国际化字符串
-				'importing'                  => __( '导入中...', 'notion-to-wordpress' ),
-				'import'                     => __( '手动导入', 'notion-to-wordpress' ),
-				'import_error'               => __( '导入过程中发生错误', 'notion-to-wordpress' ),
-				'testing'                    => __( '测试中...', 'notion-to-wordpress' ),
-				'test_connection'            => __( '测试连接', 'notion-to-wordpress' ),
-				'test_error'                 => __( '测试连接时发生错误', 'notion-to-wordpress' ),
-				'fill_fields'                => __( '请输入API密钥和数据库ID', 'notion-to-wordpress' ),
-				'copied'                     => __( '已复制到剪贴板', 'notion-to-wordpress' ),
-				'refreshing_token'           => __( '刷新中...', 'notion-to-wordpress' ),
-				'refresh_token'              => __( '刷新验证令牌', 'notion-to-wordpress' ),
-				'confirm_sync'               => __( '确定要开始同步Notion内容吗？', 'notion-to-wordpress' ),
-				'confirm_clear_logs'         => __( '确定要清除所有日志文件吗？此操作不可恢复。', 'notion-to-wordpress' ),
-				'required_fields'            => __( '请填写所有必填字段', 'notion-to-wordpress' ),
-				'hide_key'                   => __( '隐藏密钥', 'notion-to-wordpress' ),
-				'show_key'                   => __( '显示密钥', 'notion-to-wordpress' ),
-				'never'                      => __( '从未', 'notion-to-wordpress' ),
-				'not_scheduled'              => __( '未计划', 'notion-to-wordpress' ),
-				'unknown_error'              => __( '未知错误', 'notion-to-wordpress' ),
-				'invalid_page_id'            => __( '页面ID无效，无法刷新。', 'notion-to-wordpress' ),
-				'security_missing'           => __( '安全验证参数缺失，无法继续操作。请刷新页面后重试。', 'notion-to-wordpress' ),
-				'page_refreshed'             => __( '页面已刷新完成！', 'notion-to-wordpress' ),
-				'refresh_failed'             => __( '刷新失败: ', 'notion-to-wordpress' ),
-				'network_error'              => __( '网络错误，无法刷新页面。', 'notion-to-wordpress' ),
-				'timeout_error'              => __( '操作超时，请检查该Notion页面内容是否过大。', 'notion-to-wordpress' ),
-				'select_log_file'            => __( '请先选择一个日志文件。', 'notion-to-wordpress' ),
-				'loading_logs'               => __( '正在加载日志...', 'notion-to-wordpress' ),
-				'load_logs_failed'           => __( '无法加载日志: ', 'notion-to-wordpress' ),
-				'log_request_error'          => __( '请求日志时发生错误。', 'notion-to-wordpress' ),
-				'copy_failed_no_target'      => __( '复制失败: 未指定目标元素', 'notion-to-wordpress' ),
-				'copy_failed_not_found'      => __( '复制失败: 未找到目标元素', 'notion-to-wordpress' ),
-				'copy_failed'                => __( '复制失败: ', 'notion-to-wordpress' ),
-				'copy_to_clipboard'          => __( '复制到剪贴板', 'notion-to-wordpress' ),
-				'copy_code'                  => __( '复制代码', 'notion-to-wordpress' ),
-				'copied_success'             => __( '已复制!', 'notion-to-wordpress' ),
-				'copy_manual'                => __( '复制失败，请手动复制。', 'notion-to-wordpress' ),
-				'loading'                    => __( '加载中...', 'notion-to-wordpress' ),
-				'loading_stats'              => __( '加载统计信息...', 'notion-to-wordpress' ),
-				'stats_error'                => __( '无法加载统计信息', 'notion-to-wordpress' ),
-
-				'clearing'                   => __( '清除中...', 'notion-to-wordpress' ),
-				'clear_logs'                 => __( '清除所有日志', 'notion-to-wordpress' ),
-				'settings_saved'             => __( '设置已保存！', 'notion-to-wordpress' ),
-				'saving'                     => __( '保存中...', 'notion-to-wordpress' ),
-				// 同步相关的国际化字符串
-				'smart_sync'                 => __( '智能同步', 'notion-to-wordpress' ),
-				'full_sync'                  => __( '完全同步', 'notion-to-wordpress' ),
-				'confirm_smart_sync'         => __( '确定要执行智能同步吗？（仅同步有变化的内容）', 'notion-to-wordpress' ),
-				'confirm_full_sync'          => __( '确定要执行完全同步吗？（同步所有内容，耗时较长）', 'notion-to-wordpress' ),
-				'syncing'                    => __( '中...', 'notion-to-wordpress' ),
-				'sync_completed'             => __( '完成', 'notion-to-wordpress' ),
-				'sync_failed'                => __( '失败，请稍后重试', 'notion-to-wordpress' ),
-				'page_refreshing'            => __( '页面即将刷新以应用设置变更...', 'notion-to-wordpress' ),
-				// JavaScript中使用的国际化字符串
-				'copy_text_empty'            => __( '要复制的文本为空', 'notion-to-wordpress' ),
-				'no_new_verification_token'  => __( '暂无新的验证令牌', 'notion-to-wordpress' ),
-				'details'                    => __( '详细信息', 'notion-to-wordpress' ),
-				'verification_token_updated' => __( '验证令牌已更新', 'notion-to-wordpress' ),
-				'language_settings'          => __( '语言设置', 'notion-to-wordpress' ),
-				'webhook_settings'           => __( 'Webhook设置', 'notion-to-wordpress' ),
-				'and'                        => __( '和', 'notion-to-wordpress' ),
-			),
+		wp_localize_script(
+			$this->plugin_name . '-admin',
+			'notionToWp',
+			array(
+				'ajax_url'     => admin_url( 'admin-ajax.php' ),
+				'nonce'        => wp_create_nonce( 'notion_to_wordpress_nonce' ),
+				'version'      => $this->version,
+				'script_nonce' => $script_nonce,
+				'i18n'         => array(
+					'importing'                  => __( '导入中...', 'notion-to-wordpress' ),
+					'import'                     => __( '手动导入', 'notion-to-wordpress' ),
+					'import_error'               => __( '导入过程中发生错误', 'notion-to-wordpress' ),
+					'testing'                    => __( '测试中...', 'notion-to-wordpress' ),
+					'test_connection'            => __( '测试连接', 'notion-to-wordpress' ),
+					'test_error'                 => __( '测试连接时发生错误', 'notion-to-wordpress' ),
+					'fill_fields'                => __( '请输入API密钥和数据库ID', 'notion-to-wordpress' ),
+					'copied'                     => __( '已复制到剪贴板', 'notion-to-wordpress' ),
+					'refreshing_token'           => __( '刷新中...', 'notion-to-wordpress' ),
+					'refresh_token'              => __( '刷新验证令牌', 'notion-to-wordpress' ),
+					'confirm_sync'               => __( '确定要开始同步Notion内容吗？', 'notion-to-wordpress' ),
+					'confirm_clear_logs'         => __( '确定要清除所有日志文件吗？此操作不可恢复。', 'notion-to-wordpress' ),
+					'required_fields'            => __( '请填写所有必填字段', 'notion-to-wordpress' ),
+					'hide_key'                   => __( '隐藏密钥', 'notion-to-wordpress' ),
+					'show_key'                   => __( '显示密钥', 'notion-to-wordpress' ),
+					'never'                      => __( '从未', 'notion-to-wordpress' ),
+					'not_scheduled'              => __( '未计划', 'notion-to-wordpress' ),
+					'unknown_error'              => __( '未知错误', 'notion-to-wordpress' ),
+					'invalid_page_id'            => __( '页面ID无效，无法刷新。', 'notion-to-wordpress' ),
+					'security_missing'           => __( '安全验证参数缺失，无法继续操作。请刷新页面后重试。', 'notion-to-wordpress' ),
+					'page_refreshed'             => __( '页面已刷新完成！', 'notion-to-wordpress' ),
+					'refresh_failed'             => __( '刷新失败: ', 'notion-to-wordpress' ),
+					'network_error'              => __( '网络错误，无法刷新页面。', 'notion-to-wordpress' ),
+					'timeout_error'              => __( '操作超时，请检查该Notion页面内容是否过大。', 'notion-to-wordpress' ),
+					'select_log_file'            => __( '请先选择一个日志文件。', 'notion-to-wordpress' ),
+					'loading_logs'               => __( '正在加载日志...', 'notion-to-wordpress' ),
+					'load_logs_failed'           => __( '无法加载日志: ', 'notion-to-wordpress' ),
+					'log_request_error'          => __( '请求日志时发生错误。', 'notion-to-wordpress' ),
+					'copy_failed_no_target'      => __( '复制失败: 未指定目标元素', 'notion-to-wordpress' ),
+					'copy_failed_not_found'      => __( '复制失败: 未找到目标元素', 'notion-to-wordpress' ),
+					'copy_failed'                => __( '复制失败: ', 'notion-to-wordpress' ),
+					'copy_to_clipboard'          => __( '复制到剪贴板', 'notion-to-wordpress' ),
+					'copy_code'                  => __( '复制代码', 'notion-to-wordpress' ),
+					'copied_success'             => __( '已复制!', 'notion-to-wordpress' ),
+					'copy_manual'                => __( '复制失败，请手动复制。', 'notion-to-wordpress' ),
+					'loading'                    => __( '加载中...', 'notion-to-wordpress' ),
+					'loading_stats'              => __( '加载统计信息...', 'notion-to-wordpress' ),
+					'stats_error'                => __( '无法加载统计信息', 'notion-to-wordpress' ),
+					'clearing'                   => __( '清除中...', 'notion-to-wordpress' ),
+					'clear_logs'                 => __( '清除所有日志', 'notion-to-wordpress' ),
+					'settings_saved'             => __( '设置已保存！', 'notion-to-wordpress' ),
+					'saving'                     => __( '保存中...', 'notion-to-wordpress' ),
+					'smart_sync'                 => __( '智能同步', 'notion-to-wordpress' ),
+					'full_sync'                  => __( '完全同步', 'notion-to-wordpress' ),
+					'confirm_smart_sync'         => __( '确定要执行智能同步吗？（仅同步有变化的内容）', 'notion-to-wordpress' ),
+					'confirm_full_sync'          => __( '确定要执行完全同步吗？（同步所有内容，耗时较长）', 'notion-to-wordpress' ),
+					'syncing'                    => __( '中...', 'notion-to-wordpress' ),
+					'sync_completed'             => __( '完成', 'notion-to-wordpress' ),
+					'sync_failed'                => __( '失败，请稍后重试', 'notion-to-wordpress' ),
+					'page_refreshing'            => __( '页面即将刷新以应用设置变更...', 'notion-to-wordpress' ),
+					'copy_text_empty'            => __( '要复制的文本为空', 'notion-to-wordpress' ),
+					'no_new_verification_token'  => __( '暂无新的验证令牌', 'notion-to-wordpress' ),
+					'details'                    => __( '详细信息', 'notion-to-wordpress' ),
+					'verification_token_updated' => __( '验证令牌已更新', 'notion-to-wordpress' ),
+					'language_settings'          => __( '语言设置', 'notion-to-wordpress' ),
+					'webhook_settings'           => __( 'Webhook设置', 'notion-to-wordpress' ),
+					'and'                        => __( '和', 'notion-to-wordpress' ),
+				),
+			)
 		);
 
-		// 为admin脚本提供数据
-		wp_localize_script( $this->plugin_name . '-admin', 'notionToWp', $localize_data );
-
-		// 收口迭代（2026-11-10 / E4-b）：删除 -sse-progress 的孤儿 localize。
-		// 该 handle 从未 wp_enqueue_script，notion_to_wordpress_ajax 在 TS 源与 dist 中均无消费者。
-
-		// 添加CSP头
 		add_filter(
 			'script_loader_tag',
 			function ( $tag, $handle ) use ( $script_nonce ) {
@@ -247,17 +160,10 @@ class Notion_To_WordPress_Admin {
 			10,
 			2
 		);
-
 	}
 
-	/**
-	 * 添加插件管理菜单
-	 *
-	 * @since    1.0.5
-	 */
 	public function add_plugin_admin_menu() {
-		// 使用自定义SVG图标
-		$icon_svg = 'data:image/svg+xml;base64,' . base64_encode( file_get_contents( Helper::plugin_path( 'assets/icon.svg' ) ) );
+		$icon_svg = 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( Helper::plugin_path( 'assets/icon.svg' ) ) );
 
 		add_menu_page(
 			__( 'Notion to WordPress', 'notion-to-wordpress' ),
@@ -265,45 +171,32 @@ class Notion_To_WordPress_Admin {
 			'manage_options',
 			$this->plugin_name,
 			array( $this, 'display_plugin_setup_page' ),
-			$icon_svg, // 使用自定义SVG图标
+			$icon_svg,
 			99
 		);
 	}
 
-	/**
-	 * 显示插件设置页面
-	 *
-	 * @since    1.0.5
-	 */
 	public function display_plugin_setup_page() {
 		require_once Helper::plugin_path( 'admin/partials/notion-to-wordpress-admin-display.php' );
 	}
 
-	/**
-	 * 对设置表单提交进行权限与 nonce 校验
-	 */
 	private function validate_settings_request(): void {
 		$nonce = isset( $_POST['notion_to_wordpress_options_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['notion_to_wordpress_options_nonce'] ) ) : '';
 		if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'notion_to_wordpress_options_update' ) ) {
 			wp_die( esc_html__( '安全验证失败', 'notion-to-wordpress' ) );
 		}
-
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( '权限不足', 'notion-to-wordpress' ) );
 		}
 	}
 
 	/**
-	 * 统一的AJAX请求验证
-	 *
-	 * @since 2.0.0-beta.1
-	 * @param string $nonce_action nonce动作名称
-	 * @param string $nonce_name nonce字段名称（可选）
-	 * @return array 验证结果，包含is_valid、error_message和http_code
+	 * 统一的 AJAX 权限与 nonce 校验（支持 POST 与 GET）。
 	 */
-	private function validate_ajax_request( string $nonce_action, string $nonce_name = 'nonce' ): array {
-		// 检查nonce参数是否存在
-		if ( ! isset( $_POST[ $nonce_name ] ) ) {
+	private function validate_ajax_request( string $nonce_action, string $nonce_name = 'nonce', string $method = 'POST' ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- 本方法直接校验并消费传入的 nonce。
+		$source = ( strtoupper( $method ) === 'GET' ) ? $_GET : $_POST;
+		if ( ! isset( $source[ $nonce_name ] ) ) {
 			return array(
 				'is_valid'      => false,
 				'error_message' => __( '缺少安全验证参数', 'notion-to-wordpress' ),
@@ -311,8 +204,7 @@ class Notion_To_WordPress_Admin {
 			);
 		}
 
-		// 验证nonce
-		$nonce = sanitize_text_field( wp_unslash( $_POST[ $nonce_name ] ) );
+		$nonce = sanitize_text_field( wp_unslash( $source[ $nonce_name ] ) );
 		if ( ! wp_verify_nonce( $nonce, $nonce_action ) ) {
 			return array(
 				'is_valid'      => false,
@@ -321,7 +213,6 @@ class Notion_To_WordPress_Admin {
 			);
 		}
 
-		// 检查用户权限
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return array(
 				'is_valid'      => false,
@@ -337,281 +228,108 @@ class Notion_To_WordPress_Admin {
 		);
 	}
 
-	/**
-	 * 验证GET请求的AJAX请求（用于SSE等特殊情况）
-	 *
-	 * @since 2.0.0-beta.1
-	 * @param string $nonce_action nonce动作名称
-	 * @param string $nonce_name nonce字段名称（可选）
-	 * @return array 验证结果，包含is_valid、error_message和http_code
-	 */
-	private function validate_get_ajax_request( string $nonce_action, string $nonce_name = 'nonce' ): array {
-		// 检查nonce参数是否存在
-		if ( ! isset( $_GET[ $nonce_name ] ) ) {
-			return array(
-				'is_valid'      => false,
-				'error_message' => __( '缺少安全验证参数', 'notion-to-wordpress' ),
-				'http_code'     => 400,
-			);
-		}
-
-		// 验证nonce
-		$nonce = sanitize_text_field( wp_unslash( $_GET[ $nonce_name ] ) );
-		if ( ! wp_verify_nonce( $nonce, $nonce_action ) ) {
-			return array(
-				'is_valid'      => false,
-				'error_message' => __( '安全验证失败', 'notion-to-wordpress' ),
-				'http_code'     => 403,
-			);
-		}
-
-		// 检查用户权限
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return array(
-				'is_valid'      => false,
-				'error_message' => __( '权限不足', 'notion-to-wordpress' ),
-				'http_code'     => 403,
-			);
-		}
-
-		return array(
-			'is_valid'      => true,
-			'error_message' => '',
-			'http_code'     => 200,
-		);
-	}
-
-	/**
-	 * 验证配置参数
-	 *
-	 * @since 2.0.0-beta.1
-	 * @param array $options 要验证的配置选项
-	 * @return array 验证结果，包含errors和warnings
-	 */
-	private function validate_config( array $options ): array {
-		// 使用统一的验证框架
-		if ( class_exists( '\\NTWP\\Core\\Security' ) ) {
-			$validation_result = \NTWP\Core\Security::validate_plugin_options( $options );
-			return array(
-				'errors'   => $validation_result['errors'],
-				'warnings' => $validation_result['warnings'],
-			);
-		}
-
-		// 如果Security类不可用，回退到原有验证逻辑
-		$errors   = array();
-		$warnings = array();
-
-		// 验证 API Key 格式
-		if ( ! empty( $options['notion_api_key'] ) ) {
-			$api_key = trim( $options['notion_api_key'] );
-			if ( strlen( $api_key ) < 30 || strlen( $api_key ) > 80 || ! preg_match( '/^[a-zA-Z0-9_-]+$/', $api_key ) ) {
-				$errors[] = __( 'Notion API Key 格式可能不正确。请确保密钥完整且只包含字母、数字、下划线和连字符。', 'notion-to-wordpress' );
-			}
-		}
-
-		// 验证数据库 ID 格式
-		if ( ! empty( $options['notion_database_id'] ) ) {
-			$clean_id = str_replace( '-', '', $options['notion_database_id'] );
-			if ( ! preg_match( '/^[a-f0-9]{32}$/i', $clean_id ) ) {
-				$errors[] = __( 'Notion 数据库 ID 格式不正确。应为32位十六进制字符串。', 'notion-to-wordpress' );
-			}
-		}
-
-		// 验证同步计划选项
-		$valid_schedules = array( 'manual', 'ntwp_ten_minutes', 'hourly', 'twicedaily', 'daily', 'weekly', 'biweekly', 'monthly' );
-		if ( ! empty( $options['sync_schedule'] ) && ! in_array( $options['sync_schedule'], $valid_schedules ) ) {
-			$errors[] = __( '同步计划选项无效。', 'notion-to-wordpress' );
-		}
-
-		// 验证调试级别
-		if ( isset( $options['debug_level'] ) ) {
-			$valid_levels = array( 0, 1, 2, 3, 4 );
-			if ( ! in_array( (int) $options['debug_level'], $valid_levels ) ) {
-				$errors[] = __( '调试级别无效。必须在0-4之间。', 'notion-to-wordpress' );
-			}
-		}
-
-		// 验证 iframe 白名单格式
-		if ( ! empty( $options['iframe_whitelist'] ) && $options['iframe_whitelist'] !== '*' ) {
-			$domains = array_map( 'trim', explode( ',', $options['iframe_whitelist'] ) );
-			foreach ( $domains as $domain ) {
-				if ( ! empty( $domain ) && ! filter_var( 'http://' . $domain, FILTER_VALIDATE_URL ) ) {
-					$warnings[] = sprintf( __( '域名格式可能不正确: %s', 'notion-to-wordpress' ), $domain );
-				}
-			}
-		}
-
-		// 验证图片类型格式
-		if ( ! empty( $options['allowed_image_types'] ) ) {
-			$types       = array_map( 'trim', explode( ',', $options['allowed_image_types'] ) );
-			$valid_types = array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml' );
-			foreach ( $types as $type ) {
-				if ( ! empty( $type ) && ! in_array( $type, $valid_types ) ) {
-					$warnings[] = sprintf( __( '图片类型可能不支持: %s', 'notion-to-wordpress' ), $type );
-				}
-			}
-		}
-
-		return array(
-			'errors'   => $errors,
-			'warnings' => $warnings,
-		);
-	}
-
-	/**
-	 * 从 POST 数据解析并返回更新后的插件选项
-	 */
 	private function parse_settings( array $options, array $request, string $nonce, string $nonce_action ): array {
-
-		// 表单和 AJAX 设置请求共用同一 nonce 字段；使用 WordPress 标准验证以保持入口一致。
 		check_ajax_referer( $nonce_action, 'notion_to_wordpress_options_nonce' );
 		if ( ! wp_verify_nonce( $nonce, $nonce_action ) ) {
 			wp_die( esc_html__( '安全验证失败', 'notion-to-wordpress' ) );
 		}
 
-		// API Key & Database ID
-		$options['notion_api_key']     = isset( $request['notion_to_wordpress_api_key'] ) ? sanitize_text_field( $request['notion_to_wordpress_api_key'] ) : '';
-		$options['notion_database_id'] = isset( $request['notion_to_wordpress_database_id'] ) ? sanitize_text_field( $request['notion_to_wordpress_database_id'] ) : '';
-		// Sync Schedule
-		$options['sync_schedule'] = isset( $request['sync_schedule'] ) ? sanitize_text_field( $request['sync_schedule'] ) : '';
+		$options['notion_api_key']        = isset( $request['notion_to_wordpress_api_key'] ) ? sanitize_text_field( $request['notion_to_wordpress_api_key'] ) : '';
+		$options['notion_database_id']    = isset( $request['notion_to_wordpress_database_id'] ) ? sanitize_text_field( $request['notion_to_wordpress_database_id'] ) : '';
+		$options['sync_schedule']         = isset( $request['sync_schedule'] ) ? sanitize_text_field( $request['sync_schedule'] ) : '';
 		$options['cron_incremental_sync'] = isset( $request['cron_incremental_sync'] ) ? 1 : 0;
 		$options['cron_check_deletions']  = isset( $request['cron_check_deletions'] ) ? 1 : 0;
-		// Delete on Uninstall
-		$options['delete_on_uninstall'] = isset( $request['delete_on_uninstall'] ) ? 1 : 0;
-		// Webhook 设置
-		$options['webhook_enabled'] = isset( $request['webhook_enabled'] ) ? 1 : 0;
-		// 保留已生成的 webhook_token；若不存在则生成一次
+		$options['delete_on_uninstall']   = isset( $request['delete_on_uninstall'] ) ? 1 : 0;
+		$options['webhook_enabled']       = isset( $request['webhook_enabled'] ) ? 1 : 0;
 		if ( empty( $options['webhook_token'] ) ) {
-			$options['webhook_token'] = \NTWP\Core\HTTP_Client::generate_token( 32 );
+			$options['webhook_token'] = wp_generate_password( 32, false, false );
 		}
 
-		// Webhook 删除处理方式（对应 Wiki 智能删除检测的可配置删除行为）。默认值 delete 保持原有行为。
-		$allowed_delete_actions           = array( 'delete', 'trash', 'draft' );
 		$delete_action                    = isset( $request['webhook_delete_action'] ) ? sanitize_text_field( $request['webhook_delete_action'] ) : 'delete';
-		$options['webhook_delete_action'] = in_array( $delete_action, $allowed_delete_actions, true ) ? $delete_action : 'delete';
+		$options['webhook_delete_action'] = in_array( $delete_action, array( 'delete', 'trash', 'draft' ), true ) ? $delete_action : 'delete';
 
-		// Webhook 同步选项（修复：此前未在保存时持久化，导致后台勾选无效）。
-		$options['webhook_incremental_sync'] = isset( $request['webhook_incremental_sync'] ) ? 1 : 0;
-		$options['webhook_check_deletions']  = isset( $request['webhook_check_deletions'] ) ? 1 : 0;
-		// Webhook 安全加固选项（对应 Wiki §Webhook 安全）。
+		$options['webhook_incremental_sync']       = isset( $request['webhook_incremental_sync'] ) ? 1 : 0;
+		$options['webhook_check_deletions']        = isset( $request['webhook_check_deletions'] ) ? 1 : 0;
 		$options['webhook_signature_verification'] = isset( $request['webhook_signature_verification'] ) ? 1 : 0;
 		$options['webhook_ip_whitelist']           = isset( $request['webhook_ip_whitelist'] ) ? sanitize_textarea_field( $request['webhook_ip_whitelist'] ) : '';
-		// P1-07 API 响应缓存选项（仅未启用 Webhook 时有效）。
+
 		$options['api_cache_enabled']     = isset( $request['api_cache_enabled'] ) ? 1 : 0;
 		$options['api_cache_ttl_minutes'] = isset( $request['api_cache_ttl_minutes'] ) ? max( 1, min( 60, (int) $request['api_cache_ttl_minutes'] ) ) : 5;
-		// P1-02 输出格式：classic（默认）或 gutenberg（原生区块标记，便于在块编辑器二次编辑）。
-		$options['output_format'] = isset( $request['output_format'] ) && $request['output_format'] === 'gutenberg' ? 'gutenberg' : 'classic';
-		// P1-01 多数据库：附加数据库列表（每行一个，可选 "名称|ID" 格式）。
-		// 主数据库仍由 notion_database_id（React 前端管理）提供，此处仅补充额外库。
+		$options['output_format']         = ( ( $request['output_format'] ?? '' ) === 'gutenberg' ) ? 'gutenberg' : 'classic';
+
 		$raw_additional              = isset( $request['additional_databases'] ) ? sanitize_textarea_field( $request['additional_databases'] ) : '';
-		$options['notion_databases'] = \NTWP\Services\Database_Config::parse_database_list( $raw_additional );
-		$embedded_view = $request['embedded_database_view'] ?? ( $options['embedded_database_view'] ?? 'auto' );
+		$options['notion_databases'] = Database_Config::parse_database_list( $raw_additional );
+		$embedded_view               = $request['embedded_database_view'] ?? ( $options['embedded_database_view'] ?? 'auto' );
 		$options['embedded_database_view'] = in_array( $embedded_view, array( 'auto', 'table', 'gallery', 'list', 'board' ), true ) ? $embedded_view : 'auto';
 		if ( isset( $request['embedded_database_views'] ) ) {
-			$options['embedded_database_views'] = \NTWP\Services\Database_Config::parse_embedded_views( sanitize_textarea_field( $request['embedded_database_views'] ) );
+			$options['embedded_database_views'] = Database_Config::parse_embedded_views( sanitize_textarea_field( $request['embedded_database_views'] ) );
 		}
 		if ( isset( $request['embedded_database_view_ids'] ) ) {
-			$options['embedded_database_view_ids'] = \NTWP\Services\Database_Config::parse_embedded_view_ids( sanitize_textarea_field( $request['embedded_database_view_ids'] ) );
+			$options['embedded_database_view_ids'] = Database_Config::parse_embedded_view_ids( sanitize_textarea_field( $request['embedded_database_view_ids'] ) );
 		}
 
-		// Debug Level
-		$options['debug_level'] = isset( $request['debug_level'] ) ? intval( $request['debug_level'] ) : Logger::DEBUG_LEVEL_ERROR;
-		$allowed_retention_days         = array( 0, 7, 14, 30, 60 );
-		$requested_retention_days       = isset( $request['log_retention_days'] ) ? intval( $request['log_retention_days'] ) : 0;
-		$options['log_retention_days']  = in_array( $requested_retention_days, $allowed_retention_days, true ) ? $requested_retention_days : 0;
-		// 新增设置项
-		// iframe 白名单域名
-		$options['iframe_whitelist'] = isset( $request['iframe_whitelist'] ) ? sanitize_textarea_field( $request['iframe_whitelist'] ) : 'www.youtube.com,youtu.be,player.bilibili.com,b23.tv,v.qq.com';
+		$options['debug_level']        = isset( $request['debug_level'] ) ? intval( $request['debug_level'] ) : Logger::DEBUG_LEVEL_ERROR;
+		$requested_retention_days      = isset( $request['log_retention_days'] ) ? intval( $request['log_retention_days'] ) : 0;
+		$options['log_retention_days'] = in_array( $requested_retention_days, array( 0, 7, 14, 30, 60 ), true ) ? $requested_retention_days : 0;
 
-		// 允许的图片格式
+		$options['iframe_whitelist']    = isset( $request['iframe_whitelist'] ) ? sanitize_textarea_field( $request['iframe_whitelist'] ) : 'www.youtube.com,youtu.be,player.bilibili.com,b23.tv,v.qq.com';
 		$options['allowed_image_types'] = isset( $request['allowed_image_types'] ) ? sanitize_textarea_field( $request['allowed_image_types'] ) : 'image/jpeg,image/png,image/gif,image/webp';
+		$options['max_image_size']      = isset( $request['max_image_size'] ) ? min( 20, max( 1, intval( $request['max_image_size'] ) ) ) : 5;
 
-		// 最大图片大小
-		$options['max_image_size'] = isset( $request['max_image_size'] ) ? min( 20, max( 1, intval( $request['max_image_size'] ) ) ) : 5; // 1-20MB 范围
+		$plugin_language            = isset( $request['plugin_language'] ) ? sanitize_text_field( $request['plugin_language'] ) : 'auto';
+		$options['plugin_language'] = in_array( $plugin_language, array( 'auto', 'zh_CN', 'en_US' ), true ) ? $plugin_language : 'auto';
+		$options['force_english_ui'] = ( $options['plugin_language'] === 'en_US' ) ? 1 : 0;
 
-		// Plugin Language option (替换旧的 force_english_ui)
-		$plugin_language = isset( $request['plugin_language'] ) ? sanitize_text_field( $request['plugin_language'] ) : 'auto';
-		if ( in_array( $plugin_language, array( 'auto', 'zh_CN', 'en_US' ) ) ) {
-			$options['plugin_language'] = $plugin_language;
-		} else {
-			$options['plugin_language'] = 'auto';
-		}
-
-		// 向后兼容：根据新的 plugin_language 设置旧的 force_english_ui
-		$options['force_english_ui'] = ( $plugin_language === 'en_US' ) ? 1 : 0;
-
-		// 简化配置处理
 		if ( isset( $request['performance_level'] ) ) {
 			$options['performance_level'] = sanitize_text_field( $request['performance_level'] );
 		}
-
 		if ( isset( $request['field_template'] ) ) {
 			$options['field_template'] = sanitize_text_field( $request['field_template'] );
 		}
 
-		// 性能优化配置（保持向后兼容）
-		$options['api_page_size']           = isset( $request['api_page_size'] ) ? min( 200, max( 50, intval( $request['api_page_size'] ) ) ) : 100;
-		$options['concurrent_requests']     = isset( $request['concurrent_requests'] ) ? min( 15, max( 3, intval( $request['concurrent_requests'] ) ) ) : 5;
-		$options['batch_size']              = isset( $request['batch_size'] ) ? min( 100, max( 10, intval( $request['batch_size'] ) ) ) : 20;
-		$options['log_buffer_size']         = isset( $request['log_buffer_size'] ) ? min( 200, max( 10, intval( $request['log_buffer_size'] ) ) ) : 50;
-		$options['enable_performance_mode'] = isset( $request['enable_performance_mode'] ) ? 1 : 0;
-		// CDN 配置
-		$options['enable_cdn']     = isset( $request['enable_cdn'] ) ? 1 : 0;
-		$options['cdn_provider']   = isset( $request['cdn_provider'] ) ? sanitize_text_field( $request['cdn_provider'] ) : 'jsdelivr';
-		$options['custom_cdn_url'] = isset( $request['custom_cdn_url'] ) ? esc_url_raw( $request['custom_cdn_url'] ) : '';
-
-		// CDN 相关的性能优化选项
+		$options['api_page_size']               = isset( $request['api_page_size'] ) ? min( 200, max( 50, intval( $request['api_page_size'] ) ) ) : 100;
+		$options['concurrent_requests']         = isset( $request['concurrent_requests'] ) ? min( 15, max( 3, intval( $request['concurrent_requests'] ) ) ) : 5;
+		$options['batch_size']                  = isset( $request['batch_size'] ) ? min( 100, max( 10, intval( $request['batch_size'] ) ) ) : 20;
+		$options['log_buffer_size']             = isset( $request['log_buffer_size'] ) ? min( 200, max( 10, intval( $request['log_buffer_size'] ) ) ) : 50;
+		$options['enable_performance_mode']     = isset( $request['enable_performance_mode'] ) ? 1 : 0;
+		$options['enable_cdn']                  = isset( $request['enable_cdn'] ) ? 1 : 0;
+		$options['cdn_provider']                = isset( $request['cdn_provider'] ) ? sanitize_text_field( $request['cdn_provider'] ) : 'jsdelivr';
+		$options['custom_cdn_url']              = isset( $request['custom_cdn_url'] ) ? esc_url_raw( $request['custom_cdn_url'] ) : '';
 		$options['enable_asset_compression']    = isset( $request['enable_asset_compression'] ) ? 1 : 0;
 		$options['compression_level']           = isset( $request['compression_level'] ) ? sanitize_text_field( $request['compression_level'] ) : 'auto';
 		$options['enhanced_lazy_loading']       = isset( $request['enhanced_lazy_loading'] ) ? 1 : 0;
 		$options['preload_threshold']           = isset( $request['preload_threshold'] ) ? min( 10, max( 1, intval( $request['preload_threshold'] ) ) ) : 2;
 		$options['performance_monitoring']      = isset( $request['performance_monitoring'] ) ? 1 : 0;
 		$options['performance_report_interval'] = isset( $request['performance_report_interval'] ) ? min( 60000, max( 5000, intval( $request['performance_report_interval'] ) ) ) : 30000;
-		// Field Mapping
+
 		if ( isset( $request['field_mapping'] ) && is_array( $request['field_mapping'] ) ) {
 			$options['field_mapping'] = array_map( 'sanitize_text_field', $request['field_mapping'] );
 		}
 
-		// 自定义字段映射
 		$custom_field_mappings = array();
 		if ( isset( $request['custom_field_mappings'] ) && is_array( $request['custom_field_mappings'] ) ) {
-
 			foreach ( $request['custom_field_mappings'] as $mapping ) {
 				if ( empty( $mapping['notion_property'] ) || empty( $mapping['wp_field'] ) ) {
-					continue; // 跳过空映射
+					continue;
 				}
-
 				$custom_field_mappings[] = array(
 					'notion_property' => sanitize_text_field( $mapping['notion_property'] ),
 					'wp_field'        => sanitize_text_field( $mapping['wp_field'] ),
 					'field_type'      => sanitize_text_field( $mapping['field_type'] ?? 'text' ),
 				);
 			}
-
 		}
 		$options['custom_field_mappings'] = $custom_field_mappings;
 
-		// 应用简化配置（如果配置简化器可用）
-		if ( class_exists( 'NTWP\\Utils\\Config_Simplifier' ) ) {
-			// 首次迁移现有配置
-			if ( ! isset( $options['config_migrated'] ) ) {
-				$options = Config_Simplifier::migrate_legacy_config( $options );
-			}
-
-			// 应用简化配置到详细配置
-			$options = Config_Simplifier::apply_simplified_config( $options );
+		if ( ! isset( $options['config_migrated'] ) ) {
+			$options = Config_Simplifier::migrate_legacy_config( $options );
 		}
-
-		return $options;
+		return Config_Simplifier::apply_simplified_config( $options );
 	}
 
-	/**
-	 * 根据选项更新或清理 cron 计划
-	 */
-	private function update_cron_schedule( array $options ): void {
+	private function update_schedules( array $options ): void {
 		$schedule = $options['sync_schedule'] ?? 'manual';
-		$current = wp_get_schedule( 'notion_cron_import' );
+		$current  = wp_get_schedule( 'notion_cron_import' );
 		if ( $current && $current !== $schedule ) {
 			wp_clear_scheduled_hook( 'notion_cron_import' );
 		}
@@ -620,31 +338,25 @@ class Notion_To_WordPress_Admin {
 		} elseif ( 'manual' === $schedule && wp_next_scheduled( 'notion_cron_import' ) ) {
 			wp_clear_scheduled_hook( 'notion_cron_import' );
 		}
-	}
 
-	private function update_log_cleanup_schedule( array $options ): void {
-		$retention_days = isset( $options['log_retention_days'] ) ? (int) $options['log_retention_days'] : 0;
-		$hook_name      = 'notion_to_wordpress_log_cleanup';
-
+		$retention_days = (int) ( $options['log_retention_days'] ?? 0 );
+		$cleanup_hook   = 'notion_to_wordpress_log_cleanup';
 		if ( $retention_days > 0 ) {
-			if ( ! wp_next_scheduled( $hook_name ) ) {
-				wp_schedule_event( time(), 'daily', $hook_name );
+			if ( ! wp_next_scheduled( $cleanup_hook ) ) {
+				wp_schedule_event( time(), 'daily', $cleanup_hook );
 			}
-		} elseif ( wp_next_scheduled( $hook_name ) ) {
-				wp_clear_scheduled_hook( $hook_name );
+		} elseif ( wp_next_scheduled( $cleanup_hook ) ) {
+			wp_clear_scheduled_hook( $cleanup_hook );
 		}
 	}
 
 	public function handle_settings_form() {
-
 		$this->validate_settings_request();
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- validate_settings_request() validates this form nonce before request data is read.
 		$request         = wp_unslash( $_POST );
 		$nonce           = sanitize_text_field( $request['notion_to_wordpress_options_nonce'] ?? '' );
 		$current_options = get_option( 'notion_to_wordpress_options', array() );
 
-		// 内嵌数据库视图/视图 ID 解析会在格式错误时抛 InvalidArgumentException；
-		// 此前表单路径（含禁用 JS 的场景）无 try/catch，会直接 500。改为回退设置页并显示错误。
 		try {
 			$options = $this->parse_settings( $current_options, $request, $nonce, 'notion_to_wordpress_options_update' );
 		} catch ( \InvalidArgumentException $e ) {
@@ -653,110 +365,65 @@ class Notion_To_WordPress_Admin {
 			exit;
 		}
 
-		// 表单提交也要经过与 AJAX 一致的配置校验，尤其是附加数据库 ID 的 32 位十六进制校验。
-		// 此前 handle_settings_form 完全不校验，禁用 JS 时会把非法配置直接落库。
-		if ( class_exists( '\\NTWP\\Core\\Security' ) ) {
-			$validation = \NTWP\Core\Security::validate_plugin_options( $options );
-			if ( ! $validation['is_valid'] ) {
-				add_settings_error(
-					'notion_wp_messages',
-					'invalid_settings',
-					__( '配置验证失败：', 'notion-to-wordpress' ) . implode( ' ', $validation['errors'] ),
-					'error'
-				);
-				wp_safe_redirect( admin_url( 'admin.php?page=' . $this->plugin_name ) );
-				exit;
-			}
+		$validation = Security::validate_plugin_options( $options );
+		if ( ! $validation['is_valid'] ) {
+			add_settings_error(
+				'notion_wp_messages',
+				'invalid_settings',
+				__( '配置验证失败：', 'notion-to-wordpress' ) . implode( ' ', $validation['errors'] ),
+				'error'
+			);
+			wp_safe_redirect( admin_url( 'admin.php?page=' . $this->plugin_name ) );
+			exit;
 		}
 
 		update_option( 'notion_to_wordpress_options', $options );
-
-		// 重新初始化日志系统
-		if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-			Logger::init();
-		}
-
-		// 更新 cron
-		$this->update_cron_schedule( $options );
-		$this->update_log_cleanup_schedule( $options );
-
-		// 设置一个短暂的transient来传递成功消息
+		Logger::init();
+		$this->update_schedules( $options );
 		set_transient( 'notion_to_wordpress_settings_saved', true, 5 );
 
-		// 重定向回设置页面
 		wp_safe_redirect( admin_url( 'admin.php?page=' . $this->plugin_name ) );
 		exit;
 	}
 
 	public function handle_save_settings_ajax() {
 		try {
-			// 使用统一的AJAX验证
 			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_options_update', 'notion_to_wordpress_options_nonce' );
 			if ( ! $validation_result['is_valid'] ) {
 				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
 			}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- validate_ajax_request() validates this AJAX nonce before request data is read.
-		$request         = wp_unslash( $_POST );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- validate_ajax_request() validates this AJAX nonce before request data is read.
+			$request         = wp_unslash( $_POST );
 			$nonce           = sanitize_text_field( $request['notion_to_wordpress_options_nonce'] ?? '' );
 			$current_options = get_option( 'notion_to_wordpress_options', array() );
 			$options         = $this->parse_settings( $current_options, $request, $nonce, 'notion_to_wordpress_options_update' );
-			// 使用统一验证框架验证配置参数
-			if ( class_exists( '\\NTWP\\Core\\Security' ) ) {
-				$validation = \NTWP\Core\Security::validate_plugin_options( $options );
-				if ( ! $validation['is_valid'] ) {
-					wp_send_json_error(
-						array(
-							'message' => __( '配置验证失败：', 'notion-to-wordpress' ) . implode( ' ', $validation['errors'] ),
-						),
-						400
-					);
-				}
-			} else {
-				// 回退到原有验证逻辑
-				$validation = $this->validate_config( $options );
-				if ( ! empty( $validation['errors'] ) ) {
-					wp_send_json_error(
-						array(
-							'message' => __( '配置验证失败：', 'notion-to-wordpress' ) . implode( ' ', $validation['errors'] ),
-						),
-						400
-					);
-				}
+			$validation      = Security::validate_plugin_options( $options );
+
+			if ( ! $validation['is_valid'] ) {
+				wp_send_json_error(
+					array( 'message' => __( '配置验证失败：', 'notion-to-wordpress' ) . implode( ' ', $validation['errors'] ) ),
+					400
+				);
 			}
 
-			// 如有警告，在成功消息中包含
 			$message = __( '设置已成功保存。', 'notion-to-wordpress' );
 			if ( ! empty( $validation['warnings'] ) ) {
 				$message .= ' ' . __( '注意：', 'notion-to-wordpress' ) . implode( ' ', $validation['warnings'] );
 			}
 
 			update_option( 'notion_to_wordpress_options', $options );
-
-			// 重新初始化日志系统
 			Logger::init();
-
-			// 缓存功能已移除，使用增量同步替代
-
-			// 更新 cron
-			$this->update_cron_schedule( $options );
-			$this->update_log_cleanup_schedule( $options );
+			$this->update_schedules( $options );
 
 			wp_send_json_success( array( 'message' => $message ) );
-
 		} catch ( \Exception $e ) {
 			wp_send_json_error( array( 'message' => __( '保存设置时发生错误：', 'notion-to-wordpress' ) . $e->getMessage() ) );
 		}
 	}
 
-	/**
-	 * 测试Notion API连接
-	 *
-	 * @since    1.0.5
-	 */
 	public function handle_test_connection() {
 		try {
-			// 使用统一的AJAX验证
 			check_ajax_referer( 'notion_to_wordpress_nonce', 'nonce', false );
 			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
 			if ( ! $validation_result['is_valid'] ) {
@@ -769,149 +436,68 @@ class Notion_To_WordPress_Admin {
 				wp_send_json_error( array( 'message' => __( '请输入API密钥和数据库ID', 'notion-to-wordpress' ) ), 400 );
 			}
 
-			// 使用传入的Key和ID进行测试
 			$temp_api = new API( $api_key );
-
 			$response = $temp_api->test_connection( $database_id );
 			if ( is_wp_error( $response ) ) {
 				wp_send_json_error( array( 'message' => $response->get_error_message() ) );
 			}
 
 			wp_send_json_success( array( 'message' => __( '连接成功！数据库可访问。', 'notion-to-wordpress' ) ) );
-
 		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Test Connection' ) );
-				wp_send_json_error( array( 'message' => __( '连接失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '连接失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
+			wp_send_json_error( array( 'message' => __( '连接失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
 		}
 	}
 
-	/**
-	 * 处理手动导入请求
-	 *
-	 * @since    1.0.5
-	 */
 	public function handle_manual_import() {
 		try {
-			// 添加调试日志
-			\NTWP\Core\Logger::debug_log( '手动导入开始执行', 'Manual Import' );
-
-			// 增加执行时间限制
-			set_time_limit( 300 ); // 5分钟
-
-			// 增加内存限制
+			set_time_limit( 300 );
 			ini_set( 'memory_limit', '256M' );
 
-			// 使用统一的AJAX验证
 			check_ajax_referer( 'notion_to_wordpress_nonce', 'nonce', false );
 			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
 			if ( ! $validation_result['is_valid'] ) {
-				\NTWP\Core\Logger::error_log(
-					'手动导入AJAX验证失败: ' . $validation_result['error_message'],
-					'Manual Import'
-				);
 				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
 			}
 
-			\NTWP\Core\Logger::debug_log( '手动导入AJAX验证成功', 'Manual Import' );
-
-			// 获取任务ID并初始化进度跟踪
 			$task_id          = sanitize_text_field( wp_unslash( $_POST['task_id'] ?? '' ) );
 			$progress_tracker = null;
-
-			if ( ! empty( $task_id ) && class_exists( 'NTWP\\Core\\Progress_Tracker' ) ) {
+			if ( ! empty( $task_id ) ) {
 				try {
-					// 使用新的静态方法创建任务，传递前端的task_id以确保一致性
-					$created_task_id = \NTWP\Core\Progress_Tracker::create_task(
+					$task_id          = Progress_Tracker::create_task(
 						'manual_sync',
-						0, // 初始时不知道总数
+						0,
 						array(
 							'sync_type'  => 'manual',
 							'user_id'    => get_current_user_id(),
 							'start_time' => time(),
 						),
-						$task_id // 传递前端的task_id
+						$task_id
 					);
-
-					// 验证任务ID一致性（现在应该总是相等）
-					if ( $created_task_id !== $task_id ) {
-						\NTWP\Core\Logger::warning_log(
-							sprintf( '任务ID不一致: 前端=%s, 后端=%s', $task_id, $created_task_id ),
-							'Manual Sync'
-						);
-						$task_id = $created_task_id;
-					}
-
-					// 使用传统方法创建Progress_Tracker实例（用于Import_Coordinator）
-					$progress_tracker = new \NTWP\Core\Progress_Tracker();
-
-					if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-						\NTWP\Core\Logger::info_log(
-							sprintf( '进度跟踪任务已创建: %s', $task_id ),
-							'Manual Sync'
-						);
-					}
+					$progress_tracker = new Progress_Tracker();
 				} catch ( \Exception $e ) {
-					// 进度跟踪失败不影响同步功能
-					if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-						\NTWP\Core\Logger::warning_log(
-							sprintf( '进度跟踪初始化失败: %s', $e->getMessage() ),
-							'Manual Sync'
-						);
-					}
 					$progress_tracker = null;
 				}
 			}
 
 			try {
-				error_log( 'Notion to WordPress: 开始导入流程' );
-				// 获取选项
-				$options = get_option( 'notion_to_wordpress_options', array() );
-
-				// 检查必要的设置（P1-01：主库或附加多数据库任一存在即可）
+				$options      = get_option( 'notion_to_wordpress_options', array() );
 				$has_database = ! empty( $options['notion_database_id'] ) || ( ! empty( $options['notion_databases'] ) && is_array( $options['notion_databases'] ) );
 				if ( empty( $options['notion_api_key'] ) || ! $has_database ) {
-					// 更新进度跟踪状态为失败
-					if ( $progress_tracker && ! empty( $task_id ) ) {
-						try {
-							$progress_tracker->updateStatus( $task_id, 'failed' );
-							$progress_tracker->updateProgress(
-								$task_id,
-								array(
-									'error' => '请先配置API密钥和数据库ID',
-								)
-							);
-						} catch ( \Exception $e ) {
-							// 忽略进度跟踪错误
-						}
-					}
+					$this->mark_progress_failed( $progress_tracker, $task_id, '请先配置API密钥和数据库ID' );
 					wp_send_json_error( array( 'message' => __( '请先配置API密钥和数据库ID', 'notion-to-wordpress' ) ) );
 				}
 
-				// 初始化 API
-				$api_key               = $options['notion_api_key'];
-				$field_mapping         = $options['field_mapping'] ?? array();
-				$custom_field_mappings = $options['custom_field_mappings'] ?? array();
-
-				$notion_api = new API( $api_key );
-
-				// P1-01 多数据库：遍历所有配置的数据库（主库 + 附加库，去重）
-				$databases = \NTWP\Services\Database_Config::get_configured_databases( $options );
+				$databases = Database_Config::get_configured_databases( $options );
 				if ( empty( $databases ) ) {
 					wp_send_json_error( array( 'message' => __( '请先配置至少一个数据库 ID', 'notion-to-wordpress' ) ) );
 				}
 
-				$incremental     = isset( $_POST['incremental'] ) ? wp_validate_boolean( sanitize_text_field( wp_unslash( $_POST['incremental'] ) ) ) : true;
-				$check_deletions = isset( $_POST['check_deletions'] ) ? wp_validate_boolean( sanitize_text_field( wp_unslash( $_POST['check_deletions'] ) ) ) : true;
-				if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-					Logger::info_log( '手动同步参数 - 增量: ' . ( $incremental ? 'yes' : 'no' ) . ', 检查删除: ' . ( $check_deletions ? 'yes' : 'no' ) . ', 数据库数: ' . count( $databases ), 'Manual Sync' );
-				}
+				$notion_api            = new API( $options['notion_api_key'] );
+				$field_mapping         = $options['field_mapping'] ?? array();
+				$custom_field_mappings = $options['custom_field_mappings'] ?? array();
+				$incremental           = isset( $_POST['incremental'] ) ? wp_validate_boolean( sanitize_text_field( wp_unslash( $_POST['incremental'] ) ) ) : true;
+				$check_deletions       = isset( $_POST['check_deletions'] ) ? wp_validate_boolean( sanitize_text_field( wp_unslash( $_POST['check_deletions'] ) ) ) : true;
 
-				// 聚合各数据库同步结果
 				$result = array(
 					'total'    => 0,
 					'imported' => 0,
@@ -926,37 +512,25 @@ class Notion_To_WordPress_Admin {
 				foreach ( $databases as $db ) {
 					$coordinator = new Import_Coordinator( $notion_api, $db['id'], $db['field_mapping'] ?? $field_mapping );
 					$coordinator->set_custom_field_mappings( $custom_field_mappings );
-
 					if ( $progress_tracker && ! empty( $task_id ) ) {
 						$coordinator->setProgressTracker( $task_id, $progress_tracker );
 					}
 
-					if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-						Logger::info_log( '开始执行 import_pages() (DB ' . $db['id'] . ')', 'Manual Sync' );
-					}
-
 					$db_result = $coordinator->import_pages( $check_deletions, $incremental );
-
 					if ( is_wp_error( $db_result ) ) {
 						wp_send_json_error( array( 'message' => $db_result->get_error_message() ) );
 					}
 
-					foreach ( array( 'total', 'imported', 'updated', 'failed', 'deleted', 'skipped', 'created', 'errors' ) as $key ) {
+					foreach ( array_keys( $result ) as $key ) {
 						$result[ $key ] += ( $db_result[ $key ] ?? 0 );
-					}
-
-					if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-						Logger::info_log( 'import_pages() 完成 (DB ' . $db['id'] . ')，结果: ' . print_r( $db_result, true ), 'Manual Sync' );
 					}
 				}
 
-				// 更新最后同步时间
 				update_option( 'notion_to_wordpress_last_sync', current_time( 'mysql' ) );
 
-				// 使用新的静态方法完成任务（更简洁）
-				if ( ! empty( $task_id ) && class_exists( 'NTWP\\Core\\Progress_Tracker' ) ) {
+				if ( ! empty( $task_id ) ) {
 					try {
-						\NTWP\Core\Progress_Tracker::complete_task(
+						Progress_Tracker::complete_task(
 							$task_id,
 							array(
 								'total_processed' => $result['total'],
@@ -968,21 +542,8 @@ class Notion_To_WordPress_Admin {
 								'end_time'        => time(),
 							)
 						);
-
-						if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-							\NTWP\Core\Logger::info_log(
-								sprintf( '进度跟踪任务已完成: %s', $task_id ),
-								'Manual Sync'
-							);
-						}
 					} catch ( \Exception $e ) {
-						// 忽略进度跟踪错误
-						if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-							\NTWP\Core\Logger::warning_log(
-								sprintf( '进度跟踪完成状态更新失败: %s', $e->getMessage() ),
-								'Manual Sync'
-							);
-						}
+						Logger::warning_log( '进度跟踪完成状态更新失败: ' . $e->getMessage(), 'Manual Sync' );
 					}
 				}
 
@@ -996,231 +557,96 @@ class Notion_To_WordPress_Admin {
 						),
 					)
 				);
-
-			} catch ( Exception $e ) {
-				// 更新进度跟踪状态为失败
-				if ( $progress_tracker && ! empty( $task_id ) ) {
-					try {
-						$progress_tracker->updateStatus( $task_id, 'failed' );
-						$progress_tracker->updateProgress(
-							$task_id,
-							array(
-								'error'  => $e->getMessage(),
-								'timing' => array(
-									'endTime' => time(),
-								),
-							)
-						);
-					} catch ( \Exception $pe ) {
-						// 忽略进度跟踪错误
-					}
-				}
-
-				if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-					Logger::error_log( '捕获异常: ' . $e->getMessage(), 'Manual Sync' );
-					Logger::error_log( '异常堆栈: ' . $e->getTraceAsString(), 'Manual Sync' );
-				}
+			} catch ( \Exception $e ) {
+				$this->mark_progress_failed( $progress_tracker, $task_id, $e->getMessage() );
+				Logger::error_log( '捕获异常: ' . $e->getMessage(), 'Manual Sync' );
 				wp_send_json_error( array( 'message' => __( '导入失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
 			}
 		} catch ( \Exception $e ) {
-			// 外层异常处理（包括验证异常）
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Manual Import' ) );
-				wp_send_json_error( array( 'message' => __( '手动导入失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '手动导入失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
+			wp_send_json_error( array( 'message' => __( '手动导入失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
 		}
 	}
 
-
-
-	/**
-	 * 获取统计信息
-	 *
-	 * @since    1.0.8
-	 */
-	public function handle_get_stats() {
-		try {
-			// 使用统一的AJAX验证
-			check_ajax_referer( 'notion_to_wordpress_nonce', 'nonce', false );
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				\NTWP\Core\Logger::error_log(
-					'获取统计信息AJAX验证失败: ' . $validation_result['error_message'],
-					'Get Stats'
-				);
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-
-			\NTWP\Core\Logger::debug_log( '获取统计信息AJAX验证成功', 'Get Stats' );
-			// 获取导入的文章数量
-			$imported_count = $this->get_imported_posts_count();
-			error_log( 'Notion to WordPress: 导入文章数量: ' . $imported_count );
-
-			// 获取已发布的文章数量
-			$published_count = $this->get_published_posts_count();
-			error_log( 'Notion to WordPress: 已发布文章数量: ' . $published_count );
-
-			// 获取最后同步时间
-			$last_update = get_option( 'notion_to_wordpress_last_sync', '' );
-			if ( $last_update ) {
-				$last_update = Helper::format_datetime_by_plugin_language( strtotime( $last_update ) );
-			} else {
-				$last_update = __( '从未', 'notion-to-wordpress' );
-			}
-
-			// 获取下次计划运行时间
-			$next_run = wp_next_scheduled( 'notion_cron_import' );
-			if ( $next_run ) {
-				$next_run = Helper::format_datetime_by_plugin_language( $next_run );
-			} else {
-				$next_run = __( '未计划', 'notion-to-wordpress' );
-			}
-
-			$result = array(
-				'imported_count'  => $imported_count,
-				'published_count' => $published_count,
-				'last_update'     => $last_update,
-				'next_run'        => $next_run,
-			);
-
-			error_log( 'Notion to WordPress: 统计信息获取成功: ' . json_encode( $result ) );
-			wp_send_json_success( $result );
-
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Get Stats' ) );
-				wp_send_json_error( array( 'message' => __( '获取统计信息失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '获取统计信息失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
-		} catch ( Error $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Get Stats' ) );
-				wp_send_json_error( array( 'message' => __( '获取统计信息错误: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '获取统计信息错误: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
+	private function mark_progress_failed( ?Progress_Tracker $tracker, string $task_id, string $message ): void {
+		if ( ! $tracker || empty( $task_id ) ) {
+			return;
 		}
-	}
-
-	/**
-	 * 获取已导入的文章数量
-	 *
-	 * @since    1.0.8
-	 * @return   int    导入的文章数量
-	 */
-	private function get_imported_posts_count() {
-		global $wpdb;
-
 		try {
-			// 若从未同步，则直接返回0，避免误计
-			if ( ! get_option( 'notion_to_wordpress_last_sync', '' ) ) {
-				return 0;
-			}
-
-			// 优化后的查询：使用预处理语句和更高效的JOIN
-			$count = $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(DISTINCT pm.meta_value)
-                     FROM {$wpdb->postmeta} pm
-                     INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-                     WHERE pm.meta_key = %s
-                     AND pm.meta_value != ''
-                     AND p.post_status IN ('publish', 'private', 'draft', 'pending', 'future')
-                     AND p.post_type IN ('post', 'page')",
-					'_notion_page_id'
+			$tracker->updateStatus( $task_id, 'failed' );
+			$tracker->updateProgress(
+				$task_id,
+				array(
+					'error'  => $message,
+					'timing' => array( 'endTime' => time() ),
 				)
 			);
-
-			// 检查数据库错误
-			if ( $wpdb->last_error ) {
-				error_log( 'Notion to WordPress: 数据库查询错误: ' . $wpdb->last_error );
-				return 0;
-			}
-
-			return intval( $count ?: 0 );
-
 		} catch ( \Exception $e ) {
-			error_log( 'Notion to WordPress: get_imported_posts_count 异常: ' . $e->getMessage() );
-			return 0;
+			unset( $e );
 		}
 	}
 
-	/**
-	 * 获取已发布的文章数量
-	 *
-	 * @since    1.0.8
-	 * @return   int    已发布的文章数量
-	 */
-	private function get_published_posts_count() {
-		global $wpdb;
-
+	public function handle_get_stats() {
 		try {
-			if ( ! get_option( 'notion_to_wordpress_last_sync', '' ) ) {
-				return 0;
-			}
-
-			$count = $wpdb->get_var(
-				"SELECT COUNT(DISTINCT pm.meta_value)
-                 FROM {$wpdb->posts} p
-                 JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
-                 WHERE pm.meta_key = '_notion_page_id'
-                 AND pm.meta_value <> ''
-                 AND p.post_status = 'publish'"
-			);
-
-			// 检查数据库错误
-			if ( $wpdb->last_error ) {
-				error_log( 'Notion to WordPress: 数据库查询错误: ' . $wpdb->last_error );
-				return 0;
-			}
-
-			return intval( $count ?: 0 );
-
-		} catch ( \Exception $e ) {
-			error_log( 'Notion to WordPress: get_published_posts_count 异常: ' . $e->getMessage() );
-			return 0;
-		}
-	}
-
-	/**
-	 * 处理清除日志请求
-	 *
-	 * @since    1.0.8
-	 */
-	public function handle_clear_logs() {
-		try {
-			// 使用统一的AJAX验证
 			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
 			if ( ! $validation_result['is_valid'] ) {
 				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
 			}
 
-			$success = Logger::clear_logs();
+			$last_update = get_option( 'notion_to_wordpress_last_sync', '' );
+			$next_run    = wp_next_scheduled( 'notion_cron_import' );
 
-			if ( $success ) {
-				wp_send_json_success( array( 'message' => __( '所有日志文件已清除', 'notion-to-wordpress' ) ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '清除日志时出现错误', 'notion-to-wordpress' ) ) );
-			}
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Clear Logs' ) );
-				wp_send_json_error( array( 'message' => __( '清除日志失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '清除日志失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
+			wp_send_json_success(
+				array(
+					'imported_count'  => $this->count_synced_posts( false ),
+					'published_count' => $this->count_synced_posts( true ),
+					'last_update'     => $last_update ? Helper::format_datetime_by_plugin_language( strtotime( $last_update ) ) : __( '从未', 'notion-to-wordpress' ),
+					'next_run'        => $next_run ? Helper::format_datetime_by_plugin_language( $next_run ) : __( '未计划', 'notion-to-wordpress' ),
+				)
+			);
+		} catch ( \Throwable $e ) {
+			wp_send_json_error( array( 'message' => __( '获取统计信息失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
 		}
 	}
 
-	/**
-	 * 获取可查看的日志文件列表。
-	 */
+	private function count_synced_posts( bool $published_only = false ): int {
+		global $wpdb;
+
+		if ( ! get_option( 'notion_to_wordpress_last_sync', '' ) ) {
+			return 0;
+		}
+
+		$status_sql = $published_only
+			? "p.post_status = 'publish'"
+			: "p.post_status IN ('publish', 'private', 'draft', 'pending', 'future') AND p.post_type IN ('post', 'page')";
+
+		$count = $wpdb->get_var(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $status_sql 仅含常量状态过滤条件。
+				"SELECT COUNT(DISTINCT pm.meta_value)
+				FROM {$wpdb->postmeta} pm
+				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+				WHERE pm.meta_key = %s
+				AND pm.meta_value != ''
+				AND {$status_sql}",
+				'_notion_page_id'
+			)
+		);
+
+		return $wpdb->last_error ? 0 : intval( $count ?: 0 );
+	}
+
+	public function handle_clear_logs() {
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
+		}
+
+		if ( Logger::clear_logs() ) {
+			wp_send_json_success( array( 'message' => __( '所有日志文件已清除', 'notion-to-wordpress' ) ) );
+		}
+		wp_send_json_error( array( 'message' => __( '清除日志时出现错误', 'notion-to-wordpress' ) ) );
+	}
+
 	public function handle_get_log_files() {
 		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
 		if ( ! $validation_result['is_valid'] ) {
@@ -1230,11 +656,6 @@ class Notion_To_WordPress_Admin {
 		wp_send_json_success( Logger::get_log_files() );
 	}
 
-	/**
-	 * 获取 Webhook 管理界面所需的当前配置。
-	 *
-	 * 首次打开设置页时持久化一次随机令牌，确保页面展示的 URL 与实际端点一致。
-	 */
 	public function handle_get_webhook_config() {
 		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
 		if ( ! $validation_result['is_valid'] ) {
@@ -1243,7 +664,7 @@ class Notion_To_WordPress_Admin {
 
 		$options = get_option( 'notion_to_wordpress_options', array() );
 		if ( empty( $options['webhook_token'] ) ) {
-			$options['webhook_token'] = \NTWP\Core\HTTP_Client::generate_token( 32 );
+			$options['webhook_token'] = wp_generate_password( 32, false, false );
 			update_option( 'notion_to_wordpress_options', $options );
 		}
 
@@ -1259,357 +680,146 @@ class Notion_To_WordPress_Admin {
 	}
 
 	public function handle_view_log() {
-
-		try {
-			// 使用统一的AJAX验证
-			check_ajax_referer( 'notion_to_wordpress_nonce', 'nonce', false );
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-
-			$file = isset( $_POST['file'] ) ? sanitize_text_field( wp_unslash( $_POST['file'] ) ) : '';
-			if ( empty( $file ) ) {
-				wp_send_json_error( array( 'message' => __( '未指定日志文件', 'notion-to-wordpress' ) ), 400 );
-			}
-
-			$content = Logger::get_log_content( $file );
-
-			// 如果返回错误信息，则视为失败
-			if ( strpos( $content, __( '无效', 'notion-to-wordpress' ) ) === 0 || strpos( $content, __( '不存在', 'notion-to-wordpress' ) ) !== false ) {
-				wp_send_json_error( array( 'message' => $content ) );
-			}
-
-			wp_send_json_success( $content );
-
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'View Log' ) );
-				wp_send_json_error( array( 'message' => __( '查看日志失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '查看日志失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
+		check_ajax_referer( 'notion_to_wordpress_nonce', 'nonce', false );
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
 		}
+
+		$file = isset( $_POST['file'] ) ? sanitize_text_field( wp_unslash( $_POST['file'] ) ) : '';
+		if ( empty( $file ) ) {
+			wp_send_json_error( array( 'message' => __( '未指定日志文件', 'notion-to-wordpress' ) ), 400 );
+		}
+
+		$content = Logger::get_log_content( $file );
+		if ( strpos( $content, __( '无效', 'notion-to-wordpress' ) ) === 0 || strpos( $content, __( '不存在', 'notion-to-wordpress' ) ) !== false ) {
+			wp_send_json_error( array( 'message' => $content ) );
+		}
+
+		wp_send_json_success( $content );
 	}
 
-	/**
-	 * 刷新验证令牌
-	 *
-	 * @since    1.1.0
-	 */
 	public function handle_refresh_verification_token() {
-		try {
-			// 使用统一的AJAX验证
-			check_ajax_referer( 'notion_to_wordpress_nonce', 'nonce', false );
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-
-			// 获取最新的验证令牌
-			$options            = get_option( 'notion_to_wordpress_options', array() );
-			$verification_token = $options['webhook_verify_token'] ?? '';
-
-			wp_send_json_success(
-				array(
-					'verification_token' => $verification_token,
-					'message'            => __( '验证令牌已刷新', 'notion-to-wordpress' ),
-				)
-			);
-
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Refresh Verification Token' ) );
-				wp_send_json_error( array( 'message' => __( '刷新验证令牌失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '刷新验证令牌失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
 		}
+
+		$options = get_option( 'notion_to_wordpress_options', array() );
+		wp_send_json_success(
+			array(
+				'verification_token' => $options['webhook_verify_token'] ?? '',
+				'message'            => __( '验证令牌已刷新', 'notion-to-wordpress' ),
+			)
+		);
 	}
 
-	/**
-	 * 处理刷新性能统计的AJAX请求
-	 *
-	 * @since 2.0.0-beta.1
-	 */
 	public function handle_refresh_performance_stats() {
-		try {
-			// 使用统一的AJAX验证
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-			// 获取最新的内存使用情况
-			$memory_usage = array();
-			if ( class_exists( 'NTWP\\Core\\Memory_Manager' ) ) {
-				$memory_usage = Memory_Manager::get_memory_usage();
-			} else {
-				// 备用方案
-				$memory_usage = array(
-					'current'          => memory_get_usage( true ),
-					'peak'             => memory_get_peak_usage( true ),
-					'limit'            => wp_convert_hr_to_bytes( ini_get( 'memory_limit' ) ),
-					'current_mb'       => round( memory_get_usage( true ) / 1024 / 1024, 2 ),
-					'peak_mb'          => round( memory_get_peak_usage( true ) / 1024 / 1024, 2 ),
-					'limit_mb'         => round( wp_convert_hr_to_bytes( ini_get( 'memory_limit' ) ) / 1024 / 1024, 2 ),
-					'usage_percentage' => round( ( memory_get_usage( true ) / wp_convert_hr_to_bytes( ini_get( 'memory_limit' ) ) ) * 100, 2 ),
-				);
-			}
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
+		}
 
-			// 获取其他性能数据
-			$performance_data = array(
-				'memory_usage'      => $memory_usage,
+		wp_send_json_success(
+			array(
+				'memory_usage'      => Helper::get_memory_usage(),
 				'php_version'       => PHP_VERSION,
 				'wordpress_version' => get_bloginfo( 'version' ),
 				'plugin_version'    => $this->version,
 				'timestamp'         => current_time( 'mysql' ),
-			);
-
-			wp_send_json_success( $performance_data );
-
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Refresh Performance Stats' ) );
-				wp_send_json_error( array( 'message' => __( '刷新性能统计失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '刷新性能统计失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
-		}
+			)
+		);
 	}
 
-	/**
-	 * 处理重置性能统计的AJAX请求
-	 *
-	 * @since 2.0.0-beta.1
-	 */
 	public function handle_reset_performance_stats() {
-		try {
-			// 使用统一的AJAX验证
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-			// 重置性能统计数据
-			if ( class_exists( 'NTWP\\Core\\Performance_Monitor' ) ) {
-				Performance_Monitor::reset_stats();
-			}
-
-			// 强制垃圾回收
-			if ( class_exists( 'NTWP\\Core\\Memory_Manager' ) ) {
-				Memory_Manager::force_garbage_collection();
-			} elseif ( function_exists( 'gc_collect_cycles' ) ) {
-				gc_collect_cycles();
-			}
-
-			// 清理WordPress对象缓存
-			if ( function_exists( 'wp_cache_flush' ) ) {
-				wp_cache_flush();
-			}
-
-			// 记录重置操作
-			if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-				Logger::info_log( '性能统计已重置', 'Performance Reset' );
-			}
-
-			wp_send_json_success( '性能统计已重置' );
-
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Reset Performance Stats' ) );
-				wp_send_json_error( array( 'message' => __( '重置性能统计失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '重置性能统计失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
 		}
+
+		Performance_Monitor::reset_stats();
+		Helper::force_garbage_collection();
+		if ( function_exists( 'wp_cache_flush' ) ) {
+			wp_cache_flush();
+		}
+		Logger::info_log( '性能统计已重置', 'Performance Reset' );
+
+		wp_send_json_success( '性能统计已重置' );
 	}
 
-	// ==================== 数据库索引管理AJAX处理方法 ====================
-
-	/**
-	 * 处理获取索引状态的AJAX请求
-	 *
-	 * @since 2.0.0-beta.1
-	 */
 	public function handle_get_index_status() {
-		try {
-			// 使用统一的AJAX验证
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-			// 获取索引状态
-			$status = Database_Helper::get_index_status();
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
+		}
 
-			// 获取专用Notion索引优化建议
-			$notion_suggestions  = Database_Helper::get_notion_specific_optimization_suggestions();
-			$general_suggestions = Database_Helper::get_optimization_suggestions();
+		wp_send_json_success(
+			array(
+				'status'              => Database_Helper::get_index_status(),
+				'notion_suggestions'  => Database_Helper::get_notion_specific_optimization_suggestions(),
+				'general_suggestions' => Database_Helper::get_optimization_suggestions(),
+				'message'             => '索引状态获取成功',
+			)
+		);
+	}
 
+	public function handle_remove_database_indexes() {
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
+		}
+
+		$result = Database_Helper::remove_performance_indexes();
+		if ( $result['success'] ) {
 			wp_send_json_success(
 				array(
-					'status'              => $status,
-					'notion_suggestions'  => $notion_suggestions,
-					'general_suggestions' => $general_suggestions,
-					'message'             => '索引状态获取成功',
+					'message' => sprintf( '索引删除成功！删除了%d个索引', count( $result['removed_indexes'] ) ),
+					'data'    => $result,
 				)
 			);
-
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Get Index Status' ) );
-				wp_send_json_error( array( 'message' => __( '获取索引状态失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '获取索引状态失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
 		}
+		wp_send_json_error(
+			array(
+				'message' => '索引删除失败: ' . implode( ', ', $result['errors'] ),
+				'data'    => $result,
+			)
+		);
 	}
 
-	/**
-	 * 处理删除数据库索引的AJAX请求（用于测试或回退）
-	 *
-	 * @since 2.0.0-beta.1
-	 */
-	public function handle_remove_database_indexes() {
-		try {
-			// 使用统一的AJAX验证
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-			// 调用数据库助手删除索引
-			$result = Database_Helper::remove_performance_indexes();
-
-			if ( $result['success'] ) {
-				$message = sprintf(
-					'索引删除成功！删除了%d个索引',
-					count( $result['removed_indexes'] )
-				);
-
-				wp_send_json_success(
-					array(
-						'message' => $message,
-						'data'    => $result,
-					)
-				);
-			} else {
-				wp_send_json_error(
-					array(
-						'message' => '索引删除失败: ' . implode( ', ', $result['errors'] ),
-						'data'    => $result,
-					)
-				);
-			}
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Remove Database Indexes' ) );
-				wp_send_json_error( array( 'message' => __( '删除数据库索引失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '删除数据库索引失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
-		}
-	}
-
-	/**
-	 * 处理一键索引优化的AJAX请求
-	 *
-	 * @since 2.0.0-beta.1
-	 */
 	public function handle_optimize_all_indexes() {
-		try {
-			// 使用统一的AJAX验证
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-			// 调用一键优化方法
-			$result = Database_Index_Manager::optimize_all_notion_indexes();
-
-			if ( $result['success'] ) {
-				$message = sprintf(
-					'🎉 索引优化成功！创建了 %d 个索引，预计性能提升 %.1f%%，耗时 %.3f 秒',
-					count( $result['created_indexes'] ),
-					$result['details']['estimated_performance_gain'] ?? 0,
-					$result['total_time']
-				);
-
-				wp_send_json_success(
-					array(
-						'message'                 => $message,
-						'data'                    => $result,
-						'performance_improvement' => $result['details']['estimated_performance_gain'] ?? 0,
-					)
-				);
-			} else {
-				wp_send_json_error(
-					array(
-						'message' => sprintf(
-							'⚠️ 索引优化部分成功。创建了 %d 个索引，%d 个失败',
-							count( $result['created_indexes'] ),
-							count( $result['failed_indexes'] )
-						),
-						'data'    => $result,
-					)
-				);
-			}
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Optimize All Indexes' ) );
-				wp_send_json_error( array( 'message' => __( '优化所有索引失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '优化所有索引失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
 		}
+
+		$result = Database_Index_Manager::optimize_all_notion_indexes();
+		if ( $result['success'] ) {
+			$gain = $result['details']['estimated_performance_gain'] ?? 0;
+			wp_send_json_success(
+				array(
+					'message'                 => sprintf( '🎉 索引优化成功！创建了 %d 个索引，预计性能提升 %.1f%%，耗时 %.3f 秒', count( $result['created_indexes'] ), $gain, $result['total_time'] ),
+					'data'                    => $result,
+					'performance_improvement' => $gain,
+				)
+			);
+		}
+		wp_send_json_error(
+			array(
+				'message' => sprintf( '⚠️ 索引优化部分成功。创建了 %d 个索引，%d 个失败', count( $result['created_indexes'] ), count( $result['failed_indexes'] ) ),
+				'data'    => $result,
+			)
+		);
 	}
 
-	// ==================== 队列管理AJAX处理方法 ====================
-
-	/**
-	 * 处理获取队列状态的AJAX请求
-	 *
-	 * @since 2.0.0-beta.1
-	 */
 	public function handle_get_queue_status() {
-		try {
-			// 使用统一的AJAX验证
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-			// 使用现代异步引擎
-			if ( class_exists( 'NTWP\\Core\\Modern_Async_Engine' ) ) {
-				$system_status = Modern_Async_Engine::getStatus();
-				$tracker       = new Progress_Tracker();
-				$stats         = $tracker->getStatistics();
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
+		}
 
-				$queue_status = array(
-					'total_tasks'    => $stats['total_tasks'],
-					'pending'        => $stats['pending'],
-					'processing'     => $stats['running'],
-					'completed'      => $stats['completed'],
-					'failed'         => $stats['failed'],
-					'retrying'       => 0, // 现代引擎没有重试状态
-					'queue_size'     => $system_status['queue_size'],
-					'is_processing'  => $system_status['queue_size'] > 0,
-					'last_processed' => '',
-					'next_scheduled' => '',
-					'engine_type'    => 'modern',
-				);
-
-				wp_send_json_success(
-					array(
-						'status'  => $queue_status,
-						'message' => '现代异步引擎状态获取成功',
-					)
-				);
-			} else {
-				// 现代异步引擎不可用
-				$default_queue_status = array(
+		wp_send_json_success(
+			array(
+				'status'  => array(
 					'total_tasks'    => 0,
 					'pending'        => 0,
 					'processing'     => 0,
@@ -1620,99 +830,37 @@ class Notion_To_WordPress_Admin {
 					'is_processing'  => false,
 					'last_processed' => '',
 					'next_scheduled' => '',
-					'engine_type'    => 'unavailable',
-				);
-
-				wp_send_json_error(
-					array(
-						'status'  => $default_queue_status,
-						'message' => '现代异步引擎不可用',
-					)
-				);
-			}
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Get Queue Status' ) );
-				wp_send_json_error( array( 'message' => __( '获取队列状态失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '获取队列状态失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
-		}
+					'engine_type'    => 'sync',
+				),
+				'message' => __( '队列空闲', 'notion-to-wordpress' ),
+			)
+		);
 	}
 
-	/**
-	 * 处理清理队列的AJAX请求
-	 *
-	 * @since 2.0.0-beta.1
-	 */
 	public function handle_cleanup_queue() {
-		try {
-			// 使用统一的AJAX验证
-			check_ajax_referer( 'notion_to_wordpress_nonce', 'nonce', false );
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-			// 清理现代异步引擎
-			if ( class_exists( 'NTWP\\Core\\Modern_Async_Engine' ) ) {
-				Modern_Async_Engine::cleanup();
-				$tracker       = new Progress_Tracker();
-				$cleaned_count = $tracker->cleanupExpiredTasks();
-
-				wp_send_json_success(
-					array(
-						'message'       => "已清理 {$cleaned_count} 个过期任务",
-						'cleaned_count' => $cleaned_count,
-					)
-				);
-			} else {
-				wp_send_json_error( array( 'message' => '现代异步引擎不可用' ) );
-			}
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'Cleanup Queue' ) );
-				wp_send_json_error( array( 'message' => __( '清理队列失败: ', 'notion-to-wordpress' ) . $error->get_error_message() ) );
-			} else {
-				wp_send_json_error( array( 'message' => __( '清理队列失败: ', 'notion-to-wordpress' ) . $e->getMessage() ) );
-			}
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
 		}
+
+		$cleaned_count = ( new Progress_Tracker() )->cleanupExpiredTasks();
+		wp_send_json_success(
+			array(
+				'message'       => sprintf( __( '已清理 %d 个过期任务', 'notion-to-wordpress' ), $cleaned_count ),
+				'cleaned_count' => $cleaned_count,
+			)
+		);
 	}
 
-	/**
-	 * 处理获取异步状态的AJAX请求
-	 *
-	 * @since 2.0.0-beta.1
-	 */
 	public function handle_get_async_status() {
-		try {
-			// 使用统一的AJAX验证
-			$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
-			}
-			if ( class_exists( 'NTWP\\Core\\Modern_Async_Engine' ) ) {
-				$engine_status = Modern_Async_Engine::getStatus();
-				$async_status  = array(
-					'status'     => ( $engine_status['queue_size'] > 0 || ! empty( $engine_status['active_tasks'] ) ) ? 'running' : 'idle',
-					'operation'  => ! empty( $engine_status['active_tasks'] ) ? 'background_queue' : '',
-					'started_at' => '',
-					'updated_at' => '',
-					'data_count' => (int) $engine_status['queue_size'],
-					'progress'   => 0,
-					'details'    => $engine_status,
-				);
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( array( 'message' => $validation_result['error_message'] ), $validation_result['http_code'] );
+		}
 
-				wp_send_json_success(
-					array(
-						'status'  => $async_status,
-						'message' => '后台队列状态获取成功',
-					)
-				);
-			} else {
-				// 提供默认状态而不是错误
-				$default_status = array(
+		wp_send_json_success(
+			array(
+				'status'  => array(
 					'status'     => 'idle',
 					'operation'  => '',
 					'started_at' => '',
@@ -1720,102 +868,41 @@ class Notion_To_WordPress_Admin {
 					'data_count' => 0,
 					'progress'   => 0,
 					'details'    => array(),
-				);
-
-				wp_send_json_success(
-					array(
-						'status'  => $default_status,
-						'message' => '后台队列引擎不可用，返回默认状态',
-					)
-				);
-			}
-		} catch ( \Exception $e ) {
-			wp_send_json_error( array( 'message' => '获取异步状态时发生异常: ' . $e->getMessage() ) );
-		}
+				),
+				'message' => __( '后台队列空闲', 'notion-to-wordpress' ),
+			)
+		);
 	}
 
-	/**
-	 * 处理智能推荐AJAX请求
-	 *
-	 * @since    2.0.0-beta.1
-	 */
 	public function handle_smart_recommendations(): void {
-		// 验证nonce - 使用统一的 nonce 名称
-		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'notion_to_wordpress_nonce' ) ) {
-			wp_send_json_error( '安全验证失败' );
-		}
-
-		// 检查用户权限
-		if ( ! current_user_can( 'manage_options' ) ) {
-				wp_send_json_error( '权限不足' );
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce' );
+		if ( ! $validation_result['is_valid'] ) {
+			wp_send_json_error( $validation_result['error_message'], $validation_result['http_code'] );
 		}
 
 		try {
-			// 获取系统信息进行智能分析
-			$memory_limit       = ini_get( 'memory_limit' );
-			$memory_limit_bytes = $this->parse_memory_limit( $memory_limit );
-			$php_version        = PHP_VERSION;
+			$limit_str          = trim( (string) ini_get( 'memory_limit' ) );
+			$unit               = strtolower( substr( $limit_str, -1 ) );
+			$memory_limit_bytes = (int) $limit_str * ( $unit === 'g' ? 1073741824 : ( $unit === 'm' ? 1048576 : ( $unit === 'k' ? 1024 : 1 ) ) );
+			$options            = get_option( 'notion_to_wordpress_options', array() );
 
-			// 检查现有选项
-			$options         = get_option( 'notion_to_wordpress_options', array() );
-			$has_api_key     = ! empty( $options['notion_api_key'] );
-			$has_database_id = ! empty( $options['notion_database_id'] );
-
-			// 基于系统配置提供智能推荐
-			$recommendations = $this->generate_smart_recommendations( $memory_limit_bytes, $php_version, $has_api_key, $has_database_id );
-
-			wp_send_json_success( $recommendations );
+			wp_send_json_success(
+				$this->generate_smart_recommendations(
+					$memory_limit_bytes,
+					PHP_VERSION,
+					! empty( $options['notion_api_key'] ),
+					! empty( $options['notion_database_id'] )
+				)
+			);
 		} catch ( \Exception $e ) {
 			wp_send_json_error( '获取推荐配置失败: ' . $e->getMessage() );
 		}
 	}
 
-	/**
-	 * 注册与管理区域功能相关的所有钩子
-	 *
-	 * @since    1.0.5
-	 * @access   private
-	 */
-	// 注意：钩子注册在主插件类的define_admin_hooks方法中处理
-
-	/**
-	 * 解析内存限制字符串为字节数
-	 *
-	 * @param string $memory_limit 内存限制字符串（如 "128M"）
-	 * @return int 字节数
-	 */
-	private function parse_memory_limit( string $memory_limit ): int {
-		$memory_limit = trim( $memory_limit );
-		$last         = strtolower( $memory_limit[ strlen( $memory_limit ) - 1 ] );
-		$memory_limit = (int) $memory_limit;
-
-		switch ( $last ) {
-			case 'g':
-				$memory_limit *= 1024;
-			case 'm':
-				$memory_limit *= 1024;
-			case 'k':
-				$memory_limit *= 1024;
-		}
-
-		return $memory_limit;
-	}
-
-	/**
-	 * 生成智能推荐配置
-	 *
-	 * @param int    $memory_limit_bytes 内存限制（字节）
-	 * @param string $php_version PHP版本
-	 * @param bool   $has_api_key 是否有API密钥
-	 * @param bool   $has_database_id 是否有数据库ID
-	 * @return array 推荐配置
-	 */
 	private function generate_smart_recommendations( int $memory_limit_bytes, string $php_version, bool $has_api_key, bool $has_database_id ): array {
 		$memory_mb = $memory_limit_bytes / 1024 / 1024;
 		$reasons   = array();
 
-		// 基于内存大小推荐性能级别
 		if ( $memory_mb >= 512 ) {
 			$performance_level = 'aggressive';
 			$performance_desc  = '激进模式 - 适合高性能服务器';
@@ -1830,13 +917,11 @@ class Notion_To_WordPress_Admin {
 			$reasons[]         = "检测到服务器内存为 {$memory_mb}MB，推荐使用保守模式以避免内存不足";
 		}
 
-		// 基于配置状态推荐字段模板
 		if ( ! $has_api_key || ! $has_database_id ) {
 			$field_template = 'mixed';
 			$field_desc     = '混合模板 - 中英文兼容';
 			$reasons[]      = '检测到API配置不完整，推荐使用混合字段模板以提供最大兼容性';
 		} else {
-			// 如果已有配置，尝试检测语言偏好
 			$locale = get_locale();
 			if ( strpos( $locale, 'zh' ) === 0 ) {
 				$field_template = 'chinese';
@@ -1853,7 +938,6 @@ class Notion_To_WordPress_Admin {
 			}
 		}
 
-		// 添加PHP版本相关建议
 		if ( version_compare( $php_version, '8.0.0' ) >= 0 ) {
 			$reasons[] = "检测到PHP版本为 {$php_version}，性能表现良好";
 		} elseif ( version_compare( $php_version, '7.4.0' ) >= 0 ) {
@@ -1863,67 +947,31 @@ class Notion_To_WordPress_Admin {
 		}
 
 		return array(
-			'performance_level'  => $performance_level,
-			'performance_label'  => $performance_desc,
-			'performance_config' => Config_Simplifier::get_performance_config( $performance_level ),
-			'field_template'     => $field_template,
+			'performance_level'    => $performance_level,
+			'performance_label'    => $performance_desc,
+			'performance_config'   => Config_Simplifier::get_performance_config( $performance_level ),
+			'field_template'       => $field_template,
 			'field_template_label' => $field_desc,
-			'field_mapping'      => Config_Simplifier::get_field_mapping_template( $field_template ),
-			'reason'             => $reasons,
+			'field_mapping'        => Config_Simplifier::get_field_mapping_template( $field_template ),
+			'reason'               => $reasons,
 		);
 	}
 
-
-
-	/**
-	 * 处理SSE进度流请求
-	 *
-	 * @since 2.0.0
-	 */
 	public function handle_sse_progress() {
-		try {
-			// 使用统一的GET AJAX验证
-			check_ajax_referer( 'notion_to_wordpress_nonce', 'nonce', false );
-			$validation_result = $this->validate_get_ajax_request( 'notion_to_wordpress_nonce' );
-			if ( ! $validation_result['is_valid'] ) {
-				http_response_code( $validation_result['http_code'] );
-				exit( esc_html( $validation_result['error_message'] ) );
-			}
-
-			$task_id = sanitize_text_field( wp_unslash( $_GET['task_id'] ?? '' ) );
-			if ( empty( $task_id ) ) {
-				http_response_code( 400 );
-				exit( esc_html__( '缺少任务ID', 'notion-to-wordpress' ) );
-			}
-
-			// 创建SSE流处理器
-			if ( class_exists( 'NTWP\\API\\SSE_Progress_Stream' ) ) {
-				$sse_stream = new \NTWP\API\SSE_Progress_Stream();
-				$sse_stream->stream_progress( $task_id );
-			} else {
-				http_response_code( 500 );
-				exit( 'SSE流处理器不可用' );
-			}
-		} catch ( \Exception $e ) {
-			// 使用统一错误处理
-			if ( class_exists( '\\NTWP\\Core\\Error_Handler' ) ) {
-				$error = \NTWP\Core\Error_Handler::exception_to_wp_error( $e, array( 'context' => 'SSE Progress' ) );
-				\NTWP\Core\Logger::error_log(
-					sprintf( 'SSE进度流异常: %s', $error->get_error_message() ),
-					'SSE Handler'
-				);
-			} else {
-				\NTWP\Core\Logger::error_log(
-					sprintf( 'SSE进度流异常: %s', $e->getMessage() ),
-					'SSE Handler'
-				);
-			}
-
-			http_response_code( 500 );
-			exit( esc_html__( '服务器内部错误', 'notion-to-wordpress' ) );
+		check_ajax_referer( 'notion_to_wordpress_nonce', 'nonce', false );
+		$validation_result = $this->validate_ajax_request( 'notion_to_wordpress_nonce', 'nonce', 'GET' );
+		if ( ! $validation_result['is_valid'] ) {
+			http_response_code( $validation_result['http_code'] );
+			exit( esc_html( $validation_result['error_message'] ) );
 		}
+
+		$task_id = sanitize_text_field( wp_unslash( $_GET['task_id'] ?? '' ) );
+		if ( empty( $task_id ) ) {
+			http_response_code( 400 );
+			exit( esc_html__( '缺少任务ID', 'notion-to-wordpress' ) );
+		}
+
+		http_response_code( 204 );
+		exit;
 	}
-
-	// ==================== 数据库索引优化AJAX处理方法 ====================
-
 }

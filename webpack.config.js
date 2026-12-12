@@ -202,14 +202,6 @@ module.exports = {
           chunks: 'all',
           priority: 10,
         },
-        // 共享模块
-        common: {
-          name: 'common',
-          minChunks: 2,
-          chunks: 'all',
-          priority: 5,
-          reuseExistingChunk: true,
-        },
       },
     },
 

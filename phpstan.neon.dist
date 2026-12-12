@@ -7,4 +7,3 @@ parameters:
         - tests/bootstrap.php
     scanFiles:
         - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
-        - phpstan/action-scheduler-stubs.php

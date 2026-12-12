@@ -1,228 +1,143 @@
-/**
- * 前端入口文件
- */
-
-import { ready } from '../shared/utils/dom';
-import { eventBus, emit } from '../shared/core/EventBus';
-import { frontendContent } from './FrontendContent';
-
-// 导入样式
 import '../styles/frontend/frontend.scss';
 
-/**
- * 前端应用主类
- */
-class FrontendApp {
-  private initialized = false;
+const HEADER_SELECTORS = [
+  'header[style*="position: fixed"]',
+  '.fixed-header',
+  '.sticky-header',
+  '#masthead',
+  '.site-header',
+];
 
-  /**
-   * 初始化应用
-   */
-  init(): void {
-    if (this.initialized) {
-      return;
+function computeHeaderOffset(): number {
+  let maxHeight = 0;
+  HEADER_SELECTORS.forEach(selector => {
+    const el = document.querySelector<HTMLElement>(selector);
+    if (!el) return;
+    const pos = window.getComputedStyle(el).position;
+    if (pos === 'fixed' || pos === 'sticky') {
+      maxHeight = Math.max(maxHeight, el.offsetHeight);
     }
+  });
+  return maxHeight + 20;
+}
 
-    console.log('🚀 Notion to WordPress Frontend App initializing...');
+function updateHeaderOffset(): number {
+  const offset = computeHeaderOffset();
+  document.documentElement.style.setProperty(
+    '--ntw-header-offset',
+    `${offset}px`
+  );
+  return offset;
+}
 
-    // 初始化组件
-    this.initializeComponents();
+function highlightBlock(el: HTMLElement): void {
+  el.classList.remove('notion-block-highlight');
+  void el.getBoundingClientRect();
+  el.classList.add('notion-block-highlight');
+  const clear = () => el.classList.remove('notion-block-highlight');
+  el.addEventListener('animationend', clear, { once: true });
+  setTimeout(clear, 2000);
+}
 
-    // 绑定事件
-    this.bindEvents();
+function scrollToNotionBlock(hash: string): boolean {
+  if (!hash.startsWith('#notion-block-')) return false;
+  const target = document.getElementById(hash.slice(1));
+  if (!target) return false;
 
-    this.initialized = true;
-    emit('frontend:initialized');
+  const smooth = 'scrollBehavior' in document.documentElement.style;
+  const headerOffset = updateHeaderOffset();
+  target.scrollIntoView({
+    block: 'center',
+    behavior: smooth ? 'smooth' : 'auto',
+  });
 
-    console.log('✅ Notion to WordPress Frontend App initialized');
-  }
-
-  /**
-   * 初始化组件
-   */
-  private initializeComponents(): void {
-    // 初始化现代化前端内容渲染系统
-    this.initializeFrontendContent();
-
-    // 初始化Notion块渲染器
-    this.initNotionBlocks();
-
-    // 初始化懒加载
-    this.initLazyLoading();
-
-    // 初始化数学公式渲染
-    this.initMathRendering();
-
-    emit('frontend:components:init');
-  }
-
-  /**
-   * 初始化Notion块
-   */
-  private initNotionBlocks(): void {
-    const notionBlocks = document.querySelectorAll('.notion-block');
-    console.log(`Found ${notionBlocks.length} Notion blocks`);
-
-    notionBlocks.forEach(block => {
-      // 这里将处理各种Notion块类型
-      const blockType = block.getAttribute('data-block-type');
-      emit('frontend:block:init', { block, blockType });
-    });
-  }
-
-  /**
-   * 初始化懒加载
-   */
-  private initLazyLoading(): void {
-    if ('IntersectionObserver' in window) {
-      const lazyImages = document.querySelectorAll('img[data-src]');
-
-      if (lazyImages.length > 0) {
-        const imageObserver = new IntersectionObserver(entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              const img = entry.target as HTMLImageElement;
-              const src = img.getAttribute('data-src');
-
-              if (src) {
-                img.src = src;
-                img.removeAttribute('data-src');
-                imageObserver.unobserve(img);
-
-                emit('frontend:image:loaded', { img, src });
-              }
-            }
-          });
-        });
-
-        lazyImages.forEach(img => imageObserver.observe(img));
-        console.log(`Initialized lazy loading for ${lazyImages.length} images`);
+  setTimeout(
+    () => {
+      const top = target.getBoundingClientRect().top;
+      if (top < headerOffset) {
+        const delta = top - headerOffset;
+        if (smooth) {
+          window.scrollBy({ top: delta, behavior: 'smooth' });
+        } else {
+          window.scrollBy(0, delta);
+        }
       }
+    },
+    smooth ? 100 : 0
+  );
+
+  highlightBlock(target);
+  try {
+    window.history.replaceState(null, '', hash);
+  } catch {
+    // ignore history errors in sandboxed frames
+  }
+  return true;
+}
+
+function initLazyImages(): void {
+  const images = document.querySelectorAll<HTMLImageElement>('img[data-src]');
+  if (images.length === 0) return;
+
+  if (!('IntersectionObserver' in window)) {
+    images.forEach(img => {
+      const src = img.getAttribute('data-src');
+      if (src) {
+        img.src = src;
+        img.removeAttribute('data-src');
+      }
+    });
+    return;
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const img = entry.target as HTMLImageElement;
+      const src = img.getAttribute('data-src');
+      if (src) {
+        img.src = src;
+        img.removeAttribute('data-src');
+      }
+      observer.unobserve(img);
+    });
+  });
+
+  images.forEach(img => observer.observe(img));
+}
+
+function initFrontend(): void {
+  updateHeaderOffset();
+  initLazyImages();
+
+  document.addEventListener('click', event => {
+    const link = (event.target as Element | null)?.closest(
+      'a[href^="#notion-block-"]'
+    );
+    if (!link) return;
+    const href = link.getAttribute('href');
+    if (href && scrollToNotionBlock(href)) {
+      event.preventDefault();
     }
-  }
+  });
 
-  /**
-   * 初始化数学公式渲染
-   */
-  private initMathRendering(): void {
-    const mathElements = document.querySelectorAll('.notion-equation');
-
-    if (mathElements.length > 0) {
-      console.log(`Found ${mathElements.length} math equations`);
-
-      // 动态加载KaTeX（如果需要）
-      this.loadMathRenderer().then(() => {
-        mathElements.forEach(element => {
-          emit('frontend:math:render', { element });
-        });
-      });
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash.startsWith('#notion-block-')) {
+      scrollToNotionBlock(window.location.hash);
     }
-  }
+  });
 
-  /**
-   * 动态加载数学渲染器
-   */
-  private async loadMathRenderer(): Promise<void> {
-    // 这里将动态加载KaTeX或其他数学渲染库
-    return new Promise(resolve => {
-      // 模拟异步加载
-      setTimeout(resolve, 100);
-    });
-  }
+  window.addEventListener('resize', updateHeaderOffset);
 
-  /**
-   * 初始化前端内容渲染系统
-   */
-  private initializeFrontendContent(): void {
-    // 初始化现代化的前端内容渲染系统
-    frontendContent.init();
-
-    // 监听前端内容系统事件
-    eventBus.on('frontend:content:initialized', () => {
-      console.log('✅ 前端内容渲染系统已初始化');
-    });
-
-    eventBus.on('frontend:content:destroyed', () => {
-      console.log('🔥 前端内容渲染系统已销毁');
-    });
-
-    // 监听性能报告事件
-    eventBus.on('frontend:performance:report', (_event, metrics) => {
-      console.log('📊 前端性能报告:', metrics);
-    });
-
-    console.log('✅ 前端内容渲染系统已初始化');
-  }
-
-  /**
-   * 绑定事件
-   */
-  private bindEvents(): void {
-    // 监听页面滚动
-    let scrollTimeout: NodeJS.Timeout;
-    window.addEventListener('scroll', () => {
-      clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        emit('frontend:scroll', {
-          scrollY: window.scrollY,
-          scrollX: window.scrollX,
-        });
-      }, 100);
-    });
-
-    // 监听窗口大小变化
-    window.addEventListener('resize', () => {
-      emit('frontend:resize', {
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
-    });
-  }
-
-  /**
-   * 销毁应用
-   */
-  destroy(): void {
-    if (!this.initialized) {
-      return;
-    }
-
-    // 清理前端内容渲染系统
-    frontendContent.destroy();
-
-    emit('frontend:destroy');
-    eventBus.removeAllListeners();
-    this.initialized = false;
-
-    console.log('🔥 Notion to WordPress Frontend App destroyed');
+  if (window.location.hash.startsWith('#notion-block-')) {
+    setTimeout(() => scrollToNotionBlock(window.location.hash), 300);
   }
 }
 
-/**
- * 创建全局应用实例
- */
-const frontendApp = new FrontendApp();
+window.NotionWpFrontend = { init: initFrontend };
 
-/**
- * 导出到全局作用域
- */
-declare global {
-  interface Window {
-    NotionWpFrontend: FrontendApp;
-  }
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initFrontend);
+} else {
+  initFrontend();
 }
-
-window.NotionWpFrontend = frontendApp;
-
-/**
- * DOM准备就绪后初始化
- */
-ready(() => {
-  frontendApp.init();
-});
-
-/**
- * 导出主要功能
- */
-export { frontendApp };
-export default frontendApp;

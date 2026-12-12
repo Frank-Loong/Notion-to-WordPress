@@ -75,7 +75,6 @@ function verifyArchive(archivePath, version) {
     'assets/dist/js/frontend.js',
     'assets/dist/js/runtime.js',
     'assets/dist/js/vendors.js',
-    'assets/dist/js/common.js',
   ];
   const requiredDirectories = ['admin/', 'assets/', 'includes/', 'languages/'];
   const forbiddenPatterns = [

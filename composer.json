@@ -46,9 +46,7 @@
             "NTWP\\Utils\\": "includes/utils/",
             "NTWP\\Framework\\": "includes/framework/",
             "NTWP\\Services\\": "includes/services/",
-            "NTWP\\Handlers\\": "includes/handlers/",
-            "NTWP\\Contracts\\": "includes/contracts/",
-            "NTWP\\API\\": "includes/api/"
+            "NTWP\\Handlers\\": "includes/handlers/"
         },
         "classmap": [
             "admin/"
@@ -66,8 +64,6 @@
         "test:integration:failure": "php tests/integration/wordpress-runtime.php failure-guard",
         "cs-check": "phpcs --standard=phpcs.xml.dist",
         "cs-fix": "phpcbf --standard=WordPress includes/ admin/",
-        "analyze:api": "phpstan analyse includes/api --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
-        "analyze:contracts": "phpstan analyse includes/contracts --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
         "analyze:core": "phpstan analyse includes/core --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
         "analyze:framework": "phpstan analyse includes/framework --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
         "analyze:handlers": "phpstan analyse includes/handlers --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
@@ -75,8 +71,6 @@
         "analyze:utils": "phpstan analyse includes/utils --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
         "analyze:admin": "phpstan analyse admin --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
         "analyze": [
-            "@analyze:api",
-            "@analyze:contracts",
             "@analyze:core",
             "@analyze:framework",
             "@analyze:handlers",

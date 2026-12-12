@@ -3,263 +3,138 @@ declare(strict_types=1);
 
 namespace NTWP\Utils;
 
-/**
- * 纯工具辅助类
- *
- * 提供一系列静态工具方法，包括数据处理、路径管理、状态映射等基础功能。
- * 专门的功能已迁移到对应的专门类中：
- * - 日志功能 → NTWP\Core\Logger
- * - 安全过滤 → NTWP\Core\Security
- * - 文本处理 → NTWP\Core\Text_Processor
- * - HTTP请求 → NTWP\Core\HTTP_Client
- *
- * 本类保留委托方法以确保向后兼容性，建议使用对应的专门类。
- *
- * @since      1.0.9
- * @version    2.0.0-beta.2
- * @package    Notion_To_WordPress
- * @author     Frank-Loong
- * @license    GPL-3.0-or-later
- * @link       https://github.com/Frank-Loong/Notion-to-WordPress
- */
+use Throwable;
+use WP_Error;
 
-// 如果直接访问此文件，则退出
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 class Helper {
 
-	// ==================== 已移除废弃常量 ====================
-	// 注意：调试级别常量已移除，请使用 NTWP\Core\Logger 类中的常量
-
-	// ==================== 纯工具方法 ====================
-
-	/**
-	 * 安全地从数组中获取一个值。
-	 *
-	 * @since    1.0.8
-	 * @param    array      $array      目标数组。
-	 * @param    string|int $key       数组的键。
-	 * @param    mixed      $default    如果键不存在时返回的默认值。
-	 * @return   mixed                 数组中的值或默认值。
-	 */
-	public static function get_array_value( $array, $key, $default = null ) {
-		return isset( $array[ $key ] ) ? $array[ $key ] : $default;
-	}
-
-	/**
-	 * 将 Notion 的日期字符串格式化为本地化的 WordPress 日期。
-	 *
-	 * @since    1.0.8
-	 * @param    string $date_string Notion 返回的 ISO 8601 日期字符串。
-	 * @param    string $format      期望的输出日期格式。
-	 * @return   string                格式化后的日期字符串。
-	 */
-	public static function format_date( $date_string, $format = 'Y-m-d H:i:s' ) {
-		if ( empty( $date_string ) ) {
-			return '';
-		}
-
-		$timestamp = strtotime( $date_string );
-		return date_i18n( $format, $timestamp );
-	}
-
-	/**
-	 * 在后台显示通知消息。
-	 *
-	 * @since 1.0.8
-	 * @param string $message 要显示的消息。
-	 * @param string $type    通知类型 ('success', 'warning', 'error', 'info')。
-	 */
-	public static function admin_notice( $message, $type = 'error' ) {
-		add_action(
-			'admin_notices',
-			function () use ( $message, $type ) {
-				echo '<div class="notice notice-' . esc_attr( $type ) . ' is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
-			}
-		);
-	}
-
-	/**
-	 * 获取插件文件或目录的绝对服务器路径。
-	 *
-	 * @since 1.1.0
-	 * @param string $path （可选）相对于插件根目录的路径。
-	 * @return string 绝对服务器路径。
-	 */
 	public static function plugin_path( string $path = '' ): string {
-
-		$plugin_file = defined( 'NOTION_TO_WORDPRESS_FILE' ) ? constant( 'NOTION_TO_WORDPRESS_FILE' ) : dirname( __DIR__, 2 ) . '/notion-to-wordpress.php';
+		$plugin_file = defined( 'NOTION_TO_WORDPRESS_FILE' )
+			? constant( 'NOTION_TO_WORDPRESS_FILE' )
+			: dirname( __DIR__, 2 ) . '/notion-to-wordpress.php';
 		return plugin_dir_path( $plugin_file ) . ltrim( $path, '/\\' );
 	}
 
-	/**
-	 * 获取插件文件或目录的URL。
-	 *
-	 * @since 1.1.0
-	 * @param string $path （可选）相对于插件根目录的路径。
-	 * @return string 插件资源的URL。
-	 */
 	public static function plugin_url( string $path = '' ): string {
-
-		$plugin_file = defined( 'NOTION_TO_WORDPRESS_FILE' ) ? constant( 'NOTION_TO_WORDPRESS_FILE' ) : dirname( __DIR__, 2 ) . '/notion-to-wordpress.php';
+		$plugin_file = defined( 'NOTION_TO_WORDPRESS_FILE' )
+			? constant( 'NOTION_TO_WORDPRESS_FILE' )
+			: dirname( __DIR__, 2 ) . '/notion-to-wordpress.php';
 		return plugin_dir_url( $plugin_file ) . ltrim( $path, '/\\' );
 	}
 
-	/**
-	 * 获取静态资源版本号。
-	 *
-	 * 将插件版本与文件修改时间组合，确保覆盖安装新构建后浏览器和代理不会继续
-	 * 使用同一插件版本下的旧脚本或样式。文件不存在时安全回退到插件版本。
-	 *
-	 * @since 2.0.0-beta.1
-	 * @param string $path     相对于插件根目录的资源路径。
-	 * @param string $fallback 文件不可用时的回退版本。
-	 * @return string 静态资源版本号。
-	 */
 	public static function asset_version( string $path, string $fallback ): string {
 		$file     = self::plugin_path( $path );
 		$modified = is_file( $file ) ? filemtime( $file ) : false;
-
 		return false === $modified ? $fallback : $fallback . '.' . $modified;
 	}
 
-	/**
-	 * 获取WordPress文章状态映射
-	 *
-	 * @since 1.0.9
-	 * @return array 状态映射数组
-	 */
-	public static function get_post_status_mapping(): array {
-		return array(
-			// 已发布状态
+	public static function normalize_post_status( string $notion_status ): string {
+		$mapping = array(
 			'published'    => 'publish',
-			'已发布'          => 'publish',
+			'已发布'       => 'publish',
 			'publish'      => 'publish',
 			'public'       => 'publish',
-			'公开'           => 'publish',
+			'公开'         => 'publish',
 			'live'         => 'publish',
-			'上线'           => 'publish',
-
-			// 私密状态
+			'上线'         => 'publish',
 			'private'      => 'private',
-			'privacy'      => 'private', // 增加可能的变体
-			'私密'           => 'private',
+			'privacy'      => 'private',
+			'私密'         => 'private',
 			'private_post' => 'private',
-
-			// 草稿状态
 			'draft'        => 'draft',
-			'草稿'           => 'draft',
+			'草稿'         => 'draft',
 			'unpublished'  => 'draft',
-			'未发布'          => 'draft',
+			'未发布'       => 'draft',
 		);
+		return $mapping[ strtolower( trim( $notion_status ) ) ] ?? 'draft';
 	}
 
 	/**
-	 * 标准化Notion状态到WordPress状态
-	 *
-	 * @since 1.0.9
-	 * @param string $notion_status Notion中的状态值
-	 * @return string WordPress标准状态
+	 * @param int|string $timestamp
 	 */
-	public static function normalize_post_status( string $notion_status ): string {
-		$mapping      = self::get_post_status_mapping();
-		$status_lower = strtolower( trim( $notion_status ) );
-
-		return $mapping[ $status_lower ] ?? 'draft';
-	}
-
-	/**
-	 * 根据插件语言设置格式化日期时间
-	 *
-	 * @since    1.1.0
-	 * @param    int|string $timestamp 时间戳或时间字符串
-	 * @return   string                   格式化后的日期时间字符串
-	 */
-	public static function format_datetime_by_plugin_language( $timestamp ) {
-		// 如果传入的是空值，返回空字符串
+	public static function format_datetime_by_plugin_language( $timestamp ): string {
 		if ( empty( $timestamp ) ) {
 			return '';
 		}
-
-		// 确保时间戳是整数格式
 		if ( ! is_numeric( $timestamp ) ) {
-			$timestamp = strtotime( $timestamp );
+			$timestamp = strtotime( (string) $timestamp );
 		}
-
-		// 如果时间戳无效，返回空字符串
-		if ( $timestamp === false || $timestamp <= 0 ) {
+		if ( $timestamp === false || (int) $timestamp <= 0 ) {
 			return '';
 		}
 
-		// 获取插件选项
 		$options         = get_option( 'notion_to_wordpress_options', array() );
 		$plugin_language = $options['plugin_language'] ?? 'auto';
-
-		// 向后兼容：如果没有新设置但有旧设置
 		if ( $plugin_language === 'auto' && ! empty( $options['force_english_ui'] ) ) {
 			$plugin_language = 'en_US';
 		}
 
-		// 根据语言设置选择时间格式
-		$format = '';
-		switch ( $plugin_language ) {
-			case 'zh_CN':
-				$format = 'Y年n月j日 A g:i';
-				break;
-			case 'en_US':
-				$format = 'M j, Y g:i A';
-				break;
-			case 'auto':
-			default:
-				// 根据WordPress的locale自动选择格式
-				$locale = get_locale();
-				if ( strpos( $locale, 'zh' ) === 0 ) {
-					$format = 'Y年n月j日 A g:i';
-				} else {
-					$format = 'M j, Y g:i A';
-				}
-				break;
+		if ( $plugin_language === 'zh_CN' || ( $plugin_language === 'auto' && strpos( get_locale(), 'zh' ) === 0 ) ) {
+			$format = 'Y年n月j日 A g:i';
+		} else {
+			$format = 'M j, Y g:i A';
 		}
 
-		// 使用WordPress的国际化日期函数
-		return date_i18n( $format, $timestamp );
+		return (string) date_i18n( $format, (int) $timestamp );
 	}
 
-	/**
-	 * 格式化字节数
-	 *
-	 * @since 1.1.1
-	 * @param int $bytes 字节数
-	 * @return string 格式化后的字符串
-	 */
-	public static function format_bytes( int $bytes ): string {
-		$units  = array( 'B', 'KB', 'MB', 'GB' );
-		$factor = floor( ( strlen( (string) $bytes ) - 1 ) / 3 );
-		return sprintf( '%.2f %s', $bytes / pow( 1024, $factor ), $units[ $factor ] );
+	/** @return array<string, int|float> */
+	public static function get_memory_usage(): array {
+		$current = memory_get_usage( true );
+		$peak    = memory_get_peak_usage( true );
+		$limit   = function_exists( 'wp_convert_hr_to_bytes' )
+			? wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) )
+			: ( 256 * 1024 * 1024 );
+		$limit   = $limit > 0 ? $limit : 256 * 1024 * 1024;
+
+		return array(
+			'current'          => $current,
+			'peak'             => $peak,
+			'limit'            => $limit,
+			'current_mb'       => round( $current / 1048576, 2 ),
+			'peak_mb'          => round( $peak / 1048576, 2 ),
+			'limit_mb'         => round( $limit / 1048576, 2 ),
+			'usage_percentage' => round( ( $current / $limit ) * 100, 2 ),
+			'peak_percentage'  => round( ( $peak / $limit ) * 100, 2 ),
+		);
 	}
 
-	// ==================== 已移除废弃的委托方法 ====================
-	// 注意：所有委托方法已移除，请直接使用对应的专门类：
-	// - 日志功能 → NTWP\Core\Logger
-	// - 安全过滤 → NTWP\Core\Security
-	// - 文本处理 → NTWP\Core\Text_Processor
-	// - HTTP请求 → NTWP\Core\HTTP_Client
+	public static function is_memory_warning(): bool {
+		return self::get_memory_usage()['usage_percentage'] >= 80;
+	}
 
+	public static function force_garbage_collection(): void {
+		gc_collect_cycles();
+		gc_mem_caches();
+	}
 
-	/**
-	 * 初始化助手类
-	 *
-	 * 为了向后兼容性而保留的方法
-	 * 实际初始化工作委托给专门的类
-	 *
-	 * @since 2.0.0-beta.1
-	 */
-	public static function init(): void {
-		// 委托给专门的日志系统
-		if ( class_exists( 'NTWP\\Core\\Logger' ) ) {
-			\NTWP\Core\Logger::init();
+	public static function monitor_memory_usage( string $operation = 'Unknown' ): void {
+		$usage = self::get_memory_usage();
+		if ( $usage['usage_percentage'] > 90 ) {
+			\NTWP\Core\Logger::warning_log(
+				sprintf( '内存使用率过高: %s%% (操作: %s)', $usage['usage_percentage'], $operation ),
+				'Memory Monitor'
+			);
+			self::force_garbage_collection();
 		}
+	}
+
+	public static function get_optimal_batch_size( string $operation_type = 'default' ): int {
+		$usage = self::get_memory_usage()['usage_percentage'];
+		$base  = $operation_type === 'database_operations' ? 30 : 20;
+		if ( $usage > 80 ) {
+			return max( 5, (int) ( $base * 0.5 ) );
+		}
+		return $usage < 40 ? min( 100, (int) ( $base * 1.5 ) ) : $base;
+	}
+
+	/** @param array<string, mixed> $context */
+	public static function exception_to_wp_error( Throwable $e, array $context = array() ): WP_Error {
+		$code = $e->getCode() ? (string) $e->getCode() : 'exception_error';
+		return new WP_Error( $code, $e->getMessage(), $context );
 	}
 }

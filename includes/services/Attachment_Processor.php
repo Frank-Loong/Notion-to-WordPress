@@ -3,19 +3,17 @@ declare(strict_types=1);
 
 namespace NTWP\Services;
 
-/**
- * Safely persists expiring Notion file, PDF, video, and audio URLs.
- */
+/** Safely persists expiring Notion file, PDF, video, and audio URLs. */
 class Attachment_Processor {
 	public const MAX_ATTACHMENT_SIZE = 50 * 1024 * 1024;
-	private const REQUEST_TIMEOUT     = 30;
+	private const REQUEST_TIMEOUT    = 30;
 
 	/** @var array<string, array<string, string>> */
 	private const ALLOWED_MIMES = array(
 		'image' => array(
 			'image/jpeg' => 'jpg',
-			'image/png' => 'png',
-			'image/gif' => 'gif',
+			'image/png'  => 'png',
+			'image/gif'  => 'gif',
 			'image/webp' => 'webp',
 		),
 		'file'  => array(
@@ -30,14 +28,8 @@ class Attachment_Processor {
 			'application/vnd.ms-powerpoint' => 'ppt',
 			'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
 		),
-		'pdf'   => array(
-			'application/pdf' => 'pdf',
-		),
-		'video' => array(
-			'video/mp4'  => 'mp4',
-			'video/webm' => 'webm',
-			'video/ogg'  => 'ogv',
-		),
+		'pdf'   => array( 'application/pdf' => 'pdf' ),
+		'video' => array( 'video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/ogg' => 'ogv' ),
 		'audio' => array(
 			'audio/mpeg' => 'mp3',
 			'audio/mp4'  => 'm4a',
@@ -48,12 +40,8 @@ class Attachment_Processor {
 		),
 	);
 
-	/**
-	 * Return a durable local URL when a temporary Notion attachment can be
-	 * downloaded safely; otherwise preserve the original URL.
-	 */
 	public static function resolve_url( string $url, string $name, string $caption, string $kind ): string {
-		if ( '' === $url || ! isset( self::ALLOWED_MIMES[ $kind ] ) || ( $kind !== 'image' && ! self::is_notion_temp_url( $url ) ) ) {
+		if ( '' === $url || ! isset( self::ALLOWED_MIMES[ $kind ] ) || ( 'image' !== $kind && ! self::is_notion_temp_url( $url ) ) ) {
 			return $url;
 		}
 
@@ -68,12 +56,12 @@ class Attachment_Processor {
 			return $url;
 		}
 
-		$args = array(
-			'timeout'              => self::REQUEST_TIMEOUT,
-			'redirection'          => 3,
-			'limit_response_size'  => self::MAX_ATTACHMENT_SIZE + 1,
-			'reject_unsafe_urls'   => true,
-			'user-agent'           => 'Notion-to-WordPress/' . ( defined( 'NOTION_TO_WORDPRESS_VERSION' ) ? NOTION_TO_WORDPRESS_VERSION : '2.0.0' ),
+		$args           = array(
+			'timeout'             => self::REQUEST_TIMEOUT,
+			'redirection'         => 3,
+			'limit_response_size' => self::MAX_ATTACHMENT_SIZE + 1,
+			'reject_unsafe_urls'  => true,
+			'user-agent'          => 'Notion-to-WordPress/' . ( defined( 'NOTION_TO_WORDPRESS_VERSION' ) ? NOTION_TO_WORDPRESS_VERSION : '2.0.0' ),
 		);
 		$is_integration = defined( 'NTWP_INTEGRATION_TEST' ) && NTWP_INTEGRATION_TEST;
 		$response       = $is_integration ? wp_remote_get( $url, $args ) : wp_safe_remote_get( $url, $args );
@@ -145,16 +133,13 @@ class Attachment_Processor {
 	}
 
 	private static function build_filename( string $name, string $url, string $hash, string $extension ): string {
-		$candidate = '' !== $name ? $name : basename( (string) parse_url( $url, PHP_URL_PATH ) );
-		$candidate = sanitize_file_name( $candidate );
+		$candidate = sanitize_file_name( '' !== $name ? $name : basename( (string) parse_url( $url, PHP_URL_PATH ) ) );
 		$stem      = pathinfo( $candidate, PATHINFO_FILENAME );
-		$stem      = '' !== $stem ? $stem : 'notion-attachment-' . $hash;
-		return $stem . '.' . $extension;
+		return ( '' !== $stem ? $stem : 'notion-attachment-' . $hash ) . '.' . $extension;
 	}
 
 	private static function normalize_content_type( string $content_type ): string {
-		$content_type = strtolower( trim( $content_type ) );
-		return trim( explode( ';', $content_type )[0] );
+		return trim( explode( ';', strtolower( trim( $content_type ) ) )[0] );
 	}
 
 	private static function is_notion_temp_url( string $url ): bool {
@@ -167,7 +152,7 @@ class Attachment_Processor {
 			( str_ends_with( $host, '.amazonaws.com' ) && false !== strpos( $host, 'prod-files-secure' ) );
 	}
 
-	private static function is_safe_download_url( string $url ): bool {
+	public static function is_safe_download_url( string $url ): bool {
 		$scheme = strtolower( (string) parse_url( $url, PHP_URL_SCHEME ) );
 		$host   = strtolower( (string) parse_url( $url, PHP_URL_HOST ) );
 		if ( '' === $scheme || '' === $host ) {
@@ -186,23 +171,20 @@ class Attachment_Processor {
 			return false;
 		}
 
+		$is_public = static fn( string $ip ): bool => false !== filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
 		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
-			return self::is_public_ip( $host );
+			return $is_public( $host );
 		}
 		$addresses = gethostbynamel( $host );
 		if ( false === $addresses || array() === $addresses ) {
 			return false;
 		}
 		foreach ( $addresses as $address ) {
-			if ( ! self::is_public_ip( $address ) ) {
+			if ( ! $is_public( $address ) ) {
 				return false;
 			}
 		}
 		return true;
-	}
-
-	private static function is_public_ip( string $address ): bool {
-		return false !== filter_var( $address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
 	}
 
 	private static function get_stable_url( string $url ): string {
