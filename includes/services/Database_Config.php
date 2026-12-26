@@ -9,8 +9,31 @@ class Database_Config {
 	private const SYNC_STATE_KEY       = 'database_sync_state';
 	private const LEGACY_MIGRATION_KEY = 'database_source_migration_complete';
 
-	private static function normalize_hex_id( string $value ): string {
+	public static function normalize_hex_id( string $value ): string {
 		return strtolower( str_replace( '-', '', trim( $value ) ) );
+	}
+
+	/** Format a 32-char hex Notion ID as a hyphenated UUID when possible. */
+	public static function format_uuid( string $value ): string {
+		$hex = self::normalize_hex_id( $value );
+		if ( preg_match( '/^[a-f0-9]{32}$/', $hex ) ) {
+			return substr( $hex, 0, 8 ) . '-' . substr( $hex, 8, 4 ) . '-' . substr( $hex, 12, 4 ) . '-' . substr( $hex, 16, 4 ) . '-' . substr( $hex, 20, 12 );
+		}
+		return trim( $value );
+	}
+
+	/** Return unique non-empty ID variants (raw, unhyphenated, hyphenated). */
+	public static function id_variants( string $value ): array {
+		$trimmed = trim( $value );
+		if ( '' === $trimmed ) {
+			return array();
+		}
+		$variants = array(
+			$trimmed,
+			self::normalize_hex_id( $trimmed ),
+			self::format_uuid( $trimmed ),
+		);
+		return array_values( array_unique( array_filter( $variants, static fn( string $v ): bool => '' !== $v ) ) );
 	}
 
 	private static function split_lines( string $raw ): array {

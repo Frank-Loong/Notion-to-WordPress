@@ -226,14 +226,35 @@ class Main {
 			Helper::asset_version( 'assets/dist/css/frontend.css', $this->version )
 		);
 
+		$runtime_handle = $this->plugin_name . '-frontend-runtime';
+		$vendors_handle = $this->plugin_name . '-frontend-vendors';
+		wp_enqueue_script(
+			$runtime_handle,
+			Helper::plugin_url( 'assets/dist/js/runtime.js' ),
+			array(),
+			Helper::asset_version( 'assets/dist/js/runtime.js', $this->version ),
+			true
+		);
+		wp_enqueue_script(
+			$vendors_handle,
+			Helper::plugin_url( 'assets/dist/js/vendors.js' ),
+			array( $runtime_handle ),
+			Helper::asset_version( 'assets/dist/js/vendors.js', $this->version ),
+			true
+		);
+
 		$cdn_config = $this->get_cdn_config();
 		if ( apply_filters( 'notion_to_wordpress_load_math_assets', true ) ) {
 			$this->enqueue_math_and_diagram_assets( $cdn_config );
 		}
 
-		wp_enqueue_script( $this->plugin_name . '-frontend-runtime', Helper::plugin_url( 'assets/dist/js/runtime.js' ), array(), $this->version, true );
-		wp_enqueue_script( $this->plugin_name . '-frontend-vendors', Helper::plugin_url( 'assets/dist/js/vendors.js' ), array( $this->plugin_name . '-frontend-runtime' ), $this->version, true );
-		wp_enqueue_script( $this->plugin_name . '-frontend', Helper::plugin_url( 'assets/dist/js/frontend.js' ), array( 'jquery', $this->plugin_name . '-frontend-vendors' ), $this->version, true );
+		wp_enqueue_script(
+			$this->plugin_name . '-frontend',
+			Helper::plugin_url( 'assets/dist/js/frontend.js' ),
+			array( 'jquery', $runtime_handle, $vendors_handle ),
+			Helper::asset_version( 'assets/dist/js/frontend.js', $this->version ),
+			true
+		);
 		wp_localize_script( $this->plugin_name . '-frontend', 'notionCdnConfig', $cdn_config );
 	}
 
@@ -265,11 +286,11 @@ class Main {
 
 			wp_add_inline_script(
 				'katex',
-				"if(typeof katex==='undefined'){var s=document.createElement('script');s.src='{$katex_js}';s.onload=function(){['{$mhchem_js}','{$autorend_js}'].forEach(function(u){var e=document.createElement('script');e.src=u;document.head.appendChild(e);});};document.head.appendChild(s);}"
+				"if(typeof katex==='undefined'){var s=document.createElement('script');s.src='{$katex_js}';s.onload=function(){window.dispatchEvent(new Event('ntwp:katex-loaded'));['{$mhchem_js}','{$autorend_js}'].forEach(function(u){var e=document.createElement('script');e.src=u;e.onload=function(){window.dispatchEvent(new Event('ntwp:katex-loaded'));};document.head.appendChild(e);});};document.head.appendChild(s);}"
 			);
 			wp_add_inline_script(
 				'mermaid',
-				"if(typeof mermaid==='undefined'){var s=document.createElement('script');s.src='{$mermaid_js}';document.head.appendChild(s);}"
+				"if(typeof mermaid==='undefined'){var s=document.createElement('script');s.src='{$mermaid_js}';s.onload=function(){window.dispatchEvent(new Event('ntwp:mermaid-loaded'));};document.head.appendChild(s);}"
 			);
 		} else {
 			wp_enqueue_style( 'katex', $katex_css, array(), $this->version );
@@ -285,8 +306,16 @@ class Main {
 		wp_enqueue_script(
 			$this->plugin_name . '-katex-mermaid',
 			Helper::plugin_url( 'assets/dist/js/katex-mermaid.js' ),
-			array( 'jquery', 'katex', 'katex-mhchem', 'katex-auto-render' ),
-			$this->version,
+			array(
+				'jquery',
+				'katex',
+				'katex-mhchem',
+				'katex-auto-render',
+				'mermaid',
+				$this->plugin_name . '-frontend-runtime',
+				$this->plugin_name . '-frontend-vendors',
+			),
+			Helper::asset_version( 'assets/dist/js/katex-mermaid.js', $this->version ),
 			true
 		);
 	}

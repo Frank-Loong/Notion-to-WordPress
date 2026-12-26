@@ -299,7 +299,7 @@ class Content_Converter {
 				array( '-->', '->', '>>', '>', '<', '"', "'", '&', '-->', '-->', '-', '-', '>', '<' ),
 				trim( $code_content )
 			);
-			return '<pre class="mermaid" data-original-code="' . esc_attr( $mermaid_code ) . '">' . $mermaid_code . '</pre>';
+			return '<pre class="mermaid" data-original-code="' . esc_attr( $mermaid_code ) . '">' . esc_html( $mermaid_code ) . '</pre>';
 		}
 
 		return '<pre><code class="language-' . esc_attr( $language ) . '">' . esc_html( $code_content ) . '</code></pre>';

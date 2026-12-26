@@ -565,11 +565,13 @@ code {
   text-align: center;
   margin: 1rem 0;
   overflow-x: auto;
+  overflow-y: hidden;
   max-width: 100%;
 
   &.inline {
     display: inline;
     margin: 0;
+    overflow: visible;
   }
 
   .katex {
@@ -582,17 +584,20 @@ code {
   display: inline-block;
   vertical-align: middle;
   margin: 0 0.2em;
+  overflow: visible;
 }
 
 .notion-equation-block,
 .notion-block.notion-equation {
   display: block;
   margin: 0.3em 0 !important;
+  padding: 0.25em 0;
   text-align: center;
   font-size: 1.1em;
   line-height: 1.4;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .katex-display {
@@ -650,27 +655,63 @@ code {
   margin: 0.1em;
 }
 
+pre.mermaid,
 .mermaid,
 .notion-mermaid {
   position: relative;
   text-align: center;
-  margin: 1.5em auto;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 1.5em auto !important;
   max-width: 100%;
   background: #ffffff;
   border: 1px solid #d0d7de;
   border-radius: 6px;
-  padding: 16px;
-  overflow: hidden;
+  padding: 20px 16px;
+  overflow-x: auto;
   display: block;
   box-shadow: 0 1px 3px rgba(27, 31, 36, 0.12);
   min-height: 80px;
 
+  &.mermaid-rendered {
+    white-space: normal;
+  }
+
   > svg {
+    display: block;
+    width: 100%;
     max-width: 100%;
     height: auto;
-    display: block;
     margin: 0 auto;
+    overflow: visible;
+    vertical-align: middle;
+    fill: initial;
   }
+}
+
+.mermaid-error {
+  white-space: normal;
+}
+
+.mermaid-error-box {
+  color: #cc0000;
+  background: #ffe6e6;
+  padding: 10px;
+  border-radius: 5px;
+  border: 1px solid #ffcccc;
+  text-align: left;
+}
+
+.mermaid-error-source {
+  text-align: left;
+  white-space: pre-wrap;
+  margin: 8px 0 0;
+  padding: 10px;
+  background: #f6f8fa;
+  color: #24292f;
+  border-radius: 4px;
+  font-size: 13px;
+  overflow-x: auto;
 }
 
 /* Notion Colors */

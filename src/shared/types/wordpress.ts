@@ -31,7 +31,10 @@ declare global {
     };
     mermaid?: {
       initialize: (config: Record<string, unknown>) => void;
-      render: (id: string, diagram: string) => Promise<{ svg: string }>;
+      render: (
+        id: string,
+        diagram: string
+      ) => Promise<{ svg: string } | string>;
     };
   }
 }

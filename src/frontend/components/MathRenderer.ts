@@ -17,10 +17,22 @@ const MERMAID_CONFIG = {
   sequence: { useMaxWidth: true, wrap: true },
 };
 
+const MATH_SELECTORS =
+  '.notion-equation, .katex-math, .math-expression, [data-math], .wp-block-notion-math';
+const CHEM_SELECTORS = '.notion-chemistry, .chemistry, [data-chemistry]';
+const MERMAID_SELECTORS =
+  'pre.mermaid, .mermaid, .notion-mermaid, .mermaid-chart, .diagram, [data-mermaid], .wp-block-notion-mermaid';
+
 export class MathRenderer {
   private static instance: MathRenderer | null = null;
+  private static readonly MAX_RETRY_ATTEMPTS = 25;
+  private static readonly RETRY_INTERVAL_MS = 200;
+
   public katexLoaded = false;
   private mermaidInitialized = false;
+  private mermaidRenderQueue: Promise<void> = Promise.resolve();
+  private retryTimer: number | null = null;
+  private retryAttempts = 0;
 
   constructor() {
     if (MathRenderer.instance) {
@@ -36,20 +48,45 @@ export class MathRenderer {
     return MathRenderer.instance;
   }
 
+  public resetRetryState(): void {
+    if (this.retryTimer !== null) {
+      window.clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+    this.retryAttempts = 0;
+    this.mermaidRenderQueue = Promise.resolve();
+  }
+
   public detectAndRender(): void {
+    const mathElements = Array.from(
+      document.querySelectorAll<HTMLElement>(MATH_SELECTORS)
+    );
+    const chemElements = Array.from(
+      document.querySelectorAll<HTMLElement>(CHEM_SELECTORS)
+    );
+    const mermaidElements = Array.from(
+      document.querySelectorAll<HTMLElement>(MERMAID_SELECTORS)
+    );
+
+    let needsRetry = false;
+
     if (window.katex) {
       this.katexLoaded = true;
-      document
-        .querySelectorAll<HTMLElement>(
-          '.notion-equation, .katex-math, .math-expression, [data-math], .wp-block-notion-math'
-        )
-        .forEach(el => this.renderMathElement(el));
-
-      document
-        .querySelectorAll<HTMLElement>(
-          '.notion-chemistry, .chemistry, [data-chemistry]'
-        )
-        .forEach(el => this.renderChemistryElement(el));
+      mathElements.forEach(el => this.renderMathElement(el));
+      chemElements.forEach(el => this.renderChemistryElement(el));
+      if (
+        mathElements.some(
+          el => el.getAttribute('data-chem-pending') === 'true'
+        ) ||
+        chemElements.some(el => el.getAttribute('data-chem-pending') === 'true')
+      ) {
+        needsRetry = true;
+      }
+    } else if (
+      mathElements.some(el => el.getAttribute('data-rendered') !== 'true') ||
+      chemElements.some(el => el.getAttribute('data-rendered') !== 'true')
+    ) {
+      needsRetry = true;
     }
 
     if (window.mermaid) {
@@ -57,12 +94,48 @@ export class MathRenderer {
         window.mermaid.initialize(MERMAID_CONFIG);
         this.mermaidInitialized = true;
       }
-      document
-        .querySelectorAll<HTMLElement>(
-          '.notion-mermaid, .mermaid-chart, .diagram, [data-mermaid], .wp-block-notion-mermaid'
-        )
-        .forEach(el => this.renderMermaidElement(el));
+      mermaidElements.forEach(el => this.renderMermaidElement(el));
+    } else if (
+      mermaidElements.some(
+        el =>
+          !el.getAttribute('data-rendered') &&
+          !el.classList.contains('mermaid-rendering')
+      )
+    ) {
+      needsRetry = true;
     }
+
+    if (needsRetry) {
+      this.scheduleRetry();
+    } else {
+      this.resetRetryState();
+    }
+  }
+
+  private scheduleRetry(): void {
+    if (
+      this.retryTimer !== null ||
+      this.retryAttempts >= MathRenderer.MAX_RETRY_ATTEMPTS
+    ) {
+      return;
+    }
+    this.retryAttempts += 1;
+    this.retryTimer = window.setTimeout(() => {
+      this.retryTimer = null;
+      this.detectAndRender();
+    }, MathRenderer.RETRY_INTERVAL_MS);
+  }
+
+  private isChemPendingError(
+    expression: string,
+    error: unknown,
+    forceChem = false
+  ): boolean {
+    const msg = (error as Error)?.message || '';
+    return (
+      (forceChem || /\\(?:ce|pu)\b/.test(expression)) &&
+      /Undefined control sequence:\s*\\(?:ce|pu)/i.test(msg)
+    );
   }
 
   public renderMathElement(element: HTMLElement): void {
@@ -112,10 +185,16 @@ export class MathRenderer {
         element.removeAttribute('title');
       }
       element.classList.remove('katex-error');
+      element.removeAttribute('data-chem-pending');
       element.setAttribute('data-rendered', 'true');
-    } catch {
+    } catch (error) {
       element.textContent = expression;
       element.setAttribute('data-rendered', 'false');
+      if (this.isChemPendingError(normalized, error)) {
+        element.setAttribute('data-chem-pending', 'true');
+      } else {
+        element.removeAttribute('data-chem-pending');
+      }
       element.setAttribute('title', '公式暂时无法渲染，已保留原始表达式');
       element.classList.remove('katex-rendered');
       element.classList.add('katex-error');
@@ -150,72 +229,117 @@ export class MathRenderer {
         element.removeAttribute('title');
       }
       element.classList.remove('chemistry-error');
+      element.removeAttribute('data-chem-pending');
       element.setAttribute('data-rendered', 'true');
-    } catch {
+    } catch (error) {
       element.textContent = expression;
       element.setAttribute('data-rendered', 'false');
+      if (this.isChemPendingError(chemExpression, error, true)) {
+        element.setAttribute('data-chem-pending', 'true');
+      } else {
+        element.removeAttribute('data-chem-pending');
+      }
       element.setAttribute('title', '公式暂时无法渲染，已保留原始表达式');
       element.classList.remove('chemistry-rendered');
       element.classList.add('chemistry-error');
     }
   }
 
-  private renderMermaidElement(element: HTMLElement): void {
-    if (!window.mermaid || element.getAttribute('data-rendered') === 'true') {
+  public renderMermaidElement(element: HTMLElement): void {
+    if (
+      !window.mermaid ||
+      element.getAttribute('data-rendered') === 'true' ||
+      element.classList.contains('mermaid-rendering')
+    ) {
       return;
     }
 
-    const diagram =
-      element.textContent ||
+    const rawDiagram =
+      element.getAttribute('data-original-code') ||
       element.getAttribute('data-mermaid') ||
       element.getAttribute('data-code') ||
       element.getAttribute('data-diagram') ||
-      element.innerHTML;
+      element.textContent ||
+      '';
+    const diagram = rawDiagram.trim();
 
-    if (!diagram || diagram.trim() === '') return;
+    if (!diagram) return;
+    if (!element.getAttribute('data-original-code')) {
+      element.setAttribute('data-original-code', diagram);
+    }
 
     const id = `mermaid-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    element.classList.remove('mermaid-error');
     element.classList.add('mermaid-rendering');
     element.innerHTML = '<div class="mermaid-loading">正在渲染图表...</div>';
 
-    window.mermaid
-      .render(id, diagram)
+    const task = this.mermaidRenderQueue
+      .then(() => window.mermaid!.render(id, diagram))
       .then(result => {
-        element.innerHTML = result.svg;
+        const svgMarkup = typeof result === 'string' ? result : result?.svg;
+        if (!svgMarkup) {
+          throw new Error('Mermaid 未返回有效 SVG');
+        }
+        element.innerHTML = svgMarkup;
         element.classList.remove('mermaid-rendering');
         element.classList.add('mermaid-rendered');
         element.setAttribute('data-rendered', 'true');
         const svg = element.querySelector('svg');
         if (svg) {
-          svg.style.maxWidth = '100%';
+          svg.style.display = 'block';
+          svg.style.width = '100%';
           svg.style.height = 'auto';
+          svg.style.margin = '0 auto';
+          svg.style.overflow = 'visible';
+          svg.style.verticalAlign = 'middle';
+          svg.style.fill = 'initial';
+          if (!svg.style.maxWidth) {
+            svg.style.maxWidth = '100%';
+          }
         }
       })
       .catch(error => {
         element.classList.remove('mermaid-rendering');
         element.classList.add('mermaid-error');
+        element.setAttribute('data-rendered', 'false');
         element.replaceChildren();
+
         const box = document.createElement('div');
-        box.style.cssText =
-          'color:#cc0000;background:#ffe6e6;padding:10px;border-radius:5px;border:1px solid #ffcccc;';
+        box.className = 'mermaid-error-box';
+
         const title = document.createElement('strong');
         title.textContent = '图表渲染错误';
+
         const msg = document.createElement('small');
         msg.textContent = (error as Error)?.message || '未知错误';
-        box.append(title, document.createElement('br'), msg);
+
+        const source = document.createElement('pre');
+        source.className = 'mermaid-error-source';
+        source.textContent = diagram;
+
+        box.append(title, document.createElement('br'), msg, source);
         element.appendChild(box);
       });
+
+    this.mermaidRenderQueue = task.then(
+      () => undefined,
+      () => undefined
+    );
   }
 }
 
 export const mathRenderer = MathRenderer.getInstance();
 
+const triggerRender = () => mathRenderer.detectAndRender();
+
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () =>
-    mathRenderer.detectAndRender()
-  );
+  document.addEventListener('DOMContentLoaded', triggerRender);
 } else {
-  mathRenderer.detectAndRender();
+  triggerRender();
 }
+
+window.addEventListener('load', triggerRender);
+window.addEventListener('ntwp:mermaid-loaded', triggerRender);
+window.addEventListener('ntwp:katex-loaded', triggerRender);
 
 export default MathRenderer;
