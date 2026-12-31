@@ -26,6 +26,7 @@ const options = {
   absWorkingDir: root,
   entryPoints: {
     'js/admin': 'src/admin/admin.ts',
+    'js/content': 'src/frontend/components/Content.ts',
     'js/katex-mermaid': 'src/frontend/components/MathRenderer.ts',
     'css/admin': 'src/styles/admin/admin.scss',
     'css/frontend': 'src/styles/frontend/frontend.scss',

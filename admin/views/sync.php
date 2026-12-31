@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 use NTWP\Admin\Form;
+use NTWP\Handlers\Webhook;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -44,46 +45,51 @@ $form->segments(
 );
 $form->close( __( '读取失败或取消授权不算删除，文章会保留。在 Notion 中恢复页面后，文章也会恢复。', 'notion-to-wordpress' ) );
 
+$webhook_url = Webhook::url();
 $form->open( __( '即时更新', 'notion-to-wordpress' ) );
-$form->toggle( 'webhook_enabled', __( '接收 Notion 的变更通知', 'notion-to-wordpress' ), __( '修改后很快更新，不必等待下一次定时同步。网站需要能从互联网访问。', 'notion-to-wordpress' ) );
+$form->toggle( 'webhook_enabled', __( '接收 Notion 的变更通知', 'notion-to-wordpress' ), __( '在 Notion 中修改后马上更新，不必等下一次定时同步。打开后立即生效，不用保存。', 'notion-to-wordpress' ) );
 ?>
 <div id="ntwp-webhook" class="ntwp-subrows" hidden>
-	<?php $form->open_row( __( '接收地址', 'notion-to-wordpress' ), 'webhook_url', __( '保存后，在 Notion 集成的 Webhook 页面添加此地址。', 'notion-to-wordpress' ), true ); ?>
-	<div class="ntwp-input-group">
-		<?php
-		Form::input(
-			array(
-				'type'     => 'text',
-				'id'       => 'webhook_url',
-				'value'    => rest_url( 'notion-to-wordpress/v1/webhook/' . rawurlencode( (string) $settings['webhook_token'] ) ),
-				'readonly' => '',
-			)
-		);
-		Form::icon_button( __( '复制', 'notion-to-wordpress' ), 'copy', array( 'data-copy' => 'webhook_url' ) );
-		?>
-	</div>
+	<ol class="ntwp-steps">
+		<li>
+			<label for="webhook_url"><?php esc_html_e( '在 Notion 中打开你的集成，在 Webhooks 页面新建订阅，粘贴这个地址：', 'notion-to-wordpress' ); ?></label>
+			<div class="ntwp-input-group">
+				<?php
+				Form::input(
+					array(
+						'type'     => 'text',
+						'id'       => 'webhook_url',
+						'value'    => $webhook_url,
+						'readonly' => '',
+					)
+				);
+				Form::icon_button( __( '复制', 'notion-to-wordpress' ), 'copy', array( 'data-copy' => 'webhook_url' ) );
+				?>
+			</div>
+			<?php if ( 0 !== strpos( $webhook_url, 'https://' ) ) : ?>
+				<p class="ntwp-help is-warning"><?php esc_html_e( 'Notion 只接受 https:// 开头的公开地址，请先为网站启用 HTTPS。', 'notion-to-wordpress' ); ?></p>
+			<?php endif; ?>
+			<p class="ntwp-help"><?php Form::link( __( '打开 Notion 集成页面', 'notion-to-wordpress' ), 'https://www.notion.so/my-integrations' ); ?></p>
+		</li>
+		<li>
+			<label for="verification_token"><?php esc_html_e( 'Notion 会立即发来验证令牌，收到后自动显示在这里。把它粘贴回 Notion：', 'notion-to-wordpress' ); ?></label>
+			<div class="ntwp-input-group">
+				<?php
+				Form::input(
+					array(
+						'type'     => 'text',
+						'id'       => 'verification_token',
+						'readonly' => '',
+					)
+				);
+				Form::icon_button( __( '复制', 'notion-to-wordpress' ), 'copy', array( 'data-copy' => 'verification_token' ) );
+				Form::button( __( '重新接收', 'notion-to-wordpress' ), 'ntwp-reset-token' );
+				?>
+			</div>
+			<p class="ntwp-help" id="ntwp-webhook-status" role="status"></p>
+		</li>
+	</ol>
 	<?php
-	$form->close_row();
-	$form->open_row( __( '验证令牌', 'notion-to-wordpress' ), 'verification_token', __( 'Notion 会把令牌发送到上面的地址。收到后，把它填回 Notion。', 'notion-to-wordpress' ), true );
-	?>
-	<div class="ntwp-input-group">
-		<?php
-		Form::input(
-			array(
-				'type'        => 'text',
-				'id'          => 'verification_token',
-				'value'       => (string) $settings['webhook_verify_token'],
-				'readonly'    => '',
-				'placeholder' => __( '等待 Notion 发送…', 'notion-to-wordpress' ),
-			)
-		);
-		Form::icon_button( __( '复制', 'notion-to-wordpress' ), 'copy', array( 'data-copy' => 'verification_token' ) );
-		Form::icon_button( __( '刷新', 'notion-to-wordpress' ), 'sync', array( 'id' => 'ntwp-refresh-token' ) );
-		Form::button( __( '重新接收', 'notion-to-wordpress' ), 'ntwp-reset-token' );
-		?>
-	</div>
-	<?php
-	$form->close_row();
 	$form->toggle( 'webhook_signature_verification', __( '验证签名', 'notion-to-wordpress' ), __( '只接受确实来自 Notion 的通知。建议保持开启。', 'notion-to-wordpress' ) );
 	$form->toggle( 'webhook_incremental_sync', __( '只处理有变化的页面', 'notion-to-wordpress' ) );
 	$form->toggle( 'webhook_check_deletions', __( '同步删除', 'notion-to-wordpress' ) );

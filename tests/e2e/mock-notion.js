@@ -9,7 +9,7 @@
  *
  * Test control (never part of the Notion API):
  *   POST /__reset              forget everything
- *   POST /__put                { databases, pages, blocks, views, files } merged in;
+ *   POST /__put                { databases, pages, blocks, views, sources, files } merged in;
  *                              rateLimit: requests per second, latency: milliseconds per answer,
  *                              queryLimit: rows after which Notion ends a query as incomplete
  *   POST /__fault              { match, status, times, retryAfter, message }
@@ -29,7 +29,7 @@ let latency = 0;
 let queryLimit = 0;
 
 function reset() {
-  db = { databases: {}, pages: {}, blocks: {}, views: {}, files: {} };
+  db = { databases: {}, pages: {}, blocks: {}, views: {}, sources: {}, files: {} };
   faults = [];
   stats = {};
   rateWindow = [];
@@ -150,9 +150,13 @@ function route(method, url, body, version) {
     if (version < '2025-09-03') return error(400, 'invalid_request_url', 'Invalid request URL.');
     return query(key(m[1]), body, 'data_source_id');
   }
+  if ((m = path.match(/^data_sources\/([^/]+)$/)) && method === 'GET') {
+    const source = db.sources[key(m[1])];
+    return source ? { status: 200, body: source } : error(404, 'object_not_found', 'Could not find data source');
+  }
   if (path === 'views' && method === 'GET') {
     const id = key(url.searchParams.get('database_id') || '');
-    const views = Object.values(db.views).filter(view => key(view.parent.database_id) === id);
+    const views = Object.values(db.views).filter(view => key(view.parent.database_id) === id && !view.dashboard_view_id);
     return views.length
       ? { status: 200, body: { object: 'list', results: views.map(view => ({ object: 'view', id: view.id })), has_more: false } }
       : error(400, 'invalid_request_url', 'Invalid request URL.');
@@ -198,6 +202,7 @@ function put(data) {
   if (data.queryLimit !== undefined) queryLimit = data.queryLimit;
   for (const item of data.databases || []) db.databases[key(item.id)] = item;
   for (const item of data.views || []) db.views[key(item.id)] = item;
+  for (const item of data.sources || []) db.sources[key(item.id)] = item;
   for (const [name, file] of Object.entries(data.files || {})) db.files[name] = file;
   for (const item of data.pages || []) {
     const previous = db.pages[key(item.id)] || {};

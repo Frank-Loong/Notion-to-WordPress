@@ -28,11 +28,57 @@ class Webhook {
 
 	public const PROCESS_HOOK = 'ntwp_process_webhook_events';
 
+	/** Unix times of the last accepted event and the last refusal, and the reason for the latter. */
+	private const LAST_OPTION  = 'ntwp_webhook_last';
 	private const EVENT_PREFIX = 'ntwp_evt_';
 	private const BATCH        = 200;
 	/** Notion repeats failed deliveries for about a day. */
 	private const MAX_EVENT_AGE  = 2 * DAY_IN_SECONDS;
 	private const MAX_CLOCK_SKEW = 5 * MINUTE_IN_SECONDS;
+
+	/** Address for Notion. The random part keeps it secret. */
+	public static function url(): string {
+		return rest_url( 'notion-to-wordpress/v1/webhook/' . rawurlencode( (string) Settings::get( 'webhook_token' ) ) );
+	}
+
+	/** @return array{token: string, event: int, refused: int, reason: string} What the settings page shows. */
+	public static function state(): array {
+		return array( 'token' => (string) Settings::get( 'webhook_verify_token' ) ) + self::last();
+	}
+
+	/** @return array{event: int, refused: int, reason: string} */
+	private static function last(): array {
+		$last = (array) get_option( self::LAST_OPTION, array() );
+		return array(
+			'event'   => (int) ( $last['event'] ?? 0 ),
+			'refused' => (int) ( $last['refused'] ?? 0 ),
+			'reason'  => (string) ( $last['reason'] ?? '' ),
+		);
+	}
+
+	public static function set_token( string $token ): void {
+		Settings::update( array( 'webhook_verify_token' => $token ) );
+		delete_option( self::LAST_OPTION );
+	}
+
+	/** Why the address cannot be reached, or an empty string. Notion itself only says that it failed. */
+	public static function find_obstacle(): string {
+		$response = wp_remote_post(
+			self::url(),
+			array(
+				'timeout'   => 10,
+				'headers'   => array( 'Content-Type' => 'application/json' ),
+				'body'      => '{"challenge":"ntwp"}',
+				/** This filter is documented in wp-includes/class-wp-http-streams.php */
+				'sslverify' => apply_filters( 'https_local_ssl_verify', false ),
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			return $response->get_error_message();
+		}
+		$answer = json_decode( wp_remote_retrieve_body( $response ), true );
+		return 'ntwp' === ( $answer['challenge'] ?? '' ) ? '' : 'HTTP ' . wp_remote_retrieve_response_code( $response );
+	}
 
 	public function register_routes(): void {
 		$settings = Settings::all();
@@ -58,22 +104,24 @@ class Webhook {
 			return self::reject( 'Token mismatch', 403 );
 		}
 		if ( ! self::is_ip_allowed( (string) $settings['webhook_ip_whitelist'] ) ) {
-			return self::reject( __( '请求来源 IP 不在白名单内', 'notion-to-wordpress' ), 403 );
+			return self::refuse( __( '来源 IP 不在允许范围内。', 'notion-to-wordpress' ), 403 );
 		}
 
 		$body = $request->get_json_params();
 		if ( ! is_array( $body ) || ! $body ) {
-			return self::reject( __( '无效的请求体', 'notion-to-wordpress' ), 400 );
+			return self::refuse( __( '请求内容不是 JSON。', 'notion-to-wordpress' ), 400 );
 		}
 		if ( isset( $body['verification_token'] ) && ! isset( $body['type'] ) ) {
-			// Notion sends this once when the subscription is created. It is also the signing key,
-			// so a stored one is only replaced after an administrator has asked for that.
+			// Notion sends this when a subscription is created. It is also the signing key, so once events
+			// have arrived with it, it is only replaced after an administrator has asked for that.
 			$key    = sanitize_text_field( (string) $body['verification_token'] );
 			$stored = (string) $settings['webhook_verify_token'];
-			if ( '' === $key || ( '' !== $stored && ! hash_equals( $stored, $key ) ) ) {
-				return self::reject( __( '已保存另一个验证令牌。如需更换，请先在插件设置中点击“重新接收”。', 'notion-to-wordpress' ), 403 );
+			if ( '' === $key || ( '' !== $stored && self::last()['event'] > 0 && ! hash_equals( $stored, $key ) ) ) {
+				return self::refuse( __( '已在使用另一个验证令牌。要更换令牌，请点击“重新接收”，再在 Notion 中重新发送。', 'notion-to-wordpress' ), 403 );
 			}
-			Settings::update( array( 'webhook_verify_token' => $key ) );
+			if ( $key !== $stored ) {
+				self::set_token( $key );
+			}
 			Logger::info_log( 'Webhook 握手成功，已保存 verification_token', 'Notion Webhook' );
 			return new WP_REST_Response( array( 'verification_token' => $body['verification_token'] ), 200 );
 		}
@@ -83,13 +131,13 @@ class Webhook {
 		if ( $settings['webhook_signature_verification'] ) {
 			$verified = $this->verify_signature( $request, (string) $settings['webhook_verify_token'] );
 			if ( is_wp_error( $verified ) ) {
-				return self::reject( $verified->get_error_message(), 403 );
+				return self::refuse( $verified->get_error_message(), 403 );
 			}
 		}
 
 		$type = (string) ( $body['type'] ?? $body['event']['type'] ?? '' );
 		if ( '' === $type ) {
-			return self::reject( __( '缺少事件类型', 'notion-to-wordpress' ), 400 );
+			return self::refuse( __( '通知没有说明事件类型。', 'notion-to-wordpress' ), 400 );
 		}
 		if ( ! preg_match( '/^(page|block|database|data_source)\./', $type ) ) {
 			return new WP_REST_Response(
@@ -102,17 +150,30 @@ class Webhook {
 		}
 		$timestamp = $this->parse_event_timestamp( $body['timestamp'] ?? $body['event']['timestamp'] ?? null );
 		if ( null !== $timestamp && ( time() - $timestamp > self::MAX_EVENT_AGE || $timestamp - time() > self::MAX_CLOCK_SKEW ) ) {
-			return self::reject( __( 'Webhook 事件时间戳超出允许范围', 'notion-to-wordpress' ), 403 );
+			return self::refuse( __( '通知的时间与服务器时间相差太多。', 'notion-to-wordpress' ), 403 );
+		}
+		if ( time() - self::last()['event'] >= MINUTE_IN_SECONDS ) {
+			update_option( self::LAST_OPTION, array( 'event' => time() ), false );
 		}
 
 		$this->queue_event( $body, (string) $request->get_body() );
 		return new WP_REST_Response(
-			array(
-				'status'  => 'success',
-				'message' => __( 'Webhook已接收，正在处理', 'notion-to-wordpress' ),
-			),
+			array( 'status' => 'success' ),
 			200
 		);
+	}
+
+	/** Like reject(), and the settings page shows the reason. */
+	private static function refuse( string $message, int $status ): WP_REST_Response {
+		update_option(
+			self::LAST_OPTION,
+			array(
+				'refused' => time(),
+				'reason'  => $message,
+			) + self::last(),
+			false
+		);
+		return self::reject( $message, $status );
 	}
 
 	private static function reject( string $message, int $status ): WP_REST_Response {
@@ -334,11 +395,11 @@ class Webhook {
 	/** @return true|WP_Error */
 	private function verify_signature( WP_REST_Request $request, string $key ) {
 		if ( '' === $key ) {
-			return new WP_Error( 'missing_key', __( '已启用签名验证，但尚未收到 Notion 的验证令牌，请在 Notion 中重新创建订阅', 'notion-to-wordpress' ) );
+			return new WP_Error( 'missing_key', __( '还没有验证令牌，无法验证签名。请在 Notion 中重新发送令牌。', 'notion-to-wordpress' ) );
 		}
 		$expected = 'sha256=' . hash_hmac( 'sha256', (string) $request->get_body(), $key );
 		if ( ! hash_equals( $expected, (string) $request->get_header( 'x-notion-signature' ) ) ) {
-			return new WP_Error( 'invalid_signature', __( 'Webhook 签名校验失败', 'notion-to-wordpress' ) );
+			return new WP_Error( 'invalid_signature', __( '签名不正确。如果在 Notion 中新建了订阅，请点击“重新接收”。', 'notion-to-wordpress' ) );
 		}
 		return true;
 	}

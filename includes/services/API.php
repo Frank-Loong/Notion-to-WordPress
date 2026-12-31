@@ -27,11 +27,20 @@ class API {
 	private const MAX_ATTEMPTS         = 5;
 	private const MAX_RETRY_WAIT       = 60.0;
 
+	/** Most views of one embedded database, and most pages whose first picture is looked up. */
+	private const MAX_VIEWS    = 10;
+	private const MAX_PREVIEWS = 100;
+
 	/** Blocks whose children belong to another page, or cannot be read at all. */
 	private const LEAF_TYPES = array( 'child_database', 'child_page', 'link_preview', 'unsupported' );
 
+	/** The answers to a form are not for the readers of a page; the others have no rows of their own. */
+	private const VIEWS_WITHOUT_RECORDS = array( 'form', 'custom', 'dashboard' );
+
 	private string $api_key  = '';
 	private int $concurrency = 5;
+	/** @var array<string, array<string, array<string, mixed>>> Properties by data source, so the widgets of a dashboard share them. */
+	private array $source_properties = array();
 
 	public function __construct( string $api_key ) {
 		if ( '' !== trim( $api_key ) ) {
@@ -85,7 +94,7 @@ class API {
 	 */
 	private function request_all( array $requests ): array {
 		if ( ! $this->is_api_key_set() ) {
-			throw new \InvalidArgumentException( esc_html( __( '尚未配置有效的 Notion API Key。', 'notion-to-wordpress' ) ) );
+			throw new \InvalidArgumentException( esc_html( __( '还没有填写有效的 Notion 密钥。', 'notion-to-wordpress' ) ) );
 		}
 
 		$results = array();
@@ -129,7 +138,7 @@ class API {
 					'Notion-Version' => $request[3] ?? $default_version,
 				),
 				'timeout'     => 45,
-				'user-agent'  => 'Notion-to-WordPress/' . NOTION_TO_WORDPRESS_VERSION,
+				'user-agent'  => 'Foldship/' . NOTION_TO_WORDPRESS_VERSION,
 				// The token must never follow a redirect to another host.
 				'redirection' => 0,
 			);
@@ -265,7 +274,7 @@ class API {
 	private static function next_cursor( array $response, ?string $current ): string {
 		$next = (string) ( $response['next_cursor'] ?? '' );
 		if ( '' === $next || $next === $current ) {
-			throw new API_Exception( esc_html__( 'Notion 分页游标缺失或重复，已中止以避免内容不完整。', 'notion-to-wordpress' ), 502 );
+			throw new API_Exception( esc_html__( 'Notion 返回的分页信息有误，已停止，以免内容不完整。', 'notion-to-wordpress' ), 502 );
 		}
 		return $next;
 	}
@@ -275,7 +284,7 @@ class API {
 		$database = self::unwrap( $this->request_all( array( array( 'databases/' . $database_id, 'GET', array(), self::DATA_SOURCES_VERSION ) ) )[0] );
 		$ids      = array_values( array_filter( array_column( $database['data_sources'] ?? array(), 'id' ) ) );
 		if ( ! $ids ) {
-			throw new API_Exception( esc_html__( '该 Notion 数据库没有可访问的数据源。', 'notion-to-wordpress' ), 404 );
+			throw new API_Exception( esc_html__( '无法访问这个 Notion 数据库的数据源。', 'notion-to-wordpress' ), 404 );
 		}
 		return $ids;
 	}
@@ -476,30 +485,92 @@ class API {
 	}
 
 	/**
-	 * Rows of an embedded database exactly as its Notion view shows them.
+	 * The first picture on each of these pages, for galleries that show it on their cards.
 	 *
-	 * @return array{view: array<string, mixed>, records: array<int, array<string, mixed>>}|array{}
+	 * @param array<int, string> $page_ids
+	 * @return array<int|string, string> Addresses by page ID.
 	 */
-	public function get_database_view_snapshot( string $database_id ): array {
-		$key     = Database_Config::normalize_hex_id( $database_id );
-		$view_id = Settings::get( 'embedded_database_view_ids' )[ $key ] ?? '';
-		if ( '' === $view_id ) {
-			$views   = $this->send_request( 'views?database_id=' . rawurlencode( $database_id ) );
-			$view_id = $views['results'][0]['id'] ?? '';
+	public function get_first_images( array $page_ids ): array {
+		$endpoints = array();
+		foreach ( array_slice( $page_ids, 0, self::MAX_PREVIEWS ) as $page_id ) {
+			$endpoints[ $page_id ] = 'blocks/' . $page_id . '/children?page_size=50';
 		}
-		if ( '' === $view_id ) {
-			return array();
+		$images = array();
+		foreach ( $this->batch_send_requests( $endpoints ) as $page_id => $response ) {
+			foreach ( is_array( $response ) ? ( $response['results'] ?? array() ) : array() as $block ) {
+				if ( 'image' === ( $block['type'] ?? '' ) ) {
+					$images[ $page_id ] = (string) ( $block['image'][ $block['image']['type'] ]['url'] ?? '' );
+					break;
+				}
+			}
 		}
+		return array_filter( $images );
+	}
 
-		$view = $this->send_request( 'views/' . rawurlencode( $view_id ) );
-		if ( Database_Config::normalize_hex_id( (string) ( $view['parent']['database_id'] ?? '' ) ) !== $key ) {
-			throw new \RuntimeException( esc_html__( '所选视图不属于当前内嵌数据库。', 'notion-to-wordpress' ) );
+	/**
+	 * An embedded database exactly as its views show it.
+	 *
+	 * @param bool $all_views Whether to read every view instead of the first one. A view chosen in the settings is always the only one.
+	 * @return array<int, array{view: array<string, mixed>, records: array<int, array<string, mixed>>, widgets: array<string, array<string, mixed>>}>
+	 */
+	public function get_database_view_snapshots( string $database_id, bool $all_views = false ): array {
+		$key      = Database_Config::normalize_hex_id( $database_id );
+		$view_ids = array_filter( array( Settings::get( 'embedded_database_view_ids' )[ $key ] ?? '' ) );
+		if ( ! $view_ids ) {
+			$views    = $this->send_request( 'views?database_id=' . rawurlencode( $database_id ) );
+			$view_ids = array_slice( array_column( $views['results'] ?? array(), 'id' ), 0, $all_views ? self::MAX_VIEWS : 1 );
 		}
-		$source_id = $view['data_source_id'] ?? '';
+		$snapshots = array();
+		foreach ( $view_ids as $view_id ) {
+			$view = $this->send_request( 'views/' . rawurlencode( $view_id ) );
+			if ( Database_Config::normalize_hex_id( (string) ( $view['parent']['database_id'] ?? '' ) ) !== $key ) {
+				throw new \RuntimeException( esc_html__( '所选视图不属于当前内嵌数据库。', 'notion-to-wordpress' ) );
+			}
+			if ( ! empty( $view['data_source_id'] ) || in_array( $view['type'] ?? '', self::VIEWS_WITHOUT_RECORDS, true ) ) {
+				$snapshots[] = $this->get_view_snapshot( $view );
+			}
+		}
+		return $snapshots;
+	}
+
+	/**
+	 * @param array<string, mixed> $view
+	 * @return array{view: array<string, mixed>, records: array<int, array<string, mixed>>, widgets: array<string, array<string, mixed>>}
+	 */
+	private function get_view_snapshot( array $view ): array {
+		$widgets = array();
+		if ( 'dashboard' === ( $view['type'] ?? '' ) && empty( $view['dashboard_view_id'] ) ) {
+			foreach ( array_column( $view['configuration']['rows'] ?? array(), 'widgets' ) as $row ) {
+				foreach ( array_filter( array_column( $row, 'view_id' ) ) as $widget_id ) {
+					$widget = $this->send_request( 'views/' . rawurlencode( $widget_id ) );
+					// A widget may show another data source than the rest of the database.
+					$widgets[ $widget_id ]               = $this->get_view_snapshot( $widget );
+					$widgets[ $widget_id ]['properties'] = $this->get_source_properties( (string) ( $widget['data_source_id'] ?? '' ) );
+				}
+			}
+		}
+		$has_records = ! in_array( $view['type'] ?? '', self::VIEWS_WITHOUT_RECORDS, true ) && ! empty( $view['data_source_id'] );
+		return array(
+			'view'    => $view,
+			'records' => $has_records ? $this->get_view_records( $view ) : array(),
+			'widgets' => $widgets,
+		);
+	}
+
+	/** @return array<string, array<string, mixed>> */
+	private function get_source_properties( string $source_id ): array {
 		if ( '' === $source_id ) {
 			return array();
 		}
+		$this->source_properties[ $source_id ] ??= $this->send_request( 'data_sources/' . rawurlencode( $source_id ) )['properties'] ?? array();
+		return $this->source_properties[ $source_id ];
+	}
 
+	/**
+	 * @param array<string, mixed> $view
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function get_view_records( array $view ): array {
 		$data   = array( 'page_size' => 100 );
 		$filter = self::view_filter( $view );
 		if ( $filter ) {
@@ -511,7 +582,7 @@ class API {
 
 		$records = array();
 		do {
-			$page    = $this->send_request( 'data_sources/' . rawurlencode( $source_id ) . '/query', 'POST', $data );
+			$page    = $this->send_request( 'data_sources/' . rawurlencode( $view['data_source_id'] ) . '/query', 'POST', $data );
 			$records = array_merge( $records, $page['results'] ?? array() );
 			$cursor  = empty( $page['has_more'] ) ? null : self::next_cursor( $page, $data['start_cursor'] ?? null );
 			if ( null !== $cursor ) {
@@ -519,13 +590,9 @@ class API {
 			}
 		} while ( null !== $cursor );
 		if ( 'incomplete' === ( $page['request_status']['type'] ?? '' ) ) {
-			Logger::warning_log( sprintf( '内嵌数据库 %s 的记录过多，Notion 只提供了前 %d 条。', $database_id, count( $records ) ), 'Database View' );
+			Logger::warning_log( sprintf( '视图「%s」的记录过多，Notion 只提供了前 %d 条。', $view['name'] ?? '', count( $records ) ), 'Database View' );
 		}
-
-		return array(
-			'view'    => $view,
-			'records' => $records,
-		);
+		return $records;
 	}
 
 	/**

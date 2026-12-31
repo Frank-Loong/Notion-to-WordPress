@@ -142,7 +142,13 @@ function e2e_showcase(): array {
 		$db( 'c0000000-0000-4000-8000-000000000103', '看板', 'board', array( 'group_by' => array( 'type' => 'status', 'property_id' => 's', 'sort' => array( 'type' => 'manual' ) ) ) ),
 		$db( 'c0000000-0000-4000-8000-000000000104', '列表', 'list' ),
 	);
-	$types  = array( 'Title' => 'title', 'Status' => 'status', 'Date' => 'date', 'Slug' => 'rich_text', 'Author' => 'people', 'Summary' => 'rich_text', 'Tags' => 'multi_select', 'Category' => 'select', 'Reading time' => 'number' );
+	$views = E2E::id();
+	E2E::set_option( 'embedded_database_tabs', 1 );
+	E2E::add( E2E::page( $views, '写作计划', array( 'Tags' => E2E::multi( '示例' ) ) ), e2e_all_views() );
+	E2E::sync();
+	E2E::set_option( 'embedded_database_tabs', 0 );
+	E2E::add( E2E::page( $views, '写作计划', array(), array( '__hidden' => true ) ) );
+	$types = array( 'Title' => 'title', 'Status' => 'status', 'Date' => 'date', 'Slug' => 'rich_text', 'Author' => 'people', 'Summary' => 'rich_text', 'Tags' => 'multi_select', 'Category' => 'select', 'Reading time' => 'number' );
 	$schema = array_map( static fn( string $type ): array => array( 'type' => $type ), $types );
 	E2E::mock( 'put', array( 'databases' => array( E2E::database( E2E::DB, $schema, array( 'title' => array( $rich( '我的博客' ) ) ) ) ) ) );
 	E2E::add( E2E::page( $parent, '我的知识库：内容示例', array( 'Tags' => E2E::multi( '示例' ) ) ), $blocks );
@@ -150,8 +156,120 @@ function e2e_showcase(): array {
 	$site = (string) getenv( 'NTWP_TEST_BASE_URL' );
 	return array(
 		'page'   => add_query_arg( 'p', E2E::post( $parent )->ID, $site . '/' ),
+		'views'  => add_query_arg( 'p', E2E::post( $views )->ID, $site . '/' ),
 		'child'  => add_query_arg( 'p', E2E::post( $child['id'] )->ID, $site . '/' ),
 		'blocks' => $site . '/wp-admin/post.php?action=edit&post=' . $copy,
 		'admin'  => $site . '/wp-admin/admin.php?page=notion-to-wordpress',
+	);
+}
+
+/** Blocks that need the script of the page, and one database with every kind of view. */
+function e2e_all_views(): array {
+	$rich   = static fn( string $value ): array => E2E::rich( $value )[0];
+	$text   = static fn( string $type, string $value, array $more = array(), array $children = array() ): array => E2E::block( $type, array( 'rich_text' => E2E::rich( $value ) ) + $more, $children );
+	$file   = static fn( string $name ): array => array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . '/files/' . $name . '?X-Amz-Algorithm=AWS4' ) );
+	$id     = 'c0000000-0000-4000-8000-000000000105';
+	$source = 'e0000000-0000-4000-8000-000000000105';
+	$option = static fn( string $name, string $color ): array => array( 'id' => md5( $name ), 'name' => $name, 'color' => $color );
+	$states = array( $option( '未开始', 'gray' ), $option( '进行中', 'blue' ), $option( '已完成', 'green' ) );
+	$kinds  = array( $option( '文章', 'blue' ), $option( '教程', 'orange' ), $option( '随笔', 'teal' ) );
+	$schema = array(
+		'名称'  => array( 'id' => 'title', 'type' => 'title', 'title' => array() ),
+		'状态'  => array( 'id' => 's', 'type' => 'status', 'status' => array( 'options' => $states, 'groups' => array( array( 'name' => 'To-do', 'option_ids' => array( $states[0]['id'] ) ), array( 'name' => 'In progress', 'option_ids' => array( $states[1]['id'] ) ), array( 'name' => 'Complete', 'option_ids' => array( $states[2]['id'] ) ) ) ) ),
+		'类型'  => array( 'id' => 'k', 'type' => 'select', 'select' => array( 'options' => $kinds ) ),
+		'日期'  => array( 'id' => 'd', 'type' => 'date', 'date' => array() ),
+		'字数'  => array( 'id' => 'n', 'type' => 'number', 'number' => array( 'format' => 'number_with_commas' ) ),
+		'完成度' => array( 'id' => 'p', 'type' => 'number', 'number' => array( 'format' => 'percent' ) ),
+		'地点'  => array( 'id' => 'l', 'type' => 'place', 'place' => array() ),
+		'图片'  => array( 'id' => 'f', 'type' => 'files', 'files' => array() ),
+	);
+	$rows   = array(
+		array( '春日阅读清单', 2, 0, '2026-01-12', '2026-01-20', 3200, 1, array( '杭州', 30.2741, 120.1551 ), 'dawn' ),
+		array( 'Notion 模板入门', 2, 1, '2026-02-03', '2026-02-18', 5400, 1, array( '上海', 31.2304, 121.4737 ), 'sea' ),
+		array( '城市散步笔记', 2, 2, '2026-02-22', '', 1800, 1, array( '苏州', 31.2989, 120.5853 ), 'forest' ),
+		array( '用公式写作', 2, 1, '2026-03-09', '2026-03-27', 4100, 1, null, 'sea' ),
+		array( '夏天的二十首歌', 1, 2, '2026-04-02', '2026-04-24', 900, 0.6, array( '南京', 32.0603, 118.7969 ), 'dawn' ),
+		array( '搭建个人知识库', 1, 1, '2026-04-15', '2026-05-20', 6200, 0.45, array( '宁波', 29.8683, 121.544 ), 'forest' ),
+		array( '年中回顾', 0, 0, '2026-06-01', '2026-06-12', 0, 0, null, 'dawn' ),
+		array( '图表怎么选', 0, 1, '2026-06-08', '2026-07-03', 0, 0, null, 'sea' ),
+	);
+	$pages  = array();
+	foreach ( $rows as list( $name, $state, $kind, $start, $end, $words, $share, $place, $image ) ) {
+		$pages[] = E2E::page(
+			E2E::id(),
+			$name,
+			array(),
+			array(
+				'parent'     => array( 'type' => 'data_source_id', 'database_id' => $id, 'data_source_id' => $source ),
+				'cover'      => $file( $image . '.jpg' ),
+				'properties' => array(
+					'名称'  => array( 'id' => 'title', 'type' => 'title', 'title' => array( $rich( $name ) ) ),
+					'状态'  => array( 'id' => 's', 'type' => 'status', 'status' => $states[ $state ] ),
+					'类型'  => array( 'id' => 'k', 'type' => 'select', 'select' => $kinds[ $kind ] ),
+					'日期'  => array( 'id' => 'd', 'type' => 'date', 'date' => array( 'start' => $start, 'end' => '' === $end ? null : $end ) ),
+					'字数'  => array( 'id' => 'n', 'type' => 'number', 'number' => $words ),
+					'完成度' => array( 'id' => 'p', 'type' => 'number', 'number' => $share ),
+					'地点'  => array( 'id' => 'l', 'type' => 'place', 'place' => null === $place ? null : array( 'name' => $place[0], 'lat' => $place[1], 'lon' => $place[2], 'address' => null ) ),
+					'图片'  => array( 'id' => 'f', 'type' => 'files', 'files' => array( array( 'name' => $image . '.jpg' ) + $file( $image . '.jpg' ) ) ),
+				),
+			)
+		);
+	}
+	$show    = static fn( string ...$ids ): array => array_map( static fn( string $property ): array => array( 'property_id' => $property, 'visible' => in_array( $property, $ids, true ) ), array( 'title', 's', 'k', 'd', 'n', 'p', 'l', 'f' ) );
+	$by      = static fn( string $type, string $property, array $more = array() ): array => array( 'type' => $type, 'property_id' => $property, 'sort' => array( 'type' => 'ascending' ), 'hide_empty_groups' => false ) + $more;
+	$sum     = array( 'aggregator' => 'sum', 'property_id' => 'n' );
+	$views   = array(
+		array( '按类型', 'table', array( 'properties' => $show( 'title', 's', 'd', 'n', 'p', 'f' ), 'group_by' => $by( 'select', 'k' ) ) ),
+		array( '进度', 'board', array( 'properties' => $show( 'title', 'k', 'd' ), 'group_by' => $by( 'status', 's', array( 'group_by' => 'option' ) ), 'cover' => array( 'type' => 'page_cover' ) ) ),
+		array( '日历', 'calendar', array( 'properties' => $show( 'title', 'k' ), 'date_property_id' => 'd', 'view_range' => 'month', 'show_weekends' => true ) ),
+		array( '排期', 'timeline', array( 'properties' => $show( 'title', 'k' ), 'date_property_id' => 'd', 'color_by' => true, 'preference' => array( 'zoom_level' => 'month' ) ) ),
+		array( '清单', 'list', array( 'properties' => $show( 'title', 's', 'd' ) ) ),
+		array( '每月字数', 'chart', array( 'chart_type' => 'column', 'x_axis' => $by( 'date', 'd', array( 'group_by' => 'month' ) ), 'y_axis' => $sum, 'stack_by' => $by( 'select', 'k' ), 'reference_lines' => array( array( 'value' => 5000, 'label' => '目标', 'color' => 'red', 'dash_style' => 'dash' ) ) ) ),
+		array( '地图', 'map', array( 'properties' => $show( 'title', 'k' ), 'map_by' => 'l', 'height' => 'medium' ) ),
+		array( '投稿', 'form', array( 'is_form_closed' => false ) ),
+		array( '概览', 'dashboard', array( 'rows' => array( array( 'id' => 'r1', 'widgets' => array( array( 'view_id' => 'w1', 'width' => 3 ), array( 'view_id' => 'w2', 'width' => 9 ) ) ), array( 'id' => 'r2', 'widgets' => array( array( 'view_id' => 'w3', 'width' => 6 ), array( 'view_id' => 'w4', 'width' => 6 ) ) ) ) ) ),
+	);
+	$widgets = array(
+		array( '总字数', 'chart', array( 'chart_type' => 'number', 'value' => $sum ) ),
+		array( '字数趋势', 'chart', array( 'chart_type' => 'line', 'x_axis' => $by( 'date', 'd', array( 'group_by' => 'month' ) ), 'y_axis' => $sum, 'cumulative' => true, 'smooth_line' => true, 'height' => 'small' ) ),
+		array( '类型分布', 'chart', array( 'chart_type' => 'donut', 'x_axis' => $by( 'select', 'k' ), 'y_axis' => array( 'aggregator' => 'count' ), 'height' => 'small' ) ),
+		array( '平均字数', 'chart', array( 'chart_type' => 'bar', 'x_axis' => $by( 'select', 'k' ), 'y_axis' => array( 'aggregator' => 'average', 'property_id' => 'n' ), 'show_data_labels' => true ) ),
+	);
+	$items   = array();
+	foreach ( array_merge( $views, $widgets ) as $index => list( $name, $type, $configuration ) ) {
+		$is_widget = $index >= count( $views );
+		$items[]   = array_merge(
+			array( 'id' => $is_widget ? 'w' . ( $index - count( $views ) + 1 ) : E2E::id(), 'object' => 'view', 'name' => $name, 'type' => $type, 'url' => 'https://www.notion.so/' . $type, 'parent' => array( 'type' => 'database_id', 'database_id' => $id ), 'data_source_id' => 'dashboard' === $type ? null : $source, 'configuration' => array( 'type' => $type ) + $configuration ),
+			$is_widget ? array( 'dashboard_view_id' => 'dashboard' ) : array()
+		);
+	}
+	E2E::mock(
+		'put',
+		array(
+			'databases' => array( E2E::database( $id, $schema, array( 'title' => array( $rich( '写作计划' ) ) ) ) ),
+			'sources'   => array( array( 'object' => 'data_source', 'id' => $source, 'properties' => $schema ) ),
+			'pages'     => $pages,
+			'views'     => $items,
+			'files'     => array( 'demo.html' => array( 'type' => 'text/html', 'base64' => base64_encode( "<!doctype html>\n<title>Demo</title>\n<p id=\"a\">[gallery] &lt;b&gt;</p>\nhttps://example.com/\n<script>document.body.style.background = 'rgb(200, 230, 255)'; try { parent.document.title = 'ESCAPED'; } catch (e) {}</script>" ) ) ),
+		)
+	);
+	$cells = static fn( string ...$texts ): array => E2E::block( 'table_row', array( 'cells' => array_map( static fn( string $cell ): array => '' === $cell ? array() : array( $rich( $cell ) ), $texts ) ) );
+	$block = E2E::block( 'child_database', array( 'title' => '写作计划' ) );
+	return array(
+		array_merge( $block, array( 'id' => $id ) ),
+		$text( 'heading_2', '标签页' ),
+		E2E::block(
+			'tab',
+			array(),
+			array(
+				$text( 'paragraph', '安装', array( 'icon' => array( 'type' => 'emoji', 'emoji' => '📦' ) ), array( E2E::p( '上传插件的 ZIP 文件并启用。' ) ) ),
+				$text( 'paragraph', '配置', array( 'icon' => array( 'type' => 'emoji', 'emoji' => '🔧' ) ), array( E2E::p( '粘贴集成密钥和数据库链接。' ), $text( 'code', "graph LR\n  A[Notion] --> B[WordPress]", array( 'language' => 'mermaid' ) ) ) ),
+			)
+		),
+		$text( 'heading_2', '合并单元格' ),
+		E2E::block( 'table', array( 'has_column_header' => true, 'merged_cells' => array( array( 'row_index' => 0, 'column_index' => 1, 'row_span' => 1, 'column_span' => 2 ), array( 'row_index' => 1, 'column_index' => 0, 'row_span' => 2, 'column_span' => 1 ) ) ), array( $cells( '季度', '产量', '' ), $cells( '上半年', '一月', '4' ), $cells( '', '二月', '7' ) ) ),
+		$text( 'heading_2', '嵌入的 HTML 和外链图片' ),
+		E2E::block( 'embed', array( 'url' => $file( 'demo.html' )['file']['url'] ) ),
+		E2E::block( 'image', array( 'type' => 'external', 'external' => array( 'url' => E2E::mock_origin() . '/files/forest.jpg' ) ) ),
 	);
 }

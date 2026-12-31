@@ -8,7 +8,7 @@ version=$(sed -n "s/^ \* Version: *//p" notion-to-wordpress.php)
 
 { echo notion-to-wordpress.php; echo uninstall.php; find admin includes -name '*.php'; } | LC_ALL=C sort |
   xgettext --files-from=- --language=PHP --from-code=UTF-8 --add-location=file --sort-by-file \
-    --add-comments=translators --package-name='Notion to WordPress' --package-version="$version" \
+    --add-comments=translators --package-name=Foldship --package-version="$version" \
     --msgid-bugs-address='https://github.com/Frank-Loong/Notion-to-WordPress/issues' \
     --keyword=__:1 --keyword=_e:1 --keyword=_x:1,2c --keyword=_n:1,2 \
     --keyword=esc_html__:1 --keyword=esc_html_e:1 --keyword=esc_attr__:1 --keyword=esc_attr_e:1 \
@@ -23,6 +23,6 @@ for locale in en_US zh_CN; do
   if [ "$locale" = zh_CN ]; then # Same as the source.
     msgen --sort-by-file -o "$name-$locale.po" "$name-$locale.po"
   fi
-  sed -i "s/^\(\"Project-Id-Version: Notion to WordPress \)[^\\\\]*/\1$version/" "$name-$locale.po"
+  sed -i "s/^\(\"Project-Id-Version: Foldship \)[^\\\\]*/\1$version/" "$name-$locale.po"
   msgfmt --check --statistics -o "$name-$locale.mo" "$name-$locale.po"
 done

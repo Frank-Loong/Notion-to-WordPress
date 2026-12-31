@@ -37,7 +37,7 @@ class Settings {
 	/** How a Notion property is stored in a custom field. */
 	public const FIELD_TYPES = array( 'text', 'number', 'date', 'checkbox', 'multi_select', 'rich_text', 'file', 'taxonomy' );
 
-	public const DATABASE_VIEWS = array( 'table', 'gallery', 'list', 'board' );
+	public const DATABASE_VIEWS = array( 'table', 'board', 'gallery', 'list', 'calendar', 'timeline' );
 
 	private const SWITCHES = array(
 		'cron_incremental_sync',
@@ -46,6 +46,8 @@ class Settings {
 		'webhook_incremental_sync',
 		'webhook_check_deletions',
 		'webhook_signature_verification',
+		'store_external_images',
+		'embedded_database_tabs',
 		'enable_cdn',
 		'delete_on_uninstall',
 	);
@@ -54,7 +56,7 @@ class Settings {
 		'sync_schedule'          => array( 'ntwp_ten_minutes', 'hourly', 'twicedaily', 'daily', 'weekly', 'biweekly', 'monthly', 'manual' ),
 		'deletion_action'        => array( 'trash', 'draft' ),
 		'output_format'          => array( 'classic', 'gutenberg' ),
-		'embedded_database_view' => array( 'auto', 'table', 'gallery', 'list', 'board' ),
+		'embedded_database_view' => array( 'auto', 'table', 'board', 'gallery', 'list', 'calendar', 'timeline' ),
 		'cdn_provider'           => array( 'jsdelivr', 'unpkg', 'cdnjs', 'custom' ),
 		'plugin_language'        => array( 'auto', 'zh_CN', 'en_US' ),
 		'debug_level'            => array( 0, 1, 2, 3, 4 ),
@@ -80,7 +82,9 @@ class Settings {
 			'field_mapping'                  => self::FIELD_NAMES,
 			'custom_field_mappings'          => array(),
 			'output_format'                  => 'classic',
+			'store_external_images'          => 0,
 			'embedded_database_view'         => 'auto',
+			'embedded_database_tabs'         => 0,
 			'embedded_database_views'        => array(),
 			'embedded_database_view_ids'     => array(),
 			'iframe_whitelist'               => implode( ', ', Security::DEFAULT_IFRAME_WHITELIST ),

@@ -65,15 +65,13 @@ class Content_Converter {
 			$type = $block['type'] ?? '';
 			$data = $block[ $type ] ?? array();
 			if ( in_array( $type, array( 'image', 'video', 'audio', 'file', 'pdf' ), true ) ) {
-				list( $url, $hosted ) = self::media_source( $data );
-				if ( '' !== $url && ( $hosted || 'image' === $type ) ) {
-					$files[] = array(
-						'url'  => $url,
-						'name' => (string) ( $data['name'] ?? '' ),
-						'alt'  => Text_Processor::get_text_from_rich_text( $data['caption'] ?? array() ),
-						'kind' => $type,
-					);
+				list( $url ) = self::media_source( $data );
+				if ( '' !== $url ) {
+					$files[] = self::resource( $url, (string) ( $data['name'] ?? '' ), Text_Processor::get_text_from_rich_text( $data['caption'] ?? array() ), $type );
 				}
+			} elseif ( 'embed' === $type && Attachment_Processor::is_notion_temp_url( (string) ( $data['url'] ?? '' ) ) ) {
+				$kind  = self::embedded_kind( $data['url'] );
+				$files = 'html' === $kind ? $files : array( ...$files, self::resource( $data['url'], '', '', $kind ) );
 			} elseif ( in_array( $type, array( 'bookmark', 'link_preview' ), true ) && ! empty( $data['url'] ) ) {
 				$links[] = $data['url'];
 			}
@@ -84,6 +82,16 @@ class Content_Converter {
 		return array(
 			'files' => $files,
 			'links' => $links,
+		);
+	}
+
+	/** @return array{url: string, name: string, alt: string, kind: string} */
+	private static function resource( string $url, string $name, string $alt, string $kind ): array {
+		return array(
+			'url'  => $url,
+			'name' => $name,
+			'alt'  => $alt,
+			'kind' => $kind,
 		);
 	}
 
@@ -348,26 +356,38 @@ class Content_Converter {
 	private function block_table( array $data, array $block ): string {
 		$column_header = ! empty( $data['has_column_header'] );
 		$row_header    = ! empty( $data['has_row_header'] );
-		$head          = '';
-		$body          = '';
-		foreach ( $block['children'] ?? array() as $index => $row ) {
-			$is_head = $column_header && 0 === $index;
-			$cells   = '';
-			foreach ( $row['table_row']['cells'] ?? array() as $column => $cell ) {
-				$content = self::text( $cell );
-				if ( $is_head ) {
-					$cells .= '<th scope="col">' . $content . '</th>';
-				} else {
-					$cells .= $row_header && 0 === $column ? '<th scope="row">' . $content . '</th>' : '<td>' . $content . '</td>';
+		$merged        = array();
+		$covered       = array();
+		foreach ( $data['merged_cells'] ?? array() as $area ) {
+			$merged[ $area['row_index'] ][ $area['column_index'] ] = $area;
+			for ( $row = $area['row_index']; $row < $area['row_index'] + $area['row_span']; $row++ ) {
+				for ( $column = $area['column_index']; $column < $area['column_index'] + $area['column_span']; $column++ ) {
+					$covered[ $row ][ $column ] = true;
 				}
 			}
-			if ( $is_head ) {
-				$head = '<thead><tr>' . $cells . '</tr></thead>';
-			} else {
-				$body .= '<tr>' . $cells . '</tr>';
-			}
 		}
-		return '' === $head . $body ? '' : '<div class="notion-table-wrap"><table class="notion-table">' . $head . ( '' === $body ? '' : '<tbody>' . $body . '</tbody>' ) . '</table></div>';
+		$rows = array();
+		foreach ( $block['children'] ?? array() as $index => $row ) {
+			$cells = '';
+			foreach ( $row['table_row']['cells'] ?? array() as $column => $cell ) {
+				$area = $merged[ $index ][ $column ] ?? null;
+				if ( null === $area && isset( $covered[ $index ][ $column ] ) ) {
+					continue;
+				}
+				$spans   = null === $area ? '' : ( $area['row_span'] > 1 ? ' rowspan="' . (int) $area['row_span'] . '"' : '' ) . ( $area['column_span'] > 1 ? ' colspan="' . (int) $area['column_span'] . '"' : '' );
+				$is_head = $column_header && 0 === $index;
+				$tag     = $is_head || ( $row_header && 0 === $column ) ? 'th' : 'td';
+				$cells  .= '<' . $tag . ( 'td' === $tag ? '' : ' scope="' . ( $is_head ? 'col' : 'row' ) . '"' ) . $spans . '>' . self::text( $cell ) . '</' . $tag . '>';
+			}
+			$rows[] = '<tr id="notion-block-' . esc_attr( (string) ( $row['id'] ?? '' ) ) . '">' . $cells . '</tr>';
+		}
+		if ( ! $rows ) {
+			return '';
+		}
+		// A cell cannot reach from the head into the body.
+		$has_head = $column_header && 1 >= max( array_merge( array( 1 ), array_column( $merged[0] ?? array(), 'row_span' ) ) );
+		$head     = $has_head ? '<thead>' . array_shift( $rows ) . '</thead>' : '';
+		return '<div class="notion-table-wrap"><table class="notion-table">' . $head . ( $rows ? '<tbody>' . implode( '', $rows ) . '</tbody>' : '' ) . '</table></div>';
 	}
 
 	private function block_column_list( array $data, array $block ): string {
@@ -388,18 +408,31 @@ class Content_Converter {
 	}
 
 	private function block_tab( array $data, array $block ): string {
-		$title = self::text( $data['rich_text'] ?? $data['title'] ?? array() );
-		if ( '' !== $title ) {
-			return '<section class="notion-tab"><div class="notion-tab-title">' . $title . '</div>' . $this->children( $block ) . '</section>';
-		}
 		// Each child paragraph is one tab: its text is the title, its children are the content.
-		$html = '';
+		$tabs = array();
 		foreach ( $block['children'] ?? array() as $tab ) {
-			$data  = $tab[ $tab['type'] ];
-			$icon  = self::icon( $data['icon'] ?? null );
-			$html .= '<section class="notion-tab"><div class="notion-tab-title">' . ( '' === $icon ? '' : '<span class="notion-icon">' . $icon . '</span>' ) . self::text( $data['rich_text'] ?? array() ) . '</div>' . $this->children( $tab ) . '</section>';
+			$data   = $tab[ $tab['type'] ];
+			$icon   = self::icon( $data['icon'] ?? null );
+			$tabs[] = array(
+				'id'      => 'notion-block-' . $tab['id'],
+				'title'   => ( '' === $icon ? '' : '<span class="notion-icon">' . $icon . '</span>' ) . self::text( $data['rich_text'] ?? array() ),
+				'content' => $this->children( $tab ),
+			);
 		}
-		return '' === $html ? '' : '<div class="notion-tabs">' . $html . '</div>';
+		return $tabs ? self::tabs( $tabs ) : '';
+	}
+
+	/**
+	 * Sections below each other. The script of the page turns them into tabs.
+	 *
+	 * @param array<int, array{title: string, content: string, id?: string}> $tabs Title and content are HTML.
+	 */
+	public static function tabs( array $tabs ): string {
+		$html = '';
+		foreach ( $tabs as $tab ) {
+			$html .= '<section class="notion-panel"' . ( isset( $tab['id'] ) ? ' id="' . esc_attr( $tab['id'] ) . '"' : '' ) . '><div class="notion-tab-title">' . $tab['title'] . '</div>' . $tab['content'] . '</section>';
+		}
+		return '<div class="notion-tabs">' . $html . '</div>';
 	}
 
 	private function block_meeting_notes( array $data, array $block ): string {
@@ -411,8 +444,18 @@ class Content_Converter {
 		return $this->block_meeting_notes( $data, $block );
 	}
 
+	/** Blocks made with a Worker only run inside of Notion. */
+	private function block_custom_block(): string {
+		return $this->block_unsupported( array( 'block_type' => 'custom_block' ) );
+	}
+
+	private function block_custom_page(): string {
+		return $this->block_unsupported( array( 'block_type' => 'custom_page' ) );
+	}
+
 	private function block_unsupported( array $data ): string {
 		$type = (string) ( $data['block_type'] ?? 'unknown' );
+		Logger::info_log( sprintf( 'Notion API 不提供此内容块，页面上不会显示: %s', $type ), 'Block Converter' );
 		return '<div class="notion-unsupported" data-notion-block-type="' . esc_attr( $type ) . '"><!-- Unsupported Notion block: ' . esc_html( $type ) . ' --></div>';
 	}
 
@@ -511,7 +554,7 @@ class Content_Converter {
 			// WordPress adds the dimensions, srcset and lazy loading when it sees the wp-image class.
 			return '<figure class="wp-block-image size-large"><img src="' . esc_url( $source[0] ) . '" alt="' . esc_attr( $alt ) . '" class="wp-image-' . $attachment . '">' . $caption . '</figure>';
 		}
-		return '<figure class="wp-block-image"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', $alt, 'image' ) ) . '" alt="' . esc_attr( $alt ) . '"' . ( $this->gutenberg ? '' : ' loading="lazy"' ) . '>' . $caption . '</figure>';
+		return '<figure class="wp-block-image"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', $alt, 'image' ) ) . '" alt="' . esc_attr( $alt ) . '"' . ( $this->gutenberg ? '' : ' loading="lazy" referrerpolicy="no-referrer"' ) . '>' . $caption . '</figure>';
 	}
 
 	private function block_video( array $data ): string {
@@ -526,7 +569,7 @@ class Content_Converter {
 				return $this->block_embed( array( 'url' => $url ) + $data ); // The page of a video, not a file.
 			}
 			$url    = $hosted ? Attachment_Processor::resolve_url( $url, '', '', 'video' ) : $url;
-			$player = '<video controls><source src="' . esc_url( $url ) . '">' . esc_html__( '您的浏览器不支持视频播放。', 'notion-to-wordpress' ) . '</video>';
+			$player = '<video controls><source src="' . esc_url( $url ) . '">' . esc_html__( '你的浏览器无法播放这个视频。', 'notion-to-wordpress' ) . '</video>';
 		}
 		return '<div class="notion-video">' . $player . self::caption( $data ) . '</div>';
 	}
@@ -537,7 +580,7 @@ class Content_Converter {
 			return '';
 		}
 		$url = $hosted ? Attachment_Processor::resolve_url( $url, '', '', 'audio' ) : $url;
-		return '<div class="notion-audio"><audio controls preload="metadata" src="' . esc_url( $url ) . '">' . esc_html__( '您的浏览器不支持音频播放。', 'notion-to-wordpress' ) . '</audio>' . self::caption( $data ) . '</div>';
+		return '<div class="notion-audio"><audio controls preload="metadata" src="' . esc_url( $url ) . '">' . esc_html__( '你的浏览器无法播放这段音频。', 'notion-to-wordpress' ) . '</audio>' . self::caption( $data ) . '</div>';
 	}
 
 	private function block_file( array $data ): string {
@@ -579,6 +622,9 @@ class Content_Converter {
 		if ( '' === $url ) {
 			return '';
 		}
+		if ( Attachment_Processor::is_notion_temp_url( $url ) ) {
+			return $this->uploaded_embed( $url, $data );
+		}
 		$content = self::video_player( $url );
 		if ( '' === $content && Security::is_iframe_url_allowed( $url ) && self::allows_framing( $url ) ) {
 			$content = '<iframe src="' . esc_url( $url ) . '" title="' . esc_attr( (string) wp_parse_url( $url, PHP_URL_HOST ) ) . '" width="100%" height="500" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
@@ -588,6 +634,36 @@ class Content_Converter {
 			$content = "\n" . esc_html( $url ) . "\n";
 		}
 		return '<div class="notion-embed">' . ( '' === $content ? Link_Preview::render( $url ) : $content ) . self::caption( $data ) . '</div>';
+	}
+
+	/**
+	 * A file dropped into an embed: HTML runs in a frame without access to this site, everything else appears like its own block.
+	 *
+	 * @param array<string, mixed> $data
+	 */
+	private function uploaded_embed( string $url, array $data ): string {
+		$kind = self::embedded_kind( $url );
+		if ( 'html' === $kind ) {
+			$html = Attachment_Processor::read_html( $url );
+			// Entities in the file stay entities. Filters that look for lines and shortcodes find neither.
+			$source = str_replace( array( "\r", "\n", '[' ), array( '', '&#10;', '&#91;' ), htmlspecialchars( $html, ENT_QUOTES, 'UTF-8' ) );
+			return '' === $html ? '' : '<div class="notion-embed notion-html"><iframe sandbox="allow-scripts allow-popups allow-forms" srcdoc="' . $source . '" title="' . esc_attr__( '嵌入内容', 'notion-to-wordpress' ) . '" width="100%" height="500" loading="lazy"></iframe>' . self::caption( $data ) . '</div>';
+		}
+		$file = array(
+			'type' => 'file',
+			'file' => array( 'url' => $url ),
+		) + $data;
+		return $this->{'block_' . $kind}( $file );
+	}
+
+	/** What an uploaded file is, by its extension. */
+	private static function embedded_kind( string $url ): string {
+		$extension = strtolower( pathinfo( (string) wp_parse_url( $url, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+		if ( 'html' === $extension || 'htm' === $extension ) {
+			return 'html';
+		}
+		$kind = 'pdf' === $extension ? 'pdf' : (string) wp_ext2type( $extension );
+		return in_array( $kind, array( 'image', 'video', 'audio', 'pdf' ), true ) ? $kind : 'file';
 	}
 
 	/** Player of a known video platform, or an empty string. */

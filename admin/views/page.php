@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 use NTWP\Admin\Form;
+use NTWP\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -26,13 +27,13 @@ $panes = array(
 ?>
 <div class="ntwp" id="ntwp-app" data-tab="overview">
 	<?php Form::icon_sprite(); ?>
-	<h1 class="screen-reader-text">Notion to WordPress</h1>
+	<h1 class="screen-reader-text">Foldship</h1>
 
 	<aside class="ntwp-sidebar">
 		<div class="ntwp-brand">
-			<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 4.2h3.1l5 7.4V6.1l-1.5-.3V4.2h4.3v1.6l-1.2.3v9.7h-2.2L6.5 7.7v6.2l1.6.3v1.6H4.6v-1.6l.7-.3V6.1l-.7-.3Z"/></svg>
+			<img src="<?php echo esc_url( Helper::plugin_url( 'assets/icon.svg' ) ); ?>" width="36" height="36" alt="">
 			<div>
-				<strong>Notion to WordPress</strong>
+				<strong>Foldship</strong>
 				<span><?php echo esc_html( NOTION_TO_WORDPRESS_VERSION ); ?></span>
 			</div>
 		</div>

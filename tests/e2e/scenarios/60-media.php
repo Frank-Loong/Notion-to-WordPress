@@ -52,6 +52,28 @@ E2E::scenario( 'files hosted by Notion are stored locally, once', static functio
 	E2E::same( 'new signatures do not store files again', 7, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" ) );
 } );
 
+E2E::scenario( 'images of other websites stay there', static function (): void {
+	E2E::mock( 'put', array( 'files' => array( 'other.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 12 ) ), 'mine.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 90 ) ) ) ) );
+	$external = array( 'type' => 'external', 'external' => array( 'url' => E2E::mock_origin() . '/files/other.png' ) );
+	$hosted   = array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . '/files/mine.png?X-Amz-Algorithm=AWS4' ) );
+	$text     = E2E::block( 'callout', array( 'rich_text' => E2E::rich( 'Icon' ), 'icon' => $external ) );
+	$page     = E2E::page( E2E::id(), 'Both kinds' );
+	$id       = E2E::add( $page, array( E2E::block( 'image', $external ), E2E::block( 'image', $hosted ), $text ) );
+	E2E::sync();
+	$html = E2E::content( $id );
+	E2E::same( 'only the image from Notion is stored', array( 'mine.png' ), e2e_stored_files() );
+	E2E::same( 'the other one keeps its address', 2, preg_match_all( '#src="[^"]+/files/other\.png"#', $html ) );
+
+	$with_cover = E2E::add( E2E::page( E2E::id(), 'Cover', array(), array( 'cover' => $external ) ), array( E2E::p( 'text' ) ) );
+	E2E::sync();
+	E2E::check( 'a featured image is always a file of WordPress', has_post_thumbnail( E2E::post( $with_cover )->ID ) );
+
+	E2E::set_option( 'store_external_images', 1 );
+	E2E::sync();
+	E2E::check( 'or all are stored', false === strpos( E2E::content( $id ), '/files/other.png' ), E2E::content( $id ) );
+	E2E::same( 'once each', array( 'Cover.png', 'mine.png' ), e2e_stored_files() );
+} );
+
 E2E::scenario( 'a failed download is tried again', static function (): void {
 	$url = E2E::mock_origin() . '/files/late.png?X-Amz-Algorithm=AWS4&X-Amz-Signature=a';
 	$id  = E2E::add( E2E::page( E2E::id(), 'Late image' ), array( E2E::p( 'text' ), E2E::block( 'image', array( 'type' => 'file', 'file' => array( 'url' => $url ) ) ) ) );

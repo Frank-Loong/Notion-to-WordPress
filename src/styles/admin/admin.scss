@@ -175,17 +175,10 @@ body#{$page} {
   align-items: center;
   margin: 0 8px 18px;
 
-  svg {
+  img {
     flex: none;
-    width: 36px;
-    height: 36px;
-    padding: 5px;
-    background: linear-gradient(#4a4a4e, #161617);
-    border-radius: 9px;
-    box-shadow:
-      0 1px 3px rgb(0 0 0 / 25%),
-      inset 0 0.5px 0 rgb(255 255 255 / 35%);
-    fill: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
   }
 
   strong {
@@ -474,6 +467,14 @@ body#{$page} {
   color: var(--secondary);
   font-size: 12px;
   line-height: 1.4;
+
+  &.is-warning {
+    color: var(--danger);
+  }
+
+  &.is-success {
+    color: var(--success);
+  }
 }
 
 .ntwp-control {
@@ -1091,6 +1092,10 @@ details.ntwp-question,
   }
 }
 
+#ntwp-webhook .ntwp-steps {
+  margin: 16px;
+}
+
 .ntwp-steps {
   margin: 22px 0;
   list-style: none;
@@ -1130,6 +1135,14 @@ details.ntwp-question,
   .ntwp-help {
     margin: 2px 0 8px;
     font-size: 13px;
+  }
+
+  .ntwp-input-group {
+    margin-top: 8px;
+
+    + .ntwp-help {
+      margin: 8px 0 0;
+    }
   }
 }
 

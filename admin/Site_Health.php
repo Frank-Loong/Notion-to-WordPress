@@ -29,7 +29,7 @@ final class Site_Health {
 	public static function add_test( $tests ): array {
 		if ( Settings::is_configured() ) {
 			$tests['direct']['notion_to_wordpress'] = array(
-				'label' => 'Notion to WordPress',
+				'label' => 'Foldship',
 				'test'  => array( self::class, 'test' ),
 			);
 		}
@@ -60,7 +60,7 @@ final class Site_Health {
 				'color' => 'blue',
 			),
 			'description' => '<p>' . esc_html( $text ) . '</p>',
-			'actions'     => '<p><a href="' . esc_url( Settings_Page::url() ) . '">' . esc_html__( '打开 Notion to WordPress', 'notion-to-wordpress' ) . '</a></p>',
+			'actions'     => '<p><a href="' . esc_url( Settings_Page::url() ) . '">' . esc_html__( '打开 Foldship', 'notion-to-wordpress' ) . '</a></p>',
 			'test'        => 'notion_to_wordpress',
 		);
 	}
@@ -84,7 +84,7 @@ final class Site_Health {
 		);
 
 		$sections['notion-to-wordpress'] = array(
-			'label'  => 'Notion to WordPress',
+			'label'  => 'Foldship',
 			'fields' => array_map(
 				static fn( array $value ): array => array(
 					'label' => $value[0],
@@ -98,8 +98,8 @@ final class Site_Health {
 
 	public static function add_privacy_text(): void {
 		wp_add_privacy_policy_content(
-			'Notion to WordPress',
-			'<p>' . esc_html__( '本插件把网站所有者的 Notion 内容发布到本站，不收集访客数据，也不使用 Cookie。图片和附件保存在本站。文章中嵌入的第三方内容（例如视频）由对应的网站提供，适用它们自己的隐私政策。如果在设置中选择从 CDN 加载公式和图表，访客的浏览器会连接到该 CDN。', 'notion-to-wordpress' ) . '</p>'
+			'Foldship',
+			'<p>' . esc_html__( '本插件把网站所有者的 Notion 内容发布到本站，不收集访客数据，也不使用 Cookie。上传到 Notion 的图片和附件保存在本站。文章中的外链图片、嵌入的第三方内容（例如视频）和来自 OpenStreetMap 的地图由对应的网站提供，适用它们自己的隐私政策。如果在设置中选择从 CDN 加载公式和图表，访客的浏览器会连接到该 CDN。', 'notion-to-wordpress' ) . '</p>'
 		);
 	}
 }

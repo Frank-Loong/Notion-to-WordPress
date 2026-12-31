@@ -224,10 +224,10 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 		$releases = array( $release( '8.0.0', false, $asset( '8.0.0' ) ), $release( '9.0.0', false, $asset( '9.0.0' ) ), $release( '9.1.0', false, null ), $release( '9.9.9', false, $foreign ) );
 		list( $new ) = $look();
 		E2E::same( 'the newest complete release is offered', array( '9.0.0', $asset( '9.0.0' )['browser_download_url'], '8.0', '9.9' ), $new ? array( $new->new_version, $new->package, $new->requires_php, $new->tested ) : null );
-		E2E::check( 'the plugin describes itself in the language of the site', 0 === strpos( get_plugin_data( NOTION_TO_WORDPRESS_FILE )['Description'], 'Publishes the pages' ), get_plugin_data( NOTION_TO_WORDPRESS_FILE )['Description'] );
+		E2E::check( 'the plugin describes itself in the language of the site', 0 === strpos( get_plugin_data( NOTION_TO_WORDPRESS_FILE )['Description'], 'Publishes Notion databases' ), get_plugin_data( NOTION_TO_WORDPRESS_FILE )['Description'] );
 		$details = plugins_api( 'plugin_information', array( 'slug' => 'notion-to-wordpress' ) );
 		E2E::check( 'its details list the changes', ! is_wp_error( $details ) && false !== strpos( $details->sections['changelog'], '<h4>9.0.0</h4>' ) && 3 === substr_count( $details->sections['changelog'], '<li>' ) && false !== strpos( $details->sections['changelog'], '<strong>Faster</strong> &lt;b&gt;' ), $details );
-		E2E::same( 'GitHub does not learn the address of the site', array( 'Notion-to-WordPress' ), array_values( array_unique( $agents ) ) );
+		E2E::same( 'GitHub does not learn the address of the site', array( 'Foldship' ), array_values( array_unique( $agents ) ) );
 
 		$releases = array( $release( NOTION_TO_WORDPRESS_VERSION, str_contains( NOTION_TO_WORDPRESS_VERSION, '-' ), $asset( NOTION_TO_WORDPRESS_VERSION ) ), $release( '1.0.0', false, $asset( '1.0.0' ) ) );
 		list( $new, $same ) = $look();
