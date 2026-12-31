@@ -34,6 +34,8 @@ class Import_Coordinator {
 	private const VERIFY = -1;
 
 	private const PREFETCH            = 25;
+	/** Pages whose content is read together. Few, because all of it is kept in memory. */
+	private const PREFETCH_CONTENT    = 10;
 	private const MAX_CACHED_PAGES    = 300;
 	/** Pages without a sign of change that one scheduled sync looks at; the next one continues with others. */
 	private const MAX_ROUTINE_CHECKS  = 100;
@@ -51,6 +53,8 @@ class Import_Coordinator {
 
 	/** @var array<string, array{page: array<string, mixed>|Throwable, read_at: int}> Pages read in this request. */
 	private array $pages = array();
+	/** @var array<string, array<int, array<string, mixed>>|Throwable> Blocks of the next pages of the queue. */
+	private array $contents = array();
 	/** @var array<string, array<string, mixed>>|null Imported posts by Notion ID. */
 	private ?array $posts = null;
 	/** @var array<string, string>|null */
@@ -332,6 +336,39 @@ class Import_Coordinator {
 	}
 
 	/**
+	 * Blocks of a page. Reads those of the next pages in the queue at the same time.
+	 *
+	 * @param array<string, mixed> $run
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function content( string $id, array $run ): array {
+		if ( ! isset( $this->contents[ $id ] ) ) {
+			$page_ids = array( $id => $this->pages[ $id ]['page']['id'] );
+			// After a crash, or when Notion is failing, one page at a time shows which one is the problem.
+			$limit = 0 === $run['crashes'] + $run['failing'] ? self::PREFETCH_CONTENT : 1;
+			foreach ( $run['queue'] as $next => $parent ) {
+				if ( count( $page_ids ) >= $limit || ! isset( $this->pages[ $next ] ) ) {
+					break;
+				}
+				$page = $this->pages[ $next ]['page'];
+				if ( self::VERIFY !== $parent && is_array( $page ) && ! self::is_trashed( $page ) && $this->needs_import( (string) $next, $page, $this->resolve_parent( $page, $parent ), $run ) ) {
+					$page_ids[ $next ] = $page['id'];
+				}
+			}
+			$contents = $this->notion_api->get_page_contents( array_values( $page_ids ) );
+			foreach ( $page_ids as $next => $page_id ) {
+				$this->contents[ $next ] = $contents[ $page_id ];
+			}
+		}
+		$blocks = $this->contents[ $id ];
+		unset( $this->contents[ $id ] );
+		if ( $blocks instanceof Throwable ) {
+			throw $blocks;
+		}
+		return $blocks;
+	}
+
+	/**
 	 * @param array<string, mixed> $run
 	 * @return string Name of the counter to increase, or "unchanged".
 	 */
@@ -359,7 +396,7 @@ class Import_Coordinator {
 		}
 
 		$metadata = $this->metadata( $page, $parent );
-		$blocks   = $this->notion_api->get_page_content( $page['id'] );
+		$blocks   = $this->content( $id, $run );
 		$content  = $this->render( $page['id'], $blocks );
 		if ( false === strpos( $content, 'notion-breadcrumb' ) && $parent > 0 && 'publish' === get_post_status( $parent ) ) {
 			$content = '<nav class="notion-parent-page"><a href="' . esc_url( (string) get_permalink( $parent ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $parent ) ) ) . '</a></nav>' . $content;

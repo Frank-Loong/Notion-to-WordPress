@@ -3,6 +3,7 @@
 #
 #   tests/e2e/run.sh                      all PHP scenarios, four at a time
 #   tests/e2e/run.sh webhook              scenarios whose name contains "webhook"
+#   tests/e2e/run.sh --benchmark          time, requests and memory for a large database
 #   tests/e2e/run.sh --browser [folder]   published page and settings in Chromium,
 #                                         optionally saving screenshots to a folder
 #

@@ -118,7 +118,7 @@ class API {
 	 * @return array<int|string, array<string, mixed>|WP_Error>
 	 */
 	private function transmit( array $requests ): array {
-		$manager = count( $requests ) > 1 ? new Concurrent_Network_Manager( $this->concurrency ) : null;
+		$manager = new Concurrent_Network_Manager( $this->concurrency );
 		foreach ( $requests as $key => $request ) {
 			list( $endpoint, $method, $data ) = $request;
 			$default_version                  = preg_match( '#^(views|data_sources)(?:[/?]|$)#', $endpoint ) ? self::DATA_SOURCES_VERSION : self::VERSION;
@@ -137,12 +137,9 @@ class API {
 			if ( 'GET' !== $method ) {
 				$args['body'] = (string) wp_json_encode( (object) $data );
 			}
-			if ( null === $manager ) {
-				return array( $key => wp_remote_request( self::base_url() . $endpoint, $args ) );
-			}
 			$manager->add_request( $key, self::base_url() . $endpoint, $args );
 		}
-		return null === $manager ? array() : $manager->execute();
+		return $manager->execute();
 	}
 
 	/**
@@ -310,49 +307,105 @@ class API {
 	 * @throws API_Exception When any part of the page cannot be read.
 	 */
 	public function get_page_content( string $page_id ): array {
+		return self::unwrap( $this->get_page_contents( array( $page_id ) )[ $page_id ] );
+	}
+
+	/**
+	 * The blocks of several pages, read level by level for all pages together.
+	 *
+	 * @param array<int, string> $page_ids
+	 * @return array<string, array<int, array<string, mixed>>|API_Exception> Keyed by page ID.
+	 */
+	public function get_page_contents( array $page_ids ): array {
 		$children = array();
-		$level    = array( $page_id => $page_id );
-		$seen     = array( $page_id => true );
-		while ( $level ) {
-			$next = array();
-			foreach ( $this->fetch_children( array_keys( $level ) ) as $block_id => $blocks ) {
-				if ( $blocks instanceof API_Exception ) {
-					if ( $block_id === $page_id || 404 !== $blocks->getCode() ) {
-						throw $blocks;
-					}
-					// A nested 404 is a block removed meanwhile or synced from a page that is not shared.
-					// It may be skipped only while the page itself is still readable.
-					$this->get_page( $page_id );
-					Logger::warning_log( '嵌套内容不可访问，已跳过：' . $block_id, 'Page Content' );
-					$blocks = array();
-				}
-				$original = $level[ $block_id ];
-				if ( ! $blocks && $original !== $block_id && ! isset( $seen[ $original ] ) ) {
-					// Some copies of a synced block only list their content through the original.
-					$blocks = $this->fetch_children( array( $original ) )[ $original ];
-					$blocks = is_array( $blocks ) ? $blocks : array();
-				}
-				foreach ( $blocks as $block ) {
-					$type = $block['type'] ?? '';
-					if ( empty( $block['has_children'] ) && ! empty( $block[ $type ]['children'] ) && in_array( $type, array( 'meeting_notes', 'transcription' ), true ) ) {
-						// Meeting notes name their sections instead of listing them as children.
-						$sections              = array_filter( $block[ $type ]['children'], 'is_string' );
-						$children[ $block['id'] ] = array_map(
-							static fn( string $id ): array => array( 'id' => $id, 'type' => 'synced_block', 'synced_block' => array(), 'has_children' => true ),
-							array_values( $sections )
-						);
-						$next                 += array_diff_key( array_combine( $sections, $sections ), $seen );
-						$seen                 += array_fill_keys( $sections, true );
-					} elseif ( ! empty( $block['has_children'] ) && ! isset( $seen[ $block['id'] ] ) && ! in_array( $type, self::LEAF_TYPES, true ) ) {
-						$seen[ $block['id'] ] = true;
-						$next[ $block['id'] ] = $block['synced_block']['synced_from']['block_id'] ?? $block['id'];
-					}
-				}
-				$children[ $block_id ] = $blocks;
-			}
-			$level = $next;
+		$contents = array();
+		// Per page: blocks to read next, each with the block that has the content if this one is a copy.
+		$level = array();
+		$seen  = array();
+		foreach ( $page_ids as $page_id ) {
+			$level[ $page_id ] = array( $page_id => $page_id );
+			$seen[ $page_id ]  = array( $page_id => true );
 		}
-		return self::nest_blocks( $page_id, $children );
+		while ( $level ) {
+			$answers = $this->fetch_children( array_keys( array_replace( ...array_values( $level ) ) ) );
+			foreach ( $level as $page_id => $blocks ) {
+				try {
+					$level[ $page_id ] = $this->read_level( $page_id, $blocks, $answers, $children, $seen[ $page_id ] );
+				} catch ( API_Exception $error ) {
+					$contents[ $page_id ] = $error;
+					$level[ $page_id ]    = array();
+				}
+			}
+			$level = array_filter( $level );
+		}
+		foreach ( $page_ids as $page_id ) {
+			$contents[ $page_id ] ??= self::nest_blocks( $page_id, $children );
+		}
+		return $contents;
+	}
+
+	/**
+	 * Store one level of a page and find the blocks of the next one.
+	 *
+	 * @param array<string, string>                                         $level
+	 * @param array<string, array<int, array<string, mixed>>|API_Exception> $answers
+	 * @param array<string, array<int, array<string, mixed>>>               $children
+	 * @param array<string, true>                                           $seen
+	 * @return array<string, string>
+	 * @throws API_Exception When any part of the page cannot be read.
+	 */
+	private function read_level( string $page_id, array $level, array $answers, array &$children, array &$seen ): array {
+		$next = array();
+		foreach ( $level as $block_id => $original ) {
+			$blocks = $answers[ $block_id ];
+			if ( $blocks instanceof API_Exception ) {
+				$blocks = $this->skip_missing_block( $block_id, $page_id, $blocks );
+			}
+			if ( ! $blocks && $original !== $block_id && ! isset( $seen[ $original ] ) ) {
+				// Some copies of a synced block only list their content through the original.
+				$blocks = $this->fetch_children( array( $original ) )[ $original ];
+				$blocks = is_array( $blocks ) ? $blocks : array();
+			}
+			foreach ( $blocks as $block ) {
+				$type = $block['type'] ?? '';
+				if ( empty( $block['has_children'] ) && ! empty( $block[ $type ]['children'] ) && in_array( $type, array( 'meeting_notes', 'transcription' ), true ) ) {
+					// Meeting notes name their sections instead of listing them as children.
+					$sections                 = array_values( array_filter( $block[ $type ]['children'], 'is_string' ) );
+					$children[ $block['id'] ] = array_map(
+						static fn( string $id ): array => array(
+							'id'           => $id,
+							'type'         => 'synced_block',
+							'synced_block' => array(),
+							'has_children' => true,
+						),
+						$sections
+					);
+					$next                    += array_diff_key( array_combine( $sections, $sections ), $seen );
+					$seen                    += array_fill_keys( $sections, true );
+				} elseif ( ! empty( $block['has_children'] ) && ! isset( $seen[ $block['id'] ] ) && ! in_array( $type, self::LEAF_TYPES, true ) ) {
+					$seen[ $block['id'] ] = true;
+					$next[ $block['id'] ] = $block['synced_block']['synced_from']['block_id'] ?? $block['id'];
+				}
+			}
+			$children[ $block_id ] = $blocks;
+		}
+		return $next;
+	}
+
+	/**
+	 * A nested 404 is a block removed meanwhile, or synced from a page that is not shared.
+	 * It may be skipped only while the page itself is still readable.
+	 *
+	 * @return array{}
+	 * @throws API_Exception When the page is incomplete without this block.
+	 */
+	private function skip_missing_block( string $block_id, string $page_id, API_Exception $error ): array {
+		if ( $block_id === $page_id || 404 !== $error->getCode() ) {
+			throw $error;
+		}
+		$this->get_page( $page_id );
+		Logger::warning_log( '嵌套内容不可访问，已跳过：' . $block_id, 'Page Content' );
+		return array();
 	}
 
 	/**

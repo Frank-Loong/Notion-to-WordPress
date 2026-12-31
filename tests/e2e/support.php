@@ -74,8 +74,12 @@ final class E2E {
 		update_option( 'notion_to_wordpress_options', $options );
 	}
 
-	/** Run one scheduled sync in a separate process, optionally acting while it runs. */
-	public static function sync( ?callable $meanwhile = null ): void {
+	/**
+	 * Run one scheduled sync in a separate process, optionally acting while it runs.
+	 *
+	 * @return array{queries?: int, memory?: int}
+	 */
+	public static function sync( ?callable $meanwhile = null ): array {
 		$env = array_merge( getenv(), array() );
 		$run = proc_open( array( PHP_BINARY, __DIR__ . '/run.php', '--sync' ), array( 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) ), $pipes, null, $env );
 		if ( $meanwhile ) {
@@ -87,6 +91,7 @@ final class E2E {
 			throw new RuntimeException( 'sync process exited ' . $code . ': ' . substr( trim( $out ), 0, 400 ) );
 		}
 		wp_cache_flush();
+		return (array) json_decode( $out, true );
 	}
 
 	public static function id(): string {

@@ -17,6 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Concurrent_Network_Manager {
 
+	/** Kept for the whole request: it holds the open connections, which saves a TLS handshake per request. */
+	private static ?\CurlMultiHandle $multi = null;
+
 	private int $concurrency;
 	/** @var array<int|string, array{url: string, args: array<string, mixed>}> */
 	private array $requests = array();
@@ -42,7 +45,7 @@ class Concurrent_Network_Manager {
 		}
 
 		$responses = array_fill_keys( array_keys( $queue ), null );
-		$multi     = curl_multi_init();
+		$multi     = self::$multi ??= curl_multi_init();
 		$active    = array();
 		$headers   = array();
 		$files     = array();
@@ -72,7 +75,9 @@ class Concurrent_Network_Manager {
 			}
 
 			curl_multi_exec( $multi, $running );
+			$finished = false;
 			while ( $done = curl_multi_info_read( $multi ) ) {
+				$finished           = true;
 				$handle             = $done['handle'];
 				list( $key )        = $active[ spl_object_id( $handle ) ];
 				$responses[ $key ]  = CURLE_OK === $done['result']
@@ -89,12 +94,12 @@ class Concurrent_Network_Manager {
 				}
 				unset( $active[ spl_object_id( $handle ) ] );
 			}
-			if ( $active && $running ) {
+			// A finished request makes room for the next one, so wait only when there was none.
+			if ( ! $finished && $running ) {
 				curl_multi_select( $multi, 0.5 );
 			}
 		} while ( $queue || $active );
 
-		curl_multi_close( $multi );
 		return $responses;
 	}
 

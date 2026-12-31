@@ -8,9 +8,10 @@
  *
  * Test control (never part of the Notion API):
  *   POST /__reset              forget everything
- *   POST /__put                { databases, pages, blocks, views, files } merged in
+ *   POST /__put                { databases, pages, blocks, views, files } merged in;
+ *                              rateLimit: requests per second, latency: milliseconds per answer
  *   POST /__fault              { match, status, times, retryAfter, message }
- *   POST /__stats              { requests: {...}, total } and reset counters
+ *   POST /__stats              { requests: {...}, total, connections } and reset counters
  */
 'use strict';
 
@@ -22,6 +23,7 @@ let faults;
 let stats;
 let rateWindow = [];
 let rateLimit = 0;
+let latency = 0;
 
 function reset() {
   db = { databases: {}, pages: {}, blocks: {}, views: {}, files: {} };
@@ -29,6 +31,7 @@ function reset() {
   stats = {};
   rateWindow = [];
   rateLimit = 0;
+  latency = 0;
 }
 reset();
 
@@ -169,6 +172,7 @@ function indexBlocks(parentId, blocks) {
 
 function put(data) {
   if (data.rateLimit !== undefined) rateLimit = data.rateLimit;
+  if (data.latency !== undefined) latency = data.latency;
   for (const item of data.databases || []) db.databases[key(item.id)] = item;
   for (const item of data.views || []) db.views[key(item.id)] = item;
   for (const [name, file] of Object.entries(data.files || {})) db.files[name] = file;
@@ -181,66 +185,68 @@ function put(data) {
   for (const [parent, blocks] of Object.entries(data.blocks || {})) indexBlocks(parent, blocks);
 }
 
-http
-  .createServer((req, res) => {
-    const chunks = [];
-    req.on('data', chunk => chunks.push(chunk));
-    req.on('end', () => {
-      const url = new URL(req.url, `http://127.0.0.1:${port}`);
-      const raw = Buffer.concat(chunks).toString();
-      const body = raw ? JSON.parse(raw) : {};
-      const send = (status, payload, headers = {}) => {
-        res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
-        res.end(JSON.stringify(payload));
-      };
+let connections = 0;
+const server = http.createServer((req, res) => {
+  const chunks = [];
+  req.on('data', chunk => chunks.push(chunk));
+  req.on('end', () => {
+    const url = new URL(req.url, `http://127.0.0.1:${port}`);
+    const raw = Buffer.concat(chunks).toString();
+    const body = raw ? JSON.parse(raw) : {};
+    const send = (status, payload, headers = {}) => {
+      res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
+      res.end(JSON.stringify(payload));
+    };
 
-      if (url.pathname === '/__reset') { reset(); return send(200, {}); }
-      if (url.pathname === '/__put') { put(body); return send(200, {}); }
-      if (url.pathname === '/__fault') { faults.push({ times: 1, ...body }); return send(200, {}); }
-      if (url.pathname === '/__stats') {
-        const requests = stats;
-        stats = {};
-        return send(200, { requests, total: Object.values(requests).reduce((a, b) => a + b, 0) });
-      }
-      if (url.pathname.startsWith('/site/')) {
-        // A website that somebody links to. The query adds response headers.
-        res.writeHead(200, {
-          'Content-Type': 'text/html; charset=utf-8',
-          ...Object.fromEntries(url.searchParams),
-        });
-        return res.end(
-          '<title>Site</title><meta property="og:title" content="网页卡片标题"><meta property="og:description" content="链接会显示网站的标题、简介和封面，离开本站前就能看到内容概要。">'
-        );
-      }
-      if (url.pathname.startsWith('/files/')) {
-        const file = db.files[url.pathname.slice(7)];
-        if (!file) return send(404, {});
-        res.writeHead(200, { 'Content-Type': file.type });
-        return res.end(Buffer.concat([Buffer.from(file.base64, 'base64'), Buffer.alloc(file.padding || 0)]));
-      }
+    if (url.pathname === '/__reset') { reset(); return send(200, {}); }
+    if (url.pathname === '/__put') { put(body); return send(200, {}); }
+    if (url.pathname === '/__fault') { faults.push({ times: 1, ...body }); return send(200, {}); }
+    if (url.pathname === '/__stats') {
+      const answer = { requests: stats, total: Object.values(stats).reduce((a, b) => a + b, 0), connections };
+      stats = {};
+      connections = 0;
+      return send(200, answer);
+    }
+    if (url.pathname.startsWith('/site/')) {
+      // A website that somebody links to. The query adds response headers.
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        ...Object.fromEntries(url.searchParams),
+      });
+      return res.end(
+        '<title>Site</title><meta property="og:title" content="网页卡片标题"><meta property="og:description" content="链接会显示网站的标题、简介和封面，离开本站前就能看到内容概要。">'
+      );
+    }
+    if (url.pathname.startsWith('/files/')) {
+      const file = db.files[url.pathname.slice(7)];
+      if (!file) return send(404, {});
+      res.writeHead(200, { 'Content-Type': file.type });
+      return res.end(Buffer.concat([Buffer.from(file.base64, 'base64'), Buffer.alloc(file.padding || 0)]));
+    }
 
-      const name = `${req.method} ${url.pathname
-        .replace(/^\/v1\//, '')
-        .replace(/[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/gi, ':id')}`;
-      stats[name] = (stats[name] || 0) + 1;
+    const name = `${req.method} ${url.pathname
+      .replace(/^\/v1\//, '')
+      .replace(/[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/gi, ':id')}`;
+    stats[name] = (stats[name] || 0) + 1;
 
-      const fault = faults.find(item => item.times > 0 && `${req.method} ${req.url}`.includes(item.match));
-      if (fault) {
-        fault.times -= 1;
-        const headers = fault.retryAfter === undefined ? {} : { 'Retry-After': String(fault.retryAfter) };
-        return send(fault.status, { object: 'error', status: fault.status, code: 'mock_fault', message: fault.message || `mock fault ${fault.status}` }, headers);
+    const fault = faults.find(item => item.times > 0 && `${req.method} ${req.url}`.includes(item.match));
+    if (fault) {
+      fault.times -= 1;
+      const headers = fault.retryAfter === undefined ? {} : { 'Retry-After': String(fault.retryAfter) };
+      return send(fault.status, { object: 'error', status: fault.status, code: 'mock_fault', message: fault.message || `mock fault ${fault.status}` }, headers);
+    }
+    if (rateLimit > 0) {
+      const now = Date.now();
+      rateWindow = rateWindow.filter(time => now - time < 1000);
+      if (rateWindow.length >= rateLimit) {
+        stats['429'] = (stats['429'] || 0) + 1;
+        return send(429, { object: 'error', status: 429, code: 'rate_limited', message: 'You have been rate limited.' }, { 'Retry-After': '1' });
       }
-      if (rateLimit > 0) {
-        const now = Date.now();
-        rateWindow = rateWindow.filter(time => now - time < 1000);
-        if (rateWindow.length >= rateLimit) {
-          stats['429'] = (stats['429'] || 0) + 1;
-          return send(429, { object: 'error', status: 429, code: 'rate_limited', message: 'You have been rate limited.' }, { 'Retry-After': '1' });
-        }
-        rateWindow.push(now);
-      }
-      const result = route(req.method, url, body, req.headers['notion-version'] || '');
-      return send(result.status, result.body);
-    });
-  })
-  .listen(port, '127.0.0.1', () => console.log(`mock Notion API on ${port}`));
+      rateWindow.push(now);
+    }
+    const result = route(req.method, url, body, req.headers['notion-version'] || '');
+    return setTimeout(() => send(result.status, result.body), latency);
+  });
+});
+server.on('connection', () => (connections += 1));
+server.listen(port, '127.0.0.1', () => console.log(`mock Notion API on ${port}`));

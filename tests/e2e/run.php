@@ -7,6 +7,7 @@
  *   NTWP_TEST_WP_ROOT=/path/to/disposable/wp php tests/e2e/run.php [filter]
  *   ... php tests/e2e/run.php --shard=1/4   every 4th scenario, for parallel runs
  *   ... php tests/e2e/run.php --showcase    one page with every kind of content
+ *   ... php tests/e2e/run.php --benchmark   time, requests and memory of a large database
  *
  * Parallel shards need a database, a mock server and an uploads folder each.
  *
@@ -51,6 +52,7 @@ if ( ( $argv[1] ?? '' ) === '--sync' ) {
 		} );
 	}
 	do_action( 'notion_cron_import' );
+	printf( '{"queries":%d,"memory":%d}', get_num_queries(), memory_get_peak_usage() );
 	exit( 0 );
 }
 
@@ -58,6 +60,10 @@ if ( ( $argv[1] ?? '' ) === '--showcase' ) {
 	require __DIR__ . '/showcase.php';
 	E2E::reset();
 	echo json_encode( e2e_showcase(), JSON_UNESCAPED_SLASHES ), "\n";
+	exit( 0 );
+}
+if ( ( $argv[1] ?? '' ) === '--benchmark' ) {
+	require __DIR__ . '/benchmark.php';
 	exit( 0 );
 }
 printf( "WordPress %s, PHP %s, %s\n", get_bloginfo( 'version' ), PHP_VERSION, $GLOBALS['wpdb']->db_server_info() );
