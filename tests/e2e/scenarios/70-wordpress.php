@@ -265,9 +265,7 @@ E2E::scenario( 'formulas and diagrams can come from a CDN', static function (): 
 		foreach ( array( 'enable_cdn' => 1, 'cdn_provider' => $provider, 'custom_cdn_url' => $custom ) as $key => $value ) {
 			E2E::set_option( $key, $value );
 		}
-		$method = new ReflectionMethod( \NTWP\Framework\Frontend::class, 'library_url' );
-		$method->setAccessible( true );
-		return $method->invoke( null, 'katex', 'katex.min.js' );
+		return Closure::bind( static fn(): string => self::library_url( 'katex', 'katex.min.js' ), null, \NTWP\Framework\Frontend::class )();
 	};
 	E2E::check( 'jsDelivr', (bool) preg_match( '#^https://cdn\.jsdelivr\.net/npm/katex@[\d.]+/dist/katex\.min\.js$#', $url( 'jsdelivr' ) ), $url( 'jsdelivr' ) );
 	E2E::check( 'unpkg', (bool) preg_match( '#^https://unpkg\.com/katex@[\d.]+/dist/katex\.min\.js$#', $url( 'unpkg' ) ), $url( 'unpkg' ) );

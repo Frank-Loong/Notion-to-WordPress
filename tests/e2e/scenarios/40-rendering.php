@@ -191,7 +191,7 @@ E2E::scenario( 'boards, relations and content without access', static function (
 	E2E::check( 'a linked page has its title', false !== strpos( $html, '>Not published here</a>' ), $html );
 	E2E::check( 'a linked database, too', false !== strpos( $html, '>DB</a>' ), $html );
 	E2E::check( 'numbered lists keep their start and style', (bool) preg_match( '#<ol[^>]* start="3" type="a"#', $html ), $html );
-	E2E::check( 'Vimeo and Bilibili play', false !== strpos( $html, 'player.vimeo.com/video/76979871?h=abc123' ) && false !== strpos( $html, 'bvid=BV1xx411c7mD&#038;page=2' ) || false !== strpos( $html, 'bvid=BV1xx411c7mD&amp;page=2' ), $html );
+	E2E::check( 'Vimeo and Bilibili play', false !== strpos( $html, 'player.vimeo.com/video/76979871?h=abc123' ) && false !== strpos( html_entity_decode( $html ), 'bvid=BV1xx411c7mD&page=2' ), $html );
 
 	E2E::mock( 'put', array( 'views' => array( $board( array( 'type' => 'status', 'group_by' => 'group', 'property_id' => 's', 'sort' => array( 'type' => 'manual' ), 'hide_empty_groups' => true ) ) ) ) );
 	Sync_Manager::start( 'manual', true, true );

@@ -96,9 +96,7 @@ E2E::scenario( 'the lock changes hands only when it has expired', static functio
 	E2E::check( 'the holder keeps it', $first->refresh() );
 	$expire( -1 );
 	E2E::check( 'a lock left behind by a crash is taken over', $second->acquire() );
-	$value = new ReflectionProperty( $first, 'value' );
-	$value->setAccessible( true );
-	$value->setValue( $first, ( time() + 30 ) . '|old' );
+	Closure::bind( static fn() => $first->value = ( time() + 30 ) . '|old', null, $first )();
 	E2E::check( 'the previous holder notices', ! $first->refresh() );
 	$first->release();
 	E2E::check( 'and cannot release what is not its own', ! ( new \NTWP\Utils\Sync_Lock() )->acquire() );
