@@ -113,7 +113,8 @@ function initWebhook(): void {
       // The clipboard API is missing on sites without HTTPS.
       const copied = navigator.clipboard
         ? navigator.clipboard.writeText(source.value)
-        : document.execCommand('copy')
+        : // eslint-disable-next-line @typescript-eslint/no-deprecated -- No other way there.
+          document.execCommand('copy')
           ? Promise.resolve()
           : Promise.reject(new Error());
       copied.then(

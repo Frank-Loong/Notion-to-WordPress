@@ -4,26 +4,15 @@
   "description": "WordPress plugin that publishes Notion databases and pages on a WordPress site.",
   "main": "notion-to-wordpress.php",
   "scripts": {
-    "build": "node scripts/vendor.js && npm run build:webpack && node scripts/build.js",
-    "build:clean": "node -e \"const fs=require('fs'); if(fs.existsSync('build')) fs.rmSync('build', {recursive:true}); console.log('Build directory cleaned')\"",
-    "build:reproducible": "node scripts/verify-reproducible-build.js",
+    "build": "npm run build:assets && node scripts/build.js",
+    "build:assets": "node scripts/vendor.js && node scripts/assets.js",
     "build:verify": "node scripts/verify-build.js",
-    "build:webpack": "cross-env NODE_ENV=production webpack --mode=production",
-    "build:webpack:dev": "cross-env NODE_ENV=development webpack --mode=development",
-    "clean": "npm run build:clean",
-    "dev": "npm run build:webpack:dev",
-    "dev:watch": "cross-env NODE_ENV=development webpack --mode=development --watch",
-    "test": "npm run test:unit",
-    "test:unit": "jest --passWithNoTests",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "type-check": "tsc --noEmit",
-    "type-check:watch": "tsc --noEmit --watch",
-    "lint": "eslint src --ext .ts,.js --fix --max-warnings=0",
-    "lint:check": "eslint src --ext .ts,.js --max-warnings=0",
-    "format": "prettier --write \"src/**/*.{ts,js,scss,css}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,js,scss,css}\"",
-    "check": "npm run format:check && npm run lint:check && npm run type-check && npm run test"
+    "dev": "node scripts/assets.js --watch",
+    "test": "vitest run",
+    "type-check": "tsc",
+    "lint": "eslint --max-warnings=0",
+    "format": "prettier --write src",
+    "check": "prettier --check src && npm run lint && npm run type-check && npm test"
   },
   "keywords": [
     "wordpress",
@@ -50,74 +39,22 @@
   },
   "homepage": "https://github.com/Frank-Loong/Notion-to-WordPress#readme",
   "engines": {
-    "node": ">=22.15.0",
-    "npm": ">=10.9.0"
-  },
-  "overrides": {
-    "js-yaml": "$js-yaml",
-    "jsdom": {
-      "parse5": "^8.1.1"
-    },
-    "@types/jsdom": {
-      "parse5": "^8.1.1"
-    }
+    "node": ">=22.22.2"
   },
   "devDependencies": {
-    "@babel/core": "^7.23.0",
-    "@babel/preset-env": "^7.23.0",
-    "@babel/preset-typescript": "^7.23.0",
-    "@types/node": "^20.8.0",
-    "@typescript-eslint/eslint-plugin": "^8.70.0",
-    "@typescript-eslint/parser": "^8.70.0",
-    "adm-zip": "^0.6.1",
-    "archiver": "^6.0.1",
-    "autoprefixer": "^10.4.16",
+    "@eslint/js": "^10.0.1",
     "axe-core": "^4.14.1",
-    "babel-loader": "^9.1.3",
-    "cross-env": "^7.0.3",
-    "css-loader": "^6.8.1",
-    "eslint": "^8.50.0",
-    "eslint-config-prettier": "^9.0.0",
-    "eslint-plugin-prettier": "^5.0.0",
-    "fork-ts-checker-webpack-plugin": "^9.0.0",
-    "jest": "^30.5.2",
-    "jest-environment-jsdom": "^30.5.2",
-    "js-yaml": "^4.1.0",
-    "katex": "0.19.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "fflate": "^0.8.4",
+    "jsdom": "^31.3.0",
+    "katex": "0.19.6",
     "mermaid": "11.17.2",
-    "mini-css-extract-plugin": "^2.7.6",
-    "postcss": "^8.4.31",
-    "postcss-loader": "^7.3.3",
-    "prettier": "^3.0.3",
-    "sass": "^1.69.0",
-    "sass-loader": "^17.0.1",
-    "terser-webpack-plugin": "^5.3.9",
-    "typescript": "^5.2.2",
-    "webpack": "^5.88.0",
-    "webpack-cli": "^5.1.4"
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
   },
-  "files": [
-    "admin/",
-    "assets/",
-    "docs/",
-    "includes/",
-    "languages/",
-    "notion-to-wordpress.php",
-    "readme.txt",
-    "uninstall.php",
-    "LICENSE",
-    "README.md",
-    "README-zh_CN.md"
-  ],
-  "private": true,
-  "directories": {
-    "doc": "docs"
-  },
-  "browserslist": [
-    "Chrome >= 111",
-    "Edge >= 111",
-    "Firefox >= 113",
-    "Safari >= 16.4",
-    "iOS >= 16.4"
-  ]
+  "private": true
 }

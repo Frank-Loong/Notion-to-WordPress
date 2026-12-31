@@ -28,7 +28,7 @@ npm run check
 composer test && composer cs-check && composer analyze
 ```
 
-`npm run check` 运行 Prettier、ESLint、TypeScript 和 Jest。Composer 脚本分别运行 PHPUnit、PHPCS（WordPress-Extra
+`npm run check` 运行 Prettier、ESLint、TypeScript 和 Vitest。Composer 脚本分别运行 PHPUnit、PHPCS（WordPress-Extra
 编码规范）和 PHPStan（级别 8，使用 WordPress 的类型定义）。CI 会运行全部检查，不允许有任何问题。
 
 ## 在 WordPress 中测试
@@ -70,7 +70,7 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 
 ## 前端
 
-源代码在 `src`，编译结果在 `assets/dist`。编译结果也会提交到仓库，所以修改 `src` 后，请先运行 `npm run build` 再提交。
+源代码在 `src`，编译结果在 `assets/dist`。编译结果也会提交到仓库，所以修改 `src` 后，请先运行 `npm run build` 再提交。`npm run dev` 会在每次修改后自动编译。
 
 `assets/vendor` 中的 KaTeX 和 Mermaid 由同一条命令从 npm 复制，`npm audit` 会报告其中已知的问题。更新时安装确切的版本，
 并在 `includes/framework/Frontend.php` 中填写同样的版本号，供使用 CDN 的网站加载：
@@ -93,8 +93,8 @@ bash scripts/i18n.sh
 npm run build && npm run build:verify
 ```
 
-结果是 `build/notion-to-wordpress-<version>.zip`。校验会检查所有版本号和归档内容。`npm run build:reproducible` 确认两次构建
-的结果完全相同。
+结果是 `build/notion-to-wordpress-<version>.zip`。校验会检查所有版本号和归档内容，
+并确认相同的文件每次都得到相同的归档。
 
 ## 发布
 

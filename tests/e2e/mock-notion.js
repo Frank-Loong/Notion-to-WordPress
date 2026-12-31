@@ -97,8 +97,9 @@ function query(sourceKey, body, field) {
 }
 
 function strip(page) {
-  const { __hidden, ...rest } = page;
-  return rest;
+  const visible = { ...page };
+  delete visible.__hidden;
+  return visible;
 }
 
 function route(method, url, body, version) {
@@ -158,10 +159,8 @@ function route(method, url, body, version) {
     const children = db.blocks[id];
     if (!children) return page ? paginate([], 100, null) : error(404, 'object_not_found', 'Could not find block');
     return paginate(
-      children.map(child => {
-        const { children: nested, ...rest } = child;
-        return rest;
-      }),
+      // Notion only tells that there are children.
+      children.map(child => ({ ...child, children: undefined })),
       url.searchParams.get('page_size') || undefined,
       url.searchParams.get('start_cursor')
     );

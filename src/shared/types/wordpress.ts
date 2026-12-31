@@ -70,17 +70,6 @@ export interface NotionToWpConfig {
 declare global {
   interface Window {
     notionToWp: NotionToWpConfig;
-    katex?: {
-      render: (
-        expression: string,
-        element: HTMLElement,
-        options?: Record<string, unknown>
-      ) => void;
-    };
-    mermaid?: {
-      initialize: (config: Record<string, unknown>) => void;
-      render: (id: string, diagram: string) => Promise<{ svg: string }>;
-    };
     ntwpRender: {
       /** Where to find Mermaid: the chosen CDN first, then this site. */
       mermaid: string[];

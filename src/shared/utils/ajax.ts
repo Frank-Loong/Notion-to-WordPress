@@ -13,7 +13,7 @@ export class RequestError extends Error {
 }
 
 /** Translated text with %1$s, %2$s … replaced. */
-export function t(key: string, ...values: Array<string | number>): string {
+export function t(key: string, ...values: (string | number)[]): string {
   const text = window.notionToWp.i18n[key] ?? key;
   return text.replace(/%(\d)\$s/g, (match, index: string) =>
     String(values[Number(index) - 1] ?? match)
@@ -58,9 +58,6 @@ export async function post<T>(
   const error = (result?.data ?? {}) as { message?: string; field?: string };
   // WordPress answers "0" or "-1" when the login has expired.
   const expired = typeof result === 'number' && status > 0;
-  throw new RequestError(
-    error.message || t(expired ? 'session_expired' : 'request_failed'),
-    status,
-    error.field
-  );
+  const reason = expired ? 'session_expired' : 'request_failed';
+  throw new RequestError(error.message ?? t(reason), status, error.field);
 }

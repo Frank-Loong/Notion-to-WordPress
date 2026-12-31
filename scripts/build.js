@@ -1,90 +1,53 @@
 #!/usr/bin/env node
-/** Build a reproducible WordPress plugin ZIP archive under build/. */
+/**
+ * Pack the plugin: build/notion-to-wordpress-<version>.zip and its checksums.
+ *
+ * The same files always give the same archive, byte by byte.
+ */
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
-const archiver = require('archiver');
+const { zipSync } = require('fflate');
 
-const projectRoot = path.resolve(__dirname, '..');
-const buildDir = path.join(projectRoot, 'build');
-const pluginName = 'notion-to-wordpress';
-const requiredFiles = ['notion-to-wordpress.php', 'readme.txt', 'uninstall.php'];
-const requiredDirs = ['admin', 'assets', 'includes', 'languages'];
+const root = path.resolve(__dirname, '..');
+const name = 'notion-to-wordpress';
+const contents = ['notion-to-wordpress.php', 'readme.txt', 'uninstall.php', 'admin', 'assets', 'includes', 'languages'];
 
-function getPluginVersion() {
-  const main = fs.readFileSync(path.join(projectRoot, 'notion-to-wordpress.php'), 'utf8');
-  const match = main.match(/\* Version:\s+([0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?)/);
-  return match ? match[1] : '1.0.0';
+const read = file => fs.readFileSync(path.join(root, file));
+
+function listFiles(entry) {
+  const start = path.join(root, entry);
+  if (fs.statSync(start).isFile()) {
+    return [entry];
+  }
+  return fs
+    .readdirSync(start, { recursive: true, withFileTypes: true })
+    .filter(file => file.isFile())
+    .map(file => path.relative(root, path.join(file.parentPath, file.name)).replaceAll('\\', '/'))
+    .filter(file => !/(^|\/)(\.|README)/.test(file));
 }
 
-function collectEntries() {
-  const entries = [];
-  for (const file of requiredFiles) {
-    const abs = path.join(projectRoot, file);
-    if (fs.existsSync(abs)) {
-      entries.push({ abs, rel: file });
-    }
+/** @return {{ version: string, archive: Uint8Array }} */
+function pack() {
+  const { version } = JSON.parse(read('package.json'));
+  const files = {};
+  for (const file of contents.flatMap(listFiles).sort()) {
+    files[`${name}/${file}`] = read(file);
   }
-  for (const dir of requiredDirs) {
-    const absDir = path.join(projectRoot, dir);
-    if (!fs.existsSync(absDir)) continue;
-    for (const file of fs.readdirSync(absDir, { recursive: true, withFileTypes: true })) {
-      const abs = path.join(file.parentPath, file.name);
-      const rel = path.relative(projectRoot, abs).replace(/\\/g, '/');
-      if (file.isFile() && !/(^|\/)\./.test(rel)) entries.push({ abs, rel });
-    }
-  }
-  entries.sort((a, b) => a.rel.localeCompare(b.rel, 'en'));
-  return entries;
-}
-
-async function build() {
-  fs.rmSync(buildDir, { recursive: true, force: true });
-  fs.mkdirSync(buildDir, { recursive: true });
-
-  const version = getPluginVersion();
-  const zipFileName = `${pluginName}-${version}.zip`;
-  const zipPath = path.join(buildDir, zipFileName);
-  const archiveDate = new Date('1980-01-01T00:00:00.000Z');
-  const entries = collectEntries();
-
-  await new Promise((resolve, reject) => {
-    const output = fs.createWriteStream(zipPath);
-    const archive = archiver('zip', { zlib: { level: 9 } });
-    output.on('close', resolve);
-    archive.on('error', reject);
-    archive.pipe(output);
-
-    for (const entry of entries) {
-      archive.append(fs.readFileSync(entry.abs), {
-        name: `${pluginName}/${entry.rel}`,
-        date: archiveDate,
-        mode: 0o100644,
-      });
-    }
-    archive.finalize();
-  });
-
-  const buf = fs.readFileSync(zipPath);
-  const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
-  const md5 = crypto.createHash('md5').update(buf).digest('hex');
-  fs.writeFileSync(path.join(buildDir, 'checksums.txt'), `${sha256}  ${zipFileName}\n${md5}  ${zipFileName}\n`, 'utf8');
-  console.log(`Built ${zipFileName} (${entries.length} files, ${(buf.length / 1024 / 1024).toFixed(2)} MB)`);
-  return zipPath;
-}
-
-class WordPressBuildTool {
-  build() {
-    return build();
-  }
+  // Local noon, because ZIP archives store the local time and start in 1980.
+  const archive = zipSync(files, { level: 9, mtime: new Date(1980, 0, 1, 12), os: 3, attrs: 0o100644 << 16 });
+  return { version, archive };
 }
 
 if (require.main === module) {
-  build().catch(err => {
-    console.error(`Build failed: ${err.message}`);
-    process.exit(1);
-  });
+  const { version, archive } = pack();
+  const file = `${name}-${version}.zip`;
+  const digest = type => crypto.createHash(type).update(archive).digest('hex');
+  const folder = path.join(root, 'build');
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, file), archive);
+  fs.writeFileSync(path.join(folder, 'checksums.txt'), `${digest('sha256')}  ${file}\n${digest('md5')}  ${file}\n`);
+  console.log(`Built ${file} (${(archive.length / 1024 / 1024).toFixed(2)} MB)`);
 }
 
-module.exports = WordPressBuildTool;
-module.exports.build = build;
+module.exports = { name, pack };

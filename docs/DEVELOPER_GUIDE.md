@@ -28,7 +28,7 @@ npm run check
 composer test && composer cs-check && composer analyze
 ```
 
-`npm run check` runs Prettier, ESLint, TypeScript and Jest. The Composer scripts run PHPUnit, PHPCS (WordPress-Extra
+`npm run check` runs Prettier, ESLint, TypeScript and Vitest. The Composer scripts run PHPUnit, PHPCS (WordPress-Extra
 coding standards) and PHPStan (level 8, with the WordPress stubs). CI runs all of them, and accepts no findings.
 
 ## Tests in WordPress
@@ -74,7 +74,7 @@ for outages work.
 ## Front end
 
 The sources are in `src`, the compiled files in `assets/dist`. The latter are committed, so run `npm run build` before you
-commit a change in `src`.
+commit a change in `src`. `npm run dev` compiles after every change.
 
 KaTeX and Mermaid in `assets/vendor` are copied from npm by the same command, so `npm audit` reports known problems in
 them. To update one, install the exact version and enter it in `includes/framework/Frontend.php`, for sites that use a CDN:
@@ -99,7 +99,7 @@ npm run build && npm run build:verify
 ```
 
 The result is `build/notion-to-wordpress-<version>.zip`. The check compares all version numbers and the content of the
-archive. `npm run build:reproducible` makes sure that two builds are identical.
+archive, and makes sure that packing the same files again gives the same archive.
 
 ## Release
 

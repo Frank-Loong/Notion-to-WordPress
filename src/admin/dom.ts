@@ -36,7 +36,7 @@ export function toast(message: string, type: 'success' | 'error'): void {
     element.setAttribute('role', 'status');
     byId('ntwp-app').append(element);
     // Lets the first message slide in, and be announced.
-    void element.offsetWidth;
+    element.getBoundingClientRect();
   }
   const text = document.createElement('span');
   text.textContent = message;
@@ -44,7 +44,7 @@ export function toast(message: string, type: 'success' | 'error'): void {
   element.replaceChildren(icon(type === 'error' ? 'alert' : 'check'), text);
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(
-    () => element?.classList.remove('is-visible'),
+    () => element.classList.remove('is-visible'),
     type === 'error' ? 8000 : 3000
   );
 }

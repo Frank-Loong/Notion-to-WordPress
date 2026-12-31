@@ -49,7 +49,6 @@ jobs:
       - run: npm run build
       - name: The committed files belong to these sources
         run: test -z "$(git status --porcelain)" || { git status --short; exit 1; }
-      - run: npm run build:reproducible
       - run: npm run build:verify
 
   wordpress:

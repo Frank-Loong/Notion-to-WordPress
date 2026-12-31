@@ -1,4 +1,11 @@
-import { renderDiagrams, renderFormulas, start } from './MathRenderer';
+import katex from 'katex';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+  libraries,
+  renderDiagrams,
+  renderFormulas,
+  start,
+} from './MathRenderer';
 
 const SOURCES = {
   mermaid: [
@@ -11,9 +18,6 @@ const SOURCES = {
   formulaError: 'Formula error',
   diagramError: 'Diagram error',
 };
-
-// The exact KaTeX that ships with the plugin.
-const katex = jest.requireActual('../../../assets/vendor/katex/katex.min.js');
 
 const add = (
   tag: string,
@@ -41,7 +45,7 @@ const diagram = (originalCode: string) =>
 /** Records what the page loads. "answer" plays the script and tells whether it arrived. */
 function network(answer: (url: string) => boolean): string[] {
   const requested: string[] = [];
-  jest.spyOn(document.head, 'append').mockImplementation((...nodes) => {
+  vi.spyOn(document.head, 'append').mockImplementation((...nodes) => {
     const node = nodes[0] as HTMLScriptElement & HTMLLinkElement;
     requested.push(node.src || node.href);
     if (node.src) {
@@ -55,14 +59,14 @@ function network(answer: (url: string) => boolean): string[] {
 }
 
 const fakeMermaid = (
-  render = jest.fn().mockResolvedValue({ svg: '<svg></svg>' })
-) => ({ initialize: jest.fn(), render });
+  render = vi.fn().mockResolvedValue({ svg: '<svg></svg>' })
+) => ({ initialize: vi.fn(), render });
 
 beforeEach(() => {
   document.body.replaceChildren();
   window.ntwpRender = SOURCES;
-  window.katex = katex;
-  delete window.mermaid;
+  libraries.katex = katex;
+  delete libraries.mermaid;
 });
 
 describe('formulas', () => {
@@ -103,13 +107,16 @@ describe('formulas', () => {
 });
 
 test('formulas use the copies on this site when the CDN did not deliver', async () => {
-  delete window.katex;
+  delete libraries.katex;
   const chemical = formula(String.raw`\ce{2H2 + O2 -> 2H2O}`);
   const plain = formula('x^2');
   const requested = network(url => {
-    window.katex = katex;
+    libraries.katex = katex;
     if (url === SOURCES.mhchem) {
-      katex.__defineMacro('\\ce', String.raw`\text{#1}`);
+      Reflect.apply(Reflect.get(katex, '__defineMacro') as () => void, null, [
+        '\\ce',
+        String.raw`\text{#1}`,
+      ]);
     }
     return true;
   });
@@ -123,8 +130,8 @@ test('formulas use the copies on this site when the CDN did not deliver', async 
 describe('diagrams', () => {
   test('are drawn from their source, one after another, also after an error', async () => {
     const order: string[] = [];
-    window.mermaid = fakeMermaid(
-      jest.fn(async (_id: string, source: string) => {
+    libraries.mermaid = fakeMermaid(
+      vi.fn(async (_id: string, source: string) => {
         order.push(`start ${source}`);
         await Promise.resolve();
         order.push(`end ${source}`);
@@ -158,7 +165,7 @@ describe('diagrams', () => {
     ['rgb(230, 230, 230)', 'dark'],
   ])('next to %s text use the %s theme', async (color, theme) => {
     const mermaid = fakeMermaid();
-    window.mermaid = mermaid;
+    libraries.mermaid = mermaid;
     document.body.style.color = color;
     await renderDiagrams([diagram('graph LR')]);
     document.body.style.color = '';
@@ -171,7 +178,7 @@ describe('diagrams', () => {
     const element = diagram('graph LR');
     const requested = network(url => {
       if (url !== SOURCES.mermaid[1]) return false;
-      window.mermaid = fakeMermaid();
+      libraries.mermaid = fakeMermaid();
       return true;
     });
     await renderDiagrams([element]);
@@ -187,11 +194,11 @@ describe('diagrams', () => {
   });
 
   test('are loaded when they come close to the visible part of the page', () => {
-    let scroll: (entries: { isIntersecting: boolean }[]) => void = () => {};
-    const disconnect = jest.fn();
+    let scroll!: (entries: { isIntersecting: boolean }[]) => void;
+    const disconnect = vi.fn();
     Object.assign(window, {
       IntersectionObserver: class {
-        observe = jest.fn();
+        observe = vi.fn();
         disconnect = disconnect;
         constructor(callback: typeof scroll) {
           scroll = callback;

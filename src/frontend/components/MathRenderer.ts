@@ -4,6 +4,15 @@
  * WordPress loads KaTeX together with the page. Mermaid is far larger, so it is
  * loaded when a diagram comes close to the visible part of the page.
  */
+import type katex from 'katex';
+import type mermaid from 'mermaid';
+
+/** What the scripts of the libraries leave in the page. */
+export const libraries = window as unknown as {
+  katex?: Pick<typeof katex, 'render'>;
+  mermaid?: Pick<typeof mermaid, 'initialize' | 'render'>;
+};
+
 const CHEMISTRY = /\\(?:ce|pu)\b/;
 
 /** Resolves once every script of the page had its chance, including those that a CDN could not deliver. */
@@ -24,13 +33,13 @@ function load(url: string): Promise<void> {
 }
 
 const formulaSource = (element: HTMLElement): string =>
-  element.dataset.expression ?? element.textContent ?? '';
+  element.dataset.expression ?? element.textContent;
 
 /** Shows the source, with an explanation, when KaTeX does not understand it. */
 function renderFormula(element: HTMLElement): void {
   const source = formulaSource(element);
   try {
-    window.katex!.render(
+    libraries.katex!.render(
       source.replace(/^\s*(\$\$?)([\s\S]*)\1\s*$/, '$2').trim(),
       element,
       {
@@ -50,9 +59,9 @@ function renderFormula(element: HTMLElement): void {
 }
 
 export async function renderFormulas(formulas: HTMLElement[]): Promise<void> {
-  if (!window.katex) {
+  if (!libraries.katex) {
     await pageLoaded();
-    if (!window.katex) await load(window.ntwpRender.katex);
+    if (!libraries.katex) await load(window.ntwpRender.katex);
   }
   formulas.forEach(renderFormula);
 
@@ -94,10 +103,10 @@ function showError(element: HTMLElement, source: string, error: unknown): void {
 
 export async function renderDiagrams(diagrams: HTMLElement[]): Promise<void> {
   for (const url of window.ntwpRender.mermaid) {
-    if (!window.mermaid) await load(url).catch(() => undefined);
+    if (!libraries.mermaid) await load(url).catch(() => undefined);
   }
-  if (!window.mermaid) return; // The source stays readable.
-  window.mermaid.initialize({
+  if (!libraries.mermaid) return; // The source stays readable.
+  libraries.mermaid.initialize({
     startOnLoad: false,
     // Diagrams come from page content: no scripts, no event handlers.
     securityLevel: 'strict',
@@ -109,15 +118,11 @@ export async function renderDiagrams(diagrams: HTMLElement[]): Promise<void> {
   });
   // One after another: Mermaid measures each diagram in the page.
   for (const [index, element] of diagrams.entries()) {
-    const source = (
-      element.dataset.originalCode ??
-      element.textContent ??
-      ''
-    ).trim();
+    const source = (element.dataset.originalCode ?? element.textContent).trim();
     let state = 'rendered';
     try {
       element.innerHTML = (
-        await window.mermaid.render(`ntwp-diagram-${index}`, source)
+        await libraries.mermaid.render(`ntwp-diagram-${index}`, source)
       ).svg;
     } catch (error) {
       showError(element, source, error);

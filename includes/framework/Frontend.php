@@ -20,7 +20,7 @@ class Frontend {
 
 	/** The files in assets/vendor, copied by scripts/vendor.js. */
 	private const VERSIONS = array(
-		'katex'   => '0.19.1',
+		'katex'   => '0.19.6',
 		'mermaid' => '11.17.2',
 	);
 

@@ -1,4 +1,3 @@
-import '../styles/admin/admin.scss';
 import { initDatabases } from './databases';
 import { hasUnsavedChanges, initSettings } from './settings';
 import { initSetup } from './setup';

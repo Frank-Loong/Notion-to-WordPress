@@ -86,7 +86,7 @@ function describeProgress(job: SyncJob): string {
 function renderStatus(): void {
   const { job } = state;
   const running = job.status === 'running';
-  let result: string = 'ready';
+  let result = 'ready';
   let text = t('status_ready_text');
   if (running) {
     result = 'running';

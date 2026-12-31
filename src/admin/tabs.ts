@@ -17,7 +17,7 @@ export function showTab(name: string): void {
     );
   });
   active.scrollIntoView({ block: 'nearest', inline: 'center' });
-  byId('ntwp-title').textContent = active.textContent!.trim();
+  byId('ntwp-title').textContent = active.textContent.trim();
   const app = byId('ntwp-app');
   app.dataset.tab = name;
   app.dispatchEvent(new CustomEvent('ntwp:tab', { detail: name }));
@@ -39,7 +39,7 @@ export function initTabs(): void {
   tabs().forEach((tab, index, list) => {
     tab.addEventListener('click', () => showTab(tab.dataset.tab!));
     tab.addEventListener('keydown', event => {
-      let next = index;
+      let next: number;
       if (event.key in steps) {
         next = (index + steps[event.key] + list.length) % list.length;
       } else if (event.key === 'Home') {
