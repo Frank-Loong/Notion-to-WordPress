@@ -28,8 +28,8 @@ npm run check
 composer test && composer cs-check && composer analyze
 ```
 
-`npm run check` 运行 Prettier、ESLint、TypeScript 和 Jest。Composer 脚本分别运行 PHPUnit、PHPCS（WordPress 安全规则）和
-PHPStan。CI 会运行全部检查。
+`npm run check` 运行 Prettier、ESLint、TypeScript 和 Jest。Composer 脚本分别运行 PHPUnit、PHPCS（WordPress-Extra
+编码规范）和 PHPStan（级别 8，使用 WordPress 的类型定义）。CI 会运行全部检查，不允许有任何问题。
 
 ## 在 WordPress 中测试
 
@@ -47,7 +47,26 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 | `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | 使用其他版本的 WordPress，默认为最新版本 |
 | `UPDATE_SNAPSHOTS=1 composer test` | 接受转换结果的变化并更新 `tests/snapshots`，请检查差异 |
 
+只有安装了 WP-CLI（命令为 `wp`，或用 `NTWP_WP_CLI` 指定）时才会测试命令。
+
 `tests/e2e/mock-notion.js` 是模拟的 API，还可以让请求变慢、被限流或失败，故障恢复的场景就依赖这些功能。
+
+## 钩子
+
+| 过滤器 | 作用 |
+| --- | --- |
+| `notion_to_wordpress_content` `( $content, $page, $blocks )` | 在保存之前修改页面的 HTML 或区块 |
+| `notion_to_wordpress_metadata` `( $metadata, $page, $database_id )` | 修改标题、状态、字段等。状态、摘要、密码、特色图片、分类和标签只有列在 `$metadata['managed']` 中才会写入 |
+| `notion_to_wordpress_load_math_assets` `( true )` | 返回 `false` 时不加载 KaTeX 和 Mermaid，例如主题已经提供 |
+| `notion_to_wordpress_use_external_featured_image` `( false )` | 返回 `true` 时，外部网站的特色图片只保存地址（自定义字段 `_notion_featured_image_url`） |
+
+| 动作 | 时机 |
+| --- | --- |
+| `notion_to_wordpress_page_imported` `( $post_id, $page, $metadata, $is_new )` | 页面已完整导入，包括字段和图片 |
+| `notion_to_wordpress_page_removed` `( $post_id, $page_id )` | 因为页面被删除，文章已移除 |
+| `notion_to_wordpress_sync_finished` `( $stats, $status, $trigger )` | 同步结束，例如可以用来清除缓存 |
+
+`$page` 是 Notion API 返回的内容。添加过滤器后，没有变化的页面不会自动重新导入，请运行一次 `wp notion sync --full`。
 
 ## 前端
 

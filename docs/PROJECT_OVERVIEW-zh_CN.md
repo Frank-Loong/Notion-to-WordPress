@@ -44,10 +44,10 @@ Sync_Manager ── Import_Coordinator ── Integrator → WordPress
 | 目录 | 内容 |
 | --- | --- |
 | `includes/services` | Notion API、内容转换、文件，以及同步任务 |
-| `includes/handlers` | 导入页面、写入 WordPress、Webhook |
-| `includes/framework` | 启动、安装和升级、前台资源、自动加载 |
-| `includes/core`、`includes/utils` | 文本、安全、日志、锁、并发请求、设置 |
-| `admin`、`src` | 设置页面的 PHP 与 TypeScript、SCSS |
+| `includes/handlers` | 导入页面、写入文章和字段、Webhook |
+| `includes/framework` | 启动、安装和升级、前台资源、WP-CLI、自动加载 |
+| `includes/core`、`includes/utils` | 设置、文本、安全、日志、锁、并发请求 |
+| `admin`、`src` | 设置界面、文章列表和站点健康；TypeScript 和 SCSS |
 
 不需要 Composer 的运行时依赖，也不创建数据表。
 
@@ -56,8 +56,8 @@ Sync_Manager ── Import_Coordinator ── Integrator → WordPress
 | 测试 | 范围 |
 | --- | --- |
 | `tests/unit` | 内容转换、字段、增量判断、删除依据和设置 |
-| `tests/e2e/scenarios` | 真实的 WordPress 和 MySQL，模拟的 Notion API：数据完整性、增量同步、删除、故障恢复、媒体、层级、升级和卸载 |
-| `tests/e2e/browser.js` | 浏览器中的文章和设置页面：公式、图表、四种视图、手机宽度、深色主题、对比度、中英文界面 |
+| `tests/e2e/scenarios` | 真实的 WordPress 和 MySQL，模拟的 Notion API：数据完整性、增量同步、删除、故障恢复、媒体、层级、字段、钩子、WP-CLI、升级和卸载 |
+| `tests/e2e/browser.js` | 浏览器中的文章、设置界面、文章列表和编辑器：公式、图表、四种视图、手机宽度、深色主题、对比度、中英文界面 |
 
 CI 在最低支持的版本（WordPress 6.0、PHP 8.0）和最新的 WordPress 上运行这些测试。
 

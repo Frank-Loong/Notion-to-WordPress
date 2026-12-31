@@ -5,7 +5,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.0.0-beta.4
+Stable tag: 2.0.0-beta.5
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -35,6 +35,19 @@ alone.
 * Images and files are stored in the media library once
 * Stored as HTML or as block editor blocks
 
+*Fields*
+
+* Title, slug, status, date, author, excerpt, categories, tags, featured image, password
+* Custom fields, Advanced Custom Fields, custom taxonomies and custom post types
+* Title, description and keyword of Yoast SEO, Rank Math, SEOPress and The SEO Framework
+* Several databases, each with its own post type
+
+*Control*
+
+* Update single posts from the post list, or keep them when their page is deleted
+* WP-CLI: `wp notion sync`, with `--dry-run` to see what would happen, `wp notion update` and `wp notion status`
+* Site Health tells you when the connection or the schedule has a problem
+
 *Safety*
 
 * A post is removed only when Notion confirms that the page is in its trash. Failed requests and revoked access never remove anything
@@ -45,8 +58,7 @@ alone.
 1. Upload the ZIP under **Plugins → Add New → Upload Plugin** and activate it.
 2. Create an internal integration at https://www.notion.so/profile/integrations and copy its secret.
 3. In Notion, open the database, choose **··· → Connections** and add the integration.
-4. In WordPress, open **Notion to WordPress → Connection & sync**, paste the secret and the link to the database, and choose **Test connection**.
-5. Save, then start a **Smart sync** in the overview.
+4. In WordPress, open **Notion to WordPress**, paste the secret and the link to the database, and choose **Connect and sync**.
 
 The complete guide is on GitHub, in English and Chinese:
 https://github.com/Frank-Loong/Notion-to-WordPress/blob/main/docs/Wiki.md
@@ -58,22 +70,25 @@ equivalent become public. All others are saved as drafts. Pages that failed are
 listed in the overview together with the reason.
 
 = What happens to edits I make in WordPress? =
-The next update from Notion replaces the text and all mapped fields. Authors,
-comments, and fields without a mapping are kept.
+The next update from Notion replaces the text and all mapped fields. Comments,
+and fields that your database does not have, are kept.
 
 = Can a network problem delete my posts? =
 No. A post is only moved to the trash (or changed to a draft) when Notion
-explicitly reports its page as trashed. The custom field
-`_notion_protect_from_deletion` with the value `yes` protects a post even then.
+explicitly reports its page as trashed. An option in the editor protects a post
+even then.
 
-= Does the plugin send data to other services? =
-It reads from the Notion API and downloads the files your pages use. Link cards
-read the title and image of the linked website. Formulas and
-diagrams are loaded from your own site unless you choose a CDN.
+= Which other services does the plugin use? =
+* **Notion** (https://www.notion.so), the source of your content. The plugin sends your integration secret and the IDs of the pages and databases to read to api.notion.com, and downloads the files your pages use. See the terms (https://notion.notion.site/Terms-and-Privacy-28ffdd083dc3473e9c2da6ec011b58ac) and the privacy policy (https://www.notion.com/trust/privacy-policy) of Notion.
+* **Websites you link to**: for link cards, your server reads the title and image of the linked page.
+* **Embedded websites**: videos and other embeds in your pages are loaded by the browsers of your visitors from their providers, for example YouTube. You decide which websites may be embedded.
+* **A CDN, only if you choose one**: the browsers of your visitors then load the scripts for formulas and diagrams from it, for example from jsDelivr (https://www.jsdelivr.com/terms/terms-of-use). By default they come from your own site.
+
+The plugin does not collect usage data.
 
 = What happens on uninstall? =
 Settings and logs are removed. Synced posts and files stay unless you ask for
-their removal under **Advanced & logs**.
+their removal under **Advanced**.
 
 == Known limitations ==
 * The automated tests run against a simulated Notion API. A sync with a real Notion account should be tried on a staging site first.
@@ -82,6 +97,14 @@ their removal under **Advanced & logs**.
 * Timeline, calendar, chart, form and map views are shown as a table.
 
 == Changelog ==
+= 2.0.0-beta.5 =
+* New settings app: a sidebar with clear panes, light and dark, for desktop and phone. A new site only asks for a key and a database. Properties of your database are matched while you type, and mistakes are explained where they happen.
+* Fields: slug, author, custom taxonomies, files, Advanced Custom Fields, and SEO data for Yoast SEO, Rank Math, SEOPress and The SEO Framework. On existing sites, slug, author and SEO stay off until you enter a property.
+* Databases: each one can have its own post type, and a status for pages without a status property.
+* Single posts can be updated from the post list, and kept when their page is deleted.
+* WP-CLI commands with a dry run, a history of syncs, a test in Site Health, and hooks for developers.
+* Speed: connections to Notion are reused. A first sync with 300 pages takes less than a third of the time in our benchmark.
+
 = 2.0.0-beta.4 =
 * The first sync after the update imports every page once more, to repair content that earlier versions stored incompletely.
 * Content: complete pages of any length, deeply nested blocks, toggle headings, tables of contents, links between pages, backslashes in formulas, and all property types in inline databases.

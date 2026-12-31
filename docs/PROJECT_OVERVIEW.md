@@ -45,10 +45,10 @@ Sync_Manager ── Import_Coordinator ── Integrator → WordPress
 | Folder | Content |
 | --- | --- |
 | `includes/services` | Notion API, content conversion, files, and the sync job |
-| `includes/handlers` | Importing pages, writing to WordPress, webhook |
-| `includes/framework` | Start, installation and upgrades, front-end assets, autoloading |
-| `includes/core`, `includes/utils` | Text, security, logs, lock, concurrent requests, settings |
-| `admin`, `src` | PHP of the settings page, and its TypeScript and SCSS |
+| `includes/handlers` | Importing pages, writing posts and fields to WordPress, webhook |
+| `includes/framework` | Start, installation and upgrades, front-end assets, WP-CLI, autoloading |
+| `includes/core`, `includes/utils` | Settings, text, security, logs, lock, concurrent requests |
+| `admin`, `src` | Settings app, post list and Site Health; TypeScript and SCSS |
 
 The plugin has no Composer dependencies at runtime and creates no database tables.
 
@@ -57,8 +57,8 @@ The plugin has no Composer dependencies at runtime and creates no database table
 | Tests | Coverage |
 | --- | --- |
 | `tests/unit` | Conversion, fields, change detection, evidence for deletion, and settings |
-| `tests/e2e/scenarios` | Real WordPress and MySQL with a simulated Notion API: completeness, incremental syncs, deletion, recovery, media, hierarchy, upgrades and uninstalling |
-| `tests/e2e/browser.js` | Posts and settings in a browser: formulas, diagrams, the four views, phone width, dark theme, contrast, both languages |
+| `tests/e2e/scenarios` | Real WordPress and MySQL with a simulated Notion API: completeness, incremental syncs, deletion, recovery, media, hierarchy, fields, hooks, WP-CLI, upgrades and uninstalling |
+| `tests/e2e/browser.js` | Posts, settings, post list and editor in a browser: formulas, diagrams, the four views, phone width, dark theme, contrast, both languages |
 
 CI runs them on the oldest supported versions (WordPress 6.0, PHP 8.0) and on the latest WordPress.
 

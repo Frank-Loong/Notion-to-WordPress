@@ -28,8 +28,8 @@ npm run check
 composer test && composer cs-check && composer analyze
 ```
 
-`npm run check` runs Prettier, ESLint, TypeScript and Jest. The Composer scripts run PHPUnit, PHPCS (the security rules
-of WordPress) and PHPStan. CI runs all of them.
+`npm run check` runs Prettier, ESLint, TypeScript and Jest. The Composer scripts run PHPUnit, PHPCS (WordPress-Extra
+coding standards) and PHPStan (level 8, with the WordPress stubs). CI runs all of them, and accepts no findings.
 
 ## Tests in WordPress
 
@@ -48,8 +48,28 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 | `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | Another version of WordPress; the default is the latest |
 | `UPDATE_SNAPSHOTS=1 composer test` | Accept a changed output of the converter in `tests/snapshots`. Review the difference |
 
+The commands are only tested if WP-CLI is installed as `wp`, or named in `NTWP_WP_CLI`.
+
 `tests/e2e/mock-notion.js` is the simulated API. It can also delay, limit and fail requests, which is how the scenarios
 for outages work.
+
+## Hooks
+
+| Filter | Purpose |
+| --- | --- |
+| `notion_to_wordpress_content` `( $content, $page, $blocks )` | Change the HTML or blocks of a page before they are saved |
+| `notion_to_wordpress_metadata` `( $metadata, $page, $database_id )` | Change title, status, fields and so on. Status, excerpt, password, featured image, categories and tags are only stored if `$metadata['managed']` names them |
+| `notion_to_wordpress_load_math_assets` `( true )` | Return `false` to not load KaTeX and Mermaid, for example because your theme provides them |
+| `notion_to_wordpress_use_external_featured_image` `( false )` | Return `true` to only store the address of featured images on other websites (custom field `_notion_featured_image_url`) |
+
+| Action | When |
+| --- | --- |
+| `notion_to_wordpress_page_imported` `( $post_id, $page, $metadata, $is_new )` | A page has been imported completely, with its fields and images |
+| `notion_to_wordpress_page_removed` `( $post_id, $page_id )` | A post has been removed because its page was deleted |
+| `notion_to_wordpress_sync_finished` `( $stats, $status, $trigger )` | A sync has ended, for example to clear a cache |
+
+`$page` is the answer of the Notion API. Unchanged pages are not imported again after you add a filter; run
+`wp notion sync --full` once.
 
 ## Front end
 

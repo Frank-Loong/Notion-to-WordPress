@@ -45,7 +45,7 @@ A title property is all a database needs. Without a status property, every page 
 ### 2. Create an integration
 
 1. Open the [Notion integrations page](https://www.notion.so/profile/integrations) and create an internal integration in the workspace of the database.
-2. It only needs the capability to read content. To store "person" properties in WordPress, also allow it to read user information. The plugin never changes anything in Notion.
+2. It only needs the capability to read content. To set the author of a post from Notion, also allow it to read user information including email addresses. The plugin never changes anything in Notion.
 3. Copy the secret of the integration. It starts with `ntn_` or `secret_`.
 
 <img src="../images/notion-internal-integration-key.png" alt="Copy the secret" width="600">
@@ -68,22 +68,22 @@ wp plugin install notion-to-wordpress-<version>.zip --activate
 
 ### 5. Connect and sync
 
-1. Open **Notion to WordPress → Connection & sync** and paste the secret and the link to the database.
-2. Choose **Test connection**. Save when it succeeds.
-3. Go back to the **Overview** and choose **Smart sync**.
-
-<img src="../images/settings-connection.png" alt="Connection and sync" width="720">
+1. Open **Notion to WordPress** and paste the key and the link to the database.
+2. Choose **Connect and sync**. If something is wrong, the reason appears below the field.
 
 You can leave the page once the sync has started; it continues in the background. The overview then shows how many pages were added, updated, removed or failed, with the reason for each failure.
 
-To sync several databases, enter one link per line under **More databases**, or `name|link`. All databases share one field mapping.
+<img src="../images/settings-connection.png" alt="Connection" width="720">
+
+Add more databases under **Connection**. Each one can have its own post type, and a status for pages without a status property. All databases share the field names.
 
 ## Ways to sync
 
 | Way | Description |
 | --- | --- |
-| **Smart sync** | Only processes changed pages. For everyday use |
+| **Sync now** | Only processes changed pages. For everyday use |
 | **Full sync** | Imports every page again. For when you suspect that something is out of step |
+| **Single posts** | **Update from Notion** in the post list, for one post or for several through the bulk actions |
 | **Scheduled sync** | Every 10 minutes by default. Can be set from hourly to monthly, or to manual only |
 | **Webhook** | Updates a page shortly after it changes in Notion, without waiting for the schedule |
 
@@ -101,7 +101,7 @@ Scheduled tasks in WordPress depend on visits to the site. If your site has few 
 
 The site must be reachable from the internet through HTTPS.
 
-1. Under **Connection & sync**, enable **Receive change notifications from Notion** and **save the settings**.
+1. Under **Sync**, enable **Receive change notifications from Notion** and **save**.
 2. Copy the address shown there. On the **Webhooks** page of your Notion integration, create a subscription with this address and select the events for pages, databases and data sources.
 3. Notion sends a verification token to your site. In the plugin settings, choose **Refresh**, copy the token and enter it in Notion.
 
@@ -111,31 +111,39 @@ Keep the scheduled sync enabled as well: notifications can be late or get lost, 
 
 ## Field mapping
 
-Enter the names of your Notion properties under **Field mapping**. Separate alternatives with commas; the first one that exists is used.
+**Fields** shows which property of your database is used for each field. To use another one, enter its name. Separate alternatives with commas; the first one that exists is used. Leave a field blank to turn it off.
 
 | WordPress field | Default property names | Notion property type | Notes |
 | --- | --- | --- | --- |
 | Title | `Title`, `标题` | Title | Falls back to the title property of the database |
 | Status | `Status`, `状态` | Select, status | See below |
-| Post type | `Type`, `类型` | Select | `Post`, `Page`, or the name of a custom post type; anything else becomes a post |
+| Post type | `Type`, `类型` | Select | `Post`, `Page`, or the name of a custom post type. Without one, the choice for the database applies |
 | Publish date | `Date`, `日期` | Date | A date without a time means midnight in the time zone of the site; future dates are scheduled |
+| Slug | `Slug`, `别名` | Text | The end of the address. If empty, WordPress derives it from the title |
+| Author | `Author`, `作者` | Person, text, select | Matched with WordPress users by email address, user name or display name. Without a match the author stays |
 | Excerpt | `Summary`, `摘要`, `Excerpt` | Text | |
 | Featured image | `Featured Image`, `特色图片` | File, URL | |
 | Categories | `Categories`, `分类`, `Category` | Multi-select, select | Missing categories are created |
 | Tags | `Tags`, `标签`, `Tag` | Multi-select, select | |
 | Password | `Password`, `密码` | Text | If set, the post is published with this password |
+| SEO title, description, keyword | `SEO Title`, `SEO Description`, `Focus Keyword` | Text | For Yoast SEO, Rank Math, SEOPress or The SEO Framework, whichever is active |
 
 | Notion status | WordPress |
 | --- | --- |
 | `Published`, `Publish`, `Public`, `Live`, `已发布`, `公开`, `上线` | Published |
 | `Private`, `私密` | Private |
-| Any other value, or none | Draft |
+| Any other value | Draft |
+| No status property | As chosen for the database; draft by default |
 
-**Who wins?** Notion is the only source of content. The text, and every mapped field that exists in the database, always match Notion; clearing one there clears it in WordPress. Fields that the database does not have, authors, comments, and data of other plugins are left alone.
+**Who wins?** Notion is the only source of content. The text, and every mapped field that exists in the database, always match Notion; clearing one there clears it in WordPress. Fields that the database does not have, comments, and data of other plugins are left alone. An emptied slug is an exception: the address stays, so that links keep working.
 
 ### Custom fields
 
-Any Notion property can be saved as a WordPress custom field for your theme or other plugins, for example "Reading time" (number) as `reading_time`. Supported types: text, number, date, checkbox, select, multi-select, URL, email, phone, and rich text.
+Any Notion property can be saved as a WordPress custom field for your theme or other plugins, for example "Reading time" (number) as `reading_time`.
+
+- **Advanced Custom Fields**: enter the name of the field. The value is stored in the format of its type.
+- **File** stores the first file in the media library, and its ID in the field.
+- **Taxonomy** assigns terms. Enter the name of the taxonomy, for example `product_cat`. Missing terms are created.
 
 ## How content is shown
 
@@ -155,11 +163,11 @@ Any Notion property can be saved as a WordPress custom field for your theme or o
 - Network errors, rate limits, revoked access and a changed secret never remove a post.
 - If you restore the page in Notion, its post returns with the same address and comments.
 - A post that you put in the trash in WordPress stays there until its page is edited in Notion.
-- To protect a post from being removed, add the custom field `_notion_protect_from_deletion` with the value `yes`.
+- To protect a post from being removed, choose so in the **Notion** box of its editor.
 
 ## Troubleshooting
 
-Look at the reasons in the overview first, then at the log under **Advanced & logs**. If you need more detail, set **Record** to **Everything**, reproduce the problem, and change it back.
+Look at the reasons in the overview first, then at the log under **Advanced**. **Tools → Site Health** also reports problems with the connection. If you need more detail, set **Record** to **Everything**, reproduce the problem, and change it back.
 
 | Symptom | Check |
 | --- | --- |
@@ -169,7 +177,7 @@ Look at the reasons in the overview first, then at the log under **Advanced & lo
 | Subpages update slowly | Notion does not report changes of subpages with their database. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly |
 | Images still come from another address | The server could not download the file, its type is not allowed, or it exceeds 50 MB. The log has the reason |
 | A formula or diagram shows its source | This happens when the syntax is not valid. Otherwise look at the browser console, and make sure that your theme calls `wp_footer()` |
-| "Scheduled tasks are not running on time" | See [Scheduled syncs do not run on time](#scheduled-syncs-do-not-run-on-time) |
+| "Scheduled tasks are late" | See [Scheduled syncs do not run on time](#scheduled-syncs-do-not-run-on-time) |
 | The webhook returns 403 | The signature does not match: choose **Receive a new one** and verify again in Notion. Also check the allowed IP addresses |
 | The webhook returns 404 | It is not enabled or not saved, or the address has changed: copy it again |
 | Visitors see old content | Clear the cache of your caching plugin or CDN |
@@ -185,22 +193,20 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
 ## Advanced
 
 - **Simultaneous requests**: 5 by default, and reduced automatically when Notion limits the rate. There is usually no need to change it.
-- **Database index**: with tens of thousands of posts, an index can be created under **Advanced & logs** to find posts faster.
-- **WP-CLI**: run a scheduled sync now:
+- **Database index**: with tens of thousands of posts, an index can be created under **Advanced** to find posts faster.
+- **WP-CLI**:
 
-  ```bash
-  wp cron event run notion_cron_import
-  ```
-
-- **Filters**:
-
-  | Name | Purpose |
+  | Command | Purpose |
   | --- | --- |
-  | `notion_to_wordpress_load_math_assets` | Return `false` to not load KaTeX and Mermaid, for example because your theme provides them |
-  | `notion_to_wordpress_use_external_featured_image` | Return `true` to only store the address of featured images on other websites (custom field `_notion_featured_image_url`) instead of downloading them |
+  | `wp notion sync` | Import new and edited pages; `--full` imports every page |
+  | `wp notion sync --dry-run` | List what a sync would do, without changing anything |
+  | `wp notion update 42 43` | Import single posts again |
+  | `wp notion status` | Show whether Notion can be reached, and when the last sync ran |
+
+- **Hooks** for developers are described in the [developer guide](DEVELOPER_GUIDE.md#hooks).
 
 - **Logs** are stored in `wp-content/uploads/notion-to-wordpress-logs/` under names that cannot be guessed, for 30 days by default. The secret is never logged.
-- **Uninstalling** removes settings and logs. Posts and files stay by default, and syncing can continue after a new installation. To remove them too, choose so under **Advanced & logs** first.
+- **Uninstalling** removes settings and logs. Posts and files stay by default, and syncing can continue after a new installation. To remove them too, choose so under **Advanced** first.
 
 ## Getting help
 

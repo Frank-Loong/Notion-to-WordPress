@@ -43,14 +43,20 @@ Write in Notion, publish with WordPress. Databases, subpages, images and formula
 - Inline databases as table, gallery, list or board, with the filter and order of the Notion view
 - Subpages are published with their hierarchy, and links between synced pages lead to your site
 - Images and files are stored in the media library, once each
+- Stored as HTML or as blocks of the block editor
 
 **Never deletes by mistake**
 - A post is moved to the WordPress trash only when Notion explicitly reports that its page is in the trash. Network errors and revoked access do not affect it
 - Restore the page in Notion, and the post returns
 
-**Flexible**
-- Maps title, status, date, categories, tags, featured image, password and custom fields
-- Several databases, an English and Chinese interface, light and dark themes
+**Fits your site**
+- Maps title, address, status, date, author, excerpt, categories, tags, featured image and password
+- Fills custom fields, Advanced Custom Fields and custom taxonomies, and the title, description and keyword of Yoast SEO, Rank Math, SEOPress and The SEO Framework
+- Several databases, each with its own post type
+
+**Pleasant to use**
+- A calm settings app for desktop and phone, light and dark, in English and Chinese. Properties are matched while you type, and mistakes are explained where they happen
+- Update single posts from the post list, preview a sync with WP-CLI, and see problems in Site Health
 
 See [Content compatibility](docs/CONTENT_COMPATIBILITY.md) for every kind of block.
 
@@ -59,8 +65,8 @@ See [Content compatibility](docs/CONTENT_COMPATIBILITY.md) for every kind of blo
 Requires WordPress 6.0 and PHP 8.0 or later.
 
 1. **Install**: download the ZIP from [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases), then upload and activate it in WordPress
-2. **Connect**: create an integration in Notion, add it to your database, and enter its secret and the link to the database in the plugin settings
-3. **Sync**: choose "Smart sync"
+2. **Connect**: create an integration in Notion, add it to your database, and paste its key and the link to the database in WordPress
+3. **Sync**: choose "Sync now"
 
 The [📚 User Guide](docs/Wiki.md) has step-by-step instructions, database templates, the webhook setup and troubleshooting.
 
