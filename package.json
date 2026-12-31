@@ -1,6 +1,6 @@
 {
   "name": "notion-to-wordpress",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "WordPress plugin that publishes Notion databases and pages on a WordPress site.",
   "main": "notion-to-wordpress.php",
   "scripts": {

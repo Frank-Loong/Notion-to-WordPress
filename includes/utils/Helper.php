@@ -26,6 +26,14 @@ class Helper {
 		return plugin_dir_url( $plugin_file ) . ltrim( $path, '/\\' );
 	}
 
+	/**
+	 * A style or script to put into the page. As a file, it could come from the cache of a browser or CDN
+	 * that ignores "?ver=", and belong to another version of the plugin than the page does.
+	 */
+	public static function asset( string $path ): string {
+		return (string) file_get_contents( self::plugin_path( 'assets/dist/' . $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- A file of the plugin.
+	}
+
 	public static function asset_version( string $path, string $fallback ): string {
 		$file     = self::plugin_path( $path );
 		$modified = is_file( $file ) ? filemtime( $file ) : false;

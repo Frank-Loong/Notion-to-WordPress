@@ -89,8 +89,6 @@ final class Settings_Page {
 		if ( self::HOOK_SUFFIX !== $hook_suffix ) {
 			return;
 		}
-		wp_enqueue_style( 'ntwp-admin', Helper::plugin_url( 'assets/dist/css/admin.css' ), array(), Helper::asset_version( 'assets/dist/css/admin.css', NOTION_TO_WORDPRESS_VERSION ) );
-		wp_enqueue_script( 'ntwp-admin', Helper::plugin_url( 'assets/dist/js/admin.js' ), array(), Helper::asset_version( 'assets/dist/js/admin.js', NOTION_TO_WORDPRESS_VERSION ), true );
 		$data = array(
 			'ajax_url' => admin_url( 'admin-ajax.php' ),
 			'nonce'    => wp_create_nonce( self::NONCE ),
@@ -98,7 +96,13 @@ final class Settings_Page {
 			'state'    => $this->state(),
 			'i18n'     => self::script_texts(),
 		);
+		wp_register_style( 'ntwp-admin', false, array(), NOTION_TO_WORDPRESS_VERSION );
+		wp_enqueue_style( 'ntwp-admin' );
+		wp_add_inline_style( 'ntwp-admin', Helper::asset( 'css/admin.css' ) );
+		wp_register_script( 'ntwp-admin', false, array(), NOTION_TO_WORDPRESS_VERSION, true );
+		wp_enqueue_script( 'ntwp-admin' );
 		wp_add_inline_script( 'ntwp-admin', 'window.notionToWp = ' . wp_json_encode( $data ) . ';', 'before' );
+		wp_add_inline_script( 'ntwp-admin', Helper::asset( 'js/admin.js' ) );
 	}
 
 	public function render(): void {

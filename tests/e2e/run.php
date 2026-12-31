@@ -103,4 +103,4 @@ foreach ( E2E::$scenarios as $name => $scenario ) {
 	}
 }
 printf( "\n%d checks, %d failed\n", $total, $failed );
-exit( $failed > 0 ? 1 : 0 );
+exit( $failed > 0 || 0 === $total ? 1 : 0 );

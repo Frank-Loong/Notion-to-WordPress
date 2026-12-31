@@ -114,7 +114,7 @@ class Field_Writer {
 		} elseif ( 'checkbox' === $field['type'] || ! empty( $field['multiple'] ) ) {
 			$value = '' === $value ? array() : explode( ',', (string) $value );
 		}
-		update_field( $field['key'], $value, $post_id );
+		update_field( $field['key'], wp_slash( $value ), $post_id );
 	}
 
 	/**

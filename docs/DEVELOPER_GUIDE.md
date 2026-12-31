@@ -33,7 +33,7 @@ coding standards) and PHPStan (level 8, with the WordPress stubs). CI runs all o
 
 ## Tests in WordPress
 
-`tests/e2e/run.sh` downloads WordPress, creates databases named `ntwp_e2e_1` to `ntwp_e2e_6`, starts a simulated Notion
+`tests/e2e/run.sh` downloads WordPress, creates databases named `ntwp_e2e_1` to `ntwp_e2e_7`, starts a simulated Notion
 API, and runs all scenarios in parallel in less than a minute. It **deletes these databases on every run**; the user
 needs permission to create them.
 
@@ -45,6 +45,8 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | Only the scenarios whose name contains the text |
 | `tests/e2e/run.sh --browser screenshots` | Browser checks (needs Playwright), with screenshots in this existing folder |
+| `tests/e2e/run.sh --acf` | Fields with the real Advanced Custom Fields from WordPress.org |
+| `tests/e2e/run.sh --live` | One database of the real Notion, see below |
 | `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | Another version of WordPress; the default is the latest |
 | `UPDATE_SNAPSHOTS=1 composer test` | Accept a changed output of the converter in `tests/snapshots`. Review the difference |
 
@@ -52,6 +54,24 @@ The commands are only tested if WP-CLI is installed as `wp`, or named in `NTWP_W
 
 `tests/e2e/mock-notion.js` is the simulated API. It can also delay, limit and fail requests, which is how the scenarios
 for outages work.
+
+### Weekly check with the real Notion
+
+Every Monday, `.github/workflows/weekly.yml` repeats all checks with the newest WordPress, and syncs a database of the
+real Notion twice. This way, a change of Notion or WordPress is noticed although the code is the same; GitHub sends an
+e-mail when something fails. It needs a database with a few pages that nobody edits while the check runs:
+
+1. Create an internal integration in Notion that may only **read content**, and connect the database to it.
+2. In the repository on GitHub, open **Settings > Secrets and variables > Actions**, and add the secrets
+   `NOTION_TEST_TOKEN` (the integration's secret) and `NOTION_TEST_DATABASE` (the link to the database).
+3. Start **Actions > Weekly check > Run workflow** once to see that it works.
+
+The output on GitHub is public, so it only contains counts and kinds of blocks, never titles or content. For details, run
+the same check on your computer:
+
+```bash
+NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=link NTWP_DB_USER=root NTWP_DB_PASSWORD=secret tests/e2e/run.sh --live
+```
 
 ## Hooks
 

@@ -5,6 +5,7 @@ on:
     branches: [dev, dev-class, dev-frontend, main, master, integration]
   pull_request:
     branches: [dev, dev-class, dev-frontend, main, master, integration]
+  workflow_call: # From weekly.yml.
 
 permissions:
   contents: read
@@ -84,6 +85,9 @@ jobs:
         with:
           node-version: '22'
       - run: tests/e2e/run.sh
+      - name: With Advanced Custom Fields
+        if: ${{ !cancelled() && matrix.wordpress == 'latest' }}
+        run: tests/e2e/run.sh --acf
       - name: Install Chromium
         if: ${{ !cancelled() && matrix.browser }}
         run: npm install --global playwright axe-core && playwright install --with-deps chromium

@@ -166,14 +166,16 @@ E2E::scenario( 'visitors only download what a page needs', static function (): v
 	E2E::sync();
 	$get = static fn( int $post ): string => (string) file_get_contents( $base . '/?p=' . $post );
 	$own = static fn( string $html ): int => preg_match_all( '#(?:src|href)=["\'][^"\']*plugins/notion-to-wordpress/#', $html );
-	E2E::same( 'non-Notion page: 0 plugin files', 0, $own( $get( $plain ) ) );
+	$styled = static fn( string $html ): int => substr_count( $html, '.notion-code{' );
+	$html   = $get( $plain );
+	E2E::same( 'non-Notion page: nothing', array( 0, 0 ), array( $own( $html ), $styled( $html ) ) );
 	$html = $get( E2E::post( $id )->ID );
-	E2E::same( 'text page: only the styles', 1, $own( $html ) );
+	E2E::same( 'text page: no files, and the styles in the page', array( 0, 1 ), array( $own( $html ), $styled( $html ) ) );
 	$html = $get( E2E::post( $math )->ID );
 	E2E::check( 'math page: KaTeX without Mermaid', false !== strpos( $html, 'katex.min.js' ) && ! preg_match( '#<script[^>]*mermaid\.min\.js#', $html ) );
 	E2E::check( 'code page: highlighting', (bool) preg_match( '#<script[^>]*/js/code\.js#', $html ) );
 	$html = (string) file_get_contents( $base . '/?s=t' );
-	E2E::check( 'list with excerpts: no scripts', 1 === $own( $html ) && false !== strpos( $html, 'Math' ), implode( ' ', preg_match_all( '#plugins/notion-to-wordpress/[^"\']*#', $html, $found ) ? $found[0] : array() ) );
+	E2E::check( 'list with excerpts: no scripts', 0 === $own( $html ) && 1 === $styled( $html ) && false !== strpos( $html, 'Math' ), implode( ' ', preg_match_all( '#plugins/notion-to-wordpress/[^"\']*#', $html, $found ) ? $found[0] : array() ) );
 } );
 
 E2E::scenario( 'boards, relations and content without access', static function (): void {

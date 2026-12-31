@@ -5,7 +5,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -99,6 +99,10 @@ their removal under **Advanced**.
 * Timeline, calendar, chart, form and map views are shown as a table.
 
 == Changelog ==
+= 2.0.1 =
+* The settings and published pages no longer lose their design after an update. Their styles and small scripts are now part of the page, because the caches of some browsers, servers and CDNs kept answering with the files of an earlier version.
+* Advanced Custom Fields: a backslash in a text, such as `C:\new`, is kept.
+
 = 2.0.0 =
 * The first sync after the update imports every page once more, so that existing posts profit from these changes, too.
 * Code: syntax highlighting for about 50 languages, readable on light and dark themes, and a button to copy it. Only loaded on pages with code.
@@ -144,6 +148,9 @@ See the commit history:
 https://github.com/Frank-Loong/Notion-to-WordPress/commits
 
 == Upgrade Notice ==
+= 2.0.1 =
+Repairs settings that look broken after an update because a cache kept the files of an earlier version.
+
 = 2.0.0 =
 First stable version. The first sync after the update imports every page once more.
 

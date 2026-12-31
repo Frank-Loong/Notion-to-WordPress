@@ -4,6 +4,8 @@
 #   tests/e2e/run.sh                      all PHP scenarios, four at a time
 #   tests/e2e/run.sh webhook              scenarios whose name contains "webhook"
 #   tests/e2e/run.sh --network            a network of sites; also part of the first line
+#   tests/e2e/run.sh --acf                with the real Advanced Custom Fields, from WordPress.org
+#   tests/e2e/run.sh --live               one database in the real Notion, see live.php
 #   tests/e2e/run.sh --benchmark          time, requests and memory for a large database
 #   tests/e2e/run.sh --browser [folder]   published page and settings in Chromium,
 #                                         optionally saving screenshots to a folder
@@ -15,7 +17,7 @@
 #
 # --browser also needs Playwright with Chromium.
 #
-# Only touches that folder and the databases ntwp_e2e_1 to ntwp_e2e_6, which it recreates.
+# Only touches that folder and the databases ntwp_e2e_1 to ntwp_e2e_7, which it recreates.
 set -euo pipefail
 
 export NTWP_DB_HOST="${NTWP_DB_HOST:-127.0.0.1}" NTWP_DB_USER="${NTWP_DB_USER:-root}" NTWP_DB_PASSWORD="${NTWP_DB_PASSWORD:-}"
@@ -53,14 +55,16 @@ if ( 6 !== $lane ) {
 	define( 'BLOG_ID_CURRENT_SITE', 1 );
 }
 define( 'NTWP_INTEGRATION_TEST', true );
-define( 'NTWP_NOTION_API_BASE', 'http://127.0.0.1:' . ( 9110 + $lane ) . '/v1/' );
 define( 'WP_DEBUG', true );
 define( 'WP_DEBUG_DISPLAY', false );
 define( 'WP_DEBUG_LOG', __DIR__ . '/debug-' . $lane . '.log' );
 define( 'DISABLE_WP_CRON', true );
 define( 'AUTOMATIC_UPDATER_DISABLED', true );
-define( 'WP_HTTP_BLOCK_EXTERNAL', true );
-define( 'WP_ACCESSIBLE_HOSTS', '127.0.0.1,localhost' );
+if ( getenv( 'NTWP_NOTION_API_BASE' ) ) { // Otherwise the real Notion.
+	define( 'NTWP_NOTION_API_BASE', getenv( 'NTWP_NOTION_API_BASE' ) );
+	define( 'WP_HTTP_BLOCK_EXTERNAL', true );
+	define( 'WP_ACCESSIBLE_HOSTS', '127.0.0.1,localhost' );
+}
 $table_prefix = 'wp_';
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
@@ -132,6 +136,28 @@ if [ "${1:-}" = '--network' ]; then
   serve 6
   lane_env 6 php "$root/tests/e2e/network.php"
   clean_log 6
+  exit
+fi
+if [ "${1:-}" = '--live' ]; then
+  install 7
+  NTWP_LANE=7 php "$root/tests/e2e/live.php"
+  clean_log 7
+  exit
+fi
+if [ "${1:-}" = '--acf' ]; then
+  plugins="$NTWP_TEST_WP_ROOT/wp-content/plugins"
+  if [ ! -e "$plugins/advanced-custom-fields/acf.php" ]; then
+    curl -fsSL https://downloads.wordpress.org/plugin/advanced-custom-fields.latest-stable.zip -o "$folder/acf.zip"
+    unzip -q "$folder/acf.zip" -d "$plugins"
+  fi
+  install 1
+  lane_env 1 php -r '
+    require getenv( "NTWP_TEST_WP_ROOT" ) . "/wp-load.php";
+    update_option( "active_plugins", array( "advanced-custom-fields/acf.php", "notion-to-wordpress/notion-to-wordpress.php" ) );
+  '
+  serve 1
+  lane_env 1 php "$root/tests/e2e/run.php" 'Advanced Custom Fields shows'
+  clean_log 1
   exit
 fi
 if [ -n "${1:-}" ]; then

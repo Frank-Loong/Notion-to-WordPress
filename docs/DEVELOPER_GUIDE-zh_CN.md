@@ -33,7 +33,7 @@ composer test && composer cs-check && composer analyze
 
 ## 在 WordPress 中测试
 
-`tests/e2e/run.sh` 会下载 WordPress，创建 `ntwp_e2e_1` 到 `ntwp_e2e_6` 数据库，启动模拟的 Notion API，并行运行所有场景，
+`tests/e2e/run.sh` 会下载 WordPress，创建 `ntwp_e2e_1` 到 `ntwp_e2e_7` 数据库，启动模拟的 Notion API，并行运行所有场景，
 用时不到一分钟。**每次运行都会删除并重建这些数据库**；数据库用户需要有创建数据库的权限。
 
 ```bash
@@ -44,12 +44,31 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | 只运行名称包含该文字的场景 |
 | `tests/e2e/run.sh --browser screenshots` | 浏览器检查（需要 Playwright），截图保存到这个已有的目录 |
+| `tests/e2e/run.sh --acf` | 用 WordPress.org 上真实的 Advanced Custom Fields 测试字段 |
+| `tests/e2e/run.sh --live` | 同步真实 Notion 中的一个数据库，见下文 |
 | `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | 使用其他版本的 WordPress，默认为最新版本 |
 | `UPDATE_SNAPSHOTS=1 composer test` | 接受转换结果的变化并更新 `tests/snapshots`，请检查差异 |
 
 只有安装了 WP-CLI（命令为 `wp`，或用 `NTWP_WP_CLI` 指定）时才会测试命令。
 
 `tests/e2e/mock-notion.js` 是模拟的 API，还可以让请求变慢、被限流或失败，故障恢复的场景就依赖这些功能。
+
+### 每周用真实的 Notion 检查
+
+每周一，`.github/workflows/weekly.yml` 会用最新的 WordPress 重新运行全部检查，并把真实 Notion 中的一个数据库同步两次。
+这样即使代码没有变化，也能及时发现 Notion 或 WordPress 的改动造成的问题；失败时 GitHub 会发送邮件。
+需要准备一个包含几篇页面的数据库，检查期间不要编辑它：
+
+1. 在 Notion 中创建只有**读取内容**权限的内部集成，并把数据库连接到该集成。
+2. 在 GitHub 仓库中打开 **Settings > Secrets and variables > Actions**，添加两个密钥：
+   `NOTION_TEST_TOKEN`（集成密钥）和 `NOTION_TEST_DATABASE`（数据库链接）。
+3. 手动运行一次 **Actions > Weekly check > Run workflow**，确认可用。
+
+GitHub 上的输出是公开的，因此只包含数量和内容块类型，不包含标题和正文。需要详细信息时，在自己的电脑上运行同样的检查：
+
+```bash
+NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 NTWP_DB_USER=root NTWP_DB_PASSWORD=密码 tests/e2e/run.sh --live
+```
 
 ## 钩子
 

@@ -278,8 +278,12 @@ async function settingsPage(browser, urls) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('dialog', dialog => dialog.accept());
+  // Caches that ignore "?ver=" would answer with files of another version.
+  const files = [];
+  page.on('request', request => /notion-to-wordpress\/.+\.(css|js)/.test(request.url()) && files.push(request.url()));
   await signIn(page, origin);
   await page.goto(urls.admin);
+  check('styles and scripts are part of the page', files.length === 0, files.join(' '));
 
   const open = tab => page.click(`#ntwp-tab-${tab}`);
   /** Do something, and return the message it leads to. */

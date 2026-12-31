@@ -46,7 +46,7 @@ class Frontend {
 				self::enqueue_for_content( $post->post_content );
 			} else {
 				// Most lists only show excerpts. Scripts follow if this one shows more, see prepare_content().
-				self::enqueue_style( 'ntwp-content', self::asset_url( 'css/frontend.css' ) );
+				self::enqueue_style();
 			}
 		}
 	}
@@ -86,7 +86,7 @@ class Frontend {
 	}
 
 	private static function enqueue_for_content( string $content ): void {
-		self::enqueue_style( 'ntwp-content', self::asset_url( 'css/frontend.css' ) );
+		self::enqueue_style();
 
 		/**
 		 * Return false to leave source code as plain text, for example because another plugin highlights it.
@@ -94,7 +94,8 @@ class Frontend {
 		 * @param bool $highlight
 		 */
 		if ( false !== strpos( $content, '<code class="language-' ) && ! wp_script_is( 'ntwp-code' ) && apply_filters( 'notion_to_wordpress_highlight_code', true ) ) {
-			self::enqueue_script( 'ntwp-code', self::asset_url( 'js/code.js' ) );
+			$file = 'assets/dist/js/code.js';
+			self::enqueue_script( 'ntwp-code', add_query_arg( 'ver', Helper::asset_version( $file, NOTION_TO_WORDPRESS_VERSION ), Helper::plugin_url( $file ) ) );
 			wp_localize_script(
 				'ntwp-code',
 				'ntwpCode',
@@ -115,31 +116,34 @@ class Frontend {
 		}
 		$formulas = false !== strpos( $content, 'notion-equation' );
 		if ( $formulas ) {
-			self::enqueue_style( 'ntwp-katex', self::library_url( 'katex', 'katex.min.css' ) );
+			wp_enqueue_style( 'ntwp-katex', self::library_url( 'katex', 'katex.min.css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Its address names its version.
 			self::enqueue_script( 'ntwp-katex', self::library_url( 'katex', 'katex.min.js' ) );
 			if ( preg_match( '/\\\\(?:ce|pu)\b/', $content ) ) {
 				self::enqueue_script( 'ntwp-mhchem', self::library_url( 'katex', 'contrib/mhchem.min.js' ), array( 'ntwp-katex' ) );
 			}
 		}
 		if ( ( $formulas || preg_match( '/<pre[^>]* class="[^"]*\bmermaid\b/', $content ) ) && ! wp_script_is( 'ntwp-render' ) ) {
-			self::enqueue_script( 'ntwp-render', self::asset_url( 'js/katex-mermaid.js' ) );
-			wp_localize_script(
-				'ntwp-render',
-				'ntwpRender',
-				array(
-					'mermaid'      => array_values( array_unique( array( self::library_url( 'mermaid', 'mermaid.min.js' ), self::local_url( 'mermaid', 'mermaid.min.js' ) ) ) ),
-					'katex'        => self::local_url( 'katex', 'katex.min.js' ),
-					'mhchem'       => self::local_url( 'katex', 'mhchem.min.js' ),
-					'styles'       => self::local_url( 'katex', 'katex.min.css' ),
-					'formulaError' => __( '公式暂时无法渲染，已保留原始表达式', 'notion-to-wordpress' ),
-					'diagramError' => __( '图表渲染错误', 'notion-to-wordpress' ),
-				)
+			$data = array(
+				'mermaid'      => array_values( array_unique( array( self::library_url( 'mermaid', 'mermaid.min.js' ), self::local_url( 'mermaid', 'mermaid.min.js' ) ) ) ),
+				'katex'        => self::local_url( 'katex', 'katex.min.js' ),
+				'mhchem'       => self::local_url( 'katex', 'mhchem.min.js' ),
+				'styles'       => self::local_url( 'katex', 'katex.min.css' ),
+				'formulaError' => __( '公式暂时无法渲染，已保留原始表达式', 'notion-to-wordpress' ),
+				'diagramError' => __( '图表渲染错误', 'notion-to-wordpress' ),
 			);
+			wp_register_script( 'ntwp-render', false, array(), NOTION_TO_WORDPRESS_VERSION, true );
+			wp_enqueue_script( 'ntwp-render' );
+			wp_add_inline_script( 'ntwp-render', 'window.ntwpRender = ' . wp_json_encode( $data ) . ';', 'before' );
+			wp_add_inline_script( 'ntwp-render', Helper::asset( 'js/katex-mermaid.js' ) );
 		}
 	}
 
-	private static function enqueue_style( string $handle, string $url ): void {
-		wp_enqueue_style( $handle, $url, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Every address names its version.
+	private static function enqueue_style(): void {
+		if ( ! wp_style_is( 'ntwp-content' ) ) {
+			wp_register_style( 'ntwp-content', false, array(), NOTION_TO_WORDPRESS_VERSION );
+			wp_enqueue_style( 'ntwp-content' );
+			wp_add_inline_style( 'ntwp-content', Helper::asset( 'css/frontend.css' ) );
+		}
 	}
 
 	/** @param array<int, string> $dependencies */
@@ -154,11 +158,6 @@ class Frontend {
 				'in_footer' => true,
 			)
 		);
-	}
-
-	private static function asset_url( string $file ): string {
-		$file = 'assets/dist/' . $file;
-		return add_query_arg( 'ver', Helper::asset_version( $file, NOTION_TO_WORDPRESS_VERSION ), Helper::plugin_url( $file ) );
 	}
 
 	private static function local_url( string $library, string $file ): string {
