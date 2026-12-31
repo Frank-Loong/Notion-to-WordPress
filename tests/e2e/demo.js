@@ -185,7 +185,7 @@ async function take(browser, language) {
   await page.evaluate(address => {
     document.getElementById('webhook_url').value = address;
     document.querySelector('#webhook_url').closest('li').querySelector('.is-warning')?.remove();
-  }, webhook.replace(site, 'https://example.com'));
+  }, webhook.replace(/^.*(?=\/notion-to-wordpress\/v1)/, 'https://example.com/wp-json'));
   const live = new Recording(page, { ...(await area()), y: 32, height: 608 });
   await live.draw();
   await live.hold(900);

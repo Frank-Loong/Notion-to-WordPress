@@ -99,7 +99,7 @@ their removal under **Advanced**.
 * New name and icon: Notion-to-WordPress is now Foldship. Settings, addresses and updates stay the same.
 * Databases: calendar, timeline, chart, map, form and dashboard join table, board, gallery and list, with the groups, sums and colors of Notion. Visitors can switch between all views with tabs, if you choose so under **Content**.
 * Webhook: the switch works at once, without saving. The verification token appears by itself, and the settings say why a notification was refused.
-* Images from other websites load from their own address instead of being copied to the media library. To store them as before, switch on **Store images from other websites, too**. Files uploaded to Notion are always stored.
+* Images from other websites load from their own address instead of being copied to the media library. To store them as before, switch on **Store images from other websites, too**. Files uploaded to Notion are always stored, and copies made by earlier versions stay in the media library.
 * Content: tabs, merged table cells and HTML files in embeds. Callouts have the color they have in Notion. Numbered formulas no longer overlap on phones.
 * The first sync after the update imports every page once more, so that existing posts profit from these changes, too.
 
