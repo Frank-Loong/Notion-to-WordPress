@@ -14,16 +14,6 @@ module.exports = {
     browser: true,
     es6: true,
     node: true,
-    jquery: true,
-  },
-
-  // 全局变量
-  globals: {
-    wp: 'readonly',
-    jQuery: 'readonly',
-    $: 'readonly',
-    ajaxurl: 'readonly',
-    notionToWp: 'readonly',
   },
 
   // 扩展配置
@@ -45,7 +35,7 @@ module.exports = {
     '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     '@typescript-eslint/explicit-function-return-type': 'off',
     '@typescript-eslint/explicit-module-boundary-types': 'off',
-    // WordPress and jQuery expose intentionally dynamic data at the integration
+    // WordPress and Mermaid expose intentionally dynamic data at the integration
     // boundary. TypeScript strict mode still rejects implicit any and unsafe
     // null access throughout the rest of the project.
     '@typescript-eslint/no-explicit-any': 'off',

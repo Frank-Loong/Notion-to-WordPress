@@ -1,14 +1,14 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) 2025 Frank-Loong
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the Notion to WordPress package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2025.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Notion to WordPress 2.0.0-beta.2\n"
-"Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Notion-to-WordPress/issues\n"
-"POT-Creation-Date: 2025-01-08 17:30+0800\n"
+"Project-Id-Version: Notion to WordPress 2.0.0-beta.4\n"
+"Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Notion-to-WordPress/"
+"issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,1280 +17,1224 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: admin\class-notion-to-wordpress-admin.php
-msgid "导入中..."
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "手动导入"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "导入过程中发生错误"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "测试中..."
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "测试连接"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "测试连接时发生错误"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "已复制到剪贴板"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "刷新中..."
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "刷新验证令牌"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "统计信息错误"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "确定要开始同步Notion内容吗？"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "确定要刷新全部内容吗？这将根据Notion的当前状态重新同步所有页面。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "确定要清除所有日志文件吗？此操作不可恢复。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "请填写所有必填字段"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "隐藏密钥"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "显示密钥"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "从未"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "未计划"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "未知错误"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "页面ID无效，无法刷新。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "安全验证参数缺失，无法继续操作。请刷新页面后重试。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "页面已刷新完成！"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "刷新失败: "
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "网络错误，无法刷新页面。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "操作超时，请检查该Notion页面内容是否过大。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "请先选择一个日志文件。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "正在加载日志..."
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "无法加载日志: "
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "请求日志时发生错误。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "复制失败: 未指定目标元素"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "复制失败: 未找到目标元素"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "复制失败: "
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "复制到剪贴板"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "复制代码"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "已复制!"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "复制失败，请手动复制。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "加载中..."
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "加载统计信息..."
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "无法加载统计信息"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "刷新全部内容"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "刷新失败"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "清除中..."
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "清除所有日志"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "设置已保存！"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "保存中..."
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "智能同步"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "完全同步"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "确定要执行智能同步吗？（仅同步有变化的内容）"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "确定要执行完全同步吗？（同步所有内容，耗时较长）"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "中..."
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "完成"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "失败，请稍后重试"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "页面即将刷新以应用设置变更..."
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-#: admin\partials\notion-to-wordpress-admin-display.php
+#: admin/class-notion-to-wordpress-admin.php
 msgid "Notion to WordPress"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
-msgid "安全验证失败"
+#: admin/class-notion-to-wordpress-admin.php
+msgid "设置"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
+#: admin/class-notion-to-wordpress-admin.php
+msgid "请求失败，请检查网络后重试。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "登录状态已过期，请刷新页面。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "保存中…"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "有未保存的更改"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "测试中…"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "已复制到剪贴板"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "复制失败，请手动复制。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "完全同步会重新导入所有页面，页面较多时需要较长时间。继续吗？"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "确定要清除所有日志文件吗？此操作不可恢复。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "请先保存设置，再开始同步。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "正在读取 Notion 页面列表…"
+msgstr ""
+
+#. translators: 1: number of finished pages, 2: number of pages.
+#: admin/class-notion-to-wordpress-admin.php
+#, php-format
+msgid "正在处理第 %1$s / %2$s 个页面"
+msgstr ""
+
+#. translators: 1: number of the current database, 2: number of databases.
+#: admin/class-notion-to-wordpress-admin.php
+#, php-format
+msgid "数据库 %1$s / %2$s"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "连接中断，正在重试…"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "正在停止…"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "同步完成"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "同步完成，但有页面失败"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "同步未能完成"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "同步已停止"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "内容已是最新，没有需要更新的页面。"
+msgstr ""
+
+#. translators: 1: new posts, 2: updated posts, 3: removed posts, 4: failed pages.
+#: admin/class-notion-to-wordpress-admin.php
+#, php-format
+msgid "新增 %1$s，更新 %2$s，移除 %3$s，失败 %4$s"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "删除当前令牌并等待新的令牌？完成新的验证之前，不会接收变更通知。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "尚未收到令牌，请先在 Notion 中发送验证请求。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "（空）"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "关闭"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "安全验证失败，请刷新页面后重试。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
 msgid "权限不足"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
-msgid "设置已成功保存。"
+#: admin/class-notion-to-wordpress-admin.php
+msgid "设置已保存。"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
-msgid "保存设置时发生错误："
+#: admin/class-notion-to-wordpress-admin.php
+msgid "请输入 API 密钥和数据库 ID"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
-msgid "导入完成！处理了 %d 个页面，导入了 %d 个页面，更新了 %d 个页面。"
+#: admin/class-notion-to-wordpress-admin.php
+msgid "连接成功，数据库可以访问。"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
-#: includes\class-notion-pages.php
-msgid "导入失败: "
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "请先配置API密钥和数据库ID"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "刷新完成！处理了 %d 个页面，导入了 %d 个页面，更新了 %d 个页面。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "未指定日志文件"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "验证令牌已刷新"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "🛠️ 主要设置"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "🔗 字段映射"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "⚙️ 其他设置"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "🐞 调试工具"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "📖 帮助与指南"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "👨‍💻 关于作者"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "Notion API 设置"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "已导入页面"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "已发布页面"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "最后同步"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "下次同步"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "连接到您的Notion数据库所需的设置。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "了解如何获取API密钥"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "API密钥"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "输入您的Notion API密钥"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "显示/隐藏密钥"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "数据库ID"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "输入您的Notion数据库ID"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "可以从Notion数据库URL中找到，格式如：https://www.notion.so/xxx/<strong>数据库ID</strong>?v=xxx"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "自动同步频率"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "手动同步"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "每天两次"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "每天一次"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-#: includes\class-notion-to-wordpress.php
-msgid "每周一次"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-#: includes\class-notion-to-wordpress.php
-msgid "每两周一次"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-#: includes\class-notion-to-wordpress.php
-msgid "每月一次"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "定时同步选项"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "启用增量同步"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "仅同步有变化的页面，提高同步速度"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "检查删除的页面"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "自动删除在Notion中已删除但WordPress中仍存在的文章"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "Webhook 支持"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "启用 Webhook 支持"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "启用后，您可以设置 Notion 集成的 Webhook 以在内容变更时自动触发同步。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "验证令牌"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "等待 Notion 返回…"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "复制令牌"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "首次发送 Webhook 时，Notion 将返回 verification_token，此处会自动展示。点击刷新按钮可获取最新的令牌。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "Webhook 地址"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "复制 URL"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "在 Notion 开发者平台设置此 URL 作为您集成的 Webhook 终端点。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "Webhook 同步选项"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "Webhook触发时仅同步有变化的页面，提高响应速度"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "数据库事件检查删除"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "数据库结构变化时检查删除的页面（单页面事件不受影响）"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "字段映射"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "设置您的Notion数据库属性名称与WordPress字段的对应关系。多个备选名称请用英文逗号隔开。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "文章标题"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "用于设置WordPress文章标题的Notion属性名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "状态"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "文章类型"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "用于确定WordPress文章类型的Notion属性名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "日期"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "用于设置WordPress文章发布日期的Notion属性名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "摘要"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "用于设置WordPress文章摘要的Notion属性名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "特色图片"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "用于设置WordPress特色图片的Notion属性名称（应为URL或文件类型）"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "分类"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "用于设置WordPress文章分类的Notion属性名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "标签"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "用于设置WordPress文章标签的Notion属性名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "文章密码"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "用于设置WordPress文章密码的Notion属性名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "自定义字段映射"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "将Notion属性映射到WordPress自定义字段。您可以添加任意数量的自定义字段映射。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "文本"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "数字"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "复选框"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "选择"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "多选"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "URL"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "电子邮件"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "电话"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "富文本"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "Notion属性名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "例如：Author,作者"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "Notion中的属性名称，多个备选名称请用英文逗号分隔"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "WordPress字段名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "例如：author"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "WordPress中的自定义字段名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "字段类型"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "Notion属性的数据类型"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "添加自定义字段"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "其他设置"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "卸载设置"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "卸载时删除所有同步内容"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "卸载插件时，删除所有从Notion同步的文章和页面"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "警告：此操作不可逆！所有通过Notion同步的内容将被永久删除。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "iframe 白名单域名"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "允许在内容中嵌入的 iframe 域名白名单，多个域名请用英文逗号分隔。输入 * 表示允许所有域名（不推荐）。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "允许的图片格式"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "允许下载和导入的图片 MIME 类型，多个类型请用英文逗号分隔。输入 * 表示允许所有格式。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "插件界面语言"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "自动检测（跟随站点语言）"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "简体中文"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "English"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "选择插件界面显示的语言。自动检测将跟随WordPress站点语言设置。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "最大图片大小"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "MB"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "允许下载的最大图片大小（以 MB 为单位）。建议不超过 10MB。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "调试工具"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "在这里，您可以管理日志级别、查看和清除日志文件。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "日志记录级别"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "无日志"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "仅错误"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "信息和错误"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "所有日志 (调试)"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "日志保留期限"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "从不自动清理"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "7 天"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "14 天"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "30 天"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "60 天"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "错误日志"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "查看日志"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "使用帮助"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "快速开始"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "在Notion创建一个集成并获取API密钥"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "在Notion中创建一个数据库，并与您的集成共享"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "复制数据库ID（从URL中获取）"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "在此页面配置API密钥和数据库ID"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "配置字段映射，确保Notion属性名称与WordPress字段正确对应"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "常见问题"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "问：为什么我的Notion页面没有导入？"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "答：请检查以下几点："
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "确认您的API密钥和数据库ID正确"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "确认您的Notion集成已与数据库共享"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "检查字段映射是否正确对应Notion中的属性名称"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "问：如何自定义导入的内容格式？"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "答：本插件会尽可能保留Notion中的格式，包括标题、列表、表格、代码块等。对于特殊内容（如数学公式、图表），插件也提供了支持。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "问：导入后如何更新内容？"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "获取支持"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "如果您遇到任何问题或需要帮助，请访问我们的GitHub仓库："
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "关于作者"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "科技爱好者 & AI玩家"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "对互联网、计算机等科技行业充满热情，擅长 AI 工具的使用与调教。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "此插件在强大的 AI 编程助手 Cursor 和 Augment 的协助下完成，现在将这个有趣的项目分享给大家。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "个人网站"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "联系邮箱"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "插件信息"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "版本："
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "许可证："
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "兼容性："
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "致谢与参考"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "本项目的开发过程中参考了以下优秀的开源项目："
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "基于 Notion 的强大静态博客系统"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "支持多平台的开源博客写作客户端"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "Notion 内容管理解决方案"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "感谢这些项目及其维护者对开源社区的贡献！"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "只同步有变化的页面，速度更快"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "同步所有页面，确保数据一致性"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "保存所有设置"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "处理中，请稍候..."
-msgstr ""
-
-#: includes\class-notion-api.php
-msgid "API请求失败: "
-msgstr ""
-
-#: includes\class-notion-api.php
-msgid "API错误 ("
-msgstr ""
-
-#: includes\class-notion-api.php
-msgid "连接测试失败: "
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "此为 Notion 临时图片链接，可能会过期。请考虑替换为图床或本地媒体库图片。"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "未检索到任何页面。"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "下载附件"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "下载 PDF"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "在新窗口打开"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "Token mismatch"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "无效的请求体"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "缺少事件类型"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "Webhook已接收，正在处理"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "同步过程中出错: "
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "已触发%s"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "页面ID为空，无法处理删除事件"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "未找到对应的WordPress文章"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "已删除对应的WordPress文章 (ID: %d)"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "删除WordPress文章失败"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "已同步页面: %s"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "页面同步失败"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "单页面同步失败，已执行%s"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "Notion Pages对象不存在"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "获取页面数据失败"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "已强制同步页面内容: %s"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "页面内容同步失败"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "页面内容同步失败，已执行%s"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "页面内容同步发生致命错误"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-webhook.php
-msgid "数据库已更新，已触发%s%s"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "设置日志记录的详细程度。建议在生产环境中设置为"仅错误"。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "自动删除超过指定天数的旧日志文件。设置为"从不"以禁用。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "点击"测试连接"确认设置正确"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "点击"保存所有设置"保存您的配置"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "点击"手动同步"或设置自动同步频率开始导入内容"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "尝试使用"刷新全部内容"按钮重新同步"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "答：当您在Notion中更新内容后，可以点击"刷新全部内容"按钮手动更新，或等待自动同步（如果已设置）。"
-msgstr ""
-
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "选择 "手动同步" 以禁用定时任务。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "要复制的文本为空"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "暂无新的验证令牌"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "请输入API密钥和数据库ID"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "连接成功！数据库可访问。"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "连接失败: "
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "缺少nonce参数"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "nonce验证失败"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "Nonce验证失败"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "获取统计信息失败: "
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "获取统计信息错误: "
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "所有日志文件已清除"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "清除日志时出现错误"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "清除日志失败: "
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "无效"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "不存在"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "调试测试成功"
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "测试失败: "
-msgstr ""
-
-#: admin\class-notion-to-wordpress-admin.php
-msgid "测试错误: "
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "无效的嵌入URL"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "无效的视频URL"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "您的浏览器不支持视频标签。"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "查看视频"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "不允许的图片类型："
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "图片文件过大（%sMB），超过限制（%sMB）"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "无效的 PDF URL"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "您的浏览器不支持PDF预览。"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "点击下载PDF文件"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "PDF 下载失败"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "下载附件失败: "
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "无效的PDF文件或包含不安全内容"
-msgstr ""
-
-#: includes\class-notion-pages.php
-msgid "media_handle_sideload 错误: "
-msgstr ""
-
-#: includes\class-notion-to-wordpress-helper.php
-msgid "内容已截断，完整内容请查看专用日志文件"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-helper.php
-msgid "HTML标签已过滤"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-helper.php
-msgid "HTML内容已过滤"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-helper.php
-msgid "JSON响应已过滤，长度: %d 字符"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-helper.php
-msgid "数组内容已过滤，长度: %d 字符"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-helper.php
-msgid "无效的文件名。"
-msgstr ""
-
-#: includes\class-notion-to-wordpress-helper.php
+#: admin/class-notion-to-wordpress-admin.php includes/core/Logger.php
 msgid "日志文件不存在。"
 msgstr ""
 
-#: includes\class-notion-to-wordpress-helper.php
+#: admin/class-notion-to-wordpress-admin.php
+msgid "所有日志文件已清除"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "清除日志时出现错误"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "索引已创建。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "创建索引失败，数据库用户可能缺少 INDEX 权限。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "索引已删除。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "删除索引失败，数据库用户可能缺少 INDEX 权限。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "配置验证失败："
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "请填写以 https:// 开头的自定义 CDN 地址。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "无法识别数据库 ID。请粘贴 Notion 数据库链接，或 32 位的数据库 ID。"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "从未"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "未启用"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "文本"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "数字"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "日期"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "复选框"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "选择"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "多选"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "URL"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "电子邮件"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "电话"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "富文本"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "Notion 属性"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "例如：Author,作者"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "WordPress 字段"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "例如：author"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "类型"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "删除此字段"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "每 10 分钟（推荐）"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "每小时"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "每天两次"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "每天一次"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "每周一次"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "每两周一次"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "每月一次"
+msgstr ""
+
+#: admin/class-notion-to-wordpress-admin.php
+msgid "仅手动同步"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "文章标题"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "留空时使用 Notion 的标题属性。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"“Published”“已发布”等值会发布文章，“Private”“私密”设为私密，其他值或留空保存"
+"为草稿。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "状态"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "例如 Post、Page 或自定义文章类型的名称。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "文章类型"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "发布日期"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "摘要"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "文件或 URL 类型的属性。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "特色图片"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "分类"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "标签"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "有值时，访客需要输入密码才能阅读。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "访问密码"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "概览"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "连接与同步"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "字段映射"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "内容显示"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "高级与日志"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "帮助"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "在 Notion 写作，在 WordPress 发布。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "插件设置"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "三步开始同步"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "创建 Notion 集成"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "在 Notion 的集成页面新建一个内部集成，复制它的密钥。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "打开集成页面"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"打开要发布的数据库，在“···”菜单的“连接”中添加该集成，然后复制数据库链接。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "授权数据库"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "填写并同步"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "把密钥和链接填到“连接与同步”，保存后回到这里开始同步。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "填写连接信息"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "同步"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "智能同步只处理有变化的页面；完全同步会重新导入所有页面。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "智能同步"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "完全同步"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "停止"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "可以离开此页面，同步会在后台继续。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "查看失败原因"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"WordPress 的定时任务依赖网站访问。访问量较少或设置了 DISABLE_WP_CRON 时，请让"
+"服务器每 5 分钟请求一次以下地址："
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "定时任务没有按时运行。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "已发布"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "已同步的内容"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "上次同步"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "下次定时同步"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "连接 Notion"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "API 密钥"
+msgstr ""
+
+#. translators: %s: last characters of the saved key.
+#: admin/partials/notion-to-wordpress-admin-display.php
+#, php-format
+msgid "已保存（尾号 %s），输入新密钥可替换"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "显示密钥"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "来自 Notion 的内部集成。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "获取密钥"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "删除已保存的密钥"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+#: includes/services/Database_Renderer.php
+msgid "数据库"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "测试连接"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"直接粘贴数据库链接，或填写 32 位 ID。数据库需要先在 Notion 中授权给该集成。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "更多数据库（可选）"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "每行一个：链接、ID，或“名称|链接”"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "自动同步"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "频率"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "只处理有变化的页面"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "建议保持开启。关闭后，每次定时同步都会检查所有页面。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"仅在 Notion 确认页面已进入回收站时处理。读取失败或取消授权不会影响已发布的文"
+"章。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "同步删除"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "Notion 页面删除后"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "把文章改为草稿"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "把文章移入回收站"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "在 Notion 中恢复页面后，文章也会自动恢复。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "即时更新（Webhook）"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "接收 Notion 的变更通知"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "页面变化后很快更新，不必等待下一次定时同步。网站需要能从互联网访问。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "1. 保存设置后，把此地址添加到 Notion 集成的 Webhook"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "复制"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "2. 把收到的验证令牌填回 Notion"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "等待 Notion 发送…"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "刷新"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "重新接收"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "只接受确实来自 Notion 的通知。需要先完成上面的令牌验证。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "验证签名（推荐）"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "数据库变化时，只处理有变化的页面"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "数据库变化时，同步删除"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "允许的 IP（可选）"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "留空表示不限制。网站位于反向代理之后时，此处看到的是代理的 IP。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"填写 Notion 数据库中的属性名称。多个备选名称用英文逗号分隔，使用第一个存在的"
+"属性；留空表示不同步该字段，由 WordPress 管理。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "模板"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "自定义字段"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "把其他 Notion 属性保存到 WordPress 自定义字段，供主题或其他插件使用。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "添加字段"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "正文"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "保存格式"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "HTML（推荐）"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "区块编辑器的区块"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"两种格式在前台显示相同。Notion 是内容来源，下次同步会覆盖在 WordPress 中对正"
+"文的修改。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "允许嵌入的网站"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"用英文逗号分隔域名。其他网站显示为链接卡片。填写 * 允许所有网站（不推荐）。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "内嵌数据库"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "默认视图"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "跟随 Notion 的视图"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "表格"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "画廊"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "列表"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "看板"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "更改后，下次同步会更新已有文章。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "为单个数据库指定视图"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "显示方式"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "数据库ID|画廊"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "每行一项：数据库ID|表格、画廊、列表或看板。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "来源视图"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "数据库ID|视图ID"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"视图 ID 是 Notion 视图链接中 v= 后面的值，决定筛选、排序和显示哪些属性。留空"
+"使用第一个视图。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "公式和图表"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "KaTeX 和 Mermaid 只在包含公式或图表的页面加载，默认来自本站。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "CDN 无法访问时自动改用本站的文件。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "从 CDN 加载"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "CDN"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "自定义"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "地址"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "与 jsDelivr 使用相同路径的镜像。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "运行"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "同时进行的请求数"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "1–10，默认 5。遇到 Notion 限流时会自动降低。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "插件语言"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "跟随 WordPress"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "数据库索引"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "创建索引"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "删除索引"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "可选。文章有数万篇时，可以更快地找到 Notion 页面对应的文章。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "日志"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "记录内容"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "不记录"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "错误（推荐）"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "警告和错误"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "每次同步的结果、警告和错误"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "全部（排查问题时使用）"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "保留时间"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "7 天"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "14 天"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "30 天"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "60 天"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "不自动删除"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "日志文件"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "查看"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "全部清除"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "卸载"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "删除插件时，永久删除所有同步的文章、页面和附件"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "默认保留内容，重新安装后可以继续同步。此操作无法撤销。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "常见问题"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "页面没有出现在 WordPress 中"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"先点击“测试连接”。如果连接成功，请检查状态属性：值为“Published”或“已发布”的页"
+"面才会公开，其他页面保存为草稿。导入失败的页面及原因显示在“概览”中。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "在 WordPress 中修改文章会怎样"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"Notion 是唯一的内容来源，下次更新会覆盖正文和已映射的字段。作者、评论，以及没"
+"有映射的字段会保留。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "哪些操作会移除文章"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"只有 Notion 明确返回“页面已在回收站”时，文章才会移入 WordPress 回收站。网络故"
+"障、限流或取消授权都会保留文章。给文章添加自定义字段 "
+"_notion_protect_from_deletion，值为 yes，可以避免它被移除。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "子页面和页面之间的链接"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"子页面会作为独立页面发布，并保留上下级关系。指向已同步页面的链接会自动改为本"
+"站链接；其他 Notion 页面仍链接到 Notion。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "图片和附件保存在哪里"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid ""
+"保存在 WordPress 媒体库，每个文件只保存一次，最大 50 MB。Notion 的文件链接约"
+"一小时后失效，所以不会直接使用。"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "支持"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "报告问题"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "文档与源代码"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "科技爱好者 & AI玩家"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "个人网站"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "联系邮箱"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "开发时参考了这些开源项目："
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "许可证：GPL-3.0-or-later"
+msgstr ""
+
+#: admin/partials/notion-to-wordpress-admin-display.php
+msgid "保存设置"
+msgstr ""
+
+#: includes/core/Logger.php
+msgid "无效的文件名。"
+msgstr ""
+
+#: includes/core/Logger.php
 msgid "日志清理任务跳过：未设置保留期限。"
 msgstr ""
 
-#: includes\class-notion-to-wordpress-helper.php
-msgid "日志清理完成，删除了 %d 个旧日志文件。"
+#: includes/core/Logger.php
+msgid "日志清理任务跳过：日志目录不存在。"
 msgstr ""
 
-#: includes\class-notion-to-wordpress-helper.php
-msgid "日志清理任务运行，没有需要删除的文件。"
+#: includes/core/Logger.php
+msgid "日志清理任务跳过：没有找到日志文件。"
 msgstr ""
 
-#: includes\class-notion-to-wordpress-helper.php
-msgid "无效的URL"
+#: includes/core/Logger.php
+#, php-format
+msgid "日志清理任务完成：删除了 %d 个过期日志文件。"
 msgstr ""
 
-#: includes\class-notion-to-wordpress-helper.php
-msgid "远程请求失败: "
+#: includes/core/Security.php
+msgid "Database ID不能为空"
 msgstr ""
 
-#: includes\class-notion-to-wordpress-helper.php
-msgid "HTTP错误 %d: %s"
+#: includes/core/Security.php
+#, php-format
+msgid "Database ID必须是%d位十六进制字符串"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
-msgid "详细信息"
+#: includes/core/Security.php
+msgid "Database ID格式不正确，应为32位十六进制字符串"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
-msgid "验证令牌已更新"
+#: includes/core/Security.php
+msgid "Page ID不能为空"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
-msgid "语言设置"
+#: includes/core/Security.php
+#, php-format
+msgid "Page ID必须是%d位十六进制字符串"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
-msgid "Webhook设置"
+#: includes/core/Security.php
+msgid "Page ID格式不正确，应为32位十六进制字符串"
 msgstr ""
 
-#: admin\class-notion-to-wordpress-admin.php
-msgid "和"
+#: includes/core/Security.php
+#, php-format
+msgid "字段 %s 是必填的"
 msgstr ""
 
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "在Notion的"我的集成"页面创建并获取API密钥。"
+#: includes/core/Security.php
+#, php-format
+msgid "%1$s: %2$s"
 msgstr ""
 
-#: admin\partials\notion-to-wordpress-admin-display.php
-msgid "值为 "Published" 或 "已发布" 的页面会被设为 "已发布" 状态，其他则为 "草稿"。"
+#: includes/core/Security.php
+#, php-format
+msgid "%s: 调试级别无效，必须在0-4之间"
 msgstr ""
 
-#: includes\class-notion-pages.php
-msgid "暂无记录"
+#: includes/core/Security.php
+#, php-format
+msgid "%s: 同步计划选项无效"
 msgstr ""
 
-#: includes\class-notion-pages.php
-msgid "无标题"
+#: includes/core/Security.php
+#, php-format
+msgid "%1$s: 域名格式可能不正确: %2$s"
 msgstr ""
 
-#: includes\class-notion-pages.php
-msgid "封面图片"
+#: includes/core/Security.php
+#, php-format
+msgid "%s: 附加数据库列表格式不正确"
 msgstr ""
 
-#: includes\class-notion-pages.php
-msgid "图标"
+#: includes/core/Security.php
+#, php-format
+msgid "%1$s: 第%2$d行（%3$s）%4$s"
 msgstr ""
 
-#: includes\class-notion-pages.php
-msgid "数据库记录封面"
+#: includes/core/Security.php
+#, php-format
+msgid "%s: URL格式不正确或不安全"
 msgstr ""
 
-#: includes\class-notion-pages.php
-msgid "数据库记录图标"
+#: includes/core/Security.php
+#, php-format
+msgid "%s: 输入内容已被清理"
 msgstr ""
 
-#: includes\class-notion-pages.php
-msgid "加载更多记录 (%d)"
+#: includes/handlers/Import_Coordinator.php
+msgid ""
+"处理该页面时进程多次中断（内存或执行时间不足），已跳过。再次编辑该页面或执行"
+"完全同步时会重试。"
 msgstr ""
 
-#: includes\class-notion-pages.php
+#: includes/handlers/Webhook.php
+msgid "请求来源 IP 不在白名单内"
+msgstr ""
+
+#: includes/handlers/Webhook.php
+msgid "无效的请求体"
+msgstr ""
+
+#: includes/handlers/Webhook.php
+msgid "已保存另一个验证令牌。如需更换，请先在插件设置中点击“重新接收”。"
+msgstr ""
+
+#: includes/handlers/Webhook.php
+msgid "缺少事件类型"
+msgstr ""
+
+#: includes/handlers/Webhook.php
+msgid "Webhook 事件时间戳超出允许范围"
+msgstr ""
+
+#: includes/handlers/Webhook.php
+msgid "Webhook已接收，正在处理"
+msgstr ""
+
+#: includes/handlers/Webhook.php
+msgid ""
+"已启用签名验证，但尚未收到 Notion 的验证令牌，请在 Notion 中重新创建订阅"
+msgstr ""
+
+#: includes/handlers/Webhook.php
+msgid "Webhook 签名校验失败"
+msgstr ""
+
+#: includes/services/API.php
+msgid "尚未配置有效的 Notion API Key。"
+msgstr ""
+
+#: includes/services/API.php
+msgid "无法连接 Notion："
+msgstr ""
+
+#. translators: %1$d: HTTP status code, %2$s: error message returned by Notion.
+#: includes/services/API.php
+#, php-format
+msgid "Notion API 错误 (%1$d): %2$s"
+msgstr ""
+
+#: includes/services/API.php
+msgid "响应无法解析"
+msgstr ""
+
+#: includes/services/API.php
+msgid "Notion 返回的页面列表不完整。"
+msgstr ""
+
+#: includes/services/API.php
+msgid "Notion 数据库过大，无法完整列出页面。"
+msgstr ""
+
+#: includes/services/API.php
+msgid "Notion 分页游标缺失或重复，已中止以避免内容不完整。"
+msgstr ""
+
+#: includes/services/API.php
+msgid "该 Notion 数据库没有可访问的数据源。"
+msgstr ""
+
+#: includes/services/API.php
+msgid "Notion 返回的块列表不完整。"
+msgstr ""
+
+#: includes/services/Content_Converter.php
+msgid "目录"
+msgstr ""
+
+#: includes/services/Content_Converter.php
+msgid "面包屑导航"
+msgstr ""
+
+#: includes/services/Content_Converter.php
+msgid "在 Notion 中查看"
+msgstr ""
+
+#: includes/services/Content_Converter.php
+msgid "您的浏览器不支持视频播放。"
+msgstr ""
+
+#: includes/services/Content_Converter.php
+msgid "您的浏览器不支持音频播放。"
+msgstr ""
+
+#: includes/services/Content_Converter.php
+msgid "下载文件"
+msgstr ""
+
+#: includes/services/Content_Converter.php
+msgid "查看 PDF 文档"
+msgstr ""
+
+#: includes/services/Content_Converter.php
+msgid "视频播放器"
+msgstr ""
+
+#: includes/services/Database_Config.php
+msgid "内嵌数据库视图格式应为：数据库ID|表格、画廊、列表或看板（每行一项）"
+msgstr ""
+
+#: includes/services/Database_Config.php
+msgid "指定视图格式应为：数据库ID|视图ID（每行一项）"
+msgstr ""
+
+#. translators: %1$d: line number, %2$s: the offending value.
+#: includes/services/Database_Config.php
+#, php-format
+msgid ""
+"附加数据库第%1$d行的 ID「%2$s」格式不正确，应为 32 位十六进制 ID 或 Notion 数"
+"据库链接。"
+msgstr ""
+
+#: includes/services/Database_Renderer.php
+msgid "暂无数据"
+msgstr ""
+
+#: includes/services/Database_Renderer.php
 msgid "标题"
 msgstr ""
 
-#: includes\class-notion-pages.php
-msgid "记录ID不能为空"
+#: includes/services/Database_Renderer.php
+msgid "无标题"
 msgstr ""
 
-#: includes\class-notion-pages.php
-msgid "无法获取记录详情"
+#: includes/services/Database_Renderer.php
+msgid "未分类"
 msgstr ""
 
-#: includes\class-notion-pages.php
-msgid "获取记录详情失败: %s"
+#. translators: %s: last characters of the Notion page ID.
+#: includes/services/Metadata_Extractor.php
+#, php-format
+msgid "无标题 %s"
 msgstr ""
 
+#: includes/services/Sync_Manager.php
+msgid "请先配置 API 密钥和数据库 ID"
+msgstr ""
+
+#: includes/utils/Config_Simplifier.php
+msgid "英文模板 - 适合英文Notion数据库"
+msgstr ""
+
+#: includes/utils/Config_Simplifier.php
+msgid "中文模板 - 适合中文Notion数据库"
+msgstr ""
+
+#: includes/utils/Config_Simplifier.php
+msgid "混合模板 - 中英文兼容"
+msgstr ""
+
+#: includes/utils/Config_Simplifier.php
+msgid "自定义 - 手动配置所有字段"
+msgstr ""

@@ -3,194 +3,143 @@ declare(strict_types=1);
 
 namespace NTWP\Core;
 
+use NTWP\Handlers\Integrator;
+use NTWP\Services\Attachment_Processor;
+use NTWP\Services\Database_Config;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Converts Notion rich text and Notion links. */
 class Text_Processor {
 
-	private static array $format_tags = array(
-		'bold'          => array( '<strong>', '</strong>' ),
-		'italic'        => array( '<em>', '</em>' ),
-		'strikethrough' => array( '<del>', '</del>' ),
-		'underline'     => array( '<u>', '</u>' ),
-		'code'          => array( '<code>', '</code>' ),
+	private const TAGS = array(
+		'code'          => 'code',
+		'bold'          => 'strong',
+		'italic'        => 'em',
+		'strikethrough' => 'del',
+		'underline'     => 'u',
 	);
 
-	private static array $link_cache = array();
+	/** Notion ID of the page being converted; links to it become plain anchors. */
+	private static string $current_page_id = '';
 
-	public static function get_text_from_rich_text( array $rich_text ): string {
-		return implode( '', array_map( fn( $part ) => $part['plain_text'] ?? '', $rich_text ) );
+	public static function set_current_page( string $page_id ): void {
+		self::$current_page_id = Database_Config::normalize_hex_id( $page_id );
 	}
 
-	public static function extract_rich_text_complete( array $rich_text ): string {
-		if ( empty( $rich_text ) ) {
-			return '';
-		}
-		$start_time = microtime( true );
-		$html_parts = array();
+	/** @param array<int, array<string, mixed>> $rich_text */
+	public static function get_text_from_rich_text( array $rich_text ): string {
+		return implode( '', array_map( static fn( array $part ): string => (string) ( $part['plain_text'] ?? $part['text']['content'] ?? '' ), $rich_text ) );
+	}
 
-		foreach ( $rich_text as $text ) {
-			if ( ( $text['type'] ?? '' ) === 'equation' ) {
-				$content = self::process_math_expression( (string) ( $text['equation']['expression'] ?? '' ), 'inline' );
+	/** @param array<int, array<string, mixed>> $rich_text */
+	public static function extract_rich_text_complete( array $rich_text ): string {
+		$html = '';
+		foreach ( $rich_text as $part ) {
+			$annotations = $part['annotations'] ?? array();
+			$emoji       = $part['mention']['custom_emoji'] ?? array();
+			if ( 'equation' === ( $part['type'] ?? '' ) ) {
+				$content = self::process_math_expression( (string) ( $part['equation']['expression'] ?? '' ), 'inline' );
+			} elseif ( ! empty( $emoji['url'] ) ) {
+				$content = '<img class="notion-emoji" src="' . esc_url( Attachment_Processor::resolve_url( $emoji['url'], '', (string) ( $emoji['name'] ?? '' ), 'image' ) ) . '" alt="' . esc_attr( (string) ( $emoji['name'] ?? '' ) ) . '">';
 			} else {
-				$content = isset( $text['plain_text'] ) ? esc_html( (string) $text['plain_text'] ) : '';
+				$content = esc_html( (string) ( $part['plain_text'] ?? '' ) );
+				if ( ! empty( $annotations['code'] ) ) {
+					// Code is shown, not run: keep WordPress from expanding shortcodes in it.
+					$content = str_replace( '[', '&#91;', $content );
+				}
+				$content = str_replace( "\n", '<br>', $content );
 			}
 			if ( '' === $content ) {
 				continue;
 			}
 
-			$annotations = $text['annotations'] ?? array();
-			if ( ! empty( $annotations ) ) {
-				$format_stack = array();
-				foreach ( self::$format_tags as $format => $tags ) {
-					if ( ! empty( $annotations[ $format ] ) ) {
-						$format_stack[] = $tags;
-					}
-				}
-				if ( isset( $annotations['color'] ) && 'default' !== $annotations['color'] ) {
-					$format_stack[] = array( '<span class="notion-color-' . esc_attr( $annotations['color'] ) . '">', '</span>' );
-				}
-				foreach ( $format_stack as $tags ) {
-					$content = $tags[0] . $content . $tags[1];
+			foreach ( self::TAGS as $annotation => $tag ) {
+				if ( ! empty( $annotations[ $annotation ] ) ) {
+					$content = "<{$tag}>{$content}</{$tag}>";
 				}
 			}
-
-			if ( ! empty( $text['href'] ) ) {
-				$content = self::process_link_optimized( $content, (string) $text['href'] );
+			$color = (string) ( $annotations['color'] ?? 'default' );
+			if ( 'default' !== $color ) {
+				$content = '<span class="' . esc_attr( 'notion-color-' . $color ) . '">' . $content . '</span>';
 			}
-			$html_parts[] = $content;
+			$html .= empty( $part['href'] ) ? $content : self::link( (string) $part['href'], $content );
 		}
-
-		Performance_Monitor::record_custom_metric( 'rich_text_processing_time', microtime( true ) - $start_time );
-		Performance_Monitor::record_custom_metric( 'rich_text_items_processed', count( $rich_text ) );
-		return implode( '', $html_parts );
+		return $html;
 	}
 
-	public static function is_notion_anchor_link( string $href ): bool {
-		return (bool) preg_match( '/(?:notion\.so.*)?#[a-f0-9-]{8,}/', $href );
+	/** $content is HTML. */
+	public static function link( string $href, string $content ): string {
+		$url      = self::resolve_href( $href );
+		$host     = wp_parse_url( $url, PHP_URL_HOST );
+		$external = is_string( $host ) && $host !== wp_parse_url( home_url(), PHP_URL_HOST );
+		return '<a href="' . esc_url( $url ) . '"' . ( $external ? ' target="_blank" rel="noopener noreferrer"' : '' ) . '>' . $content . '</a>';
 	}
 
-	public static function is_notion_page_link( string $href ): bool {
-		$matched = (bool) preg_match( '/^https?:\/\/(?:www\.)?notion\.so\/(?:.*-)?([a-f0-9]{32}|[a-f0-9-]{36})(?:[?#].*)?$/i', $href );
-		if ( $matched ) {
-			Logger::debug_log( "检测到 Notion 页面链接: $href", 'Page Link Detection' );
-		}
-		return $matched;
-	}
-
-	public static function extract_notion_page_id( string $href ): string {
-		if ( preg_match( '/^https?:\/\/(?:www\.)?notion\.so\/(?:.*-)?([a-f0-9]{32}|[a-f0-9-]{36})(?:[?#].*)?$/i', $href, $matches ) ) {
-			Logger::debug_log( "从链接中提取页面 ID: {$matches[1]}", 'Page Link' );
-			$normalized = str_replace( '-', '', $matches[1] );
-			if ( 32 === strlen( $normalized ) ) {
-				return $normalized;
-			}
-			Logger::warning_log( "页面 ID 长度不正确: $normalized (长度: " . strlen( $normalized ) . ')', 'Page Link' );
-			return '';
-		}
-		Logger::warning_log( "无法从链接中提取页面 ID: $href", 'Page Link' );
-		return '';
-	}
-
-	public static function convert_notion_page_to_wordpress( string $href ): string {
-		$page_id = self::extract_notion_page_id( $href );
-		if ( '' === $page_id ) {
+	/**
+	 * Local address of a Notion link: the imported post, or an anchor in this page.
+	 * Links to pages that are not published here point to Notion; other links are returned as they are.
+	 */
+	public static function resolve_href( string $href ): string {
+		$target = self::parse_notion_link( $href );
+		if ( null === $target ) {
 			return $href;
 		}
-
-		$post_id = \NTWP\Handlers\Integrator::get_post_by_notion_id( $page_id );
-		if ( 0 === $post_id && 32 === strlen( $page_id ) && ctype_xdigit( $page_id ) ) {
-			$formatted = sprintf(
-				'%s-%s-%s-%s-%s',
-				substr( $page_id, 0, 8 ),
-				substr( $page_id, 8, 4 ),
-				substr( $page_id, 12, 4 ),
-				substr( $page_id, 16, 4 ),
-				substr( $page_id, 20, 12 )
-			);
-			$post_id   = \NTWP\Handlers\Integrator::get_post_by_notion_id( $formatted );
+		list( $page_id, $block_id ) = $target;
+		$anchor                     = '' === $block_id ? '' : '#notion-block-' . Database_Config::format_uuid( $block_id );
+		if ( '' !== $anchor && ( '' === $page_id || '' === self::$current_page_id || $page_id === self::$current_page_id ) ) {
+			return $anchor;
 		}
-
-		if ( 0 === $post_id && 32 === strlen( $page_id ) ) {
-			global $wpdb;
-			$like    = '%' . substr( $page_id, 0, 8 ) . '%' . substr( $page_id, 8, 4 ) . '%' . substr( $page_id, 12, 4 ) . '%';
-			$results = $wpdb->get_results(
-				$wpdb->prepare( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_notion_page_id' AND meta_value LIKE %s LIMIT 5", $like )
-			);
-			if ( ! empty( $results ) ) {
-				foreach ( $results as $row ) {
-					if ( str_replace( '-', '', (string) $row->meta_value ) === $page_id ) {
-						$post_id = (int) $row->post_id;
-						break;
-					}
-				}
-			}
+		$post_id   = Integrator::get_post_by_notion_id( $page_id );
+		$permalink = $post_id > 0 && 'publish' === get_post_status( $post_id ) ? get_permalink( $post_id ) : false;
+		if ( $permalink ) {
+			return $permalink . $anchor;
 		}
-
-		if ( 0 === $post_id ) {
-			return $href;
-		}
-		$wordpress_url = get_permalink( $post_id );
-		return $wordpress_url ?: $href;
+		return 'https://www.notion.so/' . $page_id . ( '' === $block_id ? '' : '#' . $block_id );
 	}
 
-	public static function convert_notion_anchor_to_local( string $href ): string {
-		if ( preg_match( '/#([a-f0-9-]{8,})/', $href, $matches ) ) {
-			$block_id = $matches[1];
-			Logger::debug_log( "锚点链接原始 ID: $block_id", 'Anchor Link' );
-			if ( 32 === strlen( $block_id ) && false === strpos( $block_id, '-' ) ) {
-				$block_id = sprintf(
-					'%s-%s-%s-%s-%s',
-					substr( $block_id, 0, 8 ),
-					substr( $block_id, 8, 4 ),
-					substr( $block_id, 12, 4 ),
-					substr( $block_id, 16, 4 ),
-					substr( $block_id, 20, 12 )
-				);
-				Logger::debug_log( "锚点链接转换后 ID: $block_id", 'Anchor Link' );
-			}
-			return '#notion-block-' . $block_id;
+	/** @return array{0: string, 1: string}|null Page ID and block ID, either may be empty. */
+	private static function parse_notion_link( string $href ): ?array {
+		$parts = wp_parse_url( $href );
+		if ( ! is_array( $parts ) ) {
+			return null;
 		}
-		Logger::warning_log( '无法从锚点链接中提取有效的区块 ID: ' . $href );
-		return $href;
+		$host = strtolower( (string) ( $parts['host'] ?? '' ) );
+		// The API returns links inside the workspace without a host, for example "/1f2e...".
+		if ( '' !== $host && ! preg_match( '/(?:^|\.)notion\.(?:so|site|com)$/', $host ) ) {
+			return null;
+		}
+		parse_str( (string) ( $parts['query'] ?? '' ), $query );
+		$id       = '(?:[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})';
+		$page_id  = '';
+		$block_id = preg_match( "/^({$id})$/i", (string) ( $parts['fragment'] ?? '' ), $match ) ? Database_Config::normalize_hex_id( $match[1] ) : '';
+		// "?p=" names the row opened on top of a database view.
+		if ( is_string( $query['p'] ?? null ) && preg_match( "/^({$id})$/i", $query['p'], $match ) ) {
+			$page_id = Database_Config::normalize_hex_id( $match[1] );
+		} elseif ( preg_match( "/(?:^|[\/-])({$id})\/?$/i", (string) ( $parts['path'] ?? '' ), $match ) ) {
+			$page_id = Database_Config::normalize_hex_id( $match[1] );
+		}
+		return '' === $page_id && '' === $block_id ? null : array( $page_id, $block_id );
+	}
+
+	/** Title of an imported page, or an empty string. */
+	public static function get_linked_title( string $page_id ): string {
+		$post_id = Integrator::get_post_by_notion_id( $page_id );
+		return $post_id > 0 ? wp_strip_all_tags( get_the_title( $post_id ) ) : '';
 	}
 
 	public static function process_math_expression( string $expression, string $type = 'inline' ): string {
-		if ( '' === $expression ) {
+		if ( '' === trim( $expression ) ) {
 			return '';
 		}
-		$expression = html_entity_decode( $expression, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-		if ( false !== strpos( $expression, 'ce{' ) && false === strpos( $expression, '\\ce{' ) ) {
-			$expression = preg_replace( '/(?<!\\\\)ce\{/', '\\ce{', $expression ) ?? $expression;
-		}
-		$expr_escaped = str_replace( '\\', '\\\\', $expression );
-		$expr_attr    = esc_attr( $expression );
-
-		return 'block' === $type
-			? '<div class="notion-equation notion-equation-block" data-expression="' . $expr_attr . '">$$' . $expr_escaped . '$$</div>'
-			: '<span class="notion-equation notion-equation-inline" data-expression="' . $expr_attr . '">$' . $expr_escaped . '$</span>';
-	}
-
-	private static function process_link_optimized( string $content, string $href ): string {
-		$cache_key = md5( $href );
-		if ( ! isset( self::$link_cache[ $cache_key ] ) ) {
-			if ( self::is_notion_anchor_link( $href ) ) {
-				self::$link_cache[ $cache_key ] = array( 'type' => 'anchor', 'href' => self::convert_notion_anchor_to_local( $href ) );
-			} elseif ( self::is_notion_page_link( $href ) ) {
-				self::$link_cache[ $cache_key ] = array( 'type' => 'page', 'href' => self::convert_notion_page_to_wordpress( $href ) );
-			} else {
-				self::$link_cache[ $cache_key ] = array( 'type' => 'external', 'href' => esc_url( $href ) );
-			}
-		}
-
-		$info = self::$link_cache[ $cache_key ];
-		if ( 'anchor' === $info['type'] ) {
-			return '<a href="' . esc_attr( $info['href'] ) . '">' . $content . '</a>';
-		}
-		if ( 'page' === $info['type'] ) {
-			return '<a href="' . esc_url( $info['href'] ) . '">' . $content . '</a>';
-		}
-		return '<a href="' . $info['href'] . '" target="_blank">' . $content . '</a>';
+		// Notion accepts "ce{H2O}" without the backslash that mhchem requires.
+		$expression = preg_replace( '/(?<![\\\\A-Za-z])ce\{/', '\\ce{', $expression ) ?? $expression;
+		$is_block   = 'block' === $type;
+		$tag        = $is_block ? 'div' : 'span';
+		$delimiter  = $is_block ? '$$' : '$';
+		return '<' . $tag . ' class="notion-equation notion-equation-' . ( $is_block ? 'block' : 'inline' ) . '" data-expression="' . esc_attr( $expression ) . '">'
+			. $delimiter . esc_html( $expression ) . $delimiter . '</' . $tag . '>';
 	}
 }

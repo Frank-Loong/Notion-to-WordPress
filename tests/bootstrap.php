@@ -23,17 +23,25 @@ if (!defined('MINUTE_IN_SECONDS')) {
     define('MINUTE_IN_SECONDS', 60);
 }
 
+if (!defined('HOUR_IN_SECONDS')) {
+    define('HOUR_IN_SECONDS', 3600);
+}
+
+if (!defined('WEEK_IN_SECONDS')) {
+    define('WEEK_IN_SECONDS', 604800);
+}
+
 if (!defined('NOTION_TO_WORDPRESS_VERSION')) {
     define('NOTION_TO_WORDPRESS_VERSION', '2.0.0-beta.1');
 }
 
 // ==================== 最小 WordPress 全局函数桩 ====================
 
-// Unit tests must never use the network. Runtime integration exercises the
-// actual WordPress transport, MIME validation and media persistence.
-if (!function_exists('wp_safe_remote_get')) {
-    function wp_safe_remote_get($url, $args = []) {
-        return new WP_Error('unit_test_network_disabled', 'Network disabled in unit tests');
+// Unit tests must never use the network. tests/e2e exercises the actual
+// WordPress transport, MIME validation and media persistence.
+foreach (['wp_remote_get', 'wp_safe_remote_get', 'wp_remote_request'] as $network_function) {
+    if (!function_exists($network_function)) {
+        eval("function {$network_function}(\$url, \$args = []) { return new WP_Error('unit_test_network_disabled', 'Network disabled in unit tests'); }");
     }
 }
 
@@ -82,6 +90,11 @@ if (!isset($GLOBALS['wpdb'])) {
         public function get_var(string $query) {
             return 0;
         }
+
+        /** @return array<int, object> */
+        public function get_results(string $query, string $output = 'OBJECT'): array {
+            return [];
+        }
     };
 }
 
@@ -121,6 +134,51 @@ if (!function_exists('update_option')) {
     }
 }
 
+if (!function_exists('wp_cache_delete')) {
+    function wp_cache_delete($key, $group = ''): bool {
+        return true;
+    }
+}
+
+if (!function_exists('wp_unslash')) {
+    function wp_unslash($value) {
+        return is_string($value) ? stripslashes($value) : $value;
+    }
+}
+
+if (!function_exists('absint')) {
+    function absint($value): int {
+        return abs((int) $value);
+    }
+}
+
+if (!function_exists('sanitize_text_field')) {
+    function sanitize_text_field($text): string {
+        return trim(strip_tags((string) $text));
+    }
+}
+
+if (!class_exists('WP_Http')) {
+    class WP_Http {
+        public static function make_absolute_url($maybe_relative_path, $url) {
+            return $maybe_relative_path;
+        }
+    }
+}
+
+if (!function_exists('get_transient')) {
+    function get_transient($transient) {
+        return $GLOBALS['__wp_options']['_transient_' . $transient] ?? false;
+    }
+}
+
+if (!function_exists('set_transient')) {
+    function set_transient($transient, $value, $expiration = 0): bool {
+        $GLOBALS['__wp_options']['_transient_' . $transient] = $value;
+        return true;
+    }
+}
+
 if (!function_exists('get_the_title')) {
     function get_the_title($post_id = 0) {
         return $GLOBALS['__wp_posts'][$post_id]['post_title'] ?? '';
@@ -139,9 +197,21 @@ if (!function_exists('current_time')) {
     }
 }
 
-if (!function_exists('size_format')) {
-    function size_format($bytes, $decimals = 0): string {
-        return number_format((float) $bytes, (int) $decimals) . ' B';
+if (!function_exists('wp_date')) {
+    function wp_date($format, $timestamp = null, $timezone = null) {
+        return gmdate($format, $timestamp ?? time());
+    }
+}
+
+if (!function_exists('wp_json_encode')) {
+    function wp_json_encode($data, $options = 0, $depth = 512) {
+        return json_encode($data, $options, $depth);
+    }
+}
+
+if (!function_exists('wp_rand')) {
+    function wp_rand($min = 0, $max = 0): int {
+        return (int) $min;
     }
 }
 
@@ -195,6 +265,18 @@ if (!function_exists('wp_kses')) {
 if (!function_exists('__')) {
     function __($text, $domain = 'default') {
         return $text;
+    }
+}
+
+if (!function_exists('esc_html__')) {
+    function esc_html__($text, $domain = 'default') {
+        return esc_html($text);
+    }
+}
+
+if (!function_exists('esc_attr__')) {
+    function esc_attr__($text, $domain = 'default') {
+        return esc_attr($text);
     }
 }
 

@@ -5,5 +5,12 @@ parameters:
         - admin
     bootstrapFiles:
         - tests/bootstrap.php
+    # WordPress documents some return types more strictly than it behaves.
+    treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        -
+            # These files belong to WordPress itself, which is not installed here.
+            identifier: requireOnce.fileNotFound
+            message: '#/wp-admin/includes/[a-z-]+\.php"#'
     scanFiles:
         - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php

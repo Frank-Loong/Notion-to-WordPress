@@ -3,224 +3,168 @@ declare(strict_types=1);
 
 namespace NTWP\Utils;
 
-use Exception;
+use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Runs HTTP requests with a bounded number in flight.
+ *
+ * Every HTTP status is returned as a response; only transport failures become a
+ * WP_Error. Retrying is the caller's decision because only it knows the API.
+ */
 class Concurrent_Network_Manager {
-	private ?\CurlMultiHandle $multi_handle = null;
-	/** @var array<int, \CurlHandle> */
-	private array $curl_handles = array();
-	/** @var array<int, array<string, mixed>> */
+
+	private int $concurrency;
+	/** @var array<int|string, array{url: string, args: array<string, mixed>}> */
 	private array $requests = array();
-	/** @var array<int, mixed> */
-	private array $responses = array();
-	private int $max_concurrent_requests;
-	private int $default_timeout = 30;
 
-	public function __construct( int $max_concurrent = 5 ) {
-		$this->max_concurrent_requests = max( 1, min( 10, $max_concurrent ) );
-		set_time_limit( 120 );
+	public function __construct( int $concurrency = 5 ) {
+		$this->concurrency = max( 1, min( 10, $concurrency ) );
 	}
 
-	/** @param array<string, mixed> $args */
-	public function add_request( string $url, array $args = array() ): int {
-		$request_id = count( $this->requests );
-		$version    = defined( 'NOTION_TO_WORDPRESS_VERSION' ) ? constant( 'NOTION_TO_WORDPRESS_VERSION' ) : '2.0.0';
-		$this->requests[ $request_id ] = array(
-			'url'  => $url,
-			'args' => wp_parse_args(
-				$args,
-				array(
-					'method'     => 'GET',
-					'timeout'    => $this->default_timeout,
-					'headers'    => array(),
-					'body'       => '',
-					'user-agent' => 'Notion-to-WordPress/' . $version,
-				)
-			),
-		);
-		return $request_id;
+	/**
+	 * @param int|string           $key
+	 * @param array<string, mixed> $args WP_Http style: method, headers, body, timeout, redirection, limit_response_size, and filename to stream the body to disk.
+	 */
+	public function add_request( $key, string $url, array $args = array() ): void {
+		$this->requests[ $key ] = array( 'url' => $url, 'args' => $args );
 	}
 
-	/** @return array<int, mixed> */
+	/** @return array<int|string, array<string, mixed>|WP_Error> Responses in the order requests were added. */
 	public function execute(): array {
-		return $this->execute_with_retry();
-	}
-
-	/** @return array<int, mixed> */
-	public function execute_with_retry( int $max_retries = 2, int $base_delay = 1000 ): array {
-		return Network_Retry::with_retry( array( $this, 'execute_internal' ), $max_retries, $base_delay );
-	}
-
-	/** @return array<int, mixed> */
-	public function execute_internal(): array {
-		if ( empty( $this->requests ) ) {
-			return array();
+		$queue          = $this->requests;
+		$this->requests = array();
+		if ( ! function_exists( 'curl_multi_init' ) ) {
+			return array_map( static fn( array $request ) => wp_remote_request( $request['url'], $request['args'] ), $queue );
 		}
 
-		try {
-			$this->multi_handle = curl_multi_init();
-			curl_multi_setopt( $this->multi_handle, CURLMOPT_MAXCONNECTS, $this->max_concurrent_requests );
+		$responses = array_fill_keys( array_keys( $queue ), null );
+		$multi     = curl_multi_init();
+		$active    = array();
+		$headers   = array();
+		$files     = array();
 
-			foreach ( $this->requests as $id => $req ) {
-				$ch = $this->create_handle( $req );
-				$this->curl_handles[ $id ] = $ch;
-				curl_multi_add_handle( $this->multi_handle, $ch );
+		foreach ( $queue as $key => $request ) {
+			// Honour WP_HTTP_BLOCK_EXTERNAL like every other WordPress request.
+			if ( class_exists( '\WP_Http' ) && ( new \WP_Http() )->block_request( $request['url'] ) ) {
+				$responses[ $key ] = new WP_Error( 'http_request_not_executed', 'User has blocked requests through HTTP.' );
+				unset( $queue[ $key ] );
+			}
+		}
+
+		do {
+			while ( $queue && count( $active ) < $this->concurrency ) {
+				$key             = array_key_first( $queue );
+				$request         = $queue[ $key ];
+				$headers[ $key ] = array();
+				$handle          = self::create_handle( $request['url'], $request['args'], $headers[ $key ] );
+				if ( isset( $request['args']['filename'] ) ) {
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- cURL needs a stream to write to.
+					$files[ $key ] = fopen( $request['args']['filename'], 'wb' );
+					curl_setopt( $handle, CURLOPT_FILE, $files[ $key ] );
+				}
+				unset( $queue[ $key ] );
+				curl_multi_add_handle( $multi, $handle );
+				$active[ spl_object_id( $handle ) ] = array( $key, $handle );
 			}
 
-			$running = null;
-			$start   = microtime( true );
-			do {
-				$status = curl_multi_exec( $this->multi_handle, $running );
-				if ( $status !== CURLM_OK ) {
-					throw new Exception( 'cURL multi exec错误: ' . esc_html( curl_multi_strerror( $status ) ) );
+			curl_multi_exec( $multi, $running );
+			while ( $done = curl_multi_info_read( $multi ) ) {
+				$handle             = $done['handle'];
+				list( $key )        = $active[ spl_object_id( $handle ) ];
+				$responses[ $key ]  = CURLE_OK === $done['result']
+					? array(
+						'body'     => isset( $files[ $key ] ) ? '' : (string) curl_multi_getcontent( $handle ),
+						'response' => array( 'code' => (int) curl_getinfo( $handle, CURLINFO_HTTP_CODE ), 'message' => '' ),
+						'headers'  => $headers[ $key ],
+					)
+					: new WP_Error( 'http_request_failed', sprintf( 'cURL error %d: %s', $done['result'], curl_error( $handle ) ) );
+				curl_multi_remove_handle( $multi, $handle );
+				curl_close( $handle );
+				if ( isset( $files[ $key ] ) ) {
+					fclose( $files[ $key ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 				}
-				if ( ( microtime( true ) - $start ) > 90 ) {
-					\NTWP\Core\Logger::error_log( '并发请求执行超时，强制终止', 'Concurrent Network' );
-					break;
-				}
-				if ( $running > 0 ) {
-					curl_multi_select( $this->multi_handle, 0.2 );
-				}
-			} while ( $running > 0 );
+				unset( $active[ spl_object_id( $handle ) ] );
+			}
+			if ( $active && $running ) {
+				curl_multi_select( $multi, 0.5 );
+			}
+		} while ( $queue || $active );
 
-			$this->collect_responses();
-			$responses = $this->responses;
-			$this->cleanup();
-			return $responses;
-		} catch ( Exception $e ) {
-			\NTWP\Core\Logger::error_log( '并发请求执行异常: ' . $e->getMessage(), 'Concurrent Network' );
-			$this->cleanup();
-			throw $e;
-		}
+		curl_multi_close( $multi );
+		return $responses;
 	}
 
-	/** @param array<string, mixed> $request */
-	private function create_handle( array $request ): \CurlHandle {
-		$ch = curl_init();
-		if ( $ch === false ) {
-			throw new Exception( '无法初始化 cURL 句柄' );
+	/**
+	 * @param array<string, mixed>  $args
+	 * @param array<string, string> $response_headers
+	 */
+	private static function create_handle( string $url, array $args, array &$response_headers ): \CurlHandle {
+		$handle = curl_init( $url );
+		if ( false === $handle ) {
+			throw new \RuntimeException( 'cURL is unavailable.' );
 		}
-		$args = $request['args'];
-		curl_setopt_array(
-			$ch,
-			array(
-				CURLOPT_URL            => $request['url'],
-				CURLOPT_RETURNTRANSFER => true,
-				CURLOPT_FOLLOWLOCATION => true,
-				CURLOPT_MAXREDIRS      => 3,
-				CURLOPT_TIMEOUT        => $args['timeout'],
-				CURLOPT_CONNECTTIMEOUT => 10,
-				CURLOPT_USERAGENT      => $args['user-agent'],
-				CURLOPT_SSL_VERIFYPEER => true,
-				CURLOPT_SSL_VERIFYHOST => 2,
-				CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_2_0,
-				CURLOPT_TCP_KEEPALIVE  => 1,
-				CURLOPT_TCP_NODELAY    => true,
-				CURLOPT_ENCODING       => '',
-			)
+		$method  = strtoupper( (string) ( $args['method'] ?? 'GET' ) );
+		$options = array(
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_FOLLOWLOCATION => ( $args['redirection'] ?? 3 ) > 0,
+			CURLOPT_MAXREDIRS      => (int) ( $args['redirection'] ?? 3 ),
+			CURLOPT_TIMEOUT        => (int) ( $args['timeout'] ?? 30 ),
+			CURLOPT_CONNECTTIMEOUT => 10,
+			CURLOPT_USERAGENT      => (string) ( $args['user-agent'] ?? 'Notion-to-WordPress' ),
+			CURLOPT_SSL_VERIFYPEER => true,
+			CURLOPT_SSL_VERIFYHOST => 2,
+			CURLOPT_ENCODING       => '',
+			CURLOPT_CUSTOMREQUEST  => $method,
+			CURLOPT_HTTPHEADER     => array_map(
+				static fn( string $name, string $value ): string => $name . ': ' . $value,
+				array_keys( $args['headers'] ?? array() ),
+				array_values( $args['headers'] ?? array() )
+			),
+			CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+			CURLOPT_HEADERFUNCTION => static function ( $curl, string $line ) use ( &$response_headers ): int {
+				unset( $curl );
+				$parts = explode( ':', $line, 2 );
+				if ( 2 === count( $parts ) ) {
+					$response_headers[ strtolower( trim( $parts[0] ) ) ] = trim( $parts[1] );
+				}
+				return strlen( $line );
+			},
 		);
-
-		if ( defined( 'ABSPATH' ) && defined( 'WPINC' ) ) {
-			$ca_bundle = ABSPATH . WPINC . '/certificates/ca-bundle.crt';
-			if ( file_exists( $ca_bundle ) ) {
-				curl_setopt( $ch, CURLOPT_CAINFO, $ca_bundle );
-			}
+		if ( isset( $args['body'] ) && 'GET' !== $method ) {
+			$options[ CURLOPT_POSTFIELDS ] = (string) $args['body'];
+		}
+		if ( ! empty( $args['limit_response_size'] ) ) {
+			$limit                               = (int) $args['limit_response_size'];
+			$options[ CURLOPT_MAXFILESIZE ]      = $limit;
+			$options[ CURLOPT_NOPROGRESS ]       = false;
+			$options[ CURLOPT_PROGRESSFUNCTION ] = static fn( $curl, $total, $received ): int => $received > $limit ? 1 : 0;
+		}
+		$ca_bundle = defined( 'WPINC' ) ? ABSPATH . WPINC . '/certificates/ca-bundle.crt' : '';
+		if ( '' !== $ca_bundle && is_readable( $ca_bundle ) ) {
+			$options[ CURLOPT_CAINFO ] = $ca_bundle;
 		}
 
-		$method = strtoupper( (string) $args['method'] );
-		if ( $method === 'POST' ) {
-			curl_setopt( $ch, CURLOPT_POST, true );
-			if ( ! empty( $args['body'] ) ) {
-				curl_setopt( $ch, CURLOPT_POSTFIELDS, $args['body'] );
-			}
-		} elseif ( $method === 'PUT' || $method === 'DELETE' ) {
-			curl_setopt( $ch, CURLOPT_CUSTOMREQUEST, $method );
-			if ( $method === 'PUT' && ! empty( $args['body'] ) ) {
-				curl_setopt( $ch, CURLOPT_POSTFIELDS, $args['body'] );
-			}
-		} else {
-			curl_setopt( $ch, CURLOPT_HTTPGET, true );
-		}
-
-		if ( ! empty( $args['headers'] ) ) {
-			$headers = array();
-			foreach ( $args['headers'] as $k => $v ) {
-				$headers[] = $k . ': ' . $v;
-			}
-			curl_setopt( $ch, CURLOPT_HTTPHEADER, $headers );
-		}
-		return $ch;
-	}
-
-	private function collect_responses(): void {
-		foreach ( $this->curl_handles as $id => $ch ) {
-			$body       = curl_multi_getcontent( $ch );
-			$http_code  = (int) curl_getinfo( $ch, CURLINFO_HTTP_CODE );
-			$error_code = curl_errno( $ch );
-			$error_msg  = curl_error( $ch );
-
-			if ( $error_code !== 0 ) {
-				$this->responses[ $id ] = new \WP_Error( 'curl_error', sprintf( 'cURL错误 %d: %s', $error_code, $error_msg ) );
-			} elseif ( $http_code < 200 || $http_code >= 300 ) {
-				$this->responses[ $id ] = new \WP_Error(
-					'http_error',
-					sprintf( 'HTTP错误 %d%s', $http_code, 0 === $http_code ? '（请求未获得有效响应）' : '' )
-				);
-			} else {
-				$headers = array();
-				$ctype   = curl_getinfo( $ch, CURLINFO_CONTENT_TYPE );
-				if ( $ctype ) {
-					$headers['content-type'] = $ctype;
+		// The same proxy settings (WP_PROXY_HOST ...) and hook that WordPress applies to its own requests.
+		if ( class_exists( '\WP_HTTP_Proxy' ) ) {
+			$proxy = new \WP_HTTP_Proxy();
+			if ( $proxy->is_enabled() && $proxy->send_through_proxy( $url ) ) {
+				$options[ CURLOPT_PROXY ]     = $proxy->host();
+				$options[ CURLOPT_PROXYPORT ] = (int) $proxy->port();
+				if ( $proxy->use_authentication() ) {
+					$options[ CURLOPT_PROXYAUTH ]    = CURLAUTH_ANY;
+					$options[ CURLOPT_PROXYUSERPWD ] = $proxy->authentication();
 				}
-				$this->responses[ $id ] = array(
-					'body'     => $body,
-					'response' => array( 'code' => $http_code, 'message' => '' ),
-					'headers'  => $headers,
-				);
 			}
 		}
-	}
-
-	public function cleanup_connection_pool(): void {
-		$this->cleanup();
-	}
-
-	/** @param array<string, mixed> $filter */
-	public function estimate_database_size( string $database_id, array $filter = array() ): int {
-		unset( $database_id );
-		return empty( $filter ) ? 500 : 100;
-	}
-
-	public function calculate_optimal_concurrency( int $estimated_size, int $page_size = 100 ): int {
-		$pages = (int) ceil( $estimated_size / max( 1, $page_size ) );
-		if ( $pages <= 2 ) {
-			return 1;
+		curl_setopt_array( $handle, $options );
+		if ( function_exists( 'do_action_ref_array' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- WordPress core hook, fired exactly as WP_Http_Curl does.
+			do_action_ref_array( 'http_api_curl', array( &$handle, $args, $url ) );
 		}
-		if ( $pages <= 10 ) {
-			return min( 3, $pages );
-		}
-		return (int) min( $this->max_concurrent_requests, ceil( $pages / 5 ) );
-	}
-
-	private function cleanup(): void {
-		if ( $this->multi_handle !== null ) {
-			foreach ( $this->curl_handles as $ch ) {
-				curl_multi_remove_handle( $this->multi_handle, $ch );
-				curl_close( $ch );
-			}
-			curl_multi_close( $this->multi_handle );
-			$this->multi_handle = null;
-		}
-		$this->curl_handles = array();
-		$this->requests     = array();
-		$this->responses    = array();
-	}
-
-	public function __destruct() {
-		$this->cleanup();
+		return $handle;
 	}
 }

@@ -2,924 +2,448 @@
 declare(strict_types=1);
 
 /**
- * 插件主后台页面
+ * Settings page.
  *
- * @since      1.0.9
- * @version    2.0.0-beta.2
- * @package    Notion_To_WordPress
+ * @var Notion_To_WordPress_Admin $this
+ * @var array<string, mixed>      $options Settings including defaults.
+ * @var array<string, mixed>      $state   See Notion_To_WordPress_Admin::state().
  */
+
+use NTWP\Core\Logger;
+use NTWP\Utils\Config_Simplifier;
+use NTWP\Utils\Database_Index_Manager;
+use NTWP\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$options              = get_option( 'notion_to_wordpress_options', array() );
-$api_key              = $options['notion_api_key'] ?? '';
-$database_id          = $options['notion_database_id'] ?? '';
-$additional_databases = $options['notion_databases'] ?? array();
-$additional_databases_text = is_array( $additional_databases )
-	? implode(
-		"\n",
-		array_map(
-			static function ( $db ) {
-				$id   = is_array( $db ) ? ( $db['id'] ?? '' ) : (string) $db;
-				$name = is_array( $db ) ? ( $db['name'] ?? '' ) : '';
-				return $name !== '' ? ( $name . '|' . $id ) : $id;
-			},
-			$additional_databases
-		)
-	)
-	: '';
-
-$sync_schedule       = $options['sync_schedule'] ?? 'manual';
-$delete_on_uninstall = $options['delete_on_uninstall'] ?? 0;
-$field_mapping       = $options['field_mapping'] ?? array(
-	'title'          => 'Title,标题',
-	'status'         => 'Status,状态',
-	'post_type'      => 'Type,类型',
-	'date'           => 'Date,日期',
-	'excerpt'        => 'Summary,摘要,Excerpt',
-	'featured_image' => 'Featured Image,特色图片',
-	'categories'     => 'Categories,分类,Category',
-	'tags'           => 'Tags,标签,Tag',
-	'password'       => 'Password,密码',
+$database_lines = array_map(
+	static function ( $database ): string {
+		$database = is_array( $database ) ? $database : array( 'id' => (string) $database );
+		return ( ! empty( $database['name'] ) ? $database['name'] . '|' : '' ) . ( $database['id'] ?? '' );
+	},
+	(array) $options['notion_databases']
 );
-$debug_level         = $options['debug_level'] ?? \NTWP\Core\Logger::DEBUG_LEVEL_ERROR;
-$max_image_size      = $options['max_image_size'] ?? 5;
-$plugin_language     = $options['plugin_language'] ?? 'auto';
-if ( empty( $options['plugin_language'] ) && ! empty( $options['force_english_ui'] ) ) {
-	$plugin_language = 'en_US';
-}
-$performance_level   = $options['performance_level'] ?? 'balanced';
-$field_template      = $options['field_template'] ?? 'mixed';
-
-$sidebar_tabs = array(
-	'api-settings'       => __( '🔄 同步设置', 'notion-to-wordpress' ),
-	'field-mapping'      => __( '🔗 字段映射', 'notion-to-wordpress' ),
-	'performance-config' => __( '⚡ 性能配置', 'notion-to-wordpress' ),
-	'performance'        => __( '📊 性能监控', 'notion-to-wordpress' ),
-	'other-settings'     => __( '⚙️ 其他设置', 'notion-to-wordpress' ),
-	'debug'              => __( '🐞 调试工具', 'notion-to-wordpress' ),
-	'help'               => __( '📖 使用帮助', 'notion-to-wordpress' ),
-	'about-author'       => __( '👨‍💻 关于作者', 'notion-to-wordpress' ),
+$pair_lines     = static fn( $pairs ): string => implode( "\n", array_map( static fn( $key, $value ): string => $key . '|' . $value, array_keys( (array) $pairs ), (array) $pairs ) );
+$has_key        = '' !== (string) $options['notion_api_key'];
+$mapping_fields = array(
+	'title'          => array( __( '文章标题', 'notion-to-wordpress' ), __( '留空时使用 Notion 的标题属性。', 'notion-to-wordpress' ) ),
+	'status'         => array( __( '状态', 'notion-to-wordpress' ), __( '“Published”“已发布”等值会发布文章，“Private”“私密”设为私密，其他值或留空保存为草稿。', 'notion-to-wordpress' ) ),
+	'post_type'      => array( __( '文章类型', 'notion-to-wordpress' ), __( '例如 Post、Page 或自定义文章类型的名称。', 'notion-to-wordpress' ) ),
+	'date'           => array( __( '发布日期', 'notion-to-wordpress' ), '' ),
+	'excerpt'        => array( __( '摘要', 'notion-to-wordpress' ), '' ),
+	'featured_image' => array( __( '特色图片', 'notion-to-wordpress' ), __( '文件或 URL 类型的属性。', 'notion-to-wordpress' ) ),
+	'categories'     => array( __( '分类', 'notion-to-wordpress' ), '' ),
+	'tags'           => array( __( '标签', 'notion-to-wordpress' ), '' ),
+	'password'       => array( __( '访问密码', 'notion-to-wordpress' ), __( '有值时，访客需要输入密码才能阅读。', 'notion-to-wordpress' ) ),
 );
-
-$stat_cards = array(
-	array( 'class' => 'stat-imported-count', 'default' => '0', 'label' => __( '已导入页面', 'notion-to-wordpress' ) ),
-	array( 'class' => 'stat-published-count', 'default' => '0', 'label' => __( '已发布页面', 'notion-to-wordpress' ) ),
-	array( 'class' => 'stat-last-update', 'default' => __( '从未', 'notion-to-wordpress' ), 'label' => __( '最后同步', 'notion-to-wordpress' ) ),
-	array( 'class' => 'stat-next-run', 'default' => __( '未计划', 'notion-to-wordpress' ), 'label' => __( '下次同步', 'notion-to-wordpress' ) ),
+$tabs           = array(
+	'overview'   => array( 'dashboard', __( '概览', 'notion-to-wordpress' ) ),
+	'connection' => array( 'admin-links', __( '连接与同步', 'notion-to-wordpress' ) ),
+	'mapping'    => array( 'editor-table', __( '字段映射', 'notion-to-wordpress' ) ),
+	'content'    => array( 'admin-appearance', __( '内容显示', 'notion-to-wordpress' ) ),
+	'advanced'   => array( 'admin-tools', __( '高级与日志', 'notion-to-wordpress' ) ),
+	'help'       => array( 'editor-help', __( '帮助', 'notion-to-wordpress' ) ),
 );
 ?>
-<div class="wrap notion-wp-admin">
-	<div class="notion-wp-header">
-		<div class="notion-wp-header-content">
-			<h1 class="wp-heading-inline">
-				<span class="notion-wp-logo"></span>
-				<?php esc_html_e( 'Notion to WordPress', 'notion-to-wordpress' ); ?>
-			</h1>
-			<div class="notion-wp-version"><?php echo esc_html( NOTION_TO_WORDPRESS_VERSION ); ?></div>
+<div class="wrap ntwp" id="ntwp-app">
+	<header class="ntwp-header">
+		<img src="<?php echo esc_url( Helper::plugin_url( 'assets/icon.webp' ) ); ?>" width="92" height="44" alt="">
+		<div>
+			<h1>Notion to WordPress</h1>
+			<p><?php esc_html_e( '在 Notion 写作，在 WordPress 发布。', 'notion-to-wordpress' ); ?></p>
 		</div>
-	</div>
-
+		<span class="ntwp-version">v<?php echo esc_html( NOTION_TO_WORDPRESS_VERSION ); ?></span>
+	</header>
+	<hr class="wp-header-end">
 	<?php settings_errors( 'notion_wp_messages' ); ?>
 
-	<div class="notion-wp-layout">
-		<div class="notion-wp-sidebar">
-			<div class="notion-wp-menu" role="tablist" aria-label="<?php esc_attr_e( '插件设置', 'notion-to-wordpress' ); ?>">
-				<?php foreach ( $sidebar_tabs as $tab_id => $tab_label ) : ?>
-					<?php $is_first = ( $tab_id === 'api-settings' ); ?>
-					<button type="button" class="notion-wp-menu-item<?php echo $is_first ? ' active' : ''; ?>" data-tab="<?php echo esc_attr( $tab_id ); ?>" role="tab" aria-selected="<?php echo $is_first ? 'true' : 'false'; ?>" aria-controls="<?php echo esc_attr( $tab_id ); ?>"<?php echo $is_first ? '' : ' tabindex="-1"'; ?>>
-						<?php echo esc_html( $tab_label ); ?>
-					</button>
-				<?php endforeach; ?>
-			</div>
-		</div>
+	<div class="ntwp-layout">
+		<nav class="ntwp-tabs" role="tablist" aria-orientation="vertical" aria-label="<?php esc_attr_e( '插件设置', 'notion-to-wordpress' ); ?>">
+			<?php foreach ( $tabs as $tab => list( $icon, $label ) ) : ?>
+				<button type="button" class="ntwp-tab" role="tab" id="ntwp-tab-<?php echo esc_attr( $tab ); ?>" data-tab="<?php echo esc_attr( $tab ); ?>" aria-controls="ntwp-panel-<?php echo esc_attr( $tab ); ?>" aria-selected="<?php echo 'overview' === $tab ? 'true' : 'false'; ?>"<?php echo 'overview' === $tab ? '' : ' tabindex="-1"'; ?>>
+					<span class="dashicons dashicons-<?php echo esc_attr( $icon ); ?>" aria-hidden="true"></span><?php echo esc_html( $label ); ?>
+				</button>
+			<?php endforeach; ?>
+		</nav>
 
-		<div class="notion-wp-content">
-			<form id="notion-to-wordpress-settings-form" method="post" action="admin-post.php">
-				<input type="hidden" name="action" value="notion_to_wordpress_options">
-				<?php wp_nonce_field( 'notion_to_wordpress_options_update', 'notion_to_wordpress_options_nonce' ); ?>
+		<form class="ntwp-main" id="ntwp-settings" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
+			<input type="hidden" name="action" value="notion_to_wordpress_options">
+			<?php wp_nonce_field( 'notion_to_wordpress_options_update', 'notion_to_wordpress_options_nonce' ); ?>
 
-				<div class="notion-wp-tab-content active" id="api-settings">
-					<div class="notion-wp-settings-section">
-						<h2><?php esc_html_e( 'Notion API 设置', 'notion-to-wordpress' ); ?></h2>
+			<!-- Overview -->
+			<section class="ntwp-panel is-active" role="tabpanel" tabindex="-1" id="ntwp-panel-overview" aria-labelledby="ntwp-tab-overview">
+				<div class="ntwp-card ntwp-setup" id="ntwp-setup"<?php echo $state['configured'] ? ' hidden' : ''; ?>>
+					<h2><?php esc_html_e( '三步开始同步', 'notion-to-wordpress' ); ?></h2>
+					<ol class="ntwp-steps">
+						<li><strong><?php esc_html_e( '创建 Notion 集成', 'notion-to-wordpress' ); ?></strong><span><?php esc_html_e( '在 Notion 的集成页面新建一个内部集成，复制它的密钥。', 'notion-to-wordpress' ); ?> <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener"><?php esc_html_e( '打开集成页面', 'notion-to-wordpress' ); ?></a></span></li>
+						<li><strong><?php esc_html_e( '授权数据库', 'notion-to-wordpress' ); ?></strong><span><?php esc_html_e( '打开要发布的数据库，在“···”菜单的“连接”中添加该集成，然后复制数据库链接。', 'notion-to-wordpress' ); ?></span></li>
+						<li><strong><?php esc_html_e( '填写并同步', 'notion-to-wordpress' ); ?></strong><span><?php esc_html_e( '把密钥和链接填到“连接与同步”，保存后回到这里开始同步。', 'notion-to-wordpress' ); ?></span></li>
+					</ol>
+					<button type="button" class="button button-primary button-hero" data-goto="connection"><?php esc_html_e( '填写连接信息', 'notion-to-wordpress' ); ?></button>
+				</div>
 
-						<div class="notion-stats-grid">
-							<?php foreach ( $stat_cards as $card ) : ?>
-								<div class="stat-card">
-									<h3 class="<?php echo esc_attr( $card['class'] ); ?>"><?php echo esc_html( $card['default'] ); ?></h3>
-									<span><?php echo esc_html( $card['label'] ); ?></span>
-								</div>
-							<?php endforeach; ?>
+				<div class="ntwp-card" id="ntwp-sync"<?php echo $state['configured'] ? '' : ' hidden'; ?>>
+					<div class="ntwp-sync-head">
+						<div>
+							<h2><?php esc_html_e( '同步', 'notion-to-wordpress' ); ?></h2>
+							<p class="ntwp-help"><?php esc_html_e( '智能同步只处理有变化的页面；完全同步会重新导入所有页面。', 'notion-to-wordpress' ); ?></p>
 						</div>
-
-						<p class="description">
-							<?php esc_html_e( '连接到您的Notion数据库所需的设置。', 'notion-to-wordpress' ); ?>
-							<a href="https://developers.notion.com/docs/getting-started" target="_blank"><?php esc_html_e( '了解如何获取API密钥', 'notion-to-wordpress' ); ?></a>
-						</p>
-
-						<table class="form-table">
-							<tbody>
-								<tr>
-									<th scope="row"><label for="notion_to_wordpress_api_key"><?php esc_html_e( 'API密钥', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<div class="input-with-validation">
-											<div class="input-with-button">
-												<input type="password" id="notion_to_wordpress_api_key" name="notion_to_wordpress_api_key" value="<?php echo esc_attr( $api_key ); ?>" class="regular-text notion-wp-validated-input" autocomplete="off" placeholder="<?php esc_attr_e( '输入您的Notion API密钥', 'notion-to-wordpress' ); ?>" data-validation="api-key">
-												<button type="button" class="button button-secondary show-hide-password" title="<?php esc_attr_e( '显示/隐藏密钥', 'notion-to-wordpress' ); ?>"><span class="dashicons dashicons-visibility"></span></button>
-											</div>
-											<div class="validation-feedback" id="api-key-feedback"></div>
-										</div>
-										<p class="description"><?php esc_html_e( '在Notion的"我的集成"页面创建并获取API密钥。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="notion_to_wordpress_database_id"><?php esc_html_e( '数据库ID', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<div class="input-with-validation">
-											<input type="text" id="notion_to_wordpress_database_id" name="notion_to_wordpress_database_id" value="<?php echo esc_attr( $database_id ); ?>" class="regular-text notion-wp-validated-input" placeholder="<?php esc_attr_e( '输入您的Notion数据库ID', 'notion-to-wordpress' ); ?>" data-validation="database-id">
-											<div class="validation-feedback" id="database-id-feedback"></div>
-										</div>
-										<p class="description"><?php echo wp_kses( __( '可以从Notion数据库URL中找到，格式如：https://www.notion.so/xxx/<strong>数据库ID</strong>?v=xxx', 'notion-to-wordpress' ), array( 'strong' => array() ) ); ?></p>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="additional_databases"><?php esc_html_e( '附加数据库（多库同步）', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<textarea id="additional_databases" name="additional_databases" rows="4" class="large-text code" placeholder="<?php esc_attr_e( '每行一个数据库 ID，可选 “名称|ID” 格式', 'notion-to-wordpress' ); ?>"><?php echo esc_textarea( $additional_databases_text ); ?></textarea>
-										<p class="description"><?php esc_html_e( '除上方主数据库外，额外同步的 Notion 数据库。每行一个 ID；如需备注可用“名称|ID”。为空则仅同步主数据库。定时与手动同步都会遍历全部配置的数据库。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="sync_schedule"><?php esc_html_e( '自动同步频率', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<select id="sync_schedule" name="sync_schedule" class="regular-text">
-											<?php
-											$schedules = array(
-												'ntwp_ten_minutes' => __( '每10分钟（推荐）', 'notion-to-wordpress' ),
-												'hourly'     => __( '每小时', 'notion-to-wordpress' ),
-												'manual'     => __( '手动同步', 'notion-to-wordpress' ),
-												'twicedaily' => __( '每天两次', 'notion-to-wordpress' ),
-												'daily'      => __( '每天一次', 'notion-to-wordpress' ),
-												'weekly'     => __( '每周一次', 'notion-to-wordpress' ),
-												'biweekly'   => __( '每两周一次', 'notion-to-wordpress' ),
-												'monthly'    => __( '每月一次', 'notion-to-wordpress' ),
-											);
-											foreach ( $schedules as $value => $label ) {
-												echo '<option value="' . esc_attr( $value ) . '" ' . selected( $sync_schedule, $value, false ) . '>' . esc_html( $label ) . '</option>';
-											}
-											?>
-										</select>
-										<p class="description"><?php esc_html_e( '选择 "手动同步" 以禁用定时任务。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><?php esc_html_e( '定时同步选项', 'notion-to-wordpress' ); ?></th>
-									<td>
-										<fieldset>
-											<label>
-												<input type="checkbox" name="cron_incremental_sync" value="1" <?php checked( $options['cron_incremental_sync'] ?? 1, 1 ); ?>>
-												<?php esc_html_e( '启用增量同步', 'notion-to-wordpress' ); ?>
-											</label>
-											<p class="description"><?php esc_html_e( '仅同步有变化的页面，提高同步速度', 'notion-to-wordpress' ); ?></p>
-											<label>
-												<input type="checkbox" name="cron_check_deletions" value="1" <?php checked( $options['cron_check_deletions'] ?? 1, 1 ); ?>>
-												<?php esc_html_e( '检查删除的页面', 'notion-to-wordpress' ); ?>
-											</label>
-											<p class="description"><?php esc_html_e( '自动删除在Notion中已删除但WordPress中仍存在的文章', 'notion-to-wordpress' ); ?></p>
-										</fieldset>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="webhook_enabled"><?php esc_html_e( 'Webhook 支持', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<?php
-										$webhook_enabled       = $options['webhook_enabled'] ?? 0;
-										$verification_token    = $options['webhook_verify_token'] ?? '';
-										$webhook_token         = $options['webhook_token'] ?? wp_generate_password( 32, false, false );
-										$webhook_url           = site_url( 'wp-json/notion-to-wordpress/v1/webhook/' . $webhook_token );
-										$webhook_delete_action = $options['webhook_delete_action'] ?? 'delete';
-										$output_format         = $options['output_format'] ?? 'classic';
-										?>
-										<label for="webhook_enabled" class="checkbox-with-label">
-											<input type="checkbox" id="webhook_enabled" name="webhook_enabled" value="1" <?php checked( 1, $webhook_enabled ); ?>>
-											<span><?php esc_html_e( '启用 Webhook 支持', 'notion-to-wordpress' ); ?></span>
-										</label>
-										<p class="description"><?php esc_html_e( '启用后，您可以设置 Notion 集成的 Webhook 以在内容变更时自动触发同步。', 'notion-to-wordpress' ); ?></p>
-
-										<div id="webhook-settings" class="notion-wp-subsetting <?php echo $webhook_enabled ? '' : 'notion-wp-hidden'; ?>">
-											<div class="notion-wp-field">
-												<label for="verification_token"><?php esc_html_e( '验证令牌', 'notion-to-wordpress' ); ?></label>
-												<div class="input-with-button">
-													<input type="text" id="verification_token" value="<?php echo esc_attr( $verification_token ); ?>" class="regular-text" readonly placeholder="<?php esc_attr_e( '等待 Notion 返回…', 'notion-to-wordpress' ); ?>">
-													<button type="button" class="button button-secondary" id="refresh-verification-token" title="<?php esc_attr_e( '刷新验证令牌', 'notion-to-wordpress' ); ?>"><span class="dashicons dashicons-update"></span></button>
-													<button type="button" class="button button-secondary copy-to-clipboard" data-clipboard-target="#verification_token" title="<?php esc_attr_e( '复制令牌', 'notion-to-wordpress' ); ?>"><span class="dashicons dashicons-clipboard"></span></button>
-												</div>
-												<p class="description"><?php esc_html_e( '首次发送 Webhook 时，Notion 将返回 verification_token，此处会自动展示。点击刷新按钮可获取最新的令牌。', 'notion-to-wordpress' ); ?></p>
-											</div>
-											<div class="notion-wp-field">
-												<label for="webhook_url"><?php esc_html_e( 'Webhook 地址', 'notion-to-wordpress' ); ?></label>
-												<div class="input-with-button">
-													<input type="text" id="webhook_url" value="<?php echo esc_url( $webhook_url ); ?>" class="regular-text" readonly>
-													<button type="button" class="button button-secondary copy-to-clipboard" data-clipboard-target="#webhook_url" title="<?php esc_attr_e( '复制 URL', 'notion-to-wordpress' ); ?>"><span class="dashicons dashicons-clipboard"></span></button>
-												</div>
-												<p class="description"><?php esc_html_e( '在 Notion 开发者平台设置此 URL 作为您集成的 Webhook 终端点。', 'notion-to-wordpress' ); ?></p>
-											</div>
-											<div class="notion-wp-field">
-												<label><?php esc_html_e( 'Webhook 同步选项', 'notion-to-wordpress' ); ?></label>
-												<fieldset>
-													<label>
-														<input type="checkbox" name="webhook_incremental_sync" value="1" <?php checked( $options['webhook_incremental_sync'] ?? 1, 1 ); ?>>
-														<?php esc_html_e( '启用增量同步', 'notion-to-wordpress' ); ?>
-													</label>
-													<p class="description"><?php esc_html_e( 'Webhook触发时仅同步有变化的页面，提高响应速度', 'notion-to-wordpress' ); ?></p>
-													<label>
-														<input type="checkbox" name="webhook_check_deletions" value="1" <?php checked( $options['webhook_check_deletions'] ?? 1, 1 ); ?>>
-														<?php esc_html_e( '数据库事件检查删除', 'notion-to-wordpress' ); ?>
-													</label>
-													<p class="description"><?php esc_html_e( '数据库结构变化时检查删除的页面（单页面事件不受影响）', 'notion-to-wordpress' ); ?></p>
-												</fieldset>
-											</div>
-											<div class="notion-wp-field">
-												<label for="webhook_delete_action"><?php esc_html_e( 'Webhook 删除处理方式', 'notion-to-wordpress' ); ?></label>
-												<select id="webhook_delete_action" name="webhook_delete_action">
-													<option value="delete" <?php selected( $webhook_delete_action, 'delete' ); ?>><?php esc_html_e( '彻底删除（默认）', 'notion-to-wordpress' ); ?></option>
-													<option value="trash" <?php selected( $webhook_delete_action, 'trash' ); ?>><?php esc_html_e( '移至回收站', 'notion-to-wordpress' ); ?></option>
-													<option value="draft" <?php selected( $webhook_delete_action, 'draft' ); ?>><?php esc_html_e( '标记为草稿', 'notion-to-wordpress' ); ?></option>
-												</select>
-												<p class="description"><?php esc_html_e( '当 Notion 页面被删除时，对应 WordPress 文章的处理方式。对应 Wiki「智能删除检测」的可配置删除行为。', 'notion-to-wordpress' ); ?></p>
-											</div>
-											<div class="notion-wp-field">
-												<label><?php esc_html_e( 'Webhook 安全加固', 'notion-to-wordpress' ); ?></label>
-												<fieldset>
-													<label>
-														<input type="checkbox" name="webhook_signature_verification" value="1" <?php checked( $options['webhook_signature_verification'] ?? 0, 1 ); ?>>
-														<?php esc_html_e( '启用 Notion 签名验证', 'notion-to-wordpress' ); ?>
-													</label>
-													<p class="description"><?php esc_html_e( '校验 Notion 的 X-Notion-Signature（HMAC-SHA256），并启用时间戳检查与重放攻击防护。需先完成 Notion 订阅握手以获取 verification_token。', 'notion-to-wordpress' ); ?></p>
-												</fieldset>
-												<label for="webhook_ip_whitelist"><?php esc_html_e( 'IP 白名单（可选）', 'notion-to-wordpress' ); ?></label>
-												<input type="text" id="webhook_ip_whitelist" name="webhook_ip_whitelist" class="regular-text" value="<?php echo esc_attr( $options['webhook_ip_whitelist'] ?? '' ); ?>" placeholder="203.0.113.10, 198.51.100.0/24">
-												<p class="description"><?php esc_html_e( '仅允许白名单内的来源 IP 访问 Webhook 终端点，多个用逗号分隔，留空表示不限制。', 'notion-to-wordpress' ); ?></p>
-											</div>
-											<div class="notion-wp-field">
-												<label><?php esc_html_e( 'API 响应缓存', 'notion-to-wordpress' ); ?></label>
-												<fieldset>
-													<label>
-														<input type="checkbox" name="api_cache_enabled" value="1" <?php checked( $options['api_cache_enabled'] ?? 0, 1 ); ?>>
-														<?php esc_html_e( '启用 Notion API 响应缓存', 'notion-to-wordpress' ); ?>
-													</label>
-													<p class="description"><?php esc_html_e( '缓存数据库页面列表，减少 API 调用。仅在未启用 Webhook 时生效（Webhook 模式下由事件驱动，无需缓存）。', 'notion-to-wordpress' ); ?></p>
-												</fieldset>
-												<label for="api_cache_ttl_minutes"><?php esc_html_e( '缓存有效期（分钟）', 'notion-to-wordpress' ); ?></label>
-												<input type="number" id="api_cache_ttl_minutes" name="api_cache_ttl_minutes" min="1" max="60" value="<?php echo esc_attr( $options['api_cache_ttl_minutes'] ?? 5 ); ?>" class="small-text">
-												<p class="description"><?php esc_html_e( '1-60 分钟，默认 5 分钟。', 'notion-to-wordpress' ); ?></p>
-											</div>
-											<div class="notion-wp-field">
-												<label for="output_format"><?php esc_html_e( '输出格式', 'notion-to-wordpress' ); ?></label>
-												<select id="output_format" name="output_format">
-													<option value="classic" <?php selected( $output_format, 'classic' ); ?>><?php esc_html_e( '经典（传统 HTML）', 'notion-to-wordpress' ); ?></option>
-													<option value="gutenberg" <?php selected( $output_format, 'gutenberg' ); ?>><?php esc_html_e( 'Gutenberg 区块（原生 wp: 标记）', 'notion-to-wordpress' ); ?></option>
-												</select>
-												<p class="description"><?php esc_html_e( '选择 Gutenberg 区块可在 WordPress 块编辑器中以原生区块形式二次编辑内容；经典模式输出纯净 HTML。', 'notion-to-wordpress' ); ?></p>
-											</div>
-										</div>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-
-						<div class="notion-wp-button-row">
-							<button type="button" id="notion-test-connection" class="button button-secondary">
-								<span class="dashicons dashicons-admin-network"></span> <?php esc_html_e( '测试连接', 'notion-to-wordpress' ); ?>
-							</button>
-						</div>
-
-						<div class="notion-wp-sync-actions">
-							<h3><?php esc_html_e( '同步操作', 'notion-to-wordpress' ); ?></h3>
-							<div class="sync-buttons">
-								<button type="button" class="button button-primary notion-wp-sync-btn" id="notion-manual-import" data-sync-type="smart" data-original-text="<?php esc_attr_e( '智能同步', 'notion-to-wordpress' ); ?>">
-									<span class="dashicons dashicons-lightbulb"></span>
-									<span class="button-text"><?php esc_html_e( '智能同步', 'notion-to-wordpress' ); ?></span>
-								</button>
-								<button type="button" class="button button-secondary notion-wp-sync-btn" id="notion-full-import" data-sync-type="full" data-original-text="<?php esc_attr_e( '完全同步', 'notion-to-wordpress' ); ?>">
-									<span class="dashicons dashicons-update"></span>
-									<span class="button-text"><?php esc_html_e( '完全同步', 'notion-to-wordpress' ); ?></span>
-								</button>
-							</div>
-							<div class="sync-progress notion-wp-hidden" id="sync-progress">
-								<div class="progress-bar"><div class="progress-fill"></div></div>
-								<div class="progress-text"><span class="current-step">准备同步...</span><span class="progress-percentage">0%</span></div>
-							</div>
-							<div class="sync-info">
-								<p><strong><?php esc_html_e( '智能同步', 'notion-to-wordpress' ); ?></strong>: <?php esc_html_e( '只同步有变化的页面，速度更快', 'notion-to-wordpress' ); ?></p>
-								<p><strong><?php esc_html_e( '完全同步', 'notion-to-wordpress' ); ?></strong>: <?php esc_html_e( '同步所有页面，确保数据一致性', 'notion-to-wordpress' ); ?></p>
-							</div>
+						<div class="ntwp-actions">
+							<button type="button" class="button button-primary button-large" id="ntwp-sync-smart"><span class="dashicons dashicons-update" aria-hidden="true"></span><?php esc_html_e( '智能同步', 'notion-to-wordpress' ); ?></button>
+							<button type="button" class="button button-large" id="ntwp-sync-full"><?php esc_html_e( '完全同步', 'notion-to-wordpress' ); ?></button>
+							<button type="button" class="button button-large" id="ntwp-sync-cancel" hidden><?php esc_html_e( '停止', 'notion-to-wordpress' ); ?></button>
 						</div>
 					</div>
-
-					<div class="notion-wp-settings-section">
-						<h2><?php esc_html_e( '🚀 快速配置', 'notion-to-wordpress' ); ?></h2>
-						<p class="description"><?php esc_html_e( '使用预设模板快速配置插件，适合大多数用户。高级用户可以在其他标签页进行详细配置。', 'notion-to-wordpress' ); ?></p>
-						<table class="form-table">
-							<tbody>
-								<tr>
-									<th scope="row"><label for="performance_level"><?php esc_html_e( '性能级别', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<select id="performance_level" name="performance_level" class="regular-text">
-											<?php foreach ( \NTWP\Utils\Config_Simplifier::get_available_performance_levels() as $level => $description ) : ?>
-												<option value="<?php echo esc_attr( $level ); ?>" <?php selected( $performance_level, $level ); ?>><?php echo esc_html( $description ); ?></option>
-											<?php endforeach; ?>
-										</select>
-										<p class="description"><?php esc_html_e( '选择适合您服务器配置的性能级别。系统会自动设置最优的API分页大小、基准并发数等参数，并根据实时性能动态调整。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="field_template"><?php esc_html_e( '字段映射模板', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<select id="field_template" name="field_template" class="regular-text">
-											<?php foreach ( \NTWP\Utils\Config_Simplifier::get_available_field_templates() as $template => $description ) : ?>
-												<option value="<?php echo esc_attr( $template ); ?>" <?php selected( $field_template, $template ); ?>><?php echo esc_html( $description ); ?></option>
-											<?php endforeach; ?>
-										</select>
-										<p class="description"><?php esc_html_e( '选择与您的Notion数据库语言匹配的字段映射模板。选择"自定义"可在字段映射标签页进行详细配置。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-						<div class="notion-wp-smart-recommendations">
-							<h3><?php esc_html_e( '💡 智能推荐', 'notion-to-wordpress' ); ?></h3>
-							<div id="config-recommendations">
-								<button type="button" class="button button-secondary" id="get-smart-recommendations"><?php esc_html_e( '获取配置建议', 'notion-to-wordpress' ); ?></button>
-								<div id="recommendations-result" class="notion-wp-hidden"></div>
-							</div>
-						</div>
+					<div class="ntwp-progress" id="ntwp-progress" hidden>
+						<progress id="ntwp-progress-bar" aria-labelledby="ntwp-progress-text"></progress>
+						<p><span id="ntwp-progress-text"></span><span id="ntwp-progress-detail"></span></p>
+						<p class="ntwp-help"><?php esc_html_e( '可以离开此页面，同步会在后台继续。', 'notion-to-wordpress' ); ?></p>
+					</div>
+					<div class="ntwp-result" id="ntwp-result" role="status" hidden>
+						<p><strong id="ntwp-result-title"></strong> <time id="ntwp-result-time"></time></p>
+						<p id="ntwp-result-text"></p>
+						<details id="ntwp-result-errors" hidden>
+							<summary><?php esc_html_e( '查看失败原因', 'notion-to-wordpress' ); ?></summary>
+							<ul></ul>
+						</details>
 					</div>
 				</div>
 
-				<div class="notion-wp-tab-content" id="field-mapping">
-					<div class="notion-wp-settings-section">
-						<p>
-							<label for="embedded_database_view"><?php esc_html_e( '内嵌数据库默认视图', 'notion-to-wordpress' ); ?></label>
-							<select id="embedded_database_view" name="embedded_database_view">
-								<?php foreach ( array( 'auto' => '兼容原有自动识别', 'table' => '表格', 'gallery' => '画廊', 'list' => '列表', 'board' => '看板' ) as $view => $label ) : ?>
-									<option value="<?php echo esc_attr( $view ); ?>" <?php selected( $options['embedded_database_view'] ?? 'auto', $view ); ?>><?php echo esc_html( $label ); ?></option>
+				<div class="notice notice-warning inline ntwp-notice" id="ntwp-schedule-late"<?php echo $state['schedule_late'] ? '' : ' hidden'; ?>>
+					<p><strong><?php esc_html_e( '定时任务没有按时运行。', 'notion-to-wordpress' ); ?></strong> <?php esc_html_e( 'WordPress 的定时任务依赖网站访问。访问量较少或设置了 DISABLE_WP_CRON 时，请让服务器每 5 分钟请求一次以下地址：', 'notion-to-wordpress' ); ?></p>
+					<p><code><?php echo esc_html( site_url( 'wp-cron.php?doing_wp_cron' ) ); ?></code></p>
+				</div>
+
+				<dl class="ntwp-stats">
+					<?php
+					$cards = array(
+						'published' => array( __( '已发布', 'notion-to-wordpress' ), (string) $state['published'] ),
+						'imported'  => array( __( '已同步的内容', 'notion-to-wordpress' ), (string) $state['imported'] ),
+						'last_sync' => array( __( '上次同步', 'notion-to-wordpress' ), $state['last_sync'] ),
+						'next_run'  => array( __( '下次定时同步', 'notion-to-wordpress' ), $state['next_run'] ),
+					);
+					foreach ( $cards as $key => list( $label, $value ) ) :
+						?>
+						<div class="ntwp-card"><dt><?php echo esc_html( $label ); ?></dt><dd data-stat="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $value ); ?></dd></div>
+					<?php endforeach; ?>
+				</dl>
+			</section>
+
+			<!-- Connection -->
+			<section class="ntwp-panel" role="tabpanel" tabindex="-1" id="ntwp-panel-connection" aria-labelledby="ntwp-tab-connection">
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '连接 Notion', 'notion-to-wordpress' ); ?></h2>
+					<div class="ntwp-field">
+						<label for="notion_to_wordpress_api_key"><?php esc_html_e( 'API 密钥', 'notion-to-wordpress' ); ?></label>
+						<div class="ntwp-input-group">
+							<?php /* translators: %s: last characters of the saved key. */ ?>
+							<input type="password" id="notion_to_wordpress_api_key" name="notion_to_wordpress_api_key" autocomplete="off" spellcheck="false" placeholder="<?php echo esc_attr( $has_key ? sprintf( __( '已保存（尾号 %s），输入新密钥可替换', 'notion-to-wordpress' ), substr( (string) $options['notion_api_key'], -4 ) ) : 'ntn_…' ); ?>">
+							<button type="button" class="button ntwp-icon-button" id="ntwp-toggle-key" aria-pressed="false" aria-label="<?php esc_attr_e( '显示密钥', 'notion-to-wordpress' ); ?>"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button>
+						</div>
+						<p class="ntwp-help"><?php esc_html_e( '来自 Notion 的内部集成。', 'notion-to-wordpress' ); ?> <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener"><?php esc_html_e( '获取密钥', 'notion-to-wordpress' ); ?></a></p>
+						<?php
+						if ( $has_key ) {
+							$this->checkbox( 'clear_api_key', false, __( '删除已保存的密钥', 'notion-to-wordpress' ) );
+						}
+						?>
+					</div>
+					<div class="ntwp-field">
+						<label for="notion_to_wordpress_database_id"><?php esc_html_e( '数据库', 'notion-to-wordpress' ); ?></label>
+						<div class="ntwp-input-group">
+							<input type="text" id="notion_to_wordpress_database_id" name="notion_to_wordpress_database_id" value="<?php echo esc_attr( (string) $options['notion_database_id'] ); ?>" spellcheck="false" placeholder="https://www.notion.so/…">
+							<button type="button" class="button" id="ntwp-test"><?php esc_html_e( '测试连接', 'notion-to-wordpress' ); ?></button>
+						</div>
+						<p class="ntwp-help"><?php esc_html_e( '直接粘贴数据库链接，或填写 32 位 ID。数据库需要先在 Notion 中授权给该集成。', 'notion-to-wordpress' ); ?></p>
+					</div>
+					<div class="ntwp-field">
+						<label for="additional_databases"><?php esc_html_e( '更多数据库（可选）', 'notion-to-wordpress' ); ?></label>
+						<textarea id="additional_databases" name="additional_databases" rows="3" spellcheck="false" placeholder="<?php esc_attr_e( '每行一个：链接、ID，或“名称|链接”', 'notion-to-wordpress' ); ?>"><?php echo esc_textarea( implode( "\n", $database_lines ) ); ?></textarea>
+					</div>
+				</div>
+
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '自动同步', 'notion-to-wordpress' ); ?></h2>
+					<div class="ntwp-field">
+						<label for="sync_schedule"><?php esc_html_e( '频率', 'notion-to-wordpress' ); ?></label>
+						<?php $this->select( 'sync_schedule', $this->schedules(), (string) $options['sync_schedule'] ); ?>
+					</div>
+					<?php
+					$this->checkbox( 'cron_incremental_sync', ! empty( $options['cron_incremental_sync'] ), __( '只处理有变化的页面', 'notion-to-wordpress' ), __( '建议保持开启。关闭后，每次定时同步都会检查所有页面。', 'notion-to-wordpress' ) );
+					$this->checkbox( 'cron_check_deletions', ! empty( $options['cron_check_deletions'] ), __( '同步删除', 'notion-to-wordpress' ), __( '仅在 Notion 确认页面已进入回收站时处理。读取失败或取消授权不会影响已发布的文章。', 'notion-to-wordpress' ) );
+					?>
+					<div class="ntwp-field">
+						<label for="deletion_action"><?php esc_html_e( 'Notion 页面删除后', 'notion-to-wordpress' ); ?></label>
+						<?php $this->select( 'deletion_action', array( 'trash' => __( '把文章移入回收站', 'notion-to-wordpress' ), 'draft' => __( '把文章改为草稿', 'notion-to-wordpress' ) ), (string) $options['deletion_action'] ); ?>
+						<p class="ntwp-help"><?php esc_html_e( '在 Notion 中恢复页面后，文章也会自动恢复。', 'notion-to-wordpress' ); ?></p>
+					</div>
+				</div>
+
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '即时更新（Webhook）', 'notion-to-wordpress' ); ?></h2>
+					<?php $this->checkbox( 'webhook_enabled', ! empty( $options['webhook_enabled'] ), __( '接收 Notion 的变更通知', 'notion-to-wordpress' ), __( '页面变化后很快更新，不必等待下一次定时同步。网站需要能从互联网访问。', 'notion-to-wordpress' ) ); ?>
+					<div id="ntwp-webhook" class="ntwp-subsection"<?php echo empty( $options['webhook_enabled'] ) ? ' hidden' : ''; ?>>
+						<div class="ntwp-field">
+							<label for="webhook_url"><?php esc_html_e( '1. 保存设置后，把此地址添加到 Notion 集成的 Webhook', 'notion-to-wordpress' ); ?></label>
+							<div class="ntwp-input-group">
+								<input type="text" id="webhook_url" value="<?php echo esc_url( $this->webhook_url( (string) $options['webhook_token'] ) ); ?>" readonly>
+								<button type="button" class="button" data-copy="webhook_url"><?php esc_html_e( '复制', 'notion-to-wordpress' ); ?></button>
+							</div>
+						</div>
+						<div class="ntwp-field">
+							<label for="verification_token"><?php esc_html_e( '2. 把收到的验证令牌填回 Notion', 'notion-to-wordpress' ); ?></label>
+							<div class="ntwp-input-group">
+								<input type="text" id="verification_token" value="<?php echo esc_attr( (string) ( $options['webhook_verify_token'] ?? '' ) ); ?>" readonly placeholder="<?php esc_attr_e( '等待 Notion 发送…', 'notion-to-wordpress' ); ?>">
+								<button type="button" class="button" id="ntwp-refresh-token"><?php esc_html_e( '刷新', 'notion-to-wordpress' ); ?></button>
+								<button type="button" class="button" data-copy="verification_token"><?php esc_html_e( '复制', 'notion-to-wordpress' ); ?></button>
+								<button type="button" class="button" id="ntwp-reset-token"><?php esc_html_e( '重新接收', 'notion-to-wordpress' ); ?></button>
+							</div>
+						</div>
+						<?php
+						$this->checkbox( 'webhook_signature_verification', ! empty( $options['webhook_signature_verification'] ), __( '验证签名（推荐）', 'notion-to-wordpress' ), __( '只接受确实来自 Notion 的通知。需要先完成上面的令牌验证。', 'notion-to-wordpress' ) );
+						$this->checkbox( 'webhook_incremental_sync', ! empty( $options['webhook_incremental_sync'] ), __( '数据库变化时，只处理有变化的页面', 'notion-to-wordpress' ) );
+						$this->checkbox( 'webhook_check_deletions', ! empty( $options['webhook_check_deletions'] ), __( '数据库变化时，同步删除', 'notion-to-wordpress' ) );
+						?>
+						<div class="ntwp-field">
+							<label for="webhook_ip_whitelist"><?php esc_html_e( '允许的 IP（可选）', 'notion-to-wordpress' ); ?></label>
+							<input type="text" id="webhook_ip_whitelist" name="webhook_ip_whitelist" value="<?php echo esc_attr( (string) $options['webhook_ip_whitelist'] ); ?>" placeholder="203.0.113.10, 198.51.100.0/24">
+							<p class="ntwp-help"><?php esc_html_e( '留空表示不限制。网站位于反向代理之后时，此处看到的是代理的 IP。', 'notion-to-wordpress' ); ?></p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Mapping -->
+			<section class="ntwp-panel" role="tabpanel" tabindex="-1" id="ntwp-panel-mapping" aria-labelledby="ntwp-tab-mapping">
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '字段映射', 'notion-to-wordpress' ); ?></h2>
+					<p class="ntwp-help"><?php esc_html_e( '填写 Notion 数据库中的属性名称。多个备选名称用英文逗号分隔，使用第一个存在的属性；留空表示不同步该字段，由 WordPress 管理。', 'notion-to-wordpress' ); ?></p>
+					<div class="ntwp-field">
+						<label for="field_template"><?php esc_html_e( '模板', 'notion-to-wordpress' ); ?></label>
+						<?php $this->select( 'field_template', Config_Simplifier::get_available_field_templates(), (string) $options['field_template'] ); ?>
+					</div>
+					<div class="ntwp-mapping">
+						<?php foreach ( $mapping_fields as $key => list( $label, $help ) ) : ?>
+							<div class="ntwp-field">
+								<label for="mapping_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label>
+								<input type="text" id="mapping_<?php echo esc_attr( $key ); ?>" name="field_mapping[<?php echo esc_attr( $key ); ?>]" data-mapping="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( (string) ( $options['field_mapping'][ $key ] ?? '' ) ); ?>">
+								<?php if ( '' !== $help ) : ?>
+									<p class="ntwp-help"><?php echo esc_html( $help ); ?></p>
+								<?php endif; ?>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				</div>
+
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '自定义字段', 'notion-to-wordpress' ); ?></h2>
+					<p class="ntwp-help"><?php esc_html_e( '把其他 Notion 属性保存到 WordPress 自定义字段，供主题或其他插件使用。', 'notion-to-wordpress' ); ?></p>
+					<div id="ntwp-custom-fields">
+						<?php
+						foreach ( array_values( (array) $options['custom_field_mappings'] ) as $index => $mapping ) {
+							$this->custom_field_row( (string) $index, (array) $mapping );
+						}
+						?>
+					</div>
+					<template id="ntwp-custom-field-template"><?php $this->custom_field_row( '__index__', array() ); ?></template>
+					<button type="button" class="button" id="ntwp-add-field"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( '添加字段', 'notion-to-wordpress' ); ?></button>
+				</div>
+			</section>
+
+			<!-- Content -->
+			<section class="ntwp-panel" role="tabpanel" tabindex="-1" id="ntwp-panel-content" aria-labelledby="ntwp-tab-content">
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '正文', 'notion-to-wordpress' ); ?></h2>
+					<div class="ntwp-field">
+						<label for="output_format"><?php esc_html_e( '保存格式', 'notion-to-wordpress' ); ?></label>
+						<?php $this->select( 'output_format', array( 'classic' => __( 'HTML（推荐）', 'notion-to-wordpress' ), 'gutenberg' => __( '区块编辑器的区块', 'notion-to-wordpress' ) ), (string) $options['output_format'] ); ?>
+						<p class="ntwp-help"><?php esc_html_e( '两种格式在前台显示相同。Notion 是内容来源，下次同步会覆盖在 WordPress 中对正文的修改。', 'notion-to-wordpress' ); ?></p>
+					</div>
+					<div class="ntwp-field">
+						<label for="iframe_whitelist"><?php esc_html_e( '允许嵌入的网站', 'notion-to-wordpress' ); ?></label>
+						<textarea id="iframe_whitelist" name="iframe_whitelist" rows="3" spellcheck="false"><?php echo esc_textarea( (string) $options['iframe_whitelist'] ); ?></textarea>
+						<p class="ntwp-help"><?php esc_html_e( '用英文逗号分隔域名。其他网站显示为链接卡片。填写 * 允许所有网站（不推荐）。', 'notion-to-wordpress' ); ?></p>
+					</div>
+				</div>
+
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '内嵌数据库', 'notion-to-wordpress' ); ?></h2>
+					<div class="ntwp-field">
+						<label for="embedded_database_view"><?php esc_html_e( '默认视图', 'notion-to-wordpress' ); ?></label>
+						<?php
+						$this->select(
+							'embedded_database_view',
+							array(
+								'auto'    => __( '跟随 Notion 的视图', 'notion-to-wordpress' ),
+								'table'   => __( '表格', 'notion-to-wordpress' ),
+								'gallery' => __( '画廊', 'notion-to-wordpress' ),
+								'list'    => __( '列表', 'notion-to-wordpress' ),
+								'board'   => __( '看板', 'notion-to-wordpress' ),
+							),
+							(string) $options['embedded_database_view']
+						);
+						?>
+						<p class="ntwp-help"><?php esc_html_e( '更改后，下次同步会更新已有文章。', 'notion-to-wordpress' ); ?></p>
+					</div>
+					<details>
+						<summary><?php esc_html_e( '为单个数据库指定视图', 'notion-to-wordpress' ); ?></summary>
+						<div class="ntwp-field">
+							<label for="embedded_database_views"><?php esc_html_e( '显示方式', 'notion-to-wordpress' ); ?></label>
+							<textarea id="embedded_database_views" name="embedded_database_views" rows="3" spellcheck="false" placeholder="<?php esc_attr_e( '数据库ID|画廊', 'notion-to-wordpress' ); ?>"><?php echo esc_textarea( $pair_lines( $options['embedded_database_views'] ?? array() ) ); ?></textarea>
+							<p class="ntwp-help"><?php esc_html_e( '每行一项：数据库ID|表格、画廊、列表或看板。', 'notion-to-wordpress' ); ?></p>
+						</div>
+						<div class="ntwp-field">
+							<label for="embedded_database_view_ids"><?php esc_html_e( '来源视图', 'notion-to-wordpress' ); ?></label>
+							<textarea id="embedded_database_view_ids" name="embedded_database_view_ids" rows="3" spellcheck="false" placeholder="<?php esc_attr_e( '数据库ID|视图ID', 'notion-to-wordpress' ); ?>"><?php echo esc_textarea( $pair_lines( $options['embedded_database_view_ids'] ?? array() ) ); ?></textarea>
+							<p class="ntwp-help"><?php esc_html_e( '视图 ID 是 Notion 视图链接中 v= 后面的值，决定筛选、排序和显示哪些属性。留空使用第一个视图。', 'notion-to-wordpress' ); ?></p>
+						</div>
+					</details>
+				</div>
+
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '公式和图表', 'notion-to-wordpress' ); ?></h2>
+					<p class="ntwp-help"><?php esc_html_e( 'KaTeX 和 Mermaid 只在包含公式或图表的页面加载，默认来自本站。', 'notion-to-wordpress' ); ?></p>
+					<?php $this->checkbox( 'enable_cdn', ! empty( $options['enable_cdn'] ), __( '从 CDN 加载', 'notion-to-wordpress' ), __( 'CDN 无法访问时自动改用本站的文件。', 'notion-to-wordpress' ) ); ?>
+					<div id="ntwp-cdn" class="ntwp-subsection"<?php echo empty( $options['enable_cdn'] ) ? ' hidden' : ''; ?>>
+						<div class="ntwp-field">
+							<label for="cdn_provider"><?php esc_html_e( 'CDN', 'notion-to-wordpress' ); ?></label>
+							<?php $this->select( 'cdn_provider', array( 'jsdelivr' => 'jsDelivr', 'unpkg' => 'UNPKG', 'cdnjs' => 'cdnjs', 'custom' => __( '自定义', 'notion-to-wordpress' ) ), (string) ( $options['cdn_provider'] ?? 'jsdelivr' ) ); ?>
+						</div>
+						<div class="ntwp-field" id="ntwp-custom-cdn"<?php echo 'custom' === ( $options['cdn_provider'] ?? '' ) ? '' : ' hidden'; ?>>
+							<label for="custom_cdn_url"><?php esc_html_e( '地址', 'notion-to-wordpress' ); ?></label>
+							<input type="url" id="custom_cdn_url" name="custom_cdn_url" value="<?php echo esc_attr( (string) ( $options['custom_cdn_url'] ?? '' ) ); ?>" placeholder="https://cdn.example.com">
+							<p class="ntwp-help"><?php esc_html_e( '与 jsDelivr 使用相同路径的镜像。', 'notion-to-wordpress' ); ?></p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Advanced -->
+			<section class="ntwp-panel" role="tabpanel" tabindex="-1" id="ntwp-panel-advanced" aria-labelledby="ntwp-tab-advanced">
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '运行', 'notion-to-wordpress' ); ?></h2>
+					<div class="ntwp-field">
+						<label for="concurrent_requests"><?php esc_html_e( '同时进行的请求数', 'notion-to-wordpress' ); ?></label>
+						<input type="number" id="concurrent_requests" name="concurrent_requests" min="1" max="10" value="<?php echo esc_attr( (string) $options['concurrent_requests'] ); ?>">
+						<p class="ntwp-help"><?php esc_html_e( '1–10，默认 5。遇到 Notion 限流时会自动降低。', 'notion-to-wordpress' ); ?></p>
+					</div>
+					<div class="ntwp-field">
+						<label for="plugin_language"><?php esc_html_e( '插件语言', 'notion-to-wordpress' ); ?></label>
+						<?php $this->select( 'plugin_language', array( 'auto' => __( '跟随 WordPress', 'notion-to-wordpress' ), 'zh_CN' => '简体中文', 'en_US' => 'English' ), (string) $options['plugin_language'] ); ?>
+					</div>
+					<div class="ntwp-field">
+						<span class="ntwp-label"><?php esc_html_e( '数据库索引', 'notion-to-wordpress' ); ?></span>
+						<?php $has_index = Database_Index_Manager::has_recommended_indexes(); ?>
+						<div>
+							<button type="button" class="button" id="ntwp-create-index"<?php echo $has_index ? ' hidden' : ''; ?>><?php esc_html_e( '创建索引', 'notion-to-wordpress' ); ?></button>
+							<button type="button" class="button" id="ntwp-remove-index"<?php echo $has_index ? '' : ' hidden'; ?>><?php esc_html_e( '删除索引', 'notion-to-wordpress' ); ?></button>
+						</div>
+						<p class="ntwp-help"><?php esc_html_e( '可选。文章有数万篇时，可以更快地找到 Notion 页面对应的文章。', 'notion-to-wordpress' ); ?></p>
+					</div>
+				</div>
+
+				<div class="ntwp-card" id="debug">
+					<h2><?php esc_html_e( '日志', 'notion-to-wordpress' ); ?></h2>
+					<div class="ntwp-field">
+						<label for="debug_level"><?php esc_html_e( '记录内容', 'notion-to-wordpress' ); ?></label>
+						<?php
+						$this->select(
+							'debug_level',
+							array(
+								(string) Logger::DEBUG_LEVEL_NONE    => __( '不记录', 'notion-to-wordpress' ),
+								(string) Logger::DEBUG_LEVEL_ERROR   => __( '错误（推荐）', 'notion-to-wordpress' ),
+								(string) Logger::DEBUG_LEVEL_WARNING => __( '警告和错误', 'notion-to-wordpress' ),
+								(string) Logger::DEBUG_LEVEL_INFO    => __( '每次同步的结果、警告和错误', 'notion-to-wordpress' ),
+								(string) Logger::DEBUG_LEVEL_DEBUG   => __( '全部（排查问题时使用）', 'notion-to-wordpress' ),
+							),
+							(string) $options['debug_level']
+						);
+						?>
+					</div>
+					<div class="ntwp-field">
+						<label for="log_retention_days"><?php esc_html_e( '保留时间', 'notion-to-wordpress' ); ?></label>
+						<?php
+						$this->select(
+							'log_retention_days',
+							array(
+								'7'  => __( '7 天', 'notion-to-wordpress' ),
+								'14' => __( '14 天', 'notion-to-wordpress' ),
+								'30' => __( '30 天', 'notion-to-wordpress' ),
+								'60' => __( '60 天', 'notion-to-wordpress' ),
+								'0'  => __( '不自动删除', 'notion-to-wordpress' ),
+							),
+							(string) $options['log_retention_days']
+						);
+						?>
+					</div>
+					<?php $log_files = Logger::get_log_files(); ?>
+					<div class="ntwp-field"<?php echo $log_files ? '' : ' hidden'; ?> id="ntwp-logs">
+						<label for="ntwp-log-file"><?php esc_html_e( '日志文件', 'notion-to-wordpress' ); ?></label>
+						<div class="ntwp-input-group">
+							<select id="ntwp-log-file">
+								<?php foreach ( $log_files as $file ) : ?>
+									<option value="<?php echo esc_attr( $file ); ?>"><?php echo esc_html( $file ); ?></option>
 								<?php endforeach; ?>
 							</select>
-						</p>
-						<p class="description"><?php esc_html_e( '选择同步后内嵌数据库的展示布局，保存后重新同步生效。此设置不会改变 Notion 原视图。', 'notion-to-wordpress' ); ?></p>
-						<details>
-							<summary><?php esc_html_e( '为不同数据库指定视图', 'notion-to-wordpress' ); ?></summary>
-							<?php
-							$format_pairs = static function ( array $pairs ): string {
-								$lines = array();
-								foreach ( $pairs as $k => $v ) {
-									$lines[] = $k . '|' . $v;
-								}
-								return implode( "\n", $lines );
-							};
-							?>
-							<label for="embedded_database_views"><?php esc_html_e( '每行填写：数据库ID|视图，例如 数据库ID|画廊。支持表格、画廊、列表、看板，也支持 table、gallery、list、board。留空使用默认布局。', 'notion-to-wordpress' ); ?></label>
-							<textarea id="embedded_database_views" name="embedded_database_views" rows="4" class="large-text"><?php echo esc_textarea( $format_pairs( $options['embedded_database_views'] ?? array() ) ); ?></textarea>
-							<label for="embedded_database_view_ids"><?php esc_html_e( '指定 Notion 来源视图：每行填写 数据库ID|视图ID；视图ID是 Notion 视图链接中 v= 后的值。留空使用第一个视图。', 'notion-to-wordpress' ); ?></label>
-							<textarea id="embedded_database_view_ids" name="embedded_database_view_ids" rows="4" class="large-text"><?php echo esc_textarea( $format_pairs( $options['embedded_database_view_ids'] ?? array() ) ); ?></textarea>
-						</details>
-
-						<h2><?php esc_html_e( '字段映射', 'notion-to-wordpress' ); ?></h2>
-						<p class="description"><?php esc_html_e( '设置您的Notion数据库属性名称与WordPress字段的对应关系。多个备选名称请用英文逗号隔开。', 'notion-to-wordpress' ); ?></p>
-						<?php
-						$mapping_rows = array(
-							'title'          => array( 'id' => 'mapping_title', 'label' => __( '文章标题', 'notion-to-wordpress' ), 'desc' => __( '用于设置WordPress文章标题的Notion属性名称', 'notion-to-wordpress' ), 'default' => '' ),
-							'status'         => array( 'id' => 'mapping_status', 'label' => __( '状态', 'notion-to-wordpress' ), 'desc' => __( '值为 "Published" 或 "已发布" 的页面会被设为 "已发布" 状态，其他则为 "草稿"。', 'notion-to-wordpress' ), 'default' => '' ),
-							'post_type'      => array( 'id' => 'mapping_post_type', 'label' => __( '文章类型', 'notion-to-wordpress' ), 'desc' => __( '用于确定WordPress文章类型的Notion属性名称', 'notion-to-wordpress' ), 'default' => '' ),
-							'date'           => array( 'id' => 'mapping_date', 'label' => __( '日期', 'notion-to-wordpress' ), 'desc' => __( '用于设置WordPress文章发布日期的Notion属性名称', 'notion-to-wordpress' ), 'default' => '' ),
-							'excerpt'        => array( 'id' => 'mapping_excerpt', 'label' => __( '摘要', 'notion-to-wordpress' ), 'desc' => __( '用于设置WordPress文章摘要的Notion属性名称', 'notion-to-wordpress' ), 'default' => '' ),
-							'featured_image' => array( 'id' => 'mapping_featured_image', 'label' => __( '特色图片', 'notion-to-wordpress' ), 'desc' => __( '用于设置WordPress特色图片的Notion属性名称（应为URL或文件类型）', 'notion-to-wordpress' ), 'default' => '' ),
-							'categories'     => array( 'id' => 'mapping_categories', 'label' => __( '分类', 'notion-to-wordpress' ), 'desc' => __( '用于设置WordPress文章分类的Notion属性名称', 'notion-to-wordpress' ), 'default' => '' ),
-							'tags'           => array( 'id' => 'mapping_tags', 'label' => __( '标签', 'notion-to-wordpress' ), 'desc' => __( '用于设置WordPress文章标签的Notion属性名称', 'notion-to-wordpress' ), 'default' => '' ),
-							'password'       => array( 'id' => 'mapping_password', 'label' => __( '文章密码', 'notion-to-wordpress' ), 'desc' => __( '用于设置WordPress文章密码的Notion属性名称', 'notion-to-wordpress' ), 'default' => 'Password,密码' ),
-						);
-						?>
-						<table class="form-table">
-							<tbody>
-								<?php foreach ( $mapping_rows as $key => $row ) : ?>
-									<tr>
-										<th scope="row"><label for="<?php echo esc_attr( $row['id'] ); ?>"><?php echo esc_html( $row['label'] ); ?></label></th>
-										<td>
-											<input name="field_mapping[<?php echo esc_attr( $key ); ?>]" type="text" id="<?php echo esc_attr( $row['id'] ); ?>" value="<?php echo esc_attr( $field_mapping[ $key ] ?? $row['default'] ); ?>" class="regular-text">
-											<p class="description"><?php echo esc_html( $row['desc'] ); ?></p>
-										</td>
-									</tr>
-								<?php endforeach; ?>
-							</tbody>
-						</table>
-
-						<div class="notion-wp-settings-section">
-							<h3><?php esc_html_e( '自定义字段映射', 'notion-to-wordpress' ); ?></h3>
-							<p class="description"><?php esc_html_e( '将Notion属性映射到WordPress自定义字段。您可以添加任意数量的自定义字段映射。', 'notion-to-wordpress' ); ?></p>
-							<div id="custom-field-mappings">
-								<?php
-								$custom_field_mappings = $options['custom_field_mappings'] ?? array();
-								if ( empty( $custom_field_mappings ) ) {
-									$custom_field_mappings = array(
-										array( 'notion_property' => '', 'wp_field' => '', 'field_type' => 'text' ),
-									);
-								}
-								$field_types = array(
-									'text'         => __( '文本', 'notion-to-wordpress' ),
-									'number'       => __( '数字', 'notion-to-wordpress' ),
-									'date'         => __( '日期', 'notion-to-wordpress' ),
-									'checkbox'     => __( '复选框', 'notion-to-wordpress' ),
-									'select'       => __( '选择', 'notion-to-wordpress' ),
-									'multi_select' => __( '多选', 'notion-to-wordpress' ),
-									'url'          => __( 'URL', 'notion-to-wordpress' ),
-									'email'        => __( '电子邮件', 'notion-to-wordpress' ),
-									'phone'        => __( '电话', 'notion-to-wordpress' ),
-									'rich_text'    => __( '富文本', 'notion-to-wordpress' ),
-								);
-								foreach ( $custom_field_mappings as $index => $mapping ) :
-									?>
-									<div class="custom-field-mapping">
-										<div class="custom-field-row">
-											<div class="custom-field-col">
-												<label><?php esc_html_e( 'Notion属性名称', 'notion-to-wordpress' ); ?></label>
-												<input type="text" name="custom_field_mappings[<?php echo esc_attr( (string) $index ); ?>][notion_property]" value="<?php echo esc_attr( $mapping['notion_property'] ?? '' ); ?>" class="regular-text" placeholder="<?php esc_attr_e( '例如：Author,作者', 'notion-to-wordpress' ); ?>">
-												<p class="description"><?php esc_html_e( 'Notion中的属性名称，多个备选名称请用英文逗号分隔', 'notion-to-wordpress' ); ?></p>
-											</div>
-											<div class="custom-field-col">
-												<label><?php esc_html_e( 'WordPress字段名称', 'notion-to-wordpress' ); ?></label>
-												<input type="text" name="custom_field_mappings[<?php echo esc_attr( (string) $index ); ?>][wp_field]" value="<?php echo esc_attr( $mapping['wp_field'] ?? '' ); ?>" class="regular-text" placeholder="<?php esc_attr_e( '例如：author', 'notion-to-wordpress' ); ?>">
-												<p class="description"><?php esc_html_e( 'WordPress中的自定义字段名称', 'notion-to-wordpress' ); ?></p>
-											</div>
-											<div class="custom-field-col">
-												<label><?php esc_html_e( '字段类型', 'notion-to-wordpress' ); ?></label>
-												<select name="custom_field_mappings[<?php echo esc_attr( (string) $index ); ?>][field_type]" class="regular-text">
-													<?php foreach ( $field_types as $type => $label ) : ?>
-														<option value="<?php echo esc_attr( $type ); ?>" <?php selected( $mapping['field_type'] ?? 'text', $type ); ?>><?php echo esc_html( $label ); ?></option>
-													<?php endforeach; ?>
-												</select>
-												<p class="description"><?php esc_html_e( 'Notion属性的数据类型', 'notion-to-wordpress' ); ?></p>
-											</div>
-											<div class="custom-field-actions">
-												<button type="button" class="button remove-field <?php echo ( count( $custom_field_mappings ) <= 1 ) ? 'notion-wp-hidden' : ''; ?>"><span class="dashicons dashicons-trash"></span></button>
-											</div>
-										</div>
-									</div>
-								<?php endforeach; ?>
-							</div>
-							<div class="notion-wp-button-row">
-								<button type="button" id="add-custom-field" class="button button-secondary"><span class="dashicons dashicons-database-import"></span> <?php esc_html_e( '添加自定义字段', 'notion-to-wordpress' ); ?></button>
-							</div>
+							<button type="button" class="button" id="ntwp-view-log"><?php esc_html_e( '查看', 'notion-to-wordpress' ); ?></button>
+							<button type="button" class="button" id="ntwp-clear-logs"><?php esc_html_e( '全部清除', 'notion-to-wordpress' ); ?></button>
 						</div>
+						<pre class="ntwp-log" id="ntwp-log" tabindex="0" hidden></pre>
 					</div>
 				</div>
 
-				<div class="notion-wp-tab-content" id="other-settings">
-					<div class="notion-wp-settings-section">
-						<h2><?php esc_html_e( '其他设置', 'notion-to-wordpress' ); ?></h2>
-						<table class="form-table">
-							<tbody>
-								<tr>
-									<th scope="row"><?php esc_html_e( '卸载设置', 'notion-to-wordpress' ); ?></th>
-									<td>
-										<fieldset>
-											<legend class="screen-reader-text"><span><?php esc_html_e( '卸载时删除所有同步内容', 'notion-to-wordpress' ); ?></span></legend>
-											<label for="delete_on_uninstall" class="checkbox-with-label">
-												<input type="checkbox" id="delete_on_uninstall" name="delete_on_uninstall" value="1" <?php checked( 1, $delete_on_uninstall ); ?>>
-												<span><?php esc_html_e( '卸载插件时，删除所有从Notion同步的文章和页面', 'notion-to-wordpress' ); ?></span>
-											</label>
-											<p class="description notion-wp-warning"><?php esc_html_e( '警告：此操作不可逆！所有通过Notion同步的内容将被永久删除。', 'notion-to-wordpress' ); ?></p>
-										</fieldset>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="iframe_whitelist"><?php esc_html_e( 'iframe 白名单域名', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<textarea id="iframe_whitelist" name="iframe_whitelist" class="large-text" rows="3"><?php echo esc_textarea( $options['iframe_whitelist'] ?? 'www.youtube.com,youtu.be,player.bilibili.com,b23.tv,v.qq.com' ); ?></textarea>
-										<p class="description"><?php esc_html_e( '允许在内容中嵌入的 iframe 域名白名单，多个域名请用英文逗号分隔。输入 * 表示允许所有域名（不推荐）。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="allowed_image_types"><?php esc_html_e( '允许的图片格式', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<textarea id="allowed_image_types" name="allowed_image_types" class="large-text" rows="2"><?php echo esc_textarea( $options['allowed_image_types'] ?? 'image/jpeg,image/png,image/gif,image/webp' ); ?></textarea>
-										<p class="description"><?php esc_html_e( '允许下载和导入的图片 MIME 类型，多个类型请用英文逗号分隔。输入 * 表示允许所有格式。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="plugin_language"><?php esc_html_e( '插件界面语言', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<select id="plugin_language" name="plugin_language">
-											<option value="auto" <?php selected( 'auto', $plugin_language ); ?>><?php esc_html_e( '自动检测（跟随站点语言）', 'notion-to-wordpress' ); ?></option>
-											<option value="zh_CN" <?php selected( 'zh_CN', $plugin_language ); ?>><?php esc_html_e( '简体中文', 'notion-to-wordpress' ); ?></option>
-											<option value="en_US" <?php selected( 'en_US', $plugin_language ); ?>><?php esc_html_e( 'English', 'notion-to-wordpress' ); ?></option>
-										</select>
-										<p class="description"><?php esc_html_e( '选择插件界面显示的语言。自动检测将跟随WordPress站点语言设置。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="max_image_size"><?php esc_html_e( '最大图片大小', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<input type="number" id="max_image_size" name="max_image_size" value="<?php echo esc_attr( $max_image_size ); ?>" class="small-text" min="1" max="20" step="1">
-										<span><?php esc_html_e( 'MB', 'notion-to-wordpress' ); ?></span>
-										<p class="description"><?php esc_html_e( '允许下载的最大图片大小（以 MB 为单位）。建议不超过 10MB。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-							</tbody>
-						</table>
+				<div class="ntwp-card ntwp-danger">
+					<h2><?php esc_html_e( '卸载', 'notion-to-wordpress' ); ?></h2>
+					<?php $this->checkbox( 'delete_on_uninstall', ! empty( $options['delete_on_uninstall'] ), __( '删除插件时，永久删除所有同步的文章、页面和附件', 'notion-to-wordpress' ), __( '默认保留内容，重新安装后可以继续同步。此操作无法撤销。', 'notion-to-wordpress' ) ); ?>
+				</div>
+			</section>
+
+			<!-- Help -->
+			<section class="ntwp-panel" role="tabpanel" tabindex="-1" id="ntwp-panel-help" aria-labelledby="ntwp-tab-help">
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '常见问题', 'notion-to-wordpress' ); ?></h2>
+					<details>
+						<summary><?php esc_html_e( '页面没有出现在 WordPress 中', 'notion-to-wordpress' ); ?></summary>
+						<p><?php esc_html_e( '先点击“测试连接”。如果连接成功，请检查状态属性：值为“Published”或“已发布”的页面才会公开，其他页面保存为草稿。导入失败的页面及原因显示在“概览”中。', 'notion-to-wordpress' ); ?></p>
+					</details>
+					<details>
+						<summary><?php esc_html_e( '在 WordPress 中修改文章会怎样', 'notion-to-wordpress' ); ?></summary>
+						<p><?php esc_html_e( 'Notion 是唯一的内容来源，下次更新会覆盖正文和已映射的字段。作者、评论，以及没有映射的字段会保留。', 'notion-to-wordpress' ); ?></p>
+					</details>
+					<details>
+						<summary><?php esc_html_e( '哪些操作会移除文章', 'notion-to-wordpress' ); ?></summary>
+						<p><?php esc_html_e( '只有 Notion 明确返回“页面已在回收站”时，文章才会移入 WordPress 回收站。网络故障、限流或取消授权都会保留文章。给文章添加自定义字段 _notion_protect_from_deletion，值为 yes，可以避免它被移除。', 'notion-to-wordpress' ); ?></p>
+					</details>
+					<details>
+						<summary><?php esc_html_e( '子页面和页面之间的链接', 'notion-to-wordpress' ); ?></summary>
+						<p><?php esc_html_e( '子页面会作为独立页面发布，并保留上下级关系。指向已同步页面的链接会自动改为本站链接；其他 Notion 页面仍链接到 Notion。', 'notion-to-wordpress' ); ?></p>
+					</details>
+					<details>
+						<summary><?php esc_html_e( '图片和附件保存在哪里', 'notion-to-wordpress' ); ?></summary>
+						<p><?php esc_html_e( '保存在 WordPress 媒体库，每个文件只保存一次，最大 50 MB。Notion 的文件链接约一小时后失效，所以不会直接使用。', 'notion-to-wordpress' ); ?></p>
+					</details>
+				</div>
+				<div class="ntwp-card">
+					<h2><?php esc_html_e( '支持', 'notion-to-wordpress' ); ?></h2>
+					<p><a href="https://github.com/Frank-Loong/Notion-to-WordPress" target="_blank" rel="noopener"><?php esc_html_e( '文档与源代码', 'notion-to-wordpress' ); ?></a> · <a href="https://github.com/Frank-Loong/Notion-to-WordPress/issues" target="_blank" rel="noopener"><?php esc_html_e( '报告问题', 'notion-to-wordpress' ); ?></a></p>
+				</div>
+				<div class="ntwp-card ntwp-author">
+					<img src="<?php echo esc_url( Helper::plugin_url( 'assets/avatar.webp' ) ); ?>" width="72" height="72" loading="lazy" alt="">
+					<div>
+						<h2>Frank-Loong</h2>
+						<p><?php esc_html_e( '科技爱好者 & AI玩家', 'notion-to-wordpress' ); ?></p>
+						<p><a href="https://frankloong.com" target="_blank" rel="noopener"><?php esc_html_e( '个人网站', 'notion-to-wordpress' ); ?></a> · <a href="mailto:frankloong@qq.com"><?php esc_html_e( '联系邮箱', 'notion-to-wordpress' ); ?></a></p>
+						<p class="ntwp-help"><?php esc_html_e( '开发时参考了这些开源项目：', 'notion-to-wordpress' ); ?> <a href="https://github.com/tangly1024/NotionNext" target="_blank" rel="noopener">NotionNext</a>, <a href="https://github.com/LetTTGACO/elog" target="_blank" rel="noopener">Elog</a>, <a href="https://github.com/pchang78/notion-content" target="_blank" rel="noopener">notion-content</a></p>
+						<p class="ntwp-help"><?php esc_html_e( '许可证：GPL-3.0-or-later', 'notion-to-wordpress' ); ?></p>
 					</div>
 				</div>
+			</section>
 
-				<div class="notion-wp-tab-content" id="performance-config">
-					<div class="notion-wp-settings-section">
-						<h2><?php esc_html_e( '性能配置', 'notion-to-wordpress' ); ?></h2>
-						<p><?php esc_html_e( '这里是高级性能选项的配置页面。请根据您的服务器配置和网络环境进行设置，以获得最佳的同步性能。', 'notion-to-wordpress' ); ?></p>
-						<?php
-						$perf_numbers = array(
-							'api_page_size'       => array( 'label' => __( 'API分页大小', 'notion-to-wordpress' ), 'default' => 100, 'min' => 50, 'max' => 200, 'step' => 10, 'desc' => __( '每次API请求获取的页面数量。较大的值可以减少API调用次数，但会增加单次请求的处理时间。推荐值：100-200。', 'notion-to-wordpress' ) ),
-							'concurrent_requests' => array( 'label' => __( '并发请求数', 'notion-to-wordpress' ), 'default' => 5, 'min' => 3, 'max' => 15, 'step' => 1, 'desc' => __( '基准并发请求数。系统会根据服务器性能（CPU负载、内存使用、网络延迟）动态调整实际并发数，以获得最佳性能。推荐值：5-10。', 'notion-to-wordpress' ) ),
-							'batch_size'          => array( 'label' => __( '批量处理大小', 'notion-to-wordpress' ), 'default' => 20, 'min' => 10, 'max' => 100, 'step' => 5, 'desc' => __( '批量处理页面的数量。较大的值可以提升数据库操作效率，但会增加内存使用。推荐值：20-50。', 'notion-to-wordpress' ) ),
-							'log_buffer_size'     => array( 'label' => __( '日志缓冲大小', 'notion-to-wordpress' ), 'default' => 50, 'min' => 10, 'max' => 200, 'step' => 10, 'desc' => __( '日志批量写入的缓冲区大小。较大的值可以减少磁盘I/O，但会增加内存使用。推荐值：50-100。', 'notion-to-wordpress' ) ),
-						);
-						?>
-						<table class="form-table">
-							<tbody>
-								<?php foreach ( $perf_numbers as $field => $cfg ) : ?>
-									<tr>
-										<th scope="row"><label for="<?php echo esc_attr( $field ); ?>"><?php echo esc_html( $cfg['label'] ); ?></label></th>
-										<td>
-											<input type="number" id="<?php echo esc_attr( $field ); ?>" name="<?php echo esc_attr( $field ); ?>" value="<?php echo esc_attr( $options[ $field ] ?? $cfg['default'] ); ?>" class="small-text" min="<?php echo esc_attr( (string) $cfg['min'] ); ?>" max="<?php echo esc_attr( (string) $cfg['max'] ); ?>" step="<?php echo esc_attr( (string) $cfg['step'] ); ?>">
-											<p class="description"><?php echo esc_html( $cfg['desc'] ); ?></p>
-										</td>
-									</tr>
-								<?php endforeach; ?>
-								<tr>
-									<th scope="row"><?php esc_html_e( '性能优化模式', 'notion-to-wordpress' ); ?></th>
-									<td>
-										<fieldset>
-											<legend class="screen-reader-text"><span><?php esc_html_e( '性能优化模式', 'notion-to-wordpress' ); ?></span></legend>
-											<label for="enable_performance_mode" class="checkbox-with-label">
-												<input type="checkbox" id="enable_performance_mode" name="enable_performance_mode" value="1" <?php checked( 1, $options['enable_performance_mode'] ?? 1 ); ?>>
-												<span><?php esc_html_e( '启用性能优化模式', 'notion-to-wordpress' ); ?></span>
-											</label>
-											<p class="description"><?php esc_html_e( '启用后将使用批量操作、动态并发调优等功能来提升同步性能。系统会自动根据服务器负载调整并发数。日志记录由调试工具中的日志等级单独控制。', 'notion-to-wordpress' ); ?></p>
-										</fieldset>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><?php esc_html_e( '前端资源优化', 'notion-to-wordpress' ); ?></th>
-									<td>
-										<fieldset>
-											<legend class="screen-reader-text"><span><?php esc_html_e( '前端资源优化', 'notion-to-wordpress' ); ?></span></legend>
-											<label for="enable_asset_compression" class="checkbox-with-label">
-												<input type="checkbox" id="enable_asset_compression" name="enable_asset_compression" value="1" <?php checked( 1, $options['enable_asset_compression'] ?? 1 ); ?>>
-												<span><?php esc_html_e( '启用资源压缩', 'notion-to-wordpress' ); ?></span>
-											</label>
-											<br>
-											<label for="enhanced_lazy_loading" class="checkbox-with-label">
-												<input type="checkbox" id="enhanced_lazy_loading" name="enhanced_lazy_loading" value="1" <?php checked( 1, $options['enhanced_lazy_loading'] ?? 1 ); ?>>
-												<span><?php esc_html_e( '增强懒加载', 'notion-to-wordpress' ); ?></span>
-											</label>
-											<br>
-											<label for="performance_monitoring" class="checkbox-with-label">
-												<input type="checkbox" id="performance_monitoring" name="performance_monitoring" value="1" <?php checked( 1, $options['performance_monitoring'] ?? 1 ); ?>>
-												<span><?php esc_html_e( '性能监控', 'notion-to-wordpress' ); ?></span>
-											</label>
-											<p class="description"><?php esc_html_e( '启用前端资源优化可以提升页面加载速度20-40%。包括JavaScript/CSS压缩、增强懒加载和性能监控。', 'notion-to-wordpress' ); ?></p>
-										</fieldset>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="cdn_provider"><?php esc_html_e( 'CDN配置', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<?php
-										$enable_cdn     = $options['enable_cdn'] ?? 0;
-										$cdn_provider   = $options['cdn_provider'] ?? 'jsdelivr';
-										$custom_cdn_url = $options['custom_cdn_url'] ?? '';
-										?>
-										<label for="enable_cdn" class="checkbox-with-label">
-											<input type="checkbox" id="enable_cdn" name="enable_cdn" value="1" <?php checked( 1, $enable_cdn ); ?>>
-											<span><?php esc_html_e( '启用CDN加速', 'notion-to-wordpress' ); ?></span>
-										</label>
-										<br><br>
-										<select id="cdn_provider" name="cdn_provider">
-											<option value="jsdelivr" <?php selected( 'jsdelivr', $cdn_provider ); ?>>jsDelivr</option>
-											<option value="unpkg" <?php selected( 'unpkg', $cdn_provider ); ?>>UNPKG</option>
-											<option value="cdnjs" <?php selected( 'cdnjs', $cdn_provider ); ?>>CDNJS</option>
-											<option value="custom" <?php selected( 'custom', $cdn_provider ); ?>><?php esc_html_e( '自定义', 'notion-to-wordpress' ); ?></option>
-										</select>
-										<br><br>
-										<input type="url" id="custom_cdn_url" name="custom_cdn_url" value="<?php echo esc_attr( $custom_cdn_url ); ?>" class="regular-text <?php echo $cdn_provider !== 'custom' ? 'notion-wp-hidden' : ''; ?>" placeholder="https://your-cdn.com">
-										<p class="description"><?php esc_html_e( 'CDN可以加速静态资源加载。选择合适的CDN提供商或配置自定义CDN地址。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-
-				<div class="notion-wp-tab-content" id="performance">
-					<div class="notion-wp-settings-section">
-						<h2><?php esc_html_e( '性能监控', 'notion-to-wordpress' ); ?></h2>
-						<p><?php esc_html_e( '查看插件的性能统计和优化效果。这些数据可以帮助您了解同步速度和资源使用情况。', 'notion-to-wordpress' ); ?></p>
-
-						<div class="notion-wp-performance-dashboard">
-							<div class="notion-wp-performance-cards">
-								<div class="notion-wp-performance-card">
-									<h3><?php esc_html_e( '当前配置', 'notion-to-wordpress' ); ?></h3>
-									<div class="notion-wp-performance-config">
-										<?php
-										$config = \NTWP\Core\Performance_Monitor::get_performance_config();
-										$config_items = array(
-											__( 'API分页大小:', 'notion-to-wordpress' ) => $config['api_page_size'],
-											__( '并发请求数:', 'notion-to-wordpress' )  => $config['concurrent_requests'],
-											__( '批量处理大小:', 'notion-to-wordpress' ) => $config['batch_size'],
-											__( '日志缓冲大小:', 'notion-to-wordpress' ) => $config['log_buffer_size'],
-										);
-										foreach ( $config_items as $label => $value ) :
-											?>
-											<div class="config-item">
-												<span class="config-label"><?php echo esc_html( $label ); ?></span>
-												<span class="config-value"><?php echo esc_html( (string) $value ); ?></span>
-											</div>
-										<?php endforeach; ?>
-										<div class="config-item">
-											<span class="config-label"><?php esc_html_e( '性能优化模式:', 'notion-to-wordpress' ); ?></span>
-											<span class="config-value <?php echo $config['enable_performance_mode'] ? 'enabled' : 'disabled'; ?>">
-												<?php echo $config['enable_performance_mode'] ? esc_html__( '启用', 'notion-to-wordpress' ) : esc_html__( '禁用', 'notion-to-wordpress' ); ?>
-											</span>
-										</div>
-									</div>
-								</div>
-
-								<div class="notion-wp-performance-card">
-									<h3><?php esc_html_e( '系统信息', 'notion-to-wordpress' ); ?></h3>
-									<div class="notion-wp-system-info">
-										<?php
-										$sys_items = array(
-											__( 'PHP版本:', 'notion-to-wordpress' )   => PHP_VERSION,
-											__( '内存限制:', 'notion-to-wordpress' )  => ini_get( 'memory_limit' ),
-											__( '当前内存使用:', 'notion-to-wordpress' ) => size_format( memory_get_usage( true ) ),
-											__( '峰值内存使用:', 'notion-to-wordpress' ) => size_format( memory_get_peak_usage( true ) ),
-										);
-										foreach ( $sys_items as $label => $value ) :
-											?>
-											<div class="config-item">
-												<span class="config-label"><?php echo esc_html( $label ); ?></span>
-												<span class="config-value"><?php echo esc_html( (string) $value ); ?></span>
-											</div>
-										<?php endforeach; ?>
-									</div>
-								</div>
-							</div>
-
-							<div class="notion-wp-performance-actions">
-								<button type="button" class="button button-secondary" id="refresh-performance-stats"><?php esc_html_e( '刷新统计', 'notion-to-wordpress' ); ?></button>
-								<button type="button" class="button button-secondary" id="reset-performance-stats"><?php esc_html_e( '重置统计', 'notion-to-wordpress' ); ?></button>
-							</div>
-
-							<div class="notion-wp-performance-tips">
-								<h3><?php esc_html_e( '性能优化建议', 'notion-to-wordpress' ); ?></h3>
-								<ul>
-									<li><?php esc_html_e( '系统现已支持动态并发调优，会根据服务器性能自动调整并发数', 'notion-to-wordpress' ); ?></li>
-									<li><?php esc_html_e( '如果同步速度较慢，可以适当增加API分页大小和基准并发请求数', 'notion-to-wordpress' ); ?></li>
-									<li><?php esc_html_e( '如果服务器内存不足，系统会自动降低并发数以避免内存不足', 'notion-to-wordpress' ); ?></li>
-									<li><?php esc_html_e( '启用性能优化模式可以显著提升同步效率', 'notion-to-wordpress' ); ?></li>
-									<li><?php esc_html_e( '定期清理日志文件可以节省磁盘空间', 'notion-to-wordpress' ); ?></li>
-									<li><?php esc_html_e( '创建数据库索引可以显著提升查询性能（30-50%）', 'notion-to-wordpress' ); ?></li>
-								</ul>
-							</div>
-
-							<div class="notion-wp-performance-card">
-								<h3><?php esc_html_e( '⚡ 异步处理架构', 'notion-to-wordpress' ); ?></h3>
-								<p><?php esc_html_e( '异步处理架构可以解决大批量操作超时问题，显著提升用户体验。支持队列管理、错误恢复和智能调度。', 'notion-to-wordpress' ); ?></p>
-								<div class="notion-wp-async-status" id="async-status-container">
-									<div class="async-status-display status-idle">
-										<div class="status-header">
-											<span class="status-indicator"></span>
-											<strong><?php esc_html_e( '异步状态:', 'notion-to-wordpress' ); ?></strong>
-											<span class="status-value"><?php echo esc_html__( '空闲', 'notion-to-wordpress' ); ?></span>
-										</div>
-									</div>
-								</div>
-								<div class="notion-wp-queue-status" id="queue-status-container">
-									<div class="queue-status-display">
-										<div class="status-header"><strong><?php esc_html_e( '队列状态:', 'notion-to-wordpress' ); ?></strong></div>
-										<div class="queue-stats">
-											<?php
-											$queue_labels = array(
-												'queue-total'      => __( '总任务:', 'notion-to-wordpress' ),
-												'queue-pending'    => __( '等待中:', 'notion-to-wordpress' ),
-												'queue-processing' => __( '处理中:', 'notion-to-wordpress' ),
-												'queue-completed'  => __( '已完成:', 'notion-to-wordpress' ),
-												'queue-failed'     => __( '失败:', 'notion-to-wordpress' ),
-											);
-											foreach ( $queue_labels as $q_id => $q_label ) :
-												?>
-												<div class="queue-stat-item">
-													<span class="stat-label"><?php echo esc_html( $q_label ); ?></span>
-													<span class="stat-value" id="<?php echo esc_attr( $q_id ); ?>">0</span>
-												</div>
-											<?php endforeach; ?>
-										</div>
-									</div>
-								</div>
-								<div class="notion-wp-async-actions">
-									<button type="button" class="button button-secondary" id="refresh-async-status"><span class="dashicons dashicons-update"></span><?php esc_html_e( '刷新状态', 'notion-to-wordpress' ); ?></button>
-									<button type="button" class="button button-secondary" id="cleanup-queue"><span class="dashicons dashicons-trash"></span><?php esc_html_e( '清理队列', 'notion-to-wordpress' ); ?></button>
-								</div>
-								<div class="notion-wp-async-info">
-									<h4><?php esc_html_e( '异步处理说明', 'notion-to-wordpress' ); ?></h4>
-									<ul>
-										<li><strong>队列系统</strong>: <?php esc_html_e( '大批量操作自动分解为小批次，避免超时', 'notion-to-wordpress' ); ?></li>
-										<li><strong>错误恢复</strong>: <?php esc_html_e( '失败的操作自动重试，提高成功率', 'notion-to-wordpress' ); ?></li>
-										<li><strong>智能调度</strong>: <?php esc_html_e( '根据系统负载智能调整处理速度', 'notion-to-wordpress' ); ?></li>
-										<li><strong>状态监控</strong>: <?php esc_html_e( '实时监控处理进度和系统状态', 'notion-to-wordpress' ); ?></li>
-										<li><strong>用户体验</strong>: <?php esc_html_e( '后台处理，不阻塞用户操作', 'notion-to-wordpress' ); ?></li>
-									</ul>
-								</div>
-							</div>
-
-							<div class="notion-wp-performance-card">
-								<h3><?php esc_html_e( '🗄️ 数据库索引优化', 'notion-to-wordpress' ); ?></h3>
-								<p><?php esc_html_e( '数据库索引可以显著提升查询性能，特别是在处理大量数据时。这是零风险的优化，预期性能提升30-50%。', 'notion-to-wordpress' ); ?></p>
-								<div class="notion-wp-index-status" id="index-status-container">
-									<div class="loading-placeholder"><span class="spinner is-active"></span><?php esc_html_e( '正在检查索引状态...', 'notion-to-wordpress' ); ?></div>
-								</div>
-								<div class="notion-wp-index-actions">
-									<button type="button" class="button button-primary notion-wp-optimize-all-btn" id="optimize-all-indexes"><span class="dashicons dashicons-performance"></span><?php esc_html_e( '一键优化所有索引', 'notion-to-wordpress' ); ?></button>
-									<button type="button" class="button button-secondary" id="refresh-index-status" style="margin-left: 15px;"><span class="dashicons dashicons-update"></span><?php esc_html_e( '刷新状态', 'notion-to-wordpress' ); ?></button>
-									<button type="button" class="button button-link-delete notion-wp-hidden" id="remove-database-indexes" style="margin-left: 10px;"><span class="dashicons dashicons-database-remove"></span><?php esc_html_e( '删除索引', 'notion-to-wordpress' ); ?></button>
-								</div>
-								<div class="notion-wp-index-info">
-									<h4><?php esc_html_e( '🚀 一键优化说明', 'notion-to-wordpress' ); ?></h4>
-									<ul>
-										<li><strong>🔥 专用索引</strong>: <?php esc_html_e( '针对Notion查询模式优化的5个高性能索引', 'notion-to-wordpress' ); ?></li>
-										<li><strong>⚡ 智能覆盖</strong>: <?php esc_html_e( '包含meta_key、复合索引、覆盖索引等全面优化', 'notion-to-wordpress' ); ?></li>
-										<li><strong>🛡️ 零风险操作</strong>: <?php esc_html_e( '安全创建，不影响现有数据，可随时删除', 'notion-to-wordpress' ); ?></li>
-										<li><strong>📈 性能提升</strong>: <?php esc_html_e( '预计查询速度提升20-30%，大数据集效果更明显', 'notion-to-wordpress' ); ?></li>
-										<li><strong>🎯 实时反馈</strong>: <?php esc_html_e( '显示创建进度、性能提升和详细统计信息', 'notion-to-wordpress' ); ?></li>
-									</ul>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div class="notion-wp-tab-content" id="debug">
-					<div class="notion-wp-settings-section">
-						<h2><?php esc_html_e( '调试工具', 'notion-to-wordpress' ); ?></h2>
-						<p><?php esc_html_e( '在这里，您可以管理日志级别、查看和清除日志文件。', 'notion-to-wordpress' ); ?></p>
-						<table class="form-table">
-							<tbody>
-								<tr>
-									<th scope="row"><label for="debug_level"><?php esc_html_e( '日志记录级别', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<select id="debug_level" name="debug_level">
-											<option value="<?php echo esc_attr( (string) \NTWP\Core\Logger::DEBUG_LEVEL_NONE ); ?>" <?php selected( $debug_level, \NTWP\Core\Logger::DEBUG_LEVEL_NONE ); ?>><?php esc_html_e( '无日志', 'notion-to-wordpress' ); ?></option>
-											<option value="<?php echo esc_attr( (string) \NTWP\Core\Logger::DEBUG_LEVEL_ERROR ); ?>" <?php selected( $debug_level, \NTWP\Core\Logger::DEBUG_LEVEL_ERROR ); ?>><?php esc_html_e( '仅错误', 'notion-to-wordpress' ); ?></option>
-											<option value="<?php echo esc_attr( (string) \NTWP\Core\Logger::DEBUG_LEVEL_WARNING ); ?>" <?php selected( $debug_level, \NTWP\Core\Logger::DEBUG_LEVEL_WARNING ); ?>><?php esc_html_e( '警告和错误', 'notion-to-wordpress' ); ?></option>
-											<option value="<?php echo esc_attr( (string) \NTWP\Core\Logger::DEBUG_LEVEL_INFO ); ?>" <?php selected( $debug_level, \NTWP\Core\Logger::DEBUG_LEVEL_INFO ); ?>><?php esc_html_e( '信息、警告和错误', 'notion-to-wordpress' ); ?></option>
-											<option value="<?php echo esc_attr( (string) \NTWP\Core\Logger::DEBUG_LEVEL_DEBUG ); ?>" <?php selected( $debug_level, \NTWP\Core\Logger::DEBUG_LEVEL_DEBUG ); ?>><?php esc_html_e( '所有日志 (调试)', 'notion-to-wordpress' ); ?></option>
-										</select>
-										<p class="description"><?php esc_html_e( '设置日志记录的详细程度。建议在生产环境中设置为"仅错误"。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><label for="log_retention_days"><?php esc_html_e( '日志保留期限', 'notion-to-wordpress' ); ?></label></th>
-									<td>
-										<?php
-										$log_retention_days = $options['log_retention_days'] ?? 0;
-										$retention_options  = array(
-											'0'  => __( '从不自动清理', 'notion-to-wordpress' ),
-											'7'  => __( '7 天', 'notion-to-wordpress' ),
-											'14' => __( '14 天', 'notion-to-wordpress' ),
-											'30' => __( '30 天', 'notion-to-wordpress' ),
-											'60' => __( '60 天', 'notion-to-wordpress' ),
-										);
-										?>
-										<select id="log_retention_days" name="log_retention_days">
-											<?php foreach ( $retention_options as $days => $label ) : ?>
-												<option value="<?php echo esc_attr( (string) $days ); ?>" <?php selected( $log_retention_days, $days ); ?>><?php echo esc_html( $label ); ?></option>
-											<?php endforeach; ?>
-										</select>
-										<p class="description"><?php esc_html_e( '自动删除超过指定天数的旧日志文件。设置为"从不"以禁用。', 'notion-to-wordpress' ); ?></p>
-									</td>
-								</tr>
-								<tr>
-									<th scope="row"><?php esc_html_e( '错误日志', 'notion-to-wordpress' ); ?></th>
-									<td>
-										<div id="log-viewer-container">
-											<select id="log-file-selector">
-												<?php foreach ( \NTWP\Core\Logger::get_log_files() as $file ) : ?>
-													<option value="<?php echo esc_attr( $file ); ?>"><?php echo esc_html( $file ); ?></option>
-												<?php endforeach; ?>
-											</select>
-											<button type="button" class="button button-secondary" id="view-log-button"><?php esc_html_e( '查看日志', 'notion-to-wordpress' ); ?></button>
-											<button type="button" class="button button-danger" id="clear-logs-button"><?php esc_html_e( '清除所有日志', 'notion-to-wordpress' ); ?></button>
-											<textarea id="log-viewer" class="large-text code notion-wp-log-viewer" rows="18" readonly></textarea>
-										</div>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-
-				<div class="notion-wp-tab-content" id="help">
-					<div class="notion-wp-settings-section">
-						<h2><?php esc_html_e( '使用帮助', 'notion-to-wordpress' ); ?></h2>
-						<div class="notion-wp-help-section">
-							<h3><?php esc_html_e( '快速开始', 'notion-to-wordpress' ); ?></h3>
-							<ol>
-								<li><?php esc_html_e( '在Notion创建一个集成并获取API密钥', 'notion-to-wordpress' ); ?></li>
-								<li><?php esc_html_e( '在Notion中创建一个数据库，并与您的集成共享', 'notion-to-wordpress' ); ?></li>
-								<li><?php esc_html_e( '复制数据库ID（从URL中获取）', 'notion-to-wordpress' ); ?></li>
-								<li><?php esc_html_e( '在此页面配置API密钥和数据库ID', 'notion-to-wordpress' ); ?></li>
-								<li><?php esc_html_e( '配置字段映射，确保Notion属性名称与WordPress字段正确对应', 'notion-to-wordpress' ); ?></li>
-								<li><?php esc_html_e( '点击"测试连接"确认设置正确', 'notion-to-wordpress' ); ?></li>
-								<li><?php esc_html_e( '点击"保存所有设置"保存您的配置', 'notion-to-wordpress' ); ?></li>
-								<li><?php esc_html_e( '点击"手动同步"或设置自动同步频率开始导入内容', 'notion-to-wordpress' ); ?></li>
-							</ol>
-						</div>
-						<div class="notion-wp-help-section">
-							<h3><?php esc_html_e( '常见问题', 'notion-to-wordpress' ); ?></h3>
-							<p><strong><?php esc_html_e( '问：为什么我的Notion页面没有导入？', 'notion-to-wordpress' ); ?></strong></p>
-							<p><?php esc_html_e( '答：请检查以下几点：', 'notion-to-wordpress' ); ?></p>
-							<ul>
-								<li><?php esc_html_e( '确认您的API密钥和数据库ID正确', 'notion-to-wordpress' ); ?></li>
-								<li><?php esc_html_e( '确认您的Notion集成已与数据库共享', 'notion-to-wordpress' ); ?></li>
-								<li><?php esc_html_e( '检查字段映射是否正确对应Notion中的属性名称', 'notion-to-wordpress' ); ?></li>
-								<li><?php esc_html_e( '尝试使用"完全同步"按钮重新同步', 'notion-to-wordpress' ); ?></li>
-							</ul>
-							<p><strong><?php esc_html_e( '问：如何自定义导入的内容格式？', 'notion-to-wordpress' ); ?></strong></p>
-							<p><?php esc_html_e( '答：本插件会尽可能保留Notion中的格式，包括标题、列表、表格、代码块等。对于特殊内容（如数学公式、图表），插件也提供了支持。', 'notion-to-wordpress' ); ?></p>
-							<p><strong><?php esc_html_e( '问：导入后如何更新内容？', 'notion-to-wordpress' ); ?></strong></p>
-							<p><?php esc_html_e( '答：当您在Notion中更新内容后，可以点击"完全同步"按钮手动更新，或等待自动同步（如果已设置）。', 'notion-to-wordpress' ); ?></p>
-						</div>
-						<div class="notion-wp-help-section">
-							<h3><?php esc_html_e( '获取支持', 'notion-to-wordpress' ); ?></h3>
-							<p><?php esc_html_e( '如果您遇到任何问题或需要帮助，请访问我们的GitHub仓库：', 'notion-to-wordpress' ); ?></p>
-							<p><a href="https://github.com/Frank-Loong/Notion-to-WordPress" target="_blank">https://github.com/Frank-Loong/Notion-to-WordPress</a></p>
-						</div>
-					</div>
-				</div>
-
-				<div class="notion-wp-tab-content" id="about-author">
-					<div class="notion-wp-settings-section">
-						<h2><?php esc_html_e( '关于作者', 'notion-to-wordpress' ); ?></h2>
-						<div class="author-info">
-							<div class="author-avatar">
-								<img src="<?php echo esc_url( plugin_dir_url( dirname( __DIR__ ) ) . 'assets/avatar.svg' ); ?>" alt="Frank-Loong" onerror="this.style.display='none'">
-							</div>
-							<div class="author-details">
-								<h3>Frank-Loong</h3>
-								<p class="author-title"><?php esc_html_e( '科技爱好者 & AI玩家', 'notion-to-wordpress' ); ?></p>
-								<p class="author-description">
-									<?php esc_html_e( '对互联网、计算机等科技行业充满热情，擅长 AI 工具的使用与调教。', 'notion-to-wordpress' ); ?>
-									<?php esc_html_e( '此插件在强大的 AI 编程助手 Cursor 和 Augment 的协助下完成，现在将这个有趣的项目分享给大家。', 'notion-to-wordpress' ); ?>
-								</p>
-								<div class="author-links">
-									<a href="https://frankloong.com" target="_blank" class="author-link"><span class="link-icon">🌐</span><?php esc_html_e( '个人网站', 'notion-to-wordpress' ); ?></a>
-									<a href="mailto:frankloong@qq.com" class="author-link"><span class="link-icon">📧</span><?php esc_html_e( '联系邮箱', 'notion-to-wordpress' ); ?></a>
-									<a href="https://github.com/Frank-Loong/Notion-to-WordPress" target="_blank" class="author-link"><span class="link-icon">💻</span>GitHub</a>
-								</div>
-							</div>
-						</div>
-						<div class="plugin-info">
-							<h4><?php esc_html_e( '插件信息', 'notion-to-wordpress' ); ?></h4>
-							<div class="info-grid">
-								<div class="info-item"><span class="info-label"><?php esc_html_e( '版本：', 'notion-to-wordpress' ); ?></span><span class="info-value"><?php echo esc_html( NOTION_TO_WORDPRESS_VERSION ); ?></span></div>
-								<div class="info-item"><span class="info-label"><?php esc_html_e( '许可证：', 'notion-to-wordpress' ); ?></span><span class="info-value">GPL v3</span></div>
-								<div class="info-item"><span class="info-label"><?php esc_html_e( '兼容性：', 'notion-to-wordpress' ); ?></span><span class="info-value">WordPress 5.0+</span></div>
-							</div>
-						</div>
-						<div class="acknowledgments">
-							<h4><?php esc_html_e( '致谢与参考', 'notion-to-wordpress' ); ?></h4>
-							<p><?php esc_html_e( '本项目的开发过程中参考了以下优秀的开源项目：', 'notion-to-wordpress' ); ?></p>
-							<div class="reference-projects">
-								<div class="reference-item"><a href="https://github.com/tangly1024/NotionNext" target="_blank">NotionNext</a><p><?php esc_html_e( '基于 Notion 的强大静态博客系统', 'notion-to-wordpress' ); ?></p></div>
-								<div class="reference-item"><a href="https://github.com/LetTTGACO/elog" target="_blank">Elog</a><p><?php esc_html_e( '支持多平台的开源博客写作客户端', 'notion-to-wordpress' ); ?></p></div>
-								<div class="reference-item"><a href="https://github.com/pchang78/notion-content" target="_blank">notion-content</a><p><?php esc_html_e( 'Notion 内容管理解决方案', 'notion-to-wordpress' ); ?></p></div>
-							</div>
-							<p class="acknowledgments-footer"><em><?php esc_html_e( '感谢这些项目及其维护者对开源社区的贡献！', 'notion-to-wordpress' ); ?></em></p>
-						</div>
-					</div>
-				</div>
-
-				<div class="notion-wp-actions-bar">
-					<?php submit_button( __( '保存所有设置', 'notion-to-wordpress' ), 'primary', 'submit', false, array( 'id' => 'notion-save-settings' ) ); ?>
-				</div>
-			</form>
-		</div>
+			<div class="ntwp-savebar">
+				<button type="submit" class="button button-primary button-large" id="ntwp-save"><?php esc_html_e( '保存设置', 'notion-to-wordpress' ); ?></button>
+				<span id="ntwp-save-status" role="status"></span>
+			</div>
+		</form>
 	</div>
-</div>
-<div id="notion-wp-toast" class="notion-wp-toast">
-	<div class="notion-wp-toast-icon"><span class="dashicons"></span></div>
-	<div class="notion-wp-toast-content"></div>
-	<button class="notion-wp-toast-close"><span class="dashicons dashicons-no-alt"></span></button>
-</div>
-<div id="loading-overlay" class="notion-wp-hidden">
-	<div class="loading-message"><span class="spinner is-active"></span><?php esc_html_e( '处理中，请稍候...', 'notion-to-wordpress' ); ?></div>
 </div>

@@ -349,4 +349,44 @@ describe('Notion Mermaid diagram rendering', () => {
     expect(second.getAttribute('data-rendered')).toBe('true');
     expect(second.querySelector('#seq')).not.toBeNull();
   });
+
+  test.each([
+    ['rgb(33, 33, 33)', 'default'],
+    ['rgb(230, 230, 230)', 'dark'],
+  ])('draws diagrams for %s text with the %s theme', async (color, theme) => {
+    document.body.style.color = color;
+    const pre = document.createElement('pre');
+    pre.className = 'mermaid';
+    pre.setAttribute('data-original-code', 'graph LR\n  A --> B');
+    document.body.append(pre);
+    const initialize = jest.fn();
+    const render = jest.fn().mockResolvedValue({ svg: '<svg></svg>' });
+    window.mermaid = { initialize, render };
+
+    mathRenderer.detectAndRender();
+    await flushPromises();
+    document.body.style.color = '';
+
+    expect(initialize).toHaveBeenCalledWith(
+      expect.objectContaining({ theme, securityLevel: 'strict' })
+    );
+  });
+
+  test('loads the bundled library once when the CDN did not deliver it', () => {
+    const pre = document.createElement('pre');
+    pre.className = 'mermaid';
+    pre.setAttribute('data-original-code', 'graph LR\n  A --> B');
+    document.body.append(pre);
+    window.ntwp_mermaid_fallback = { url: 'https://example.com/mermaid.js' };
+
+    mathRenderer.detectAndRender();
+    mathRenderer.detectAndRender();
+
+    const scripts = document.head.querySelectorAll(
+      'script[src="https://example.com/mermaid.js"]'
+    );
+    expect(scripts).toHaveLength(1);
+    scripts.forEach(script => script.remove());
+    delete window.ntwp_mermaid_fallback;
+  });
 });

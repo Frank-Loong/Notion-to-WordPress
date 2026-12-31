@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
+use NTWP\Handlers\Integrator;
 use NTWP\Services\Database_Config;
-use NTWP\Utils\Database_Helper;
 
 final class DatabaseSourceIsolationWpdbStub {
     public string $postmeta = 'wp_postmeta';
@@ -11,17 +11,15 @@ final class DatabaseSourceIsolationWpdbStub {
     public array $prepare_arguments = [];
 
     public function prepare( string $query, ...$arguments ): string {
+        if ( substr_count( $query, '%s' ) !== count( $arguments ) ) {
+            throw new InvalidArgumentException( 'Placeholders and arguments differ' );
+        }
         $this->prepare_arguments = $arguments;
         return $query;
     }
 
-    /** @return array<int, object> */
-    public function get_results( string $query ): array {
-        return [ (object) [ 'notion_id' => 'same-page', 'post_id' => 21 ] ];
-    }
-
     public function get_var( string $query ) {
-        return 0;
+        return '21';
     }
 }
 
@@ -41,15 +39,22 @@ final class DatabaseSourceIsolationTest extends \PHPUnit\Framework\TestCase {
         $GLOBALS['wpdb'] = $this->previous_wpdb;
     }
 
-    public function test_source_aware_lookup_binds_database_meta_before_page_id(): void {
-        $posts = Database_Helper::batch_get_posts_by_notion_ids( [ 'same-page' ], 'database-a' );
-        /** @var DatabaseSourceIsolationWpdbStub $wpdb */
-        $wpdb = $GLOBALS['wpdb'];
+    public function test_lookup_is_limited_to_the_database_and_accepts_both_id_formats(): void {
+        $page     = 'aaaaaaaa1111aaaa1111aaaa1111aaaa';
+        $database = 'bbbbbbbb-2222-bbbb-2222-bbbb2222bbbb';
 
-        $this->assertSame( 21, $posts['same-page'] );
-        $this->assertSame(
-            [ Database_Config::META_DATABASE_ID, 'database-a', '_notion_page_id', 'same-page' ],
-            $wpdb->prepare_arguments
-        );
+        $this->assertSame( 21, Integrator::get_post_by_notion_id( $page, $database ) );
+
+        $arguments = $GLOBALS['wpdb']->prepare_arguments;
+        $this->assertSame( Database_Config::META_DATABASE_ID, $arguments[0] );
+        foreach ( [ $page, 'aaaaaaaa-1111-aaaa-1111-aaaa1111aaaa', $database, 'bbbbbbbb2222bbbb2222bbbb2222bbbb' ] as $id ) {
+            $this->assertContains( $id, $arguments );
+        }
+        $this->assertLessThan( array_search( $page, $arguments, true ), array_search( $database, $arguments, true ) );
+    }
+
+    public function test_no_lookup_without_an_id(): void {
+        $this->assertSame( 0, Integrator::get_post_by_notion_id( '' ) );
+        $this->assertSame( [], $GLOBALS['wpdb']->prepare_arguments );
     }
 }

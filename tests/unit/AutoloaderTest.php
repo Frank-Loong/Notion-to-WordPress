@@ -7,7 +7,7 @@ class AutoloaderTest extends \PHPUnit\Framework\TestCase {
 	public function test_loads_plugin_classes_without_composer_vendor(): void {
 		Autoloader::register( dirname( __DIR__, 2 ) );
 
-		$this->assertTrue( class_exists( \NTWP\Framework\Loader::class ) );
+		$this->assertTrue( class_exists( \NTWP\Framework\Frontend::class ) );
 		$this->assertTrue( class_exists( \NTWP\Services\Database_Config::class ) );
 	}
 

@@ -3,821 +3,588 @@ declare(strict_types=1);
 
 namespace NTWP\Services;
 
+use NTWP\Core\Logger;
+use NTWP\Core\Security;
+use NTWP\Core\Text_Processor;
+use Throwable;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Renders the block tree of a Notion page as HTML.
+ *
+ * The tree must be complete (see API::get_page_content); rendering only requests
+ * embedded databases and the titles of linked pages.
+ */
 class Content_Converter {
 
-	private static array $preprocessed_database_data = array();
-	private static bool $gutenberg_mode              = false;
-	private static ?string $image_state_id           = null;
-	private static int $conversion_depth             = 0;
+	/** List block types and the wrapper their consecutive items share. */
+	private const LISTS = array(
+		'bulleted_list_item' => 'ul',
+		'numbered_list_item' => 'ol',
+		'to_do'              => 'ul',
+	);
 
-	public static function inject_preprocessed_data( array $preprocessed_data ): void {
-		self::$preprocessed_database_data = $preprocessed_data;
+	private const LIST_FORMATS = array( 'letters' => 'a', 'roman' => 'i' );
+
+	private API $api;
+	/** Whether the output has block editor markup. */
+	private bool $gutenberg;
+	/** @var array<int, array{level: int, id: string, html: string}> */
+	private array $headings = array();
+
+	private function __construct( API $api, bool $gutenberg ) {
+		$this->api       = $api;
+		$this->gutenberg = $gutenberg;
 	}
 
-	public static function clear_preprocessed_data(): void {
-		self::$preprocessed_database_data = array();
+	/** @param array<int, array<string, mixed>> $blocks */
+	public static function convert_blocks_to_html( array $blocks, API $notion_api, ?string $output_format = null ): string {
+		$options             = get_option( 'notion_to_wordpress_options', array() );
+		$converter           = new self( $notion_api, 'gutenberg' === ( $output_format ?? $options['output_format'] ?? 'classic' ) );
+		$converter->headings = self::collect_headings( $blocks );
+		return $converter->render_blocks( $blocks );
 	}
 
-	public static function convert_blocks_to_html( array $blocks, API $notion_api, ?string $state_id = null, ?string $output_format = null ): string {
-		$is_root = 0 === self::$conversion_depth;
-		if ( $is_root ) {
-			self::$image_state_id = $state_id;
+	/** @param array<string, mixed> $block */
+	public static function convert_block_to_html( array $block, API $notion_api ): string {
+		return empty( $block['type'] ) ? '<!-- 无效的块数据 -->' : ( new self( $notion_api, false ) )->render_block( $block );
+	}
+
+	/**
+	 * Images, files and linked websites of a page, so they can be loaded together.
+	 *
+	 * @param array<int, array<string, mixed>> $blocks
+	 * @return array{files: array<int, array{url: string, name: string, alt: string, kind: string}>, links: array<int, string>}
+	 */
+	public static function collect_resources( array $blocks ): array {
+		$files = array();
+		$links = array();
+		foreach ( $blocks as $block ) {
+			$type = $block['type'] ?? '';
+			$data = $block[ $type ] ?? array();
+			if ( in_array( $type, array( 'image', 'video', 'audio', 'file', 'pdf' ), true ) ) {
+				list( $url, $hosted ) = self::media_source( $data );
+				if ( '' !== $url && ( $hosted || 'image' === $type ) ) {
+					$files[] = array( 'url' => $url, 'name' => (string) ( $data['name'] ?? '' ), 'alt' => Text_Processor::get_text_from_rich_text( $data['caption'] ?? array() ), 'kind' => $type );
+				}
+			} elseif ( in_array( $type, array( 'bookmark', 'link_preview' ), true ) && ! empty( $data['url'] ) ) {
+				$links[] = $data['url'];
+			}
+			$nested = self::collect_resources( $block['children'] ?? array() );
+			$files  = array_merge( $files, $nested['files'] );
+			$links  = array_merge( $links, $nested['links'] );
 		}
-		++self::$conversion_depth;
-		try {
-			return self::convert_blocks_to_html_internal( $blocks, $notion_api, $output_format );
-		} finally {
-			--self::$conversion_depth;
-			if ( $is_root ) {
-				self::$image_state_id = null;
+		return array( 'files' => $files, 'links' => $links );
+	}
+
+	/**
+	 * @param array<int, array<string, mixed>> $blocks
+	 * @return array<int, array{level: int, id: string, html: string}>
+	 */
+	private static function collect_headings( array $blocks ): array {
+		$headings = array();
+		foreach ( $blocks as $block ) {
+			if ( preg_match( '/^heading_([1-6])$/', $block['type'] ?? '', $match ) ) {
+				$text = Text_Processor::get_text_from_rich_text( $block[ $block['type'] ]['rich_text'] ?? array() );
+				if ( '' !== trim( $text ) ) {
+					$headings[] = array( 'level' => (int) $match[1], 'id' => $block['id'], 'html' => esc_html( $text ) );
+				}
+			}
+			$headings = array_merge( $headings, self::collect_headings( $block['children'] ?? array() ) );
+		}
+		return $headings;
+	}
+
+	/** @param array<int, array<string, mixed>> $blocks */
+	private function render_blocks( array $blocks ): string {
+		$html = '';
+		$open = '';
+		foreach ( $blocks as $block ) {
+			$type = $block['type'] ?? '';
+			$list = isset( self::LISTS[ $type ] ) ? $type : '';
+			if ( $open !== $list ) {
+				$html .= '' === $open ? '' : $this->close_list( $open );
+				$html .= '' === $list ? '' : $this->open_list( $list, $block[ $list ] );
+				$open  = $list;
+			}
+			$html .= $this->render_block( $block );
+		}
+		return $html . ( '' === $open ? '' : $this->close_list( $open ) );
+	}
+
+	/** @param array<string, mixed> $data */
+	private function open_list( string $type, array $data ): string {
+		$attributes = 'to_do' === $type ? ' class="notion-to-do-list"' : '';
+		$settings   = '';
+		if ( 'numbered_list_item' === $type ) {
+			$settings = ' {"ordered":true}';
+			$start    = (int) ( $data['list_start_index'] ?? 1 );
+			$format   = self::LIST_FORMATS[ $data['list_format'] ?? '' ] ?? '';
+			if ( 1 !== $start ) {
+				$attributes .= ' start="' . $start . '"';
+			}
+			if ( '' !== $format ) {
+				$attributes .= ' type="' . $format . '"';
 			}
 		}
+		return ( $this->gutenberg ? '<!-- wp:list' . $settings . ' -->' : '' ) . '<' . self::LISTS[ $type ] . $attributes . '>';
 	}
 
-	private static function convert_blocks_to_html_internal( array $blocks, API $notion_api, ?string $output_format = null ): string {
-		$options              = get_option( 'notion_to_wordpress_options', array() );
-		$output_format        = $output_format ?? ( $options['output_format'] ?? 'classic' );
-		self::$gutenberg_mode = ( 'gutenberg' === $output_format );
+	private function close_list( string $type ): string {
+		return '</' . self::LISTS[ $type ] . '>' . ( $this->gutenberg ? '<!-- /wp:list -->' : '' );
+	}
 
-		if ( empty( $blocks ) ) {
+	/** @param array<string, mixed> $block */
+	private function render_block( array $block ): string {
+		$type   = (string) $block['type'];
+		$method = 'block_' . $type;
+		if ( ! method_exists( $this, $method ) ) {
+			return '<!-- 未支持的块类型: ' . esc_html( $type ) . ' -->';
+		}
+		try {
+			$html = $this->$method( $block[ $type ] ?? array(), $block );
+		} catch ( API_Exception $error ) {
+			// Incomplete data: keep the published version and try again later.
+			throw $error;
+		} catch ( Throwable $error ) {
+			Logger::error_log( sprintf( '块转换失败 [%s %s]: %s', $type, $block['id'] ?? '', $error->getMessage() ), 'Block Converter' );
+			return '<!-- 块转换失败: ' . esc_html( $type ) . ' -->';
+		}
+		if ( '' === $html ) {
 			return '';
 		}
 
-		$database_blocks = array_values(
-			array_filter(
-				$blocks,
-				static fn( $b ) => ( $b['type'] ?? '' ) === 'child_database'
-			)
-		);
-		$database_data   = array();
-		if ( ! empty( $database_blocks ) ) {
-			try {
-				$database_data = Database_Renderer::batch_preprocess_child_databases_optimized( $database_blocks, $notion_api );
-			} catch ( \Exception $e ) {
-				\NTWP\Core\Logger::warning_log( '子数据库批量处理失败，回退到单个处理: ' . $e->getMessage(), 'Child Database Fallback' );
-			}
+		$classes = 'notion-block notion-' . $type;
+		$color   = (string) ( $block[ $type ]['color'] ?? 'default' );
+		if ( 'default' !== $color ) {
+			$classes .= ' notion-color-' . $color;
 		}
-
-		$html_parts       = array();
-		$list_wrapper     = null;
-		$processed_blocks = array();
-
-		foreach ( $blocks as $block_index => $block ) {
-			if ( in_array( $block['id'], $processed_blocks, true ) ) {
-				continue;
-			}
-			$processed_blocks[] = $block['id'];
-
-			if ( $block_index % 50 === 0 && \NTWP\Utils\Helper::is_memory_warning() ) {
-				\NTWP\Utils\Helper::force_garbage_collection();
-			}
-
-			$block_type       = $block['type'];
-			$converter_method = '_convert_block_' . $block_type;
-
-			$required_wrapper = match ( $block_type ) {
-				'bulleted_list_item' => 'ul',
-				'numbered_list_item' => 'ol',
-				'to_do'              => 'todo',
-				default              => null,
-			};
-
-			if ( null !== $required_wrapper ) {
-				if ( $list_wrapper !== $required_wrapper ) {
-					if ( null !== $list_wrapper ) {
-						$html_parts[] = self::close_list_wrapper( 'todo' === $list_wrapper ? 'ul' : $list_wrapper );
-					}
-					$html_parts[] = self::open_list_wrapper(
-						'todo' === $required_wrapper ? 'ul' : $required_wrapper,
-						'todo' === $required_wrapper ? 'notion-to-do-list' : ''
-					);
-					$list_wrapper = $required_wrapper;
-				}
-			} elseif ( null !== $list_wrapper ) {
-				$html_parts[] = self::close_list_wrapper( 'todo' === $list_wrapper ? 'ul' : $list_wrapper );
-				$list_wrapper = null;
-			}
-
-			if ( method_exists( self::class, $converter_method ) ) {
-				try {
-					$block_html   = ( 'child_database' === $block_type )
-						? self::_convert_block_child_database_with_data( $block, $notion_api, $database_data )
-						: self::{$converter_method}( $block, $notion_api );
-					$html_parts[] = self::wrap_block_with_id( $block_html, $block['id'], $block_type );
-				} catch ( \Exception $e ) {
-					\NTWP\Core\Logger::error_log( "转换块失败 [{$block_type}]: " . $e->getMessage(), 'Block Converter' );
-					$html_parts[] = '<!-- 块转换失败: ' . esc_html( $block_type ) . ' -->';
-				}
-			} else {
-				$html_parts[] = '<!-- 未支持的块类型: ' . esc_html( $block_type ) . ' -->';
-			}
-		}
-
-		if ( null !== $list_wrapper ) {
-			$html_parts[] = self::close_list_wrapper( 'todo' === $list_wrapper ? 'ul' : $list_wrapper );
-		}
-
-		$result = implode( '', $html_parts );
-		if ( ( $options['enable_performance_mode'] ?? 1 ) && Image_Processor::is_async_image_mode_enabled() ) {
-			$result = Image_Processor::process_async_images( $result );
-		}
-		return $result;
+		return $this->add_block_markup( self::add_attributes( $html, 'notion-block-' . $block['id'], $classes ), $type, $block );
 	}
 
-	private static function _convert_child_blocks( array $block, API $notion_api ): string {
-		$child_blocks = array();
-		if ( isset( $block['children'] ) && is_array( $block['children'] ) ) {
-			$child_blocks = $block['children'];
-		} elseif ( $block['has_children'] ?? false ) {
-			try {
-				$child_blocks = $notion_api->get_block_children( $block['id'] );
-			} catch ( \Exception $e ) {
-				\NTWP\Core\Logger::error_log( '获取子块失败: ' . $e->getMessage(), 'Block Children' );
-			}
-		}
-		return ! empty( $child_blocks )
-			? self::convert_blocks_to_html( $child_blocks, $notion_api, null, self::$gutenberg_mode ? 'gutenberg' : 'classic' )
-			: '';
+	/** Add the anchor and classes to the outermost tag, after any block editor comment. */
+	private static function add_attributes( string $html, string $id, string $classes ): string {
+		return preg_replace_callback(
+			'/^<([a-z][a-z0-9]*)((?:\s[^>]*)?)>/',
+			static function ( array $tag ) use ( $id, $classes ): string {
+				$attributes = preg_replace( '/ class="([^"]*)"/', ' class="$1 ' . esc_attr( $classes ) . '"', $tag[2], 1, $replaced );
+				return '<' . $tag[1] . ' id="' . esc_attr( $id ) . '"' . ( $replaced ? '' : ' class="' . esc_attr( $classes ) . '"' ) . $attributes . '>';
+			},
+			$html,
+			1
+		) ?? $html;
 	}
 
-	public static function wrap_block_with_id( $block_html, string $block_id, string $block_type ): string {
-		if ( ! is_string( $block_html ) ) {
-			\NTWP\Core\Logger::error_log( "块转换返回了非字符串类型: {$block_type} (ID: {$block_id})", 'Block Conversion Error' );
-			$block_html = is_array( $block_html ) ? '<!-- 块转换错误：返回了数组 -->' : '<!-- 块转换错误：类型不匹配 -->';
-		}
-
-		$safe_id    = esc_attr( 'notion-block-' . $block_id );
-		$safe_class = strpos( $block_html, 'data-skip-wrapper="true"' ) !== false
-			? ''
-			: esc_attr( 'notion-block notion-' . $block_type );
-
-		return self::add_attributes_to_first_tag( $block_html, $safe_id, $safe_class );
-	}
-
-	private static function maybe_wrap_gutenberg_block( string $html, string $block_type, ?int $level = null ): string {
-		if ( ! self::$gutenberg_mode ) {
+	/** @param array<string, mixed> $block */
+	private function add_block_markup( string $html, string $type, array $block ): string {
+		if ( ! $this->gutenberg ) {
 			return $html;
 		}
-		if ( 'heading' === $block_type ) {
-			$level = ( $level >= 1 && $level <= 6 ) ? $level : 2;
-			return '<!-- wp:heading {"level":' . $level . '} -->' . "\n" . $html . "\n<!-- /wp:heading -->";
+		$name     = 'html';
+		$settings = '';
+		if ( preg_match( '/^heading_(\d)$/', $type, $match ) && empty( $block['children'] ) ) {
+			$name     = 'heading';
+			$settings = ' {"level":' . $match[1] . '}';
+		} elseif ( isset( self::LISTS[ $type ] ) ) {
+			$name = 'list-item';
+		} elseif ( 'divider' === $type ) {
+			$name = 'separator';
+		} elseif ( in_array( $type, array( 'paragraph', 'quote' ), true ) && empty( $block['children'] ) ) {
+			$name = $type;
+		} elseif ( 'image' === $type ) {
+			$name = 'image';
 		}
-		if ( in_array( $block_type, array( 'paragraph', 'separator', 'quote', 'image', 'list-item' ), true ) ) {
-			return "<!-- wp:{$block_type} -->\n" . $html . "\n<!-- /wp:{$block_type} -->";
+		return "<!-- wp:{$name}{$settings} -->\n{$html}\n<!-- /wp:{$name} -->";
+	}
+
+	/**
+	 * Children inside another block. They only carry block editor markup where the editor supports nesting.
+	 *
+	 * @param array<string, mixed> $block
+	 */
+	private function children( array $block, bool $nested_blocks = false ): string {
+		$children = $block['children'] ?? array();
+		if ( ! $children ) {
+			return '';
 		}
-		return $html;
-	}
-
-	private static function open_list_wrapper( string $tag, string $extra_class = '' ): string {
-		$class_attr = '' !== $extra_class ? ' class="' . esc_attr( $extra_class ) . '"' : '';
-		$open       = '<' . $tag . $class_attr . '>';
-		return self::$gutenberg_mode ? '<!-- wp:list -->' . $open : $open;
-	}
-
-	private static function close_list_wrapper( string $tag ): string {
-		$close = '</' . $tag . '>';
-		return self::$gutenberg_mode ? $close . '<!-- /wp:list -->' : $close;
-	}
-
-	private static function add_attributes_to_first_tag( string $html, string $id, string $class = '' ): string {
-		$class_attr = '' !== $class ? ' class="' . $class . '"' : '';
-		if ( empty( $html ) || ! preg_match( '/<[^>]+>/', $html ) ) {
-			return '<div id="' . $id . '"' . $class_attr . '>' . $html . '</div>';
+		$gutenberg       = $this->gutenberg;
+		$this->gutenberg = $gutenberg && $nested_blocks;
+		try {
+			return $this->render_blocks( $children );
+		} finally {
+			$this->gutenberg = $gutenberg;
 		}
-
-		$tag_pattern = '/<([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^>]*)?)(\s*\/?>)/';
-		if ( ! preg_match( $tag_pattern, $html, $matches ) ) {
-			return '<div id="' . $id . '"' . $class_attr . '>' . $html . '</div>';
-		}
-
-		$existing_attrs = $matches[2];
-		$has_id         = preg_match( '/\bid\s*=/', $existing_attrs );
-		$id_attr        = $has_id ? '' : ' id="' . $id . '"';
-
-		if ( '' === $class ) {
-			$new_opening_tag = '<' . $matches[1] . $existing_attrs . $id_attr . $matches[3];
-		} else {
-			if ( preg_match( '/\bclass\s*=\s*["\']([^"\']*)["\']/', $existing_attrs, $class_matches ) ) {
-				$new_attrs = preg_replace( '/\bclass\s*=\s*["\'][^"\']*["\']/', ' class="' . $class_matches[1] . ' ' . $class . '"', $existing_attrs );
-			} else {
-				$new_attrs = $existing_attrs . $class_attr;
-			}
-			$new_opening_tag = '<' . $matches[1] . $id_attr . $new_attrs . $matches[3];
-		}
-
-		return preg_replace_callback( $tag_pattern, static fn() => $new_opening_tag, $html, 1 );
 	}
 
-	// ==================== 基础块转换方法 ====================
-
-	private static function _convert_block_paragraph( array $block, API $notion_api ): string {
-		$text = self::extract_rich_text( $block['paragraph']['rich_text'] );
-		$html = empty( $text ) ? '<p>&nbsp;</p>' : '<p>' . $text . '</p>';
-		return self::maybe_wrap_gutenberg_block( $html, 'paragraph' ) . self::_convert_child_blocks( $block, $notion_api );
+	/** @param array<int, array<string, mixed>>|null $rich_text */
+	private static function text( ?array $rich_text ): string {
+		return Text_Processor::extract_rich_text_complete( $rich_text ?? array() );
 	}
 
-	private static function convert_heading( array $block, API $notion_api, int $level ): string {
-		$text = self::extract_rich_text( $block[ 'heading_' . $level ]['rich_text'] ?? array() );
-		$html = "<h{$level}>{$text}</h{$level}>";
-		return self::maybe_wrap_gutenberg_block( $html, 'heading', $level ) . self::_convert_child_blocks( $block, $notion_api );
+	/** @param array<string, mixed> $data */
+	private static function caption( array $data, string $tag = 'div' ): string {
+		$caption = self::text( $data['caption'] ?? array() );
+		return '' === $caption ? '' : "<{$tag}" . ( 'div' === $tag ? ' class="notion-caption"' : '' ) . ">{$caption}</{$tag}>";
 	}
 
-	private static function _convert_block_heading_1( array $block, API $notion_api ): string {
-		return self::convert_heading( $block, $notion_api, 1 );
+	// ==================== Text ====================
+
+	private function block_paragraph( array $data, array $block ): string {
+		$text     = self::text( $data['rich_text'] ?? array() );
+		$children = $this->children( $block );
+		return '<p>' . ( '' === $text ? '&nbsp;' : $text ) . '</p>' . ( '' === $children ? '' : '<div class="notion-indent">' . $children . '</div>' );
 	}
 
-	private static function _convert_block_heading_2( array $block, API $notion_api ): string {
-		return self::convert_heading( $block, $notion_api, 2 );
+	private function heading( array $data, array $block, int $level ): string {
+		$heading = "<h{$level}>" . self::text( $data['rich_text'] ?? array() ) . "</h{$level}>";
+		return empty( $block['children'] ) ? $heading : '<details class="notion-toggle"><summary>' . $heading . '</summary>' . $this->children( $block ) . '</details>';
 	}
 
-	private static function _convert_block_heading_3( array $block, API $notion_api ): string {
-		return self::convert_heading( $block, $notion_api, 3 );
+	private function block_heading_1( array $data, array $block ): string {
+		return $this->heading( $data, $block, 1 );
 	}
 
-	private static function _convert_block_heading_4( array $block, API $notion_api ): string {
-		return self::convert_heading( $block, $notion_api, 4 );
+	private function block_heading_2( array $data, array $block ): string {
+		return $this->heading( $data, $block, 2 );
 	}
 
-	private static function convert_list_item( array $block, API $notion_api, string $type ): string {
-		$text = self::extract_rich_text( $block[ $type ]['rich_text'] );
-		$html = '<li>' . $text . self::_convert_child_blocks( $block, $notion_api ) . '</li>';
-		return self::maybe_wrap_gutenberg_block( $html, 'list-item' );
+	private function block_heading_3( array $data, array $block ): string {
+		return $this->heading( $data, $block, 3 );
 	}
 
-	private static function _convert_block_bulleted_list_item( array $block, API $notion_api ): string {
-		return self::convert_list_item( $block, $notion_api, 'bulleted_list_item' );
+	private function block_heading_4( array $data, array $block ): string {
+		return $this->heading( $data, $block, 4 );
 	}
 
-	private static function _convert_block_numbered_list_item( array $block, API $notion_api ): string {
-		return self::convert_list_item( $block, $notion_api, 'numbered_list_item' );
+	private function block_bulleted_list_item( array $data, array $block ): string {
+		return '<li>' . self::text( $data['rich_text'] ?? array() ) . $this->children( $block, true ) . '</li>';
 	}
 
-	private static function _convert_block_to_do( array $block, API $notion_api ): string {
-		$text    = self::extract_rich_text( $block['to_do']['rich_text'] );
-		$checked = ! empty( $block['to_do']['checked'] ) ? ' checked' : '';
-		$html    = '<li class="notion-to-do"><input type="checkbox"' . $checked . ' disabled><span class="notion-to-do-text">' . $text . '</span>'
-			. self::_convert_child_blocks( $block, $notion_api ) . '</li>';
-		return self::maybe_wrap_gutenberg_block( $html, 'list-item' );
+	private function block_numbered_list_item( array $data, array $block ): string {
+		return $this->block_bulleted_list_item( $data, $block );
 	}
 
-	private static function _convert_block_toggle( array $block, API $notion_api ): string {
-		$text = self::extract_rich_text( $block['toggle']['rich_text'] );
-		return '<details class="notion-toggle"><summary>' . $text . '</summary>' . self::_convert_child_blocks( $block, $notion_api ) . '</details>';
+	private function block_to_do( array $data, array $block ): string {
+		return '<li><input type="checkbox"' . ( empty( $data['checked'] ) ? '' : ' checked' ) . ' disabled><span class="notion-to-do-text">' . self::text( $data['rich_text'] ?? array() ) . '</span>' . $this->children( $block, true ) . '</li>';
 	}
 
-	private static function _convert_block_child_page( array $block, API $notion_api ): string {
-		$title = $block['child_page']['title'] ?? '';
-		$url   = 'https://www.notion.so/' . str_replace( '-', '', $block['id'] );
-		return '<div class="notion-child-page"><a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a></div>';
+	private function block_toggle( array $data, array $block ): string {
+		return '<details class="notion-toggle"><summary>' . self::text( $data['rich_text'] ?? array() ) . '</summary>' . $this->children( $block ) . '</details>';
 	}
 
-	private static function _convert_block_divider( array $block, API $notion_api ): string {
-		return self::maybe_wrap_gutenberg_block( '<hr>', 'separator' );
+	private function block_quote( array $data, array $block ): string {
+		return '<blockquote><p>' . self::text( $data['rich_text'] ?? array() ) . '</p>' . $this->children( $block ) . '</blockquote>';
 	}
 
-	private static function _convert_block_quote( array $block, API $notion_api ): string {
-		$text = self::extract_rich_text( $block['quote']['rich_text'] );
-		return self::maybe_wrap_gutenberg_block( '<blockquote>' . $text . self::_convert_child_blocks( $block, $notion_api ) . '</blockquote>', 'quote' );
+	private function block_callout( array $data, array $block ): string {
+		$icon = self::icon( $data['icon'] ?? null );
+		$text = self::text( $data['rich_text'] ?? array() );
+		return '<div class="notion-callout">' . ( '' === $icon ? '' : '<span class="notion-callout-icon">' . $icon . '</span>' )
+			. '<div class="notion-callout-content">' . ( '' === $text ? '' : '<p>' . $text . '</p>' ) . $this->children( $block ) . '</div></div>';
 	}
 
-	private static function _convert_block_code( array $block, API $notion_api ): string {
-		$language     = strtolower( $block['code']['language'] ?? 'text' );
-		$code_content = '';
-		if ( isset( $block['code']['rich_text'] ) && is_array( $block['code']['rich_text'] ) ) {
-			foreach ( $block['code']['rich_text'] as $text_obj ) {
-				$code_content .= $text_obj['plain_text'] ?? '';
-			}
-		}
-
+	private function block_code( array $data ): string {
+		$language = strtolower( (string) ( $data['language'] ?? 'text' ) );
+		$code     = Text_Processor::get_text_from_rich_text( $data['rich_text'] ?? array() );
 		if ( 'mermaid' === $language ) {
-			$mermaid_code = str_replace(
-				array( '--&gt;', '-&gt;', '&gt;&gt;', '&gt;', '&lt;', '&quot;', '&#39;', '&amp;', '–>', '—>', '–', '—', '»', '«' ),
-				array( '-->', '->', '>>', '>', '<', '"', "'", '&', '-->', '-->', '-', '-', '>', '<' ),
-				trim( $code_content )
-			);
-			return '<pre class="mermaid" data-original-code="' . esc_attr( $mermaid_code ) . '">' . esc_html( $mermaid_code ) . '</pre>';
+			// Notion's typography turns "-->" into a dash plus ">".
+			$code = str_replace( array( '–>', '—>' ), '-->', trim( $code ) );
+			return '<pre class="mermaid" data-original-code="' . esc_attr( $code ) . '">' . esc_html( $code ) . '</pre>' . self::caption( $data );
 		}
-
-		return '<pre><code class="language-' . esc_attr( $language ) . '">' . esc_html( $code_content ) . '</code></pre>';
+		// Code is shown, not run: keep WordPress from expanding shortcodes in it.
+		$code = str_replace( '[', '&#91;', esc_html( $code ) );
+		return '<pre><code class="language-' . esc_attr( str_replace( array( ' ', '#', '+' ), array( '-', 'sharp', 'p' ), $language ) ) . '">' . $code . '</code></pre>' . self::caption( $data );
 	}
 
-	private static function extract_media_url( array $data ): array {
-		$type = $data['type'] ?? 'external';
-		$url  = $data[ $type ]['url'] ?? '';
-		return array( is_string( $url ) ? $url : '', $type );
+	private function block_equation( array $data ): string {
+		return Text_Processor::process_math_expression( (string) ( $data['expression'] ?? '' ), 'block' );
 	}
 
-	private static function _convert_block_image( array $block, API $notion_api ): string {
-		$image_data    = $block['image'] ?? array();
-		[$url]         = self::extract_media_url( $image_data );
-		$caption       = isset( $image_data['caption'] ) && is_array( $image_data['caption'] ) ? self::extract_rich_text( $image_data['caption'] ) : '';
-
-		if ( empty( $url ) ) {
-			return '<!-- 图片URL为空 -->';
-		}
-
-		if ( Image_Processor::is_async_image_mode_enabled( self::$image_state_id ) ) {
-			return Image_Processor::collect_image_for_download( $url, $caption, self::$image_state_id );
-		}
-
-		$url      = Attachment_Processor::resolve_url( $url, '', $caption, 'image' );
-		$alt_text = ! empty( $caption ) ? esc_attr( $caption ) : '';
-		$html     = '<figure class="notion-image"><img src="' . esc_url( $url ) . '" alt="' . $alt_text . '" loading="lazy">'
-			. ( ! empty( $caption ) ? '<figcaption>' . $caption . '</figcaption>' : '' ) . '</figure>';
-		return self::maybe_wrap_gutenberg_block( $html, 'image' );
+	private function block_divider(): string {
+		return '<hr>';
 	}
 
-	private static function _convert_block_callout( array $block, API $notion_api ): string {
-		$text = self::extract_rich_text( $block['callout']['rich_text'] );
-		$icon = '';
-		if ( isset( $block['callout']['icon']['emoji'] ) ) {
-			$icon = $block['callout']['icon']['emoji'];
-		} elseif ( isset( $block['callout']['icon']['external']['url'] ) ) {
-			$icon = '<img src="' . esc_url( $block['callout']['icon']['external']['url'] ) . '" class="notion-callout-icon" alt="icon">';
-		}
-		return '<div class="notion-callout">' . $icon . '<div class="notion-callout-content">' . $text . '</div></div>';
-	}
+	// ==================== Layout ====================
 
-	private static function _convert_block_bookmark( array $block, API $notion_api ): string {
-		$url     = esc_url( $block['bookmark']['url'] );
-		$caption = self::extract_rich_text( $block['bookmark']['caption'] ?? array() );
-		$html    = '<div class="notion-bookmark"><a href="' . $url . '" target="_blank" rel="noopener noreferrer">' . $url . '</a>';
-		if ( ! empty( $caption ) ) {
-			$html .= '<div class="notion-bookmark-caption">' . $caption . '</div>';
-		}
-		return $html . '</div>';
-	}
-
-	private static function _convert_block_link_preview( array $block, API $notion_api ): string {
-		$url = esc_url( $block['link_preview']['url'] ?? '' );
-		return '' === $url
-			? '<!-- Link preview URL is empty -->'
-			: '<div class="notion-link-preview"><a href="' . $url . '" target="_blank" rel="noopener noreferrer">' . esc_html( $url ) . '</a></div>';
-	}
-
-	private static function _convert_block_breadcrumb( array $block, API $notion_api ): string {
-		return '<nav class="notion-breadcrumb" aria-label="Breadcrumb" data-notion-placeholder="true"></nav>';
-	}
-
-	private static function _convert_block_table_of_contents( array $block, API $notion_api ): string {
-		return '<nav class="notion-table-of-contents" aria-label="Table of contents" data-notion-placeholder="true"></nav>';
-	}
-
-	private static function _convert_block_template( array $block, API $notion_api ): string {
-		$text = self::extract_rich_text( $block['template']['rich_text'] ?? array() );
-		return '<div class="notion-template"><div class="notion-template-label">' . $text . '</div>' . self::_convert_child_blocks( $block, $notion_api ) . '</div>';
-	}
-
-	private static function _convert_block_tab( array $block, API $notion_api ): string {
-		$data    = $block['tab'] ?? array();
-		$title   = self::extract_rich_text( $data['rich_text'] ?? ( $data['title'] ?? array() ) );
-		$heading = '' !== $title ? '<div class="notion-tab-title">' . $title . '</div>' : '';
-		return '<section class="notion-tab">' . $heading . self::_convert_child_blocks( $block, $notion_api ) . '</section>';
-	}
-
-	private static function _convert_block_meeting_notes( array $block, API $notion_api ): string {
-		return self::convert_meeting_notes_block( $block, $notion_api, 'meeting_notes' );
-	}
-
-	private static function _convert_block_transcription( array $block, API $notion_api ): string {
-		return self::convert_meeting_notes_block( $block, $notion_api, 'transcription' );
-	}
-
-	private static function convert_meeting_notes_block( array $block, API $notion_api, string $type ): string {
-		$data  = $block[ $type ] ?? array();
-		$title = self::extract_rich_text( $data['title'] ?? ( $data['rich_text'] ?? array() ) );
-		$html  = '<section class="notion-meeting-notes">' . ( '' !== $title ? '<h4 class="notion-meeting-notes-title">' . $title . '</h4>' : '' );
-
-		if ( isset( $block['children'] ) && is_array( $block['children'] ) ) {
-			$html .= self::_convert_child_blocks( $block, $notion_api );
-		} elseif ( isset( $data['children'] ) && is_array( $data['children'] ) ) {
-			foreach ( $data['children'] as $child_block_id ) {
-				if ( ! is_string( $child_block_id ) || '' === $child_block_id ) {
-					continue;
-				}
-				try {
-					$children = $notion_api->get_block_children( $child_block_id );
-					$html    .= self::convert_blocks_to_html( $children, $notion_api, null, self::$gutenberg_mode ? 'gutenberg' : 'classic' );
-				} catch ( \Exception $e ) {
-					\NTWP\Core\Logger::warning_log( 'Unable to load a meeting-notes section: ' . $e->getMessage(), 'Meeting Notes' );
+	private function block_table( array $data, array $block ): string {
+		$column_header = ! empty( $data['has_column_header'] );
+		$row_header    = ! empty( $data['has_row_header'] );
+		$head          = '';
+		$body          = '';
+		foreach ( $block['children'] ?? array() as $index => $row ) {
+			$is_head = $column_header && 0 === $index;
+			$cells   = '';
+			foreach ( $row['table_row']['cells'] ?? array() as $column => $cell ) {
+				$content = self::text( $cell );
+				if ( $is_head ) {
+					$cells .= '<th scope="col">' . $content . '</th>';
+				} else {
+					$cells .= $row_header && 0 === $column ? '<th scope="row">' . $content . '</th>' : '<td>' . $content . '</td>';
 				}
 			}
-		} elseif ( $block['has_children'] ?? false ) {
-			$html .= self::_convert_child_blocks( $block, $notion_api );
+			if ( $is_head ) {
+				$head = '<thead><tr>' . $cells . '</tr></thead>';
+			} else {
+				$body .= '<tr>' . $cells . '</tr>';
+			}
 		}
-
-		return $html . '</section>';
+		return '' === $head . $body ? '' : '<div class="notion-table-wrap"><table class="notion-table">' . $head . ( '' === $body ? '' : '<tbody>' . $body . '</tbody>' ) . '</table></div>';
 	}
 
-	private static function _convert_block_unsupported( array $block, API $notion_api ): string {
-		$underlying_type = (string) ( $block['unsupported']['block_type'] ?? 'unknown' );
-		return '<div class="notion-unsupported" data-notion-block-type="' . esc_attr( $underlying_type ) . '"><!-- Unsupported Notion block: ' . esc_html( $underlying_type ) . ' --></div>';
+	private function block_column_list( array $data, array $block ): string {
+		return '<div class="notion-column-list">' . $this->children( $block ) . '</div>';
 	}
 
-	private static function _convert_block_equation( array $block, API $notion_api ): string {
-		return \NTWP\Core\Text_Processor::process_math_expression( $block['equation']['expression'] ?? '', 'block' );
+	private function block_column( array $data, array $block ): string {
+		return '<div class="notion-column" style="flex-grow: ' . round( 100 * (float) ( $data['width_ratio'] ?? 1 ) ) . '">' . $this->children( $block ) . '</div>';
 	}
 
-	private static function _convert_block_table( array $block, API $notion_api ): string {
-		if ( isset( $block['children'] ) && is_array( $block['children'] ) ) {
-			$rows = $block['children'];
-		} elseif ( $block['has_children'] ?? false ) {
+	private function block_synced_block( array $data, array $block ): string {
+		$children = $this->children( $block );
+		return '' === $children ? '' : '<div>' . $children . '</div>';
+	}
+
+	private function block_template( array $data, array $block ): string {
+		return '<div class="notion-template"><div class="notion-template-label">' . self::text( $data['rich_text'] ?? array() ) . '</div>' . $this->children( $block ) . '</div>';
+	}
+
+	private function block_tab( array $data, array $block ): string {
+		$title = self::text( $data['rich_text'] ?? $data['title'] ?? array() );
+		if ( '' !== $title ) {
+			return '<section class="notion-tab"><div class="notion-tab-title">' . $title . '</div>' . $this->children( $block ) . '</section>';
+		}
+		// Each child paragraph is one tab: its text is the title, its children are the content.
+		$html = '';
+		foreach ( $block['children'] ?? array() as $tab ) {
+			$html .= '<section class="notion-tab"><div class="notion-tab-title">' . self::text( $tab[ $tab['type'] ]['rich_text'] ?? array() ) . '</div>' . $this->children( $tab ) . '</section>';
+		}
+		return '' === $html ? '' : '<div class="notion-tabs">' . $html . '</div>';
+	}
+
+	private function block_meeting_notes( array $data, array $block ): string {
+		$title = self::text( $data['title'] ?? $data['rich_text'] ?? array() );
+		return '<section class="notion-meeting-notes">' . ( '' === $title ? '' : '<h4 class="notion-meeting-notes-title">' . $title . '</h4>' ) . $this->children( $block ) . '</section>';
+	}
+
+	private function block_transcription( array $data, array $block ): string {
+		return $this->block_meeting_notes( $data, $block );
+	}
+
+	private function block_unsupported( array $data ): string {
+		$type = (string) ( $data['block_type'] ?? 'unknown' );
+		return '<div class="notion-unsupported" data-notion-block-type="' . esc_attr( $type ) . '"><!-- Unsupported Notion block: ' . esc_html( $type ) . ' --></div>';
+	}
+
+	// ==================== Navigation ====================
+
+	private function block_table_of_contents(): string {
+		$items = '';
+		$first = $this->headings ? min( array_column( $this->headings, 'level' ) ) : 1;
+		foreach ( $this->headings as $heading ) {
+			$items .= '<li class="notion-toc-level-' . ( $heading['level'] - $first + 1 ) . '"><a href="#notion-block-' . esc_attr( $heading['id'] ) . '">' . $heading['html'] . '</a></li>';
+		}
+		return '<nav class="notion-table-of-contents" aria-label="' . esc_attr__( '目录', 'notion-to-wordpress' ) . '">' . ( '' === $items ? '' : '<ul>' . $items . '</ul>' ) . '</nav>';
+	}
+
+	private function block_breadcrumb(): string {
+		// Filled in when the page is shown, because titles and addresses of parent pages may change.
+		return '<nav class="notion-breadcrumb" aria-label="' . esc_attr__( '面包屑导航', 'notion-to-wordpress' ) . '"></nav>';
+	}
+
+	private function block_child_page( array $data, array $block ): string {
+		return '<div class="notion-child-page">' . Text_Processor::link( 'https://www.notion.so/' . Database_Config::normalize_hex_id( $block['id'] ), esc_html( (string) ( $data['title'] ?? '' ) ) ) . '</div>';
+	}
+
+	private function block_link_to_page( array $data ): string {
+		$id = (string) ( $data['page_id'] ?? $data['database_id'] ?? '' );
+		if ( '' === $id ) {
+			return '';
+		}
+		$title = Text_Processor::get_linked_title( $id );
+		if ( '' === $title ) {
 			try {
-				$rows = $notion_api->get_block_children( $block['id'] );
-			} catch ( \Exception $e ) {
-				\NTWP\Core\Logger::error_log( '获取表格行失败: ' . $e->getMessage(), 'Table Block' );
-				return '<!-- 表格加载失败 -->';
-			}
-		} else {
-			return '<!-- 空表格 -->';
-		}
-
-		if ( empty( $rows ) ) {
-			return '<!-- 空表格 -->';
-		}
-
-		$html              = '<table class="notion-table">';
-		$has_row_header    = $block['table']['has_row_header'] ?? false;
-		$has_column_header = $block['table']['has_column_header'] ?? false;
-
-		foreach ( $rows as $index => $row ) {
-			if ( 'table_row' !== $row['type'] ) {
-				continue;
-			}
-			$is_header_row = $has_column_header && 0 === $index;
-			$tag           = $is_header_row ? 'th' : 'td';
-			$html         .= '<tr>';
-
-			if ( isset( $row['table_row']['cells'] ) && is_array( $row['table_row']['cells'] ) ) {
-				foreach ( $row['table_row']['cells'] as $cell_index => $cell ) {
-					$cell_tag = ( $has_row_header && 0 === $cell_index && ! $is_header_row ) ? 'th' : $tag;
-					$html    .= '<' . $cell_tag . '>' . self::extract_rich_text( $cell ) . '</' . $cell_tag . '>';
+				$title = isset( $data['page_id'] )
+					? self::page_title( $this->api->get_page( $id ) )
+					: Text_Processor::get_text_from_rich_text( $this->api->get_database( $id )['title'] ?? array() );
+			} catch ( API_Exception $error ) {
+				if ( ! $error->is_inaccessible() ) {
+					throw $error;
 				}
 			}
-			$html .= '</tr>';
 		}
-
-		return $html . '</table>';
+		$title = '' === $title ? __( '在 Notion 中查看', 'notion-to-wordpress' ) : $title;
+		return '<div class="notion-link-to-page">' . Text_Processor::link( 'https://www.notion.so/' . Database_Config::normalize_hex_id( $id ), esc_html( $title ) ) . '</div>';
 	}
 
-	private static function _convert_block_table_row( array $block, API $notion_api ): string {
-		$html = '<tr>';
-		if ( isset( $block['table_row']['cells'] ) && is_array( $block['table_row']['cells'] ) ) {
-			foreach ( $block['table_row']['cells'] as $cell ) {
-				$html .= '<td>' . self::extract_rich_text( $cell ) . '</td>';
+	/** @param array<string, mixed> $page */
+	private static function page_title( array $page ): string {
+		foreach ( $page['properties'] ?? array() as $property ) {
+			if ( isset( $property['title'] ) ) {
+				return Text_Processor::get_text_from_rich_text( $property['title'] );
 			}
 		}
-		return $html . '</tr>';
+		return '';
 	}
 
-	private static function render_video_platform_iframe( string $url, string $prefix_class ): ?string {
-		if ( self::url_host_matches( $url, array( 'youtube.com', 'youtu.be' ) ) ) {
-			if ( preg_match( '/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/', $url, $m ) ) {
-				return "<div class=\"{$prefix_class} {$prefix_class}-youtube\"><iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/" . esc_attr( $m[1] ) . '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
-			}
-		} elseif ( self::url_host_matches( $url, array( 'vimeo.com' ) ) ) {
-			if ( preg_match( '/vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/([^\/]*)\/videos\/|)(\d+)(?:|\/\?)/', $url, $m ) ) {
-				return "<div class=\"{$prefix_class} {$prefix_class}-vimeo\"><iframe src=\"https://player.vimeo.com/video/" . esc_attr( $m[2] ) . '" width="560" height="315" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>';
-			}
-		} elseif ( self::url_host_matches( $url, array( 'bilibili.com' ) ) ) {
-			if ( preg_match( '/bilibili\.com\/video\/([^\/\?&]+)/', $url, $m ) ) {
-				return "<div class=\"{$prefix_class} {$prefix_class}-bilibili\"><iframe src=\"//player.bilibili.com/player.html?bvid=" . esc_attr( $m[1] ) . '&page=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true" width="560" height="315"></iframe></div>';
-			}
-		}
-		return null;
+	private function block_child_database( array $data, array $block ): string {
+		return Database_Renderer::render( $block['id'], (string) ( $data['title'] ?? '' ), $this->api );
 	}
 
-	private static function _convert_block_embed( array $block, API $notion_api ): string {
-		$url = $block['embed']['url'] ?? '';
-		if ( empty( $url ) ) {
-			return '<!-- 嵌入URL为空 -->';
-		}
+	// ==================== Media ====================
 
-		$video_iframe = self::render_video_platform_iframe( $url, 'notion-embed' );
-		if ( null !== $video_iframe ) {
-			return $video_iframe;
-		}
-
-		$caption = self::extract_rich_text( $block['embed']['caption'] ?? array() );
-		$html    = '<div class="notion-embed">';
-		if ( \NTWP\Core\Security::is_iframe_url_allowed( $url ) && self::allows_webpage_frame( $url ) ) {
-			$html .= '<iframe src="' . esc_url( $url ) . '" width="100%" height="500" frameborder="0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-		} else {
-			$html .= self::render_embed_card( $url );
-		}
-		if ( ! empty( $caption ) ) {
-			$html .= '<div class="notion-embed-caption">' . $caption . '</div>';
-		}
-		return $html . '</div>';
+	/**
+	 * @param array<string, mixed> $data
+	 * @return array{0: string, 1: bool} Address and whether Notion hosts the file.
+	 */
+	private static function media_source( array $data ): array {
+		$type = (string) ( $data['type'] ?? 'external' );
+		$url  = $data[ $type ]['url'] ?? '';
+		return array( is_string( $url ) ? $url : '', 'external' !== $type );
 	}
 
-	private static function allows_webpage_frame( string $url ): bool {
-		if ( ! function_exists( 'wp_safe_remote_head' ) ) {
-			return true;
+	/**
+	 * @param array<string, mixed>|null $icon
+	 */
+	public static function icon( ?array $icon ): string {
+		if ( isset( $icon['emoji'] ) ) {
+			return esc_html( $icon['emoji'] );
 		}
-		$key    = 'ntwp_frame_' . hash( 'sha256', $url );
+		$url = $icon['external']['url'] ?? $icon['file']['url'] ?? $icon['custom_emoji']['url'] ?? '';
+		return '' === $url ? '' : '<img class="notion-emoji" src="' . esc_url( Attachment_Processor::resolve_url( $url, '', '', 'image' ) ) . '" alt="">';
+	}
+
+	private function block_image( array $data ): string {
+		list( $url ) = self::media_source( $data );
+		if ( '' === $url ) {
+			return '';
+		}
+		$alt        = Text_Processor::get_text_from_rich_text( $data['caption'] ?? array() );
+		$attachment = Attachment_Processor::resolve_attachment( $url, '', $alt, 'image' );
+		$source     = $attachment > 0 ? wp_get_attachment_image_src( $attachment, 'large' ) : false;
+		if ( $source ) {
+			// WordPress adds srcset and decides about lazy loading when it sees the wp-image class.
+			$image = '<img src="' . esc_url( $source[0] ) . '" alt="' . esc_attr( $alt ) . '" class="wp-image-' . $attachment . '"' . ( $source[1] > 1 ? ' width="' . (int) $source[1] . '" height="' . (int) $source[2] . '"' : '' ) . '>';
+			return '<figure class="wp-block-image size-large">' . $image . self::caption( $data, 'figcaption' ) . '</figure>';
+		}
+		return '<figure class="wp-block-image"><img src="' . esc_url( $url ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy">' . self::caption( $data, 'figcaption' ) . '</figure>';
+	}
+
+	private function block_video( array $data ): string {
+		list( $url, $hosted ) = self::media_source( $data );
+		if ( '' === $url ) {
+			return '';
+		}
+		$player = self::video_player( $url );
+		if ( '' === $player ) {
+			$url    = $hosted ? Attachment_Processor::resolve_url( $url, '', '', 'video' ) : $url;
+			$player = '<video controls><source src="' . esc_url( $url ) . '">' . esc_html__( '您的浏览器不支持视频播放。', 'notion-to-wordpress' ) . '</video>';
+		}
+		return '<div class="notion-video">' . $player . self::caption( $data ) . '</div>';
+	}
+
+	private function block_audio( array $data ): string {
+		list( $url, $hosted ) = self::media_source( $data );
+		if ( '' === $url ) {
+			return '';
+		}
+		$url = $hosted ? Attachment_Processor::resolve_url( $url, '', '', 'audio' ) : $url;
+		return '<div class="notion-audio"><audio controls preload="metadata" src="' . esc_url( $url ) . '">' . esc_html__( '您的浏览器不支持音频播放。', 'notion-to-wordpress' ) . '</audio>' . self::caption( $data ) . '</div>';
+	}
+
+	private function block_file( array $data ): string {
+		list( $url, $hosted ) = self::media_source( $data );
+		if ( '' === $url ) {
+			return '';
+		}
+		$name = (string) ( $data['name'] ?? '' );
+		$name = '' !== $name ? $name : rawurldecode( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) );
+		$url  = $hosted ? Attachment_Processor::resolve_url( $url, $name, '', 'file' ) : $url;
+		return '<div class="notion-file"><a href="' . esc_url( $url ) . '" download><span class="notion-file-name">' . esc_html( '' !== $name ? $name : __( '下载文件', 'notion-to-wordpress' ) ) . '</span></a>' . self::caption( $data ) . '</div>';
+	}
+
+	private function block_pdf( array $data ): string {
+		list( $url, $hosted ) = self::media_source( $data );
+		if ( '' === $url ) {
+			return '';
+		}
+		$name  = rawurldecode( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) );
+		$url   = $hosted ? Attachment_Processor::resolve_url( $url, $name, '', 'pdf' ) : $url;
+		$frame = Security::is_iframe_url_allowed( $url )
+			? '<iframe class="notion-pdf-frame" src="' . esc_url( $url ) . '" title="' . esc_attr( $name ) . '" loading="lazy"></iframe>'
+			: '';
+		return '<div class="notion-pdf">' . $frame . '<div class="notion-pdf-fallback"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '查看 PDF 文档', 'notion-to-wordpress' ) . '</a></div>' . self::caption( $data ) . '</div>';
+	}
+
+	private function block_bookmark( array $data ): string {
+		$url = (string) ( $data['url'] ?? '' );
+		return '' === $url ? '' : '<div class="notion-bookmark">' . Link_Preview::render( $url, self::text( $data['caption'] ?? array() ) ) . '</div>';
+	}
+
+	private function block_link_preview( array $data ): string {
+		$url = (string) ( $data['url'] ?? '' );
+		return '' === $url ? '' : '<div class="notion-link-preview">' . Link_Preview::render( $url ) . '</div>';
+	}
+
+	private function block_embed( array $data ): string {
+		$url = (string) ( $data['url'] ?? '' );
+		if ( '' === $url ) {
+			return '';
+		}
+		$content = self::video_player( $url );
+		if ( '' === $content && Security::is_iframe_url_allowed( $url ) && self::allows_framing( $url ) ) {
+			$content = '<iframe src="' . esc_url( $url ) . '" title="' . esc_attr( (string) wp_parse_url( $url, PHP_URL_HOST ) ) . '" width="100%" height="500" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+		}
+		return '<div class="notion-embed">' . ( '' === $content ? Link_Preview::render( $url ) : $content ) . self::caption( $data ) . '</div>';
+	}
+
+	/** Player of a known video platform, or an empty string. */
+	private static function video_player( string $url ): string {
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$host = preg_replace( '/^(?:www|m)\./', '', $host );
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+		$player = '';
+		if ( 'youtu.be' === $host || 'youtube.com' === $host || 'youtube-nocookie.com' === $host ) {
+			$id = is_string( $query['v'] ?? null ) ? $query['v'] : preg_replace( '#^/(?:embed/|shorts/|live/|v/)?#', '', $path );
+			if ( preg_match( '/^[\w-]{11}$/', (string) $id ) ) {
+				$start  = (int) ( is_string( $query['t'] ?? null ) ? $query['t'] : ( $query['start'] ?? 0 ) );
+				$player = 'https://www.youtube.com/embed/' . $id . ( $start > 0 ? '?start=' . $start : '' );
+			}
+		} elseif ( 'vimeo.com' === $host || 'player.vimeo.com' === $host ) {
+			if ( preg_match( '#/(\d+)(?:/([0-9a-f]+))?/?$#', $path, $match ) ) {
+				$player = 'https://player.vimeo.com/video/' . $match[1] . ( isset( $match[2] ) ? '?h=' . $match[2] : '' );
+			}
+		} elseif ( 'bilibili.com' === $host && preg_match( '#^/video/(BV\w+)#i', $path, $match ) ) {
+			$player = 'https://player.bilibili.com/player.html?bvid=' . $match[1] . '&page=' . max( 1, (int) ( $query['p'] ?? 1 ) ) . '&autoplay=0';
+		}
+		return '' === $player || ! Security::is_iframe_url_allowed( $player ) ? '' : '<iframe class="notion-player" src="' . esc_url( $player ) . '" title="' . esc_attr__( '视频播放器', 'notion-to-wordpress' ) . '" width="560" height="315" loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+	}
+
+	/** Whether the website's own headers let it be shown inside this site. */
+	private static function allows_framing( string $url ): bool {
+		$key    = 'ntwp_frame_' . md5( $url );
 		$cached = get_transient( $key );
 		if ( false !== $cached ) {
 			return 'allowed' === $cached;
 		}
-		$response = wp_safe_remote_head( $url, array( 'timeout' => 3, 'redirection' => 0 ) );
-		$allowed  = ! is_wp_error( $response ) && wp_remote_retrieve_response_code( $response ) >= 200 && wp_remote_retrieve_response_code( $response ) < 300;
-		if ( $allowed ) {
-			$frame       = strtolower( trim( (string) wp_remote_retrieve_header( $response, 'x-frame-options' ) ) );
-			$csp         = (string) wp_remote_retrieve_header( $response, 'content-security-policy' );
-			$parts       = parse_url( home_url() );
-			$origin      = ( $parts['scheme'] ?? 'https' ) . '://' . ( $parts['host'] ?? '' ) . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
-			$remote      = parse_url( $url );
-			$same_origin = ( $remote['scheme'] ?? '' ) === ( $parts['scheme'] ?? '' )
-				&& ( $remote['host'] ?? '' ) === ( $parts['host'] ?? '' )
-				&& ( $remote['port'] ?? null ) === ( $parts['port'] ?? null );
-			if ( str_contains( $frame, 'deny' ) || ( '' !== $frame && ! $same_origin ) ) {
-				$allowed = false;
-			}
-			if ( preg_match( '/(?:^|;)\s*frame-ancestors\s+([^;]+)/i', $csp, $match ) ) {
+		$response = wp_safe_remote_head( $url, array( 'timeout' => 4, 'redirection' => 3 ) );
+		$allowed  = false;
+		if ( ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) ) {
+			$same_site = wp_parse_url( $url, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST );
+			$policy    = implode( ';', (array) wp_remote_retrieve_header( $response, 'content-security-policy' ) );
+			$options   = strtolower( implode( ',', (array) wp_remote_retrieve_header( $response, 'x-frame-options' ) ) );
+			$allowed   = '' === trim( $options ) || ( $same_site && false === strpos( $options, 'deny' ) );
+			if ( preg_match( '/(?:^|;)\s*frame-ancestors\s+([^;]+)/i', $policy, $match ) ) {
 				$sources = preg_split( '/\s+/', trim( $match[1] ) ) ?: array();
-				$allowed = ! in_array( "'none'", $sources, true )
-					&& ( in_array( '*', $sources, true ) || in_array( $origin, $sources, true ) || ( $same_origin && in_array( "'self'", $sources, true ) ) );
+				$parts   = (array) wp_parse_url( home_url() );
+				$origin  = ( $parts['scheme'] ?? 'https' ) . '://' . ( $parts['host'] ?? '' ) . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
+				$allowed = in_array( '*', $sources, true ) || in_array( $origin, $sources, true ) || ( $same_site && in_array( "'self'", $sources, true ) );
 			}
 		}
-		set_transient( $key, $allowed ? 'allowed' : 'blocked', 60 * MINUTE_IN_SECONDS );
+		set_transient( $key, $allowed ? 'allowed' : 'blocked', DAY_IN_SECONDS );
 		return $allowed;
-	}
-
-	private static function render_embed_card( string $url ): string {
-		$metadata  = array( 'title' => $url, 'image' => '' );
-		$cache_key = 'ntwp_embed_' . hash( 'sha256', $url );
-		if ( function_exists( 'wp_safe_remote_get' ) && function_exists( 'get_transient' ) ) {
-			$cached = get_transient( $cache_key );
-			if ( is_array( $cached ) ) {
-				$metadata = $cached;
-			} else {
-				$response = wp_safe_remote_get(
-					$url,
-					array(
-						'timeout'             => 3,
-						'redirection'         => 3,
-						'limit_response_size' => 262144,
-						'headers'             => array( 'Accept' => 'text/html' ),
-					)
-				);
-				if ( ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) ) {
-					$metadata = self::parse_embed_metadata( wp_remote_retrieve_body( $response ), $url );
-				}
-				set_transient( $cache_key, $metadata, $metadata['title'] === $url ? 5 * MINUTE_IN_SECONDS : DAY_IN_SECONDS );
-			}
-		}
-		$html = '<a class="notion-embed-card notion-embed-fallback" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">';
-		if ( ! empty( $metadata['image'] ) ) {
-			$metadata['image'] = Attachment_Processor::resolve_url( $metadata['image'], '', '', 'image' );
-			$html             .= '<img class="notion-embed-card-cover" src="' . esc_url( $metadata['image'] ) . '" alt="" loading="lazy" referrerpolicy="no-referrer">';
-		}
-		return $html . '<span class="notion-embed-card-body"><strong>' . esc_html( $metadata['title'] ) . '</strong><span>' . esc_html( $url ) . '</span></span></a>';
-	}
-
-	private static function parse_embed_metadata( string $html, string $url ): array {
-		$result = array( 'title' => $url, 'image' => '' );
-		if ( '' === trim( $html ) || ! class_exists( '\\DOMDocument' ) ) {
-			return $result;
-		}
-		$document = new \DOMDocument();
-		$previous = libxml_use_internal_errors( true );
-		try {
-			$document->loadHTML( '<?xml encoding="UTF-8">' . $html, LIBXML_NONET );
-			$titles = $document->getElementsByTagName( 'title' );
-			if ( $titles->length > 0 ) {
-				$result['title'] = trim( $titles->item( 0 )->textContent ) ?: $url;
-			}
-			foreach ( $document->getElementsByTagName( 'meta' ) as $meta ) {
-				$property = strtolower( $meta->getAttribute( 'property' ) ?: $meta->getAttribute( 'name' ) );
-				$content  = trim( $meta->getAttribute( 'content' ) );
-				if ( 'og:title' === $property && '' !== $content ) {
-					$result['title'] = $content;
-				} elseif ( 'og:image' === $property && '' !== $content ) {
-					if ( preg_match( '#^https?://#i', $content ) ) {
-						$result['image'] = $content;
-					} elseif ( ! preg_match( '#^[a-z][a-z0-9+.-]*:#i', $content ) ) {
-						$parts  = parse_url( $url );
-						$origin = ( $parts['scheme'] ?? 'https' ) . '://' . ( $parts['host'] ?? '' ) . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
-						if ( str_starts_with( $content, '//' ) ) {
-							$result['image'] = ( $parts['scheme'] ?? 'https' ) . ':' . $content;
-						} else {
-							$path            = str_starts_with( $content, '/' ) ? $content : rtrim( str_replace( '\\', '/', dirname( $parts['path'] ?? '/' ) ), '/' ) . '/' . $content;
-							$result['image'] = $origin . $path;
-						}
-					}
-				}
-			}
-		} finally {
-			libxml_clear_errors();
-			libxml_use_internal_errors( $previous );
-		}
-		return $result;
-	}
-
-	private static function _convert_block_video( array $block, API $notion_api ): string {
-		$video_data    = $block['video'] ?? array();
-		[$url, $type]  = self::extract_media_url( $video_data );
-		if ( empty( $url ) ) {
-			return '<!-- 无效的视频URL -->';
-		}
-
-		$caption = self::extract_rich_text( $video_data['caption'] ?? array() );
-		if ( 'file' === $type ) {
-			$url = Attachment_Processor::resolve_url( $url, '', $caption, 'video' );
-		}
-
-		$video_iframe = self::render_video_platform_iframe( $url, 'notion-video' );
-		if ( null !== $video_iframe ) {
-			return $video_iframe;
-		}
-
-		$html = '<div class="notion-video"><video controls><source src="' . esc_url( $url ) . '">您的浏览器不支持视频播放。</video>';
-		if ( ! empty( $caption ) ) {
-			$html .= '<div class="notion-video-caption">' . $caption . '</div>';
-		}
-		return $html . '</div>';
-	}
-
-	private static function _convert_block_audio( array $block, API $notion_api ): string {
-		$audio_data    = $block['audio'] ?? array();
-		[$url, $type]  = self::extract_media_url( $audio_data );
-		if ( '' === $url ) {
-			return '<!-- 音频URL为空 -->';
-		}
-		$caption = self::extract_rich_text( $audio_data['caption'] ?? array() );
-		if ( 'file' === $type ) {
-			$url = Attachment_Processor::resolve_url( $url, '', $caption, 'audio' );
-		}
-		$html = '<div class="notion-audio"><audio controls preload="metadata" src="' . esc_url( $url ) . '">您的浏览器不支持音频播放。</audio>';
-		if ( '' !== $caption ) {
-			$html .= '<div class="notion-audio-caption">' . $caption . '</div>';
-		}
-		return $html . '</div>';
-	}
-
-	private static function _convert_block_column_list( array $block, API $notion_api ): string {
-		return '<div class="notion-column-list">' . self::_convert_child_blocks( $block, $notion_api ) . '</div>';
-	}
-
-	private static function _convert_block_column( array $block, API $notion_api ): string {
-		$ratio = $block['column']['width_ratio'] ?? 1;
-		return '<div class="notion-column" style="flex-grow: ' . esc_attr( $ratio ) . ';">' . self::_convert_child_blocks( $block, $notion_api ) . '</div>';
-	}
-
-	private static function _convert_block_file( array $block, API $notion_api ): string {
-		$file_data     = $block['file'];
-		[$url, $type]  = self::extract_media_url( $file_data );
-		$name          = $file_data['name'] ?? ( basename( (string) parse_url( $url, PHP_URL_PATH ) ) ?: '下载文件' );
-		$caption       = self::extract_rich_text( $file_data['caption'] ?? array() );
-
-		if ( 'file' === $type && '' !== $url ) {
-			$url = Attachment_Processor::resolve_url( $url, $name, $caption, 'file' );
-		}
-
-		$html = '<div class="notion-file"><a href="' . esc_url( $url ) . '" download><span class="notion-file-icon">📁</span><span class="notion-file-name">' . esc_html( $name ) . '</span></a>';
-		if ( ! empty( $caption ) ) {
-			$html .= '<div class="notion-file-caption">' . $caption . '</div>';
-		}
-		return $html . '</div>';
-	}
-
-	private static function _convert_block_pdf( array $block, API $notion_api ): string {
-		$pdf_data      = $block['pdf'] ?? array();
-		[$url, $type]  = self::extract_media_url( $pdf_data );
-		if ( empty( $url ) ) {
-			return '<!-- PDF URL为空 -->';
-		}
-
-		$caption = self::extract_rich_text( $pdf_data['caption'] ?? array() );
-		if ( 'file' === $type ) {
-			$name = basename( (string) parse_url( $url, PHP_URL_PATH ) ) ?: 'notion-document.pdf';
-			$url  = Attachment_Processor::resolve_url( $url, $name, $caption, 'pdf' );
-		}
-
-		$html = '';
-		if ( \NTWP\Core\Security::is_iframe_url_allowed( $url ) ) {
-			$html .= '<div class="notion-pdf-container"><iframe src="' . esc_url( $url ) . '" width="100%" height="600" frameborder="0" type="application/pdf" loading="lazy" style="max-width: 100%; height: 600px;"></iframe></div>';
-		}
-		$html .= '<div class="notion-pdf-fallback"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">查看PDF文档</a></div>';
-		if ( ! empty( $caption ) ) {
-			$html .= '<div class="notion-pdf-caption">' . $caption . '</div>';
-		}
-		return $html;
-	}
-
-	private static function _convert_block_synced_block( array $block, API $notion_api ): string {
-		return self::_convert_child_blocks( $block, $notion_api );
-	}
-
-	private static function _convert_block_link_to_page( array $block, API $notion_api ): string {
-		$data = $block['link_to_page'] ?? array();
-		if ( isset( $data['page_id'] ) ) {
-			return '<div class="notion-link-to-page">链接到页面: ' . esc_html( $data['page_id'] ) . '</div>';
-		}
-		if ( isset( $data['database_id'] ) ) {
-			return '<div class="notion-link-to-page">链接到数据库: ' . esc_html( $data['database_id'] ) . '</div>';
-		}
-		return '<div class="notion-link-to-page">未知页面链接</div>';
-	}
-
-	private static function _convert_block_child_database( array $block, API $notion_api ): string {
-		$database_title = $block['child_database']['title'] ?? '未命名数据库';
-		$database_id    = $block['id'];
-
-		try {
-			if ( isset( self::$preprocessed_database_data[ $database_id ] ) ) {
-				return Database_Renderer::render_from_preprocessed_data( $database_id, $database_title, self::$preprocessed_database_data[ $database_id ] );
-			}
-			return Database_Renderer::render_child_database_with_timeout( $database_id, $database_title, $notion_api, 10 );
-		} catch ( \Exception $e ) {
-			\NTWP\Core\Logger::warning_log( "子数据库渲染失败: {$database_title} - " . $e->getMessage(), 'Child Database Error' );
-			return '<div class="notion-child-database-error" style="border: 1px solid #e74c3c; padding: 10px; margin: 10px 0; background: #fdf2f2;">
-                <strong>📊 数据库: ' . esc_html( $database_title ) . '</strong><br>
-                <small style="color: #e74c3c;">渲染失败，请稍后重试</small>
-            </div>';
-		}
-	}
-
-	private static function _convert_block_child_database_with_data( array $block, API $notion_api, array $database_data ): string {
-		$database_id = $block['id'];
-		$data        = $database_data[ $database_id ] ?? null;
-		if ( is_array( $data ) && isset( $data['info'], $data['records'] ) ) {
-			$rendered = Database_Renderer::render_database_preview_records_with_data( $database_id, $data['info'], $data['records'] );
-			if ( ! empty( $rendered ) ) {
-				return $rendered;
-			}
-		}
-		return self::_convert_block_child_database( $block, $notion_api );
-	}
-
-	private static function extract_rich_text( $rich_text ): string {
-		if ( empty( $rich_text ) ) {
-			return '';
-		}
-
-		$result = '';
-		foreach ( $rich_text as $text ) {
-			$content = ( 'equation' === ( $text['type'] ?? '' ) )
-				? \NTWP\Core\Text_Processor::process_math_expression( $text['equation']['expression'] ?? '', 'inline' )
-				: ( isset( $text['plain_text'] ) ? esc_html( $text['plain_text'] ) : '' );
-
-			if ( empty( $content ) ) {
-				continue;
-			}
-
-			$annotations = $text['annotations'] ?? array();
-			foreach ( array( 'bold' => 'strong', 'italic' => 'em', 'strikethrough' => 'del', 'underline' => 'u', 'code' => 'code' ) as $flag => $tag ) {
-				if ( ! empty( $annotations[ $flag ] ) ) {
-					$content = "<{$tag}>{$content}</{$tag}>";
-				}
-			}
-			if ( isset( $annotations['color'] ) && 'default' !== $annotations['color'] ) {
-				$content = '<span class="notion-color-' . esc_attr( $annotations['color'] ) . '">' . $content . '</span>';
-			}
-
-			$href = $text['href'] ?? '';
-			if ( ! empty( $href ) ) {
-				if ( \NTWP\Core\Text_Processor::is_notion_anchor_link( $href ) ) {
-					$content = '<a href="' . esc_attr( \NTWP\Core\Text_Processor::convert_notion_anchor_to_local( $href ) ) . '">' . $content . '</a>';
-				} elseif ( \NTWP\Core\Text_Processor::is_notion_page_link( $href ) ) {
-					$content = '<a href="' . esc_url( \NTWP\Core\Text_Processor::convert_notion_page_to_wordpress( $href ) ) . '">' . $content . '</a>';
-				} else {
-					$content = '<a href="' . esc_url( $href ) . '" target="_blank" rel="noopener noreferrer">' . $content . '</a>';
-				}
-			}
-
-			$result .= $content;
-		}
-		return $result;
-	}
-
-	private static function url_host_matches( string $url, array $allowed_hosts ): bool {
-		$host = strtolower( (string) parse_url( $url, PHP_URL_HOST ) );
-		foreach ( $allowed_hosts as $allowed_host ) {
-			if ( $host === $allowed_host || str_ends_with( $host, '.' . $allowed_host ) ) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	public static function convert_block_to_html( array $block, API $notion_api ): string {
-		if ( empty( $block['type'] ) ) {
-			return '<!-- 无效的块数据 -->';
-		}
-
-		$block_type       = $block['type'];
-		$converter_method = '_convert_block_' . $block_type;
-
-		if ( ! method_exists( self::class, $converter_method ) ) {
-			return '<!-- 未支持的块类型: ' . esc_html( $block_type ) . ' -->';
-		}
-
-		return self::{$converter_method}( $block, $notion_api );
 	}
 }

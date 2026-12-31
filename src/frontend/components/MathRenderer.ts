@@ -9,8 +9,8 @@ const KATEX_OPTIONS = {
 
 const MERMAID_CONFIG = {
   startOnLoad: false,
-  theme: 'default',
-  securityLevel: 'loose',
+  // Diagrams come from page content: no scripts, no event handlers.
+  securityLevel: 'strict',
   fontFamily: 'Arial, sans-serif',
   fontSize: 14,
   flowchart: { useMaxWidth: true, htmlLabels: true },
@@ -23,6 +23,30 @@ const CHEM_SELECTORS = '.notion-chemistry, .chemistry, [data-chemistry]';
 const MERMAID_SELECTORS =
   'pre.mermaid, .mermaid, .notion-mermaid, .mermaid-chart, .diagram, [data-mermaid], .wp-block-notion-mermaid';
 
+const TEXTS = /^(?!zh)./.test(document.documentElement.lang)
+  ? {
+      formula: 'This formula could not be rendered. Its source is shown.',
+      loading: 'Rendering diagram…',
+      diagram: 'This diagram could not be rendered',
+      unknown: 'Unknown error',
+    }
+  : {
+      formula: '公式暂时无法渲染，已保留原始表达式',
+      loading: '正在渲染图表...',
+      diagram: '图表渲染错误',
+      unknown: '未知错误',
+    };
+
+/** Whether the text around the diagram is light, which means that the page is dark. */
+function isDark(element: Element): boolean {
+  const [r, g, b] = (
+    window
+      .getComputedStyle(element.parentElement ?? element)
+      .color.match(/[\d.]+/g) || ['0', '0', '0']
+  ).map(Number);
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150;
+}
+
 export class MathRenderer {
   private static instance: MathRenderer | null = null;
   private static readonly MAX_RETRY_ATTEMPTS = 25;
@@ -33,6 +57,7 @@ export class MathRenderer {
   private mermaidRenderQueue: Promise<void> = Promise.resolve();
   private retryTimer: number | null = null;
   private retryAttempts = 0;
+  private readonly fallbacks = new Set<string>();
 
   constructor() {
     if (MathRenderer.instance) {
@@ -90,8 +115,11 @@ export class MathRenderer {
     }
 
     if (window.mermaid) {
-      if (!this.mermaidInitialized) {
-        window.mermaid.initialize(MERMAID_CONFIG);
+      if (!this.mermaidInitialized && mermaidElements.length > 0) {
+        window.mermaid.initialize({
+          ...MERMAID_CONFIG,
+          theme: isDark(mermaidElements[0]) ? 'dark' : 'default',
+        });
         this.mermaidInitialized = true;
       }
       mermaidElements.forEach(el => this.renderMermaidElement(el));
@@ -106,10 +134,37 @@ export class MathRenderer {
     }
 
     if (needsRetry) {
+      this.loadFallbacks();
       this.scheduleRetry();
     } else {
       this.resetRetryState();
     }
+  }
+
+  /** Load the plugin's own copy of a library that its CDN did not deliver. */
+  private loadFallbacks(): void {
+    if (document.readyState !== 'complete') return; // Still loading.
+    if (!window.katex) {
+      this.loadScript(window.ntwp_katex_fallback?.url);
+    } else if (document.querySelector('[data-chem-pending="true"]')) {
+      // Extends KaTeX, so it can only follow.
+      this.loadScript(window.ntwp_mhchem_fallback?.url);
+    }
+    if (!window.mermaid) {
+      this.loadScript(window.ntwp_mermaid_fallback?.url);
+    }
+  }
+
+  private loadScript(url?: string): void {
+    if (!url || this.fallbacks.has(url)) return;
+    this.fallbacks.add(url);
+    const script = document.createElement('script');
+    script.src = url;
+    script.onload = () => {
+      this.retryAttempts = 0;
+      this.detectAndRender();
+    };
+    document.head.append(script);
   }
 
   private scheduleRetry(): void {
@@ -195,7 +250,7 @@ export class MathRenderer {
       } else {
         element.removeAttribute('data-chem-pending');
       }
-      element.setAttribute('title', '公式暂时无法渲染，已保留原始表达式');
+      element.setAttribute('title', TEXTS.formula);
       element.classList.remove('katex-rendered');
       element.classList.add('katex-error');
     }
@@ -239,7 +294,7 @@ export class MathRenderer {
       } else {
         element.removeAttribute('data-chem-pending');
       }
-      element.setAttribute('title', '公式暂时无法渲染，已保留原始表达式');
+      element.setAttribute('title', TEXTS.formula);
       element.classList.remove('chemistry-rendered');
       element.classList.add('chemistry-error');
     }
@@ -271,7 +326,7 @@ export class MathRenderer {
     const id = `mermaid-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
     element.classList.remove('mermaid-error');
     element.classList.add('mermaid-rendering');
-    element.innerHTML = '<div class="mermaid-loading">正在渲染图表...</div>';
+    element.textContent = TEXTS.loading;
 
     const task = this.mermaidRenderQueue
       .then(() => window.mermaid!.render(id, diagram))
@@ -308,10 +363,10 @@ export class MathRenderer {
         box.className = 'mermaid-error-box';
 
         const title = document.createElement('strong');
-        title.textContent = '图表渲染错误';
+        title.textContent = TEXTS.diagram;
 
         const msg = document.createElement('small');
-        msg.textContent = (error as Error)?.message || '未知错误';
+        msg.textContent = (error as Error)?.message || TEXTS.unknown;
 
         const source = document.createElement('pre');
         source.className = 'mermaid-error-source';

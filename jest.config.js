@@ -16,18 +16,6 @@ module.exports = {
     '^.+\\.ts$': 'babel-jest',
   },
 
-  // 模块名映射
-  moduleNameMapper: {
-    '^@/(.*)$': '<rootDir>/src/$1',
-    '^@/admin/(.*)$': '<rootDir>/src/admin/$1',
-    '^@/frontend/(.*)$': '<rootDir>/src/frontend/$1',
-    '^@/shared/(.*)$': '<rootDir>/src/shared/$1',
-    '^@/utils/(.*)$': '<rootDir>/src/shared/utils/$1',
-    '^@/types/(.*)$': '<rootDir>/src/shared/types/$1',
-    '^@/constants/(.*)$': '<rootDir>/src/shared/constants/$1',
-    '^@/core/(.*)$': '<rootDir>/src/shared/core/$1',
-  },
-
   // 覆盖率配置
   collectCoverage: false,
   collectCoverageFrom: [
@@ -45,13 +33,6 @@ module.exports = {
 
   // 模块路径忽略模式
   modulePathIgnorePatterns: ['<rootDir>/build/', '<rootDir>/assets/dist/'],
-
-  // 全局变量
-  globals: {
-    'ts-jest': {
-      tsconfig: 'tsconfig.json',
-    },
-  },
 
   // 清除模拟
   clearMocks: true,

@@ -30,22 +30,13 @@ class Logger {
 		}
 	}
 
-	public static function is_performance_mode(): bool {
-		static $performance_mode = null;
-		if ( $performance_mode === null ) {
-			$options          = get_option( 'notion_to_wordpress_options', array() );
-			$performance_mode = $options['enable_performance_mode'] ?? 1;
-		}
-		return (bool) $performance_mode;
-	}
-
 	public static function debug_log( $data, string $prefix = 'Notion Debug', int $level = self::DEBUG_LEVEL_DEBUG ): void {
 		if ( self::$debug_level < $level ) {
 			return;
 		}
 
 		static $last_messages = array();
-		$message_key          = is_string( $data ) ? substr( $data, 0, 50 ) : serialize( $data );
+		$message_key          = md5( is_string( $data ) ? $data : serialize( $data ) );
 		$current_time         = time();
 		if ( isset( $last_messages[ $message_key ] ) && ( $current_time - $last_messages[ $message_key ] ) < 60 ) {
 			return;
@@ -58,7 +49,7 @@ class Logger {
 		}
 
 		$filtered = self::filter_sensitive_content( $log_content, $level );
-		$line     = date( 'Y-m-d H:i:s' ) . ' ' . $prefix . ': ' . $filtered;
+		$line     = wp_date( 'Y-m-d H:i:s' ) . ' ' . $prefix . ': ' . $filtered;
 
 		if ( $level === self::DEBUG_LEVEL_ERROR && defined( 'WP_DEBUG' ) && WP_DEBUG === true ) {
 			error_log( $line );
@@ -116,9 +107,10 @@ class Logger {
 			}
 		}
 
-		$today = date( 'Y-m-d' );
+		$today = wp_date( 'Y-m-d' );
 		if ( $log_file === null || strpos( $log_file, $today ) === false ) {
-			$log_file = $log_dir . '/debug-' . $today . '.log';
+			// The suffix keeps the address secret on servers that ignore .htaccess.
+			$log_file = $log_dir . '/debug-' . $today . '-' . substr( wp_hash( 'ntwp-log' ), 0, 16 ) . '.log';
 			$options  = get_option( 'notion_to_wordpress_options', array() );
 			$max_size = (int) ( $options['max_log_size'] ?? 5242880 );
 			if ( file_exists( $log_file ) && (int) filesize( $log_file ) > $max_size ) {
@@ -159,10 +151,7 @@ class Logger {
 		if ( ! is_array( $files ) ) {
 			return array();
 		}
-		return array_filter(
-			$files,
-			fn( $file ) => ! in_array( $file, array( '.', '..', '.htaccess', 'index.php' ), true )
-		);
+		return array_values( array_filter( $files, static fn( string $file ): bool => '.log' === substr( $file, -4 ) ) );
 	}
 
 	public static function get_log_content( string $filename ): string {
@@ -190,6 +179,19 @@ class Logger {
 			}
 		}
 		return empty( self::get_log_files() );
+	}
+
+	public static function delete_log_directory(): void {
+		self::clear_logs();
+		$log_dir = self::log_dir();
+		foreach ( array( '.htaccess', 'index.php' ) as $file ) {
+			if ( file_exists( $log_dir . '/' . $file ) ) {
+				unlink( $log_dir . '/' . $file );
+			}
+		}
+		if ( is_dir( $log_dir ) ) {
+			rmdir( $log_dir );
+		}
 	}
 
 	public static function run_log_cleanup(): void {

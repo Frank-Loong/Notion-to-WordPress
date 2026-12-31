@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use NTWP\Services\Content_Converter;
 use NTWP\Services\Database_Renderer;
+use NTWP\Services\Link_Preview;
 
 final class KnowledgeBasePresentationTest extends PHPUnit\Framework\TestCase {
     protected function setUp(): void {
@@ -45,7 +46,7 @@ final class KnowledgeBasePresentationTest extends PHPUnit\Framework\TestCase {
     }
 
     public function test_embed_metadata_prefers_open_graph_and_rejects_non_http_image(): void {
-        $method = new ReflectionMethod(Content_Converter::class, 'parse_embed_metadata');
+        $method = new ReflectionMethod(Link_Preview::class, 'parse');
         $method->setAccessible(true);
         $metadata = $method->invoke(null, '<title>Fallback</title><meta property="og:title" content="知识库 &amp; Notes"><meta property="og:image" content="javascript:alert(1)">', 'https://example.org');
         $this->assertSame('知识库 & Notes', $metadata['title']);
@@ -55,9 +56,7 @@ final class KnowledgeBasePresentationTest extends PHPUnit\Framework\TestCase {
     }
 
     public function test_embed_metadata_failure_preserves_source_link(): void {
-        $method = new ReflectionMethod(Content_Converter::class, 'render_embed_card');
-        $method->setAccessible(true);
-        $html = $method->invoke(null, 'https://example.org/article');
+        $html = Link_Preview::render('https://example.org/article');
         $this->assertStringContainsString('notion-embed-card', $html);
         $this->assertStringContainsString('href="https://example.org/article"', $html);
         $this->assertStringNotContainsString('<iframe', $html);

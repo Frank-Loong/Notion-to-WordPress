@@ -26,9 +26,7 @@
 *.mo binary
 *.zip binary
 *.pdf binary
-# SVG 虽为文本，但 webpack 会按内容哈希 emit 成 assets/icon.<hash>.svg，
-# 行尾转换会改变哈希与产物字节，故按不转换处理。
-*.svg -text
+*.svg text
 
 # ---- Windows 专用脚本保留 CRLF（如将来加入 .bat/.cmd）----
 *.bat text eol=crlf

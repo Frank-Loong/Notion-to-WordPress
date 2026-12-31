@@ -13,28 +13,18 @@ final class ContentConverterSnapshotTest extends TestCase {
 	/** @var array<int, array<string, mixed>> */
 	private array $blocks;
 
-	/** @var array<string, string> */
-	private array $snapshots;
-
 	private API $api;
 
 	protected function setUp(): void {
-		$fixture_path  = dirname( __DIR__ ) . '/fixtures/notion/core-content-blocks.json';
-		$snapshot_path = dirname( __DIR__ ) . '/snapshots/content-core.sha256.json';
-
-		$this->blocks    = json_decode( (string) file_get_contents( $fixture_path ), true, 512, JSON_THROW_ON_ERROR );
-		$this->snapshots = json_decode( (string) file_get_contents( $snapshot_path ), true, 512, JSON_THROW_ON_ERROR );
-		$this->api       = ( new ReflectionClass( API::class ) )->newInstanceWithoutConstructor();
+		$fixture_path = dirname( __DIR__ ) . '/fixtures/notion/core-content-blocks.json';
+		$this->blocks = json_decode( (string) file_get_contents( $fixture_path ), true, 512, JSON_THROW_ON_ERROR );
+		$this->api    = ( new ReflectionClass( API::class ) )->newInstanceWithoutConstructor();
 
 		$GLOBALS['__wp_options'] = array();
-		Content_Converter::clear_preprocessed_data();
 	}
 
-	private function convert( string $format, bool $performance_mode ): string {
-		$GLOBALS['__wp_options']['notion_to_wordpress_options'] = array(
-			'enable_performance_mode' => $performance_mode ? 1 : 0,
-			'output_format'           => $format,
-		);
+	private function convert( string $format ): string {
+		$GLOBALS['__wp_options']['notion_to_wordpress_options'] = array( 'output_format' => $format );
 
 		return Content_Converter::convert_blocks_to_html( $this->blocks, $this->api );
 	}
@@ -66,26 +56,23 @@ final class ContentConverterSnapshotTest extends TestCase {
 	}
 
 	/**
+	 * After an intended change of the markup, run the test once with UPDATE_SNAPSHOTS=1,
+	 * review the difference, and increase Incremental_Detector::RENDER_VERSION.
+	 *
 	 * @dataProvider outputFormatProvider
 	 */
 	public function test_output_matches_golden_snapshot( string $format ): void {
-		$html = $this->convert( $format, false );
+		$snapshot = dirname( __DIR__ ) . '/snapshots/content-core.' . $format . '.html';
+		$html     = $this->convert( $format ) . "\n";
+		if ( getenv( 'UPDATE_SNAPSHOTS' ) ) {
+			file_put_contents( $snapshot, $html );
+		}
 
-		$this->assertSame( $this->snapshots[ $format ], hash( 'sha256', $html ) );
-	}
-
-	/**
-	 * @dataProvider outputFormatProvider
-	 */
-	public function test_performance_mode_is_semantically_identical( string $format ): void {
-		$normal    = $this->convert( $format, false );
-		$optimized = $this->convert( $format, true );
-
-		$this->assertSame( $normal, $optimized );
+		$this->assertStringEqualsFile( $snapshot, $html );
 	}
 
 	public function test_classic_snapshot_preserves_structure_and_escapes_content(): void {
-		$html = $this->convert( 'classic', false );
+		$html = $this->convert( 'classic' );
 
 		$this->assertStringContainsString( 'Hello &lt;Notion&gt; &amp; WordPress', $html );
 		$this->assertStringNotContainsString( 'Hello <Notion>', $html );
@@ -94,14 +81,14 @@ final class ContentConverterSnapshotTest extends TestCase {
 		$this->assertStringContainsString( '<pre id="notion-block-block-code"', $html );
 		$this->assertStringContainsString( 'if (a &lt; b &amp;&amp; b &gt; 0)', $html );
 		$this->assertStringContainsString( 'data-expression="E = mc^2"', $html );
-		$this->assertStringContainsString( '<table id="notion-block-block-table"', $html );
-		$this->assertStringContainsString( '<th>Name</th><th>Value</th>', $html );
+		$this->assertStringContainsString( '<div id="notion-block-block-table" class="notion-table-wrap', $html );
+		$this->assertStringContainsString( '<th scope="col">Name</th><th scope="col">Value</th>', $html );
 		$this->assertStringContainsString( '<!-- 未支持的块类型: future_block -->', $html );
 		$this->assertStringNotContainsString( 'notion-block-block-unsupported', $html );
 	}
 
 	public function test_gutenberg_snapshot_keeps_valid_list_hierarchy(): void {
-		$html = $this->convert( 'gutenberg', false );
+		$html = $this->convert( 'gutenberg' );
 
 		$this->assertStringContainsString( '<!-- wp:paragraph -->', $html );
 		$this->assertStringContainsString( '<!-- wp:heading {"level":2} -->', $html );

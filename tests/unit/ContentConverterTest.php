@@ -5,8 +5,6 @@
  * 验证 P1-02：output_format = 'gutenberg' 时，块被包裹为原生 wp: 区块标记；
  * 'classic' 时不产生任何 wp: 注释（向后兼容）。
  *
- * 为避免触发优化路径中的 Logger/Performance_Monitor 等依赖，测试统一关闭性能模式。
- *
  * @since 2.0.0
  */
 
@@ -36,10 +34,7 @@ class ContentConverterTest extends \PHPUnit\Framework\TestCase {
      * 设置插件选项并调用转换，返回 HTML。
      */
     private function convert( array $blocks, string $output_format ): string {
-        $GLOBALS['__wp_options']['notion_to_wordpress_options'] = [
-            'enable_performance_mode' => 0,
-            'output_format'           => $output_format,
-        ];
+        $GLOBALS['__wp_options']['notion_to_wordpress_options'] = [ 'output_format' => $output_format ];
         $api = $this->make_api_mock();
         return Content_Converter::convert_blocks_to_html( $blocks, $api, null );
     }

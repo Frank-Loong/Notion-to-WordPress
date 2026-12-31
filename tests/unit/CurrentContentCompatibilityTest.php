@@ -21,14 +21,10 @@ final class CurrentContentCompatibilityTest extends TestCase {
 		$this->api    = ( new ReflectionClass( API::class ) )->newInstanceWithoutConstructor();
 
 		$GLOBALS['__wp_options'] = array();
-		Content_Converter::clear_preprocessed_data();
 	}
 
-	private function convert( string $format, bool $performance_mode = false ): string {
-		$GLOBALS['__wp_options']['notion_to_wordpress_options'] = array(
-			'enable_performance_mode' => $performance_mode ? 1 : 0,
-			'output_format'           => $format,
-		);
+	private function convert( string $format ): string {
+		$GLOBALS['__wp_options']['notion_to_wordpress_options'] = array( 'output_format' => $format );
 
 		return Content_Converter::convert_blocks_to_html( $this->blocks, $this->api );
 	}
@@ -67,11 +63,6 @@ final class CurrentContentCompatibilityTest extends TestCase {
 
 		$this->assertStringContainsString( '<!-- wp:heading {"level":4} -->', $html );
 		$this->assertStringContainsString( '<!-- /wp:heading -->', $html );
-	}
-
-	/** @dataProvider outputFormatProvider */
-	public function test_optimized_path_is_semantically_identical( string $format ): void {
-		$this->assertSame( $this->convert( $format, false ), $this->convert( $format, true ) );
 	}
 
 	/** @return array<string, array{0:string}> */

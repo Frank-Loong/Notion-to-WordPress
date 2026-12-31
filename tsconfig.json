@@ -29,19 +29,6 @@
     "resolveJsonModule": true,             // 支持导入JSON文件
     "isolatedModules": true,               // 每个文件作为独立模块
     
-    // 路径映射
-    "baseUrl": "./src",
-    "paths": {
-      "@/*": ["*"],
-      "@/admin/*": ["admin/*"],
-      "@/frontend/*": ["frontend/*"],
-      "@/shared/*": ["shared/*"],
-      "@/utils/*": ["shared/utils/*"],
-      "@/types/*": ["shared/types/*"],
-      "@/constants/*": ["shared/constants/*"],
-      "@/core/*": ["shared/core/*"]
-    },
-    
     // 其他配置
     "skipLibCheck": true,                  // 跳过库文件类型检查
     "forceConsistentCasingInFileNames": true, // 强制文件名大小写一致
@@ -53,8 +40,7 @@
   
   // 包含的文件
   "include": [
-    "src/**/*",
-    "types/**/*"
+    "src/**/*"
   ],
   
   // 排除的文件
@@ -62,20 +48,7 @@
     "node_modules",
     "dist",
     "build",
-    "assets/js/*.js",
     "**/*.test.ts",
     "**/*.spec.ts"
-  ],
-  
-  // TypeScript项目引用
-  "references": [],
-  
-  // 编译选项
-  "compileOnSave": false,
-  
-  // 类型根目录
-  "typeRoots": [
-    "./node_modules/@types",
-    "./types"
   ]
 }

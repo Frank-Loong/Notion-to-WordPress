@@ -3,192 +3,282 @@ declare(strict_types=1);
 
 namespace NTWP\Services;
 
-/** Safely persists expiring Notion file, PDF, video, and audio URLs. */
-class Attachment_Processor {
-	public const MAX_ATTACHMENT_SIZE = 50 * 1024 * 1024;
-	private const REQUEST_TIMEOUT    = 30;
+use NTWP\Core\Logger;
+use NTWP\Utils\Concurrent_Network_Manager;
 
-	/** @var array<string, array<string, string>> */
-	private const ALLOWED_MIMES = array(
-		'image' => array(
-			'image/jpeg' => 'jpg',
-			'image/png'  => 'png',
-			'image/gif'  => 'gif',
-			'image/webp' => 'webp',
-		),
-		'file'  => array(
-			'application/pdf' => 'pdf',
-			'text/plain'      => 'txt',
-			'text/csv'        => 'csv',
-			'application/zip' => 'zip',
-			'application/msword' => 'doc',
-			'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-			'application/vnd.ms-excel' => 'xls',
-			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
-			'application/vnd.ms-powerpoint' => 'ppt',
-			'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
-		),
-		'pdf'   => array( 'application/pdf' => 'pdf' ),
-		'video' => array( 'video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/ogg' => 'ogv' ),
-		'audio' => array(
-			'audio/mpeg' => 'mp3',
-			'audio/mp4'  => 'm4a',
-			'audio/ogg'  => 'ogg',
-			'audio/wav'  => 'wav',
-			'audio/wave' => 'wav',
-			'audio/x-wav' => 'wav',
-		),
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Stores the images and files of a page in the media library.
+ *
+ * Links to files hosted by Notion expire after about an hour, so a page is only
+ * complete once its files are local. Each file is stored once, however often it is used.
+ */
+class Attachment_Processor {
+
+	public const MAX_ATTACHMENT_SIZE = 50 * 1024 * 1024;
+	private const REQUEST_TIMEOUT    = 60;
+
+	/** Beginning of the MIME types each kind of block may contain. */
+	private const KINDS = array(
+		'image' => 'image/',
+		'video' => 'video/',
+		'audio' => 'audio/',
+		'pdf'   => 'application/pdf',
+		'file'  => '',
 	);
 
-	public static function resolve_url( string $url, string $name, string $caption, string $kind ): string {
-		if ( '' === $url || ! isset( self::ALLOWED_MIMES[ $kind ] ) || ( 'image' !== $kind && ! self::is_notion_temp_url( $url ) ) ) {
-			return $url;
+	/** Never stored, even if the site allows uploading them: they run in the site's origin. */
+	private const ACTIVE_CONTENT = array( 'text/html', 'image/svg+xml', 'application/javascript', 'text/javascript', 'application/x-shockwave-flash', 'application/x-msdownload', 'application/java' );
+
+	/** @var array<string, int> Attachment IDs by file hash; 0 marks a failed download. */
+	private static array $attachments = array();
+	private static int $failures      = 0;
+
+	/** Forget results of earlier pages, so failed downloads get another chance. */
+	public static function reset(): void {
+		self::$attachments = array();
+		self::$failures    = 0;
+	}
+
+	/** Number of expiring files that could not be stored since reset(). */
+	public static function failure_count(): int {
+		return self::$failures;
+	}
+
+	/**
+	 * Download several files at the same time, so resolve_url() finds them in the library.
+	 *
+	 * @param array<int, array{url: string, name: string, alt: string, kind: string}> $files
+	 */
+	public static function prefetch( array $files, int $concurrency ): void {
+		$pending = array();
+		foreach ( $files as $file ) {
+			$hash = self::hash( $file['url'], $file['kind'] );
+			if ( ! isset( $pending[ $hash ] ) && ! isset( self::$attachments[ $hash ] ) && 0 === self::find( $file['url'], $file['kind'] ) && self::is_safe_download_url( $file['url'] ) ) {
+				$pending[ $hash ] = $file;
+			}
+		}
+		if ( ! function_exists( 'curl_multi_init' ) || count( $pending ) < 2 ) {
+			return;
 		}
 
-		$hash       = md5( $kind . ':' . self::get_stable_url( $url ) );
-		$attachment = self::find_existing_attachment( $hash );
-		if ( $attachment > 0 ) {
-			$local_url = wp_get_attachment_url( $attachment );
-			return is_string( $local_url ) && '' !== $local_url ? $local_url : $url;
+		$manager = new Concurrent_Network_Manager( $concurrency );
+		$paths   = array();
+		foreach ( $pending as $hash => $file ) {
+			$paths[ $hash ] = self::temporary_file();
+			$manager->add_request( $hash, $file['url'], array_merge( self::request_args( $paths[ $hash ] ), array( 'redirection' => 0 ) ) );
 		}
+		foreach ( $manager->execute() as $hash => $response ) {
+			$file   = $pending[ $hash ];
+			$status = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+			if ( $status >= 300 && $status < 400 ) {
+				// Redirects are followed one by one, because every hop has to pass the address check.
+				wp_delete_file( $paths[ $hash ] );
+				continue;
+			}
+			self::remember( (string) $hash, $file['url'], self::store( $response, $paths[ $hash ], $file['url'], $file['name'], $file['alt'], $file['kind'] ) );
+		}
+	}
 
+	/** Local address of a file, or the original one when it stays external. */
+	public static function resolve_url( string $url, string $name, string $alt, string $kind ): string {
+		$attachment_id = self::resolve_attachment( $url, $name, $alt, $kind );
+		$local_url     = $attachment_id > 0 ? wp_get_attachment_url( $attachment_id ) : false;
+		return is_string( $local_url ) && '' !== $local_url ? $local_url : $url;
+	}
+
+	/** Attachment ID of a file, downloading it when necessary; 0 when it stays external. */
+	public static function resolve_attachment( string $url, string $name, string $alt, string $kind ): int {
+		if ( '' === $url || ! isset( self::KINDS[ $kind ] ) || ( 'image' !== $kind && ! self::is_notion_temp_url( $url ) ) ) {
+			return 0;
+		}
+		$hash = self::hash( $url, $kind );
+		if ( isset( self::$attachments[ $hash ] ) ) {
+			return self::$attachments[ $hash ];
+		}
+		$attachment_id = self::find( $url, $kind );
+		if ( $attachment_id > 0 ) {
+			self::$attachments[ $hash ] = $attachment_id;
+			return $attachment_id;
+		}
 		if ( ! self::is_safe_download_url( $url ) ) {
-			return $url;
+			return self::remember( $hash, $url, 0 );
 		}
 
-		$args           = array(
-			'timeout'             => self::REQUEST_TIMEOUT,
-			'redirection'         => 3,
-			'limit_response_size' => self::MAX_ATTACHMENT_SIZE + 1,
-			'reject_unsafe_urls'  => true,
-			'user-agent'          => 'Notion-to-WordPress/' . ( defined( 'NOTION_TO_WORDPRESS_VERSION' ) ? NOTION_TO_WORDPRESS_VERSION : '2.0.0' ),
-		);
-		$is_integration = defined( 'NTWP_INTEGRATION_TEST' ) && NTWP_INTEGRATION_TEST;
-		$response       = $is_integration ? wp_remote_get( $url, $args ) : wp_safe_remote_get( $url, $args );
-		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
-			return $url;
-		}
-
-		$body = wp_remote_retrieve_body( $response );
-		if ( '' === $body || strlen( $body ) > self::MAX_ATTACHMENT_SIZE ) {
-			return $url;
-		}
-
-		$content_type = self::normalize_content_type( (string) wp_remote_retrieve_header( $response, 'content-type' ) );
-		$extension    = self::ALLOWED_MIMES[ $kind ][ $content_type ] ?? '';
-		if ( '' === $extension ) {
-			return $url;
-		}
-
-		$filename = self::build_filename( $name, $url, $hash, $extension );
-		$upload   = wp_upload_bits( $filename, null, $body );
-		if ( ! empty( $upload['error'] ) || empty( $upload['file'] ) || empty( $upload['url'] ) ) {
-			return $url;
-		}
-
-		$checked_type = wp_check_filetype_and_ext( $upload['file'], $filename );
-		$checked_mime = self::normalize_content_type( (string) $checked_type['type'] );
-		$checked_ext  = self::ALLOWED_MIMES[ $kind ][ $checked_mime ] ?? '';
-		if ( '' === $checked_ext || $extension !== $checked_ext ) {
-			wp_delete_file( $upload['file'] );
-			return $url;
-		}
-
-		$attachment_id = wp_insert_attachment(
-			array(
-				'post_mime_type' => $content_type,
-				'post_title'     => '' !== $name ? sanitize_text_field( $name ) : sanitize_file_name( $filename ),
-				'post_content'   => '',
-				'post_excerpt'   => wp_strip_all_tags( $caption ),
-				'post_status'    => 'inherit',
-			),
-			$upload['file'],
-			0,
-			true
-		);
-		if ( is_wp_error( $attachment_id ) ) {
-			wp_delete_file( $upload['file'] );
-			return $url;
-		}
-
-		update_post_meta( $attachment_id, '_notion_attachment_hash', $hash );
-		update_post_meta( $attachment_id, '_notion_attachment_kind', $kind );
-		update_post_meta( $attachment_id, '_notion_original_url', esc_url_raw( $url ) );
-		update_post_meta( $attachment_id, '_notion_base_url', esc_url_raw( self::get_stable_url( $url ) ) );
-
-		$local_url = wp_get_attachment_url( $attachment_id );
-		return is_string( $local_url ) && '' !== $local_url ? $local_url : $upload['url'];
+		$path     = self::temporary_file();
+		$response = wp_remote_get( $url, self::request_args( $path ) );
+		return self::remember( $hash, $url, self::store( $response, $path, $url, $name, $alt, $kind ) );
 	}
 
-	private static function find_existing_attachment( string $hash ): int {
-		global $wpdb;
-		$id = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s LIMIT 1",
-				'_notion_attachment_hash',
-				$hash
-			)
-		);
-		return $id ? (int) $id : 0;
-	}
-
-	private static function build_filename( string $name, string $url, string $hash, string $extension ): string {
-		$candidate = sanitize_file_name( '' !== $name ? $name : basename( (string) parse_url( $url, PHP_URL_PATH ) ) );
-		$stem      = pathinfo( $candidate, PATHINFO_FILENAME );
-		return ( '' !== $stem ? $stem : 'notion-attachment-' . $hash ) . '.' . $extension;
-	}
-
-	private static function normalize_content_type( string $content_type ): string {
-		return trim( explode( ';', strtolower( trim( $content_type ) ) )[0] );
-	}
-
-	private static function is_notion_temp_url( string $url ): bool {
-		$host = strtolower( (string) parse_url( $url, PHP_URL_HOST ) );
-		if ( defined( 'NTWP_INTEGRATION_TEST' ) && NTWP_INTEGRATION_TEST && false !== strpos( $url, 'X-Amz-Algorithm' ) ) {
+	public static function is_notion_temp_url( string $url ): bool {
+		if ( self::is_integration_test() && false !== strpos( $url, 'X-Amz-Algorithm' ) ) {
 			return true;
 		}
-		return 'secure.notion-static.com' === $host ||
-			str_ends_with( $host, '.notion-static.com' ) ||
-			( str_ends_with( $host, '.amazonaws.com' ) && false !== strpos( $host, 'prod-files-secure' ) );
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		return str_ends_with( $host, '.notion-static.com' )
+			|| str_ends_with( $host, '.notionusercontent.com' )
+			|| ( str_ends_with( $host, '.amazonaws.com' ) && false !== strpos( $host, 'prod-files-secure' ) );
 	}
 
+	/** Only public HTTPS addresses, so a page can never make the server read internal services. */
 	public static function is_safe_download_url( string $url ): bool {
-		$scheme = strtolower( (string) parse_url( $url, PHP_URL_SCHEME ) );
-		$host   = strtolower( (string) parse_url( $url, PHP_URL_HOST ) );
-		if ( '' === $scheme || '' === $host ) {
-			return false;
+		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+		$host   = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		if ( self::is_integration_test() && ( 'localhost' === $host || str_starts_with( $host, '127.' ) ) ) {
+			return in_array( $scheme, array( 'http', 'https' ), true );
 		}
-
-		$is_integration = defined( 'NTWP_INTEGRATION_TEST' ) && NTWP_INTEGRATION_TEST;
-		$is_loopback    = 'localhost' === $host || '::1' === $host || str_starts_with( $host, '127.' );
-		if ( $is_integration && $is_loopback && in_array( $scheme, array( 'http', 'https' ), true ) ) {
-			return true;
-		}
-		if ( 'https' !== $scheme || $is_loopback || str_ends_with( $host, '.localhost' ) ) {
+		if ( 'https' !== $scheme || '' === $host || 'localhost' === $host || str_ends_with( $host, '.localhost' ) ) {
 			return false;
 		}
 		if ( function_exists( 'wp_http_validate_url' ) && false === wp_http_validate_url( $url ) ) {
 			return false;
 		}
-
-		$is_public = static fn( string $ip ): bool => false !== filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
-		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
-			return $is_public( $host );
-		}
-		$addresses = gethostbynamel( $host );
-		if ( false === $addresses || array() === $addresses ) {
-			return false;
-		}
-		foreach ( $addresses as $address ) {
-			if ( ! $is_public( $address ) ) {
+		$addresses = filter_var( trim( $host, '[]' ), FILTER_VALIDATE_IP ) ? array( trim( $host, '[]' ) ) : gethostbynamel( $host );
+		foreach ( $addresses ?: array( '' ) as $address ) {
+			if ( false === filter_var( $address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
 				return false;
 			}
 		}
 		return true;
 	}
 
-	private static function get_stable_url( string $url ): string {
-		$base_url = strtok( $url, '?' );
-		return false !== $base_url ? $base_url : $url;
+	/** Notion signs links anew each time; everything before the query identifies the file. */
+	private static function stable_url( string $url ): string {
+		return explode( '?', $url, 2 )[0];
+	}
+
+	private static function hash( string $url, string $kind ): string {
+		// External addresses may select the image through their query (image proxies, CDNs).
+		return md5( $kind . ':' . ( self::is_notion_temp_url( $url ) ? self::stable_url( $url ) : $url ) );
+	}
+
+	private static function find( string $url, string $kind ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT post_id FROM {$wpdb->postmeta}
+				WHERE ( meta_key = '_notion_attachment_hash' AND meta_value = %s ) OR ( meta_key = '_notion_image_hash' AND meta_value = %s )
+				ORDER BY post_id LIMIT 1",
+				self::hash( $url, $kind ),
+				'image' === $kind && self::is_notion_temp_url( $url ) ? md5( self::stable_url( $url ) ) : ''
+			)
+		);
+	}
+
+	private static function remember( string $hash, string $url, int $attachment_id ): int {
+		if ( 0 === $attachment_id && self::is_notion_temp_url( $url ) ) {
+			++self::$failures;
+		}
+		self::$attachments[ $hash ] = $attachment_id;
+		return $attachment_id;
+	}
+
+	/** @return array<string, mixed> */
+	private static function request_args( string $path ): array {
+		return array(
+			'timeout'             => self::REQUEST_TIMEOUT,
+			'redirection'         => 3,
+			'limit_response_size' => self::MAX_ATTACHMENT_SIZE + 1,
+			// Checks every redirect, too. Only the test suite may read files from this machine.
+			'reject_unsafe_urls'  => ! self::is_integration_test(),
+			'user-agent'          => 'Notion-to-WordPress/' . NOTION_TO_WORDPRESS_VERSION,
+			'stream'              => true,
+			'filename'            => $path,
+		);
+	}
+
+	private static function temporary_file(): string {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		return wp_tempnam( 'notion' );
+	}
+
+	/** @param array<string, mixed>|\WP_Error $response */
+	private static function store( $response, string $path, string $url, string $name, string $alt, string $kind ): int {
+		try {
+			$status = is_wp_error( $response ) ? $response->get_error_message() : (int) wp_remote_retrieve_response_code( $response );
+			$size   = is_file( $path ) ? (int) filesize( $path ) : 0;
+			if ( 200 !== $status || 0 === $size || $size > self::MAX_ATTACHMENT_SIZE ) {
+				Logger::warning_log( sprintf( '文件下载失败: %s (%s, %d 字节)', self::stable_url( $url ), $status, $size ), 'Media' );
+				return 0;
+			}
+
+			$mimes = array_filter(
+				get_allowed_mime_types(),
+				static fn( string $mime ): bool => str_starts_with( $mime, self::KINDS[ $kind ] ) && ! in_array( $mime, self::ACTIVE_CONTENT, true )
+			);
+			// Only used to name a file whose address has no extension; WordPress checks the real type below.
+			$content_type = strtolower( trim( explode( ';', (string) wp_remote_retrieve_header( $response, 'content-type' ) )[0] ) );
+			if ( ( '' === $content_type || 'application/octet-stream' === $content_type ) && 'image' === $kind ) {
+				$content_type = (string) wp_get_image_mime( $path );
+			}
+			$file   = array(
+				'name'     => self::build_filename( $name, $url, $content_type, $mimes ),
+				'tmp_name' => $path,
+				'size'     => $size,
+				'error'    => 0,
+			);
+			$upload = wp_handle_sideload( $file, array( 'test_form' => false, 'mimes' => $mimes ) );
+			if ( isset( $upload['error'] ) ) {
+				Logger::warning_log( sprintf( '文件未能保存到媒体库: %s (%s)', self::stable_url( $url ), $upload['error'] ), 'Media' );
+				return 0;
+			}
+
+			$title         = '' !== $name ? $name : ( '' !== $alt ? $alt : basename( $upload['file'] ) );
+			$attachment_id = wp_insert_attachment(
+				array(
+					'post_mime_type' => $upload['type'],
+					'post_title'     => wp_slash( sanitize_text_field( $title ) ),
+					'post_content'   => '',
+					'post_status'    => 'inherit',
+				),
+				$upload['file'],
+				0,
+				true
+			);
+			if ( is_wp_error( $attachment_id ) ) {
+				wp_delete_file( $upload['file'] );
+				return 0;
+			}
+
+			// Recorded before thumbnails are made: if that step runs out of memory, the next attempt reuses the file.
+			update_post_meta( $attachment_id, '_notion_attachment_hash', self::hash( $url, $kind ) );
+			update_post_meta( $attachment_id, '_notion_base_url', wp_slash( esc_url_raw( self::stable_url( $url ) ) ) );
+			if ( 'image' === $kind && '' !== $alt ) {
+				update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( $alt ) );
+			}
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+			require_once ABSPATH . 'wp-admin/includes/media.php';
+			wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $upload['file'] ) );
+			return $attachment_id;
+		} finally {
+			if ( is_file( $path ) ) {
+				wp_delete_file( $path );
+			}
+		}
+	}
+
+	/** @param array<string, string> $mimes */
+	private static function build_filename( string $name, string $url, string $content_type, array $mimes ): string {
+		$path      = rawurldecode( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) );
+		$source    = '' !== $name ? $name : $path;
+		$stem      = sanitize_file_name( pathinfo( $source, PATHINFO_FILENAME ) );
+		$extension = '';
+		foreach ( array( $source, $path ) as $candidate ) {
+			$candidate = strtolower( pathinfo( $candidate, PATHINFO_EXTENSION ) );
+			if ( '' === $extension && '' !== $candidate && preg_grep( '/^(?:' . preg_quote( $candidate, '/' ) . ')$/', explode( '|', implode( '|', array_keys( $mimes ) ) ) ) ) {
+				$extension = $candidate;
+			}
+		}
+		if ( '' === $extension ) {
+			$extension = explode( '|', (string) array_search( $content_type, $mimes, true ) )[0];
+		}
+		return ( '' !== $stem ? $stem : 'notion-' . substr( md5( $url ), 0, 12 ) ) . ( '' !== $extension ? '.' . $extension : '' );
+	}
+
+	private static function is_integration_test(): bool {
+		return defined( 'NTWP_INTEGRATION_TEST' ) && NTWP_INTEGRATION_TEST;
 	}
 }

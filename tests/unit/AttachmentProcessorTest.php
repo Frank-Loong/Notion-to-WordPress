@@ -1,6 +1,6 @@
 <?php
 /**
- * Non-image attachment safety tests.
+ * Which files may be downloaded, and how they are identified and named.
  */
 
 declare(strict_types=1);
@@ -9,10 +9,22 @@ use NTWP\Services\Attachment_Processor;
 use PHPUnit\Framework\TestCase;
 
 final class AttachmentProcessorTest extends TestCase {
-	public function test_external_url_is_never_downloaded(): void {
+	protected function setUp(): void {
+		Attachment_Processor::reset();
+	}
+
+	/** @return mixed */
+	private function invoke( string $method, ...$arguments ) {
+		$reflection = new ReflectionMethod( Attachment_Processor::class, $method );
+		$reflection->setAccessible( true );
+		return $reflection->invoke( null, ...$arguments );
+	}
+
+	public function test_external_file_is_never_downloaded(): void {
 		$url = 'https://downloads.example/manual.pdf';
 
 		$this->assertSame( $url, Attachment_Processor::resolve_url( $url, 'Manual.pdf', '', 'pdf' ) );
+		$this->assertSame( 0, Attachment_Processor::failure_count() );
 	}
 
 	public function test_untrusted_signed_url_is_never_downloaded(): void {
@@ -21,29 +33,49 @@ final class AttachmentProcessorTest extends TestCase {
 		$this->assertSame( $url, Attachment_Processor::resolve_url( $url, 'Payload.pdf', '', 'pdf' ) );
 	}
 
-	public function test_attachment_url_safety_rejects_private_targets(): void {
-		$method = new ReflectionMethod( Attachment_Processor::class, 'is_safe_download_url' );
-		$method->setAccessible( true );
+	public function test_an_unsafe_image_address_stays_external(): void {
+		// Refused before any request is made.
+		$url = 'https://prod-files-secure.s3.amazonaws.com.localhost/image.png?X-Amz-Signature=one';
 
-		$this->assertFalse( $method->invoke( null, 'http://8.8.8.8/file.pdf' ) );
-		$this->assertFalse( $method->invoke( null, 'https://127.0.0.1/file.pdf' ) );
-		$this->assertFalse( $method->invoke( null, 'https://10.0.0.1/file.pdf' ) );
-		$this->assertFalse( $method->invoke( null, 'https://169.254.169.254/latest/meta-data/' ) );
-		$this->assertTrue( $method->invoke( null, 'https://8.8.8.8/file.pdf' ) );
+		$this->assertSame( $url, Attachment_Processor::resolve_url( $url, '', '', 'image' ) );
+		$this->assertSame( 0, Attachment_Processor::failure_count(), 'It is not a file hosted by Notion' );
 	}
 
-	public function test_filename_uses_validated_extension_instead_of_source_suffix(): void {
-		$method   = new ReflectionMethod( Attachment_Processor::class, 'build_filename' );
-		$method->setAccessible( true );
-		$filename = $method->invoke( null, 'Quarterly Report.php', 'https://example.test/payload.php', 'abc', 'pdf' );
-
-		$this->assertSame( 'Quarterly-Report.pdf', $filename );
+	public function test_expiring_links_are_recognized_by_a_trusted_host(): void {
+		$this->assertTrue( Attachment_Processor::is_notion_temp_url( 'https://prod-files-secure.s3.us-west-2.amazonaws.com/image.png?X-Amz-Signature=one' ) );
+		$this->assertTrue( Attachment_Processor::is_notion_temp_url( 'https://secure.notion-static.com/image.png' ) );
+		$this->assertTrue( Attachment_Processor::is_notion_temp_url( 'https://file.notionusercontent.com/f/image.png' ) );
+		$this->assertFalse( Attachment_Processor::is_notion_temp_url( 'https://notion.so.attacker.example/image.png' ) );
+		$this->assertFalse( Attachment_Processor::is_notion_temp_url( 'https://notion-static.com.attacker.example/image.png' ) );
+		$this->assertFalse( Attachment_Processor::is_notion_temp_url( 'https://attacker.example/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256' ) );
 	}
 
-	public function test_content_type_normalization_removes_parameters(): void {
-		$method = new ReflectionMethod( Attachment_Processor::class, 'normalize_content_type' );
-		$method->setAccessible( true );
+	public function test_only_public_https_addresses_are_downloaded(): void {
+		foreach ( array( 'http://8.8.8.8/file.pdf', 'https://127.0.0.1/file.pdf', 'https://10.0.0.1/file.pdf', 'https://169.254.169.254/latest/meta-data/', 'https://localhost/image.png', 'https://[::1]/image.png', 'file:///etc/passwd' ) as $url ) {
+			$this->assertFalse( Attachment_Processor::is_safe_download_url( $url ), $url );
+		}
+		$this->assertTrue( Attachment_Processor::is_safe_download_url( 'https://8.8.8.8/file.pdf' ) );
+	}
 
-		$this->assertSame( 'application/pdf', $method->invoke( null, 'Application/PDF; charset=binary' ) );
+	public function test_new_signatures_identify_the_same_file(): void {
+		$url = 'https://prod-files-secure.s3.us-west-2.amazonaws.com/a/image.png?X-Amz-Signature=';
+
+		$this->assertSame( $this->invoke( 'hash', $url . 'one', 'image' ), $this->invoke( 'hash', $url . 'two', 'image' ) );
+		$this->assertNotSame( $this->invoke( 'hash', $url . 'one', 'image' ), $this->invoke( 'hash', $url . 'one', 'file' ) );
+	}
+
+	public function test_the_query_of_an_external_image_belongs_to_its_identity(): void {
+		$this->assertNotSame(
+			$this->invoke( 'hash', 'https://images.example/resize?image=1', 'image' ),
+			$this->invoke( 'hash', 'https://images.example/resize?image=2', 'image' )
+		);
+	}
+
+	public function test_file_name_has_an_allowed_extension(): void {
+		$mimes = array( 'jpg|jpeg|jpe' => 'image/jpeg', 'pdf' => 'application/pdf' );
+
+		$this->assertSame( 'Quarterly-Report.pdf', $this->invoke( 'build_filename', 'Quarterly Report.php', 'https://example.test/payload.php', 'application/pdf', $mimes ) );
+		$this->assertSame( 'photo.jpeg', $this->invoke( 'build_filename', '', 'https://example.test/photo.jpeg', '', $mimes ) );
+		$this->assertSame( 'image.jpg', $this->invoke( 'build_filename', '', 'https://example.test/image', 'image/jpeg', $mimes ) );
 	}
 }

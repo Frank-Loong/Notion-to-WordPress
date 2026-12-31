@@ -3,229 +3,241 @@ declare(strict_types=1);
 
 namespace NTWP\Handlers;
 
-use Exception;
 use NTWP\Core\Logger;
-use NTWP\Core\Performance_Monitor;
-use NTWP\Core\Security;
 use NTWP\Core\Text_Processor;
 use NTWP\Services\Attachment_Processor;
 use NTWP\Services\Database_Config;
 use WP_Error;
 
-/**
- * WordPress 集成器类
- *
- * @since      2.0.0-beta.1
- * @version    2.0.0-beta.2
- * @package    Notion_To_WordPress
- */
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Writes imported pages into WordPress. */
 class Integrator {
 
 	/**
-	 * 创建或更新 WordPress 文章
+	 * Create or update the post of a Notion page.
 	 *
+	 * $content must already have passed Security::custom_kses(). Fields that do not
+	 * exist in the Notion database (see Metadata_Extractor) keep their WordPress value.
+	 *
+	 * @param array<string, mixed> $metadata
 	 * @return int|WP_Error
 	 */
 	public static function create_or_update_post( array $metadata, string $content, int $author_id, string $page_id, int $existing_post_id = 0, string $database_id = '' ) {
-		$title        = ! empty( $metadata['title'] ) ? $metadata['title'] : sprintf( 'Untitled Post %s', substr( $page_id, -8 ) );
-		$safe_content = Security::custom_kses( $content );
-
-		$post_data = array(
-			'post_title'   => wp_strip_all_tags( $title ),
-			'post_content' => $safe_content,
-			'post_status'  => $metadata['status'] ?? 'draft',
-			'post_author'  => $author_id,
-			'post_type'    => $metadata['post_type'] ?? 'post',
-			'post_excerpt' => isset( $metadata['excerpt'] ) ? wp_strip_all_tags( $metadata['excerpt'] ) : '',
-			'meta_input'   => array( '_notion_page_id' => $page_id ),
-		);
-		if ( $database_id !== '' ) {
-			$post_data['meta_input'][ Database_Config::META_DATABASE_ID ] = $database_id;
+		$existing = $existing_post_id > 0 ? get_post( $existing_post_id ) : null;
+		// Status before the plugin removed the post because its page was deleted in Notion.
+		$previous = $existing ? (string) get_post_meta( $existing->ID, '_notion_trashed', true ) : '';
+		if ( $existing && 'trash' === $existing->post_status ) {
+			$previous = '' !== $previous ? $previous : (string) get_post_meta( $existing->ID, '_wp_trash_meta_status', true );
+			wp_untrash_post( $existing->ID );
+			$existing = get_post( $existing->ID );
 		}
-		if ( ! empty( $metadata['password'] ) ) {
-			$post_data['post_password'] = $metadata['password'];
-			if ( $post_data['post_status'] === 'draft' ) {
-				$post_data['post_status'] = 'publish';
+		$managed  = static fn( string $field ): bool => isset( $metadata['managed'] ) ? in_array( $field, $metadata['managed'], true ) : isset( $metadata[ $field ] );
+
+		$data = array(
+			'post_title'   => wp_strip_all_tags( (string) ( $metadata['title'] ?? '' ) ),
+			'post_content' => $content,
+		);
+		if ( ! $existing ) {
+			$data['post_type']   = $metadata['post_type'] ?? 'post';
+			$data['post_author'] = $author_id;
+		}
+		if ( ! $existing || $managed( 'status' ) ) {
+			$data['post_status'] = $metadata['status'] ?? 'draft';
+		} elseif ( '' !== $previous ) {
+			$data['post_status'] = $previous;
+		}
+		if ( $managed( 'excerpt' ) ) {
+			$data['post_excerpt'] = wp_strip_all_tags( (string) $metadata['excerpt'] );
+		}
+		if ( $managed( 'password' ) ) {
+			$data['post_password'] = (string) ( $metadata['password'] ?? '' );
+		}
+		if ( isset( $metadata['post_parent'] ) ) {
+			$data['post_parent'] = (int) $metadata['post_parent'];
+		}
+		if ( ! empty( $metadata['date'] ) ) {
+			$data += self::post_dates( (string) $metadata['date'] );
+		}
+
+		if ( $existing ) {
+			delete_post_meta( $existing->ID, '_notion_trashed' );
+			if ( ! self::has_changes( $existing, $data ) ) {
+				if ( '' !== $database_id ) {
+					update_post_meta( $existing->ID, Database_Config::META_DATABASE_ID, $database_id );
+				}
+				return $existing->ID;
 			}
 		}
-		if ( isset( $metadata['date'] ) ) {
-			$post_data['post_date'] = $metadata['date'];
+
+		$data['meta_input'] = array( '_notion_page_id' => $page_id );
+		if ( '' !== $database_id ) {
+			$data['meta_input'][ Database_Config::META_DATABASE_ID ] = $database_id;
+		}
+		if ( $existing ) {
+			$data['ID'] = $existing->ID;
+			// Without this WordPress ignores new dates on drafts.
+			$data['edit_date'] = true;
 		}
 
-		if ( $existing_post_id ) {
-			$post_data['ID'] = $existing_post_id;
-			$post_id         = wp_update_post( $post_data, true );
-		} else {
-			$post_id = wp_insert_post( $post_data, true );
+		// The editor's KSES rules would strip media tags the plugin's own stricter-by-URL filter has already approved.
+		$kses_active = false !== has_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		if ( $kses_active ) {
+			kses_remove_filters();
 		}
-
+		try {
+			$post_id = $existing ? wp_update_post( wp_slash( $data ), true ) : wp_insert_post( wp_slash( $data ), true );
+		} finally {
+			if ( $kses_active ) {
+				kses_init_filters();
+			}
+		}
 		if ( is_wp_error( $post_id ) ) {
 			Logger::error_log( '文章保存失败: ' . $post_id->get_error_message(), 'WordPress Integration' );
-			return $post_id;
 		}
-
-		self::restore_sanitized_notion_content( (int) $post_id, $safe_content );
-		if ( ! empty( $metadata['custom_fields'] ) ) {
-			self::apply_custom_fields( (int) $post_id, $metadata['custom_fields'] );
-		}
-
 		return $post_id;
 	}
 
-	/**
-	 * 恢复经过插件 KSES 净化后的正文，避免 cron/AJAX 下默认 KSES 剥离媒体标签。
-	 */
-	private static function restore_sanitized_notion_content( int $post_id, string $content ): void {
-		global $wpdb;
-
-		$current_content = (string) $wpdb->get_var(
-			$wpdb->prepare( "SELECT post_content FROM {$wpdb->posts} WHERE ID = %d", $post_id )
-		);
-		if ( $current_content === $content ) {
-			return;
-		}
-
-		$result = $wpdb->update(
-			$wpdb->posts,
-			array( 'post_content' => $content ),
-			array( 'ID' => $post_id ),
-			array( '%s' ),
-			array( '%d' )
-		);
-		if ( false === $result ) {
-			Logger::error_log( 'Failed to restore sanitized Notion media content after post save.', 'WordPress Integration' );
-			return;
-		}
-
-		clean_post_cache( $post_id );
-	}
-
-	public static function apply_custom_fields( int $post_id, array $custom_fields ): void {
-		foreach ( $custom_fields as $field_name => $field_value ) {
-			update_post_meta( $post_id, $field_name, $field_value );
-		}
-	}
-
-	public static function apply_taxonomies( int $post_id, array $metadata ): void {
-		if ( ! empty( $metadata['categories'] ) ) {
-			wp_set_post_categories( $post_id, $metadata['categories'] );
-		}
-		if ( ! empty( $metadata['tags'] ) ) {
-			wp_set_post_tags( $post_id, $metadata['tags'] );
-		}
-	}
-
-	public static function apply_featured_image( int $post_id, array $metadata ): void {
-		if ( ! empty( $metadata['featured_image'] ) ) {
-			self::set_featured_image( $post_id, $metadata['featured_image'] );
-		}
-	}
-
-	private static function set_featured_image( int $post_id, string $image_url ): bool {
-		if ( empty( $image_url ) ) {
-			return false;
-		}
-
-		if ( ! self::is_notion_temp_url( $image_url ) && apply_filters( 'notion_to_wordpress_use_external_featured_image', false ) ) {
-			update_post_meta( $post_id, '_notion_featured_image_url', esc_url_raw( $image_url ) );
-			return true;
-		}
-
-		$attachment_id = self::download_and_insert_image( $image_url, get_the_title( $post_id ) );
-		if ( is_numeric( $attachment_id ) && (int) $attachment_id > 0 ) {
-			set_post_thumbnail( $post_id, (int) $attachment_id );
-			delete_post_meta( $post_id, '_notion_featured_image_url' );
-			delete_post_meta( $post_id, '_notion_featured_image_placeholder' );
-			return true;
-		}
-
-		if ( is_wp_error( $attachment_id ) ) {
-			update_post_meta( $post_id, '_notion_featured_image_url', esc_url_raw( $image_url ) );
-			Logger::error_log( 'Featured image download failed: ' . $attachment_id->get_error_message() );
+	/** @param array<string, mixed> $data */
+	private static function has_changes( \WP_Post $post, array $data ): bool {
+		foreach ( $data as $field => $value ) {
+			if ( 'post_status' === $field && 'publish' === $value && 'future' === $post->post_status && ( $data['post_date_gmt'] ?? '' ) > gmdate( 'Y-m-d H:i:s' ) ) {
+				continue;
+			}
+			if ( (string) $post->$field !== (string) $value ) {
+				return true;
+			}
 		}
 		return false;
 	}
 
-	public static function get_post_by_notion_id( string $notion_id, string $database_id = '' ): int {
-		global $wpdb;
-
-		if ( $database_id === '' ) {
-			$query = $wpdb->prepare(
-				"SELECT post_id FROM {$wpdb->postmeta}
-				WHERE meta_key = '_notion_page_id' AND meta_value = %s
-				LIMIT 1",
-				$notion_id
-			);
-		} else {
-			$query = $wpdb->prepare(
-				"SELECT page_meta.post_id
-				FROM {$wpdb->postmeta} page_meta
-				INNER JOIN {$wpdb->postmeta} source_meta
-					ON source_meta.post_id = page_meta.post_id
-					AND source_meta.meta_key = %s
-					AND source_meta.meta_value = %s
-				WHERE page_meta.meta_key = %s AND page_meta.meta_value = %s
-				LIMIT 1",
-				Database_Config::META_DATABASE_ID,
-				$database_id,
-				'_notion_page_id',
-				$notion_id
-			);
-		}
-
-		$post_id = $wpdb->get_var( $query );
-		return $post_id ? (int) $post_id : 0;
-	}
-
-	public static function delete_post( int $post_id, bool $force_delete = false ): bool {
-		return $post_id > 0 && (bool) wp_delete_post( $post_id, $force_delete );
-	}
-
-	private static function is_notion_temp_url( string $url ): bool {
-		return strpos( $url, 'secure.notion-static.com' ) !== false
-			|| strpos( $url, 'prod-files-secure' ) !== false
-			|| strpos( $url, 'X-Amz-Algorithm' ) !== false;
-	}
-
 	/**
-	 * @return int|WP_Error
+	 * Dates without a time mean midnight in the site's timezone; times are converted to it.
+	 *
+	 * @return array{post_date?: string, post_date_gmt?: string}
 	 */
-	private static function download_and_insert_image( string $image_url, string $title = '' ) {
-		if ( empty( $image_url ) ) {
-			return new WP_Error( 'empty_url', '图片URL为空' );
+	private static function post_dates( string $iso ): array {
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $iso ) ) {
+			$local = $iso . ' 00:00:00';
+			return array( 'post_date' => $local, 'post_date_gmt' => get_gmt_from_date( $local ) );
 		}
-		if ( ! filter_var( $image_url, FILTER_VALIDATE_URL ) ) {
-			return new WP_Error( 'invalid_url', '无效的图片URL' );
+		$timestamp = strtotime( $iso );
+		if ( false === $timestamp ) {
+			return array();
 		}
-
-		$local_url     = Attachment_Processor::resolve_url( $image_url, $title, '', 'image' );
-		$attachment_id = attachment_url_to_postid( $local_url );
-		return $attachment_id > 0 ? $attachment_id : new WP_Error( 'image_download_failed', '图片未能保存到媒体库' );
+		$gmt = gmdate( 'Y-m-d H:i:s', $timestamp );
+		return array( 'post_date' => get_date_from_gmt( $gmt ), 'post_date_gmt' => $gmt );
 	}
 
-	public static function validate_post_data( array $metadata ): bool|WP_Error {
-		if ( isset( $metadata['post_type'] ) && ! post_type_exists( $metadata['post_type'] ) ) {
-			return new WP_Error( 'invalid_post_type', '无效的文章类型: ' . $metadata['post_type'] );
+	/** @param array<string, mixed> $custom_fields An empty string removes the field. */
+	public static function apply_custom_fields( int $post_id, array $custom_fields ): void {
+		foreach ( $custom_fields as $name => $value ) {
+			if ( '' === $value ) {
+				delete_post_meta( $post_id, $name );
+			} else {
+				update_post_meta( $post_id, $name, wp_slash( $value ) );
+			}
 		}
-		if ( isset( $metadata['status'] ) && ! array_key_exists( $metadata['status'], get_post_statuses() ) ) {
-			return new WP_Error( 'invalid_status', '无效的文章状态: ' . $metadata['status'] );
+	}
+
+	/** @param array<string, mixed> $metadata */
+	public static function apply_taxonomies( int $post_id, array $metadata ): void {
+		$post_type = (string) get_post_type( $post_id );
+		$managed   = $metadata['managed'] ?? array( 'categories', 'tags' );
+		if ( in_array( 'categories', $managed, true ) && is_object_in_taxonomy( $post_type, 'category' ) ) {
+			wp_set_post_categories( $post_id, array_filter( array_map( array( self::class, 'category_id' ), $metadata['categories'] ?? array() ) ) );
 		}
-		return true;
+		if ( in_array( 'tags', $managed, true ) && is_object_in_taxonomy( $post_type, 'post_tag' ) ) {
+			wp_set_post_tags( $post_id, $metadata['tags'] ?? array() );
+		}
+	}
+
+	private static function category_id( string $name ): int {
+		$term = term_exists( $name, 'category' );
+		if ( ! $term ) {
+			$term = wp_insert_term( wp_slash( $name ), 'category' );
+		}
+		return is_array( $term ) ? (int) $term['term_id'] : 0;
+	}
+
+	/** @param array<string, mixed> $metadata */
+	public static function apply_featured_image( int $post_id, array $metadata ): void {
+		$url = (string) ( $metadata['featured_image'] ?? '' );
+		if ( '' !== $url ) {
+			self::set_featured_image( $post_id, $url );
+			return;
+		}
+		if ( in_array( 'featured_image', $metadata['managed'] ?? array(), true ) ) {
+			delete_post_meta( $post_id, '_notion_featured_image_url' );
+			$thumbnail = (int) get_post_thumbnail_id( $post_id );
+			// Only undo what the plugin set; an image picked in WordPress stays.
+			if ( $thumbnail > 0 && '' !== (string) get_post_meta( $thumbnail, '_notion_base_url', true ) ) {
+				delete_post_thumbnail( $post_id );
+			}
+		}
+	}
+
+	private static function set_featured_image( int $post_id, string $image_url ): void {
+		$is_expiring = Attachment_Processor::is_notion_temp_url( $image_url );
+		if ( ! $is_expiring && apply_filters( 'notion_to_wordpress_use_external_featured_image', false ) ) {
+			update_post_meta( $post_id, '_notion_featured_image_url', esc_url_raw( $image_url ) );
+			return;
+		}
+
+		$attachment_id = Attachment_Processor::resolve_attachment( $image_url, get_the_title( $post_id ), '', 'image' );
+		if ( $attachment_id > 0 ) {
+			if ( (int) get_post_thumbnail_id( $post_id ) !== $attachment_id ) {
+				set_post_thumbnail( $post_id, $attachment_id );
+			}
+			delete_post_meta( $post_id, '_notion_featured_image_url' );
+			delete_post_meta( $post_id, '_notion_featured_image_placeholder' );
+		} elseif ( ! $is_expiring ) {
+			update_post_meta( $post_id, '_notion_featured_image_url', esc_url_raw( $image_url ) );
+		}
+	}
+
+	/** Post of a Notion page, preferring live posts over trashed ones. IDs match with or without hyphens. */
+	public static function get_post_by_notion_id( string $notion_id, string $database_id = '', string $status = '' ): int {
+		global $wpdb;
+		$ids   = Database_Config::id_variants( $notion_id );
+		$join  = '';
+		$where = '';
+		$args  = array();
+		if ( ! $ids ) {
+			return 0;
+		}
+		if ( '' !== $database_id ) {
+			$sources = Database_Config::id_variants( $database_id );
+			$join    = "INNER JOIN {$wpdb->postmeta} source ON source.post_id = page.post_id AND source.meta_key = %s AND source.meta_value IN (" . implode( ',', array_fill( 0, count( $sources ), '%s' ) ) . ')';
+			$args    = array_merge( array( Database_Config::META_DATABASE_ID ), $sources );
+		}
+		$args = array_merge( $args, array( '_notion_page_id' ), $ids );
+		if ( '' !== $status ) {
+			$where  = 'AND p.post_status = %s';
+			$args[] = $status;
+		}
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%s' ) );
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT p.ID FROM {$wpdb->postmeta} page
+				INNER JOIN {$wpdb->posts} p ON p.ID = page.post_id
+				{$join}
+				WHERE page.meta_key = %s AND page.meta_value IN ({$placeholders}) {$where}
+				ORDER BY (p.post_status = 'trash'), p.ID LIMIT 1",
+				...$args
+			)
+		);
 	}
 
 	public static function get_default_author_id(): int {
-		$users = get_users(
-			array(
-				'role'   => 'administrator',
-				'number' => 1,
-			)
-		);
-		return ! empty( $users ) ? (int) $users[0]->ID : 1;
+		static $author_id = 0;
+		if ( 0 === $author_id ) {
+			$users     = get_users( array( 'role' => 'administrator', 'number' => 1, 'orderby' => 'ID', 'fields' => 'ID' ) );
+			$author_id = $users ? (int) $users[0] : 1;
+		}
+		return $author_id;
 	}
 
 	public static function init_featured_image_support(): void {
@@ -274,150 +286,51 @@ class Integrator {
 		return $value;
 	}
 
-	public static function process_delayed_link_conversion(): array {
-		$stats = array(
-			'processed' => 0,
-			'updated'   => 0,
-			'errors'    => 0,
-		);
-
+	/**
+	 * Point links between imported pages at their WordPress address.
+	 *
+	 * A link can only be resolved once its target exists, so this runs after a batch of imports.
+	 *
+	 * @return int Number of posts changed.
+	 */
+	public static function process_delayed_link_conversion(): int {
 		global $wpdb;
-		$posts = $wpdb->get_results(
-			"SELECT p.ID, p.post_content, pm.meta_value as notion_page_id
-			FROM {$wpdb->posts} p
-			INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
-			WHERE pm.meta_key = '_notion_page_id'
-			AND p.post_content LIKE '%href%notion.so%'
-			AND p.post_status = 'publish'"
-		);
-		if ( empty( $posts ) ) {
-			return $stats;
-		}
-
-		foreach ( $posts as $post ) {
-			++$stats['processed'];
-			$updated_content = self::convert_notion_links_in_content( $post->post_content );
-			if ( $updated_content === $post->post_content ) {
-				continue;
-			}
-
-			$result = $wpdb->update(
-				$wpdb->posts,
-				array( 'post_content' => $updated_content ),
-				array( 'ID' => $post->ID ),
-				array( '%s' ),
-				array( '%d' )
+		$updated = 0;
+		$last_id = 0;
+		do {
+			$posts = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT p.ID, p.post_content, pm.meta_value AS notion_id FROM {$wpdb->posts} p
+					INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = '_notion_page_id'
+					WHERE p.ID > %d AND p.post_status IN ('publish', 'private', 'draft', 'pending', 'future') AND p.post_content LIKE %s
+					ORDER BY p.ID LIMIT 50",
+					$last_id,
+					'%href="https://%notion.%'
+				)
 			);
-			if ( $result === false ) {
-				++$stats['errors'];
-				Logger::error_log( sprintf( '更新文章 %d 链接转换失败', $post->ID ), 'Delayed Link Conversion' );
-			} else {
-				++$stats['updated'];
-				clean_post_cache( $post->ID );
+			foreach ( $posts as $post ) {
+				$last_id = (int) $post->ID;
+				Text_Processor::set_current_page( $post->notion_id );
+				$content = self::convert_notion_links_in_content( $post->post_content );
+				if ( $content !== $post->post_content && false !== $wpdb->update( $wpdb->posts, array( 'post_content' => $content ), array( 'ID' => $post->ID ) ) ) {
+					++$updated;
+					clean_post_cache( $last_id );
+				}
 			}
-		}
-
-		return $stats;
+		} while ( 50 === count( $posts ) );
+		Text_Processor::set_current_page( '' );
+		return $updated;
 	}
 
 	private static function convert_notion_links_in_content( string $content ): string {
-		$placeholders = array();
-		$patterns     = array(
-			'/(<span[^>]*class="[^"]*notion-equation[^"]*"[^>]*>.*?<\/span>)/s',
-			'/(<div[^>]*class="[^"]*notion-equation[^"]*"[^>]*>.*?<\/div>)/s',
-			'/(<div[^>]*class="[^"]*mermaid[^"]*"[^>]*>.*?<\/div>)/s',
-		);
-
-		foreach ( $patterns as $pattern ) {
-			$content = preg_replace_callback(
-				$pattern,
-				static function ( array $matches ) use ( &$placeholders ): string {
-					$key                  = '<!--PROTECTED_CONTENT_' . count( $placeholders ) . '-->';
-					$placeholders[ $key ] = $matches[0];
-					return $key;
-				},
-				$content
-			);
-		}
-
-		$content = preg_replace_callback(
-			'/href\s*=\s*["\']https?:\/\/(?:www\.)?notion\.so\/(?:[^"\']*-)?([a-f0-9]{32}|[a-f0-9-]{36})(?:[?#][^"\']*)?["\']/i',
+		return preg_replace_callback(
+			'~<a href="(https?://[^"]*notion\.[^"]*)"(?: target="_blank" rel="noopener noreferrer")?>~i',
 			static function ( array $matches ): string {
-				if ( preg_match( '/href\s*=\s*["\']([^"\']+)["\']/i', $matches[0], $url_matches ) ) {
-					$original  = $url_matches[1];
-					$converted = Text_Processor::convert_notion_page_to_wordpress( $original );
-					if ( $converted !== $original ) {
-						return str_replace( $original, $converted, $matches[0] );
-					}
-				}
-				return $matches[0];
+				$href     = html_entity_decode( $matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				$resolved = Text_Processor::resolve_href( $href );
+				return false === strpos( $resolved, '//www.notion.so/' ) ? '<a href="' . esc_url( $resolved ) . '">' : $matches[0];
 			},
 			$content
-		);
-
-		return strtr( $content, $placeholders );
-	}
-
-	public static function batch_update_post_meta( array $updates ): bool {
-		if ( empty( $updates ) ) {
-			return true;
-		}
-
-		Performance_Monitor::start_timer( 'batch_update_meta' );
-		try {
-			$success_count = 0;
-			$total_count   = 0;
-
-			foreach ( $updates as $post_id => $meta_data ) {
-				foreach ( $meta_data as $meta_key => $meta_value ) {
-					++$total_count;
-					if ( update_post_meta( intval( $post_id ), sanitize_text_field( $meta_key ), $meta_value ) !== false ) {
-						++$success_count;
-					}
-				}
-			}
-
-			Performance_Monitor::end_timer( 'batch_update_meta' );
-			Performance_Monitor::record_db_operation( 'batch_update_meta', $total_count, 0 );
-			return $success_count === $total_count || $success_count > 0;
-		} catch ( Exception $e ) {
-			Logger::error_log( '批量更新post_meta异常: ' . $e->getMessage(), 'Batch Update' );
-			return false;
-		}
-	}
-
-	public static function batch_insert_posts( array $posts_data ): array {
-		$results = array(
-			'success' => array(),
-			'failed'  => array(),
-			'total'   => count( $posts_data ),
-		);
-		if ( empty( $posts_data ) ) {
-			return $results;
-		}
-
-		$options          = get_option( 'notion_to_wordpress_options', array() );
-		$performance_mode = ! empty( $options['enable_performance_mode'] ?? 1 );
-		$batch_size       = max( 1, (int) ( $options['batch_size'] ?? 20 ) );
-		$chunks           = $performance_mode ? array_chunk( $posts_data, $batch_size ) : array( $posts_data );
-
-		foreach ( $chunks as $chunk ) {
-			foreach ( $chunk as $post_data ) {
-				$post_id = wp_insert_post( $post_data, true );
-				if ( is_wp_error( $post_id ) ) {
-					$results['failed'][] = $post_data;
-					if ( $performance_mode ) {
-						Logger::error_log( '批量插入文章失败: ' . $post_id->get_error_message(), 'Batch Insert' );
-					}
-				} else {
-					$results['success'][] = $post_id;
-				}
-			}
-			if ( $performance_mode && count( $chunks ) > 1 ) {
-				usleep( 100000 );
-			}
-		}
-
-		return $results;
+		) ?? $content;
 	}
 }

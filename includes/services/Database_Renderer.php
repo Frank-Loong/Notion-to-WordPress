@@ -3,466 +3,364 @@ declare(strict_types=1);
 
 namespace NTWP\Services;
 
-use Exception;
 use NTWP\Core\Logger;
 use NTWP\Core\Text_Processor;
-use NTWP\Handlers\Integrator;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Renders databases embedded in a page as table, gallery, list or board. */
 class Database_Renderer {
 
-	const VIEW_TYPE_GALLERY = 'gallery';
-	const VIEW_TYPE_TABLE   = 'table';
-	const VIEW_TYPE_BOARD   = 'board';
+	private const VIEWS = array( 'table', 'gallery', 'list', 'board' );
 
-	private static function read_view_records( string $database_id, array &$database_info, API $api ): array {
+	/** @throws API_Exception When the database is temporarily unavailable. */
+	public static function render( string $database_id, string $title, API $api ): string {
+		try {
+			$info       = $api->get_database( $database_id );
+			$info['id'] = $database_id;
+			$records    = self::read_records( $database_id, $info, $api );
+		} catch ( API_Exception $error ) {
+			if ( ! $error->is_inaccessible() ) {
+				throw $error;
+			}
+			Logger::warning_log( sprintf( '内嵌数据库「%s」未授权给集成，仅显示标题。', $title ), 'Database View' );
+			return '<div class="notion-database notion-database-empty">' . esc_html( '' !== $title ? $title : __( '数据库', 'notion-to-wordpress' ) ) . '</div>';
+		}
+		if ( empty( $info['title'] ) && '' !== $title ) {
+			$info['title'] = array( array( 'plain_text' => $title ) );
+		}
+		return self::render_database( array( 'database_info' => $info, 'records' => $records ) );
+	}
+
+	/**
+	 * @param array<string, mixed> $info
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function read_records( string $database_id, array &$info, API $api ): array {
 		try {
 			$snapshot = $api->get_database_view_snapshot( $database_id );
-			if ( ! empty( $snapshot ) ) {
-				$database_info['notion_view'] = $snapshot['view'];
+			if ( $snapshot ) {
+				$info['notion_view'] = $snapshot['view'];
 				return $snapshot['records'];
 			}
-		} catch ( Exception $error ) {
+		} catch ( API_Exception $error ) {
 			$options = get_option( 'notion_to_wordpress_options', array() );
-			$key     = strtolower( str_replace( '-', '', $database_id ) );
-			if ( ! empty( $options['embedded_database_view_ids'][ $key ] ) ) {
+			if ( $error->is_retryable() || ! empty( $options['embedded_database_view_ids'][ Database_Config::normalize_hex_id( $database_id ) ] ) ) {
 				throw $error;
 			}
 			Logger::warning_log( '视图读取不可用，使用兼容数据库布局: ' . $error->getMessage(), 'Database View' );
 		}
-		return $api->get_database_pages( $database_id, array(), false );
+		return $api->get_database_pages( $database_id );
 	}
 
-	public static function batch_preprocess_child_databases_optimized( array $child_databases, API $notion_api ): array {
-		if ( empty( $child_databases ) ) {
-			return array();
-		}
-
-		$preprocessed = array();
-		try {
-			$database_ids = array_column( $child_databases, 'id' );
-			$batch_info   = $notion_api->batch_get_databases( $database_ids );
-			foreach ( $database_ids as $db_id ) {
-				try {
-					$info                   = $batch_info[ $db_id ] ?? array();
-					$records                = self::read_view_records( $db_id, $info, $notion_api );
-					$preprocessed[ $db_id ] = array(
-						'info'            => $info,
-						'records'         => $records,
-						'processed_at'    => time(),
-						'record_count'    => count( $records ),
-						'total_available' => count( $records ),
-					);
-				} catch ( Exception $e ) {
-					Logger::warning_log( "预处理数据库 {$db_id} 失败: " . $e->getMessage(), 'Database Preprocess Error' );
-					$preprocessed[ $db_id ] = array(
-						'info'         => array(),
-						'records'      => array(),
-						'processed_at' => time(),
-						'error'        => $e->getMessage(),
-					);
-				}
-			}
-		} catch ( Exception $e ) {
-			Logger::error_log( '批量预处理失败: ' . $e->getMessage(), 'Database Batch Error' );
-		}
-		return $preprocessed;
-	}
-
-	public static function render_from_preprocessed_data( string $database_id, string $database_title, array $preprocessed_data ): string {
-		if ( isset( $preprocessed_data['error'] ) ) {
-			return '<div class="notion-child-database-error" style="border: 1px solid #e74c3c; padding: 10px; margin: 10px 0; background: #fdf2f2;"><strong>📊 数据库: ' . esc_html( $database_title ) . '</strong><br><small style="color: #e74c3c;">预处理失败: ' . esc_html( $preprocessed_data['error'] ) . '</small></div>';
-		}
-
-		$database_info       = $preprocessed_data['info'] ?? array();
+	/**
+	 * @param array<string, mixed>             $database_info
+	 * @param array<int, array<string, mixed>> $records
+	 */
+	public static function render_database_preview_records_with_data( string $database_id, array $database_info, array $records ): string {
 		$database_info['id'] = $database_id;
-		$records             = $preprocessed_data['records'] ?? array();
-		if ( empty( $records ) ) {
-			return '<div class="notion-child-database-empty" style="border: 1px dashed #ccc; padding: 10px; margin: 10px 0; background: #f9f9f9;"><strong>📊 数据库: ' . esc_html( $database_title ) . '</strong><br><small style="color: #666;">暂无数据</small></div>';
-		}
-
-		$html            = self::render_database( array( 'database_info' => $database_info, 'records' => $records ) );
-		$record_count    = $preprocessed_data['record_count'] ?? 0;
-		$total_available = $preprocessed_data['total_available'] ?? 0;
-		if ( $total_available > $record_count ) {
-			$html .= '<div class="notion-database-info" style="font-size: 12px; color: #666; margin-top: 5px;">显示 ' . $record_count . ' / ' . $total_available . ' 条记录（为提升性能已限制显示数量）</div>';
-		}
-		return $html;
+		return self::render_database( array( 'database_info' => $database_info, 'records' => $records ) );
 	}
 
-	public static function render_child_database_with_timeout( string $database_id, string $database_title, API $notion_api, int $timeout_seconds = 10 ): string {
-		$start_time = microtime( true );
-		try {
-			set_time_limit( $timeout_seconds + 5 );
-			$database_info       = $notion_api->get_database( $database_id );
-			$database_info['id'] = $database_id;
-			if ( ( microtime( true ) - $start_time ) > $timeout_seconds ) {
-				throw new Exception( '获取数据库信息超时' );
-			}
-			$records = self::read_view_records( $database_id, $database_info, $notion_api );
-			if ( ( microtime( true ) - $start_time ) > $timeout_seconds ) {
-				throw new Exception( '获取数据库记录超时' );
-			}
-			return self::render_database( array( 'database_info' => $database_info, 'records' => $records ) );
-		} catch ( Exception $e ) {
-			Logger::warning_log( sprintf( '子数据库渲染超时: %s - %s', $database_title, $e->getMessage() ), 'Child Database Timeout' );
-			return '<div class="notion-child-database-timeout" style="border: 1px solid #f39c12; padding: 10px; margin: 10px 0; background: #fef9e7;"><strong>📊 数据库: ' . esc_html( $database_title ) . '</strong><br><small style="color: #f39c12;">渲染超时，请稍后重试</small></div>';
-		}
-	}
-
+	/** @param array<string, mixed> $database_data */
 	public static function render_database( array $database_data ): string {
-		if ( empty( $database_data ) ) {
-			return '';
+		$info    = $database_data['database_info'] ?? array();
+		$records = $database_data['records'] ?? array();
+		$title   = Text_Processor::get_text_from_rich_text( $info['title'] ?? array() );
+		$heading = '' === $title ? '' : '<h4 class="notion-database-title">' . esc_html( $title ) . '</h4>';
+		if ( ! $records ) {
+			return '<div class="notion-database notion-database-empty">' . $heading . '<p>' . esc_html__( '暂无数据', 'notion-to-wordpress' ) . '</p></div>';
 		}
 
-		$database_info = $database_data['database_info'] ?? array();
-		$records       = $database_data['records'] ?? array();
-		$title         = self::extract_database_title( $database_info );
-		if ( empty( $records ) ) {
-			return sprintf(
-				'<div class="notion-database-empty"><h4>%s</h4><p>%s</p></div>',
-				esc_html( $title ?: ( function_exists( '__' ) ? __( '数据库', 'notion-to-wordpress' ) : '数据库' ) ),
-				esc_html( function_exists( '__' ) ? __( '暂无数据', 'notion-to-wordpress' ) : '暂无数据' )
-			);
-		}
-
-		$options                         = get_option( 'notion_to_wordpress_options', array() );
-		$database_id                     = strtolower( str_replace( '-', '', $database_info['id'] ?? '' ) );
-		$configured_view                 = $options['embedded_database_views'][ $database_id ] ?? ( $options['embedded_database_view'] ?? 'auto' );
-		$source_view                     = $database_info['notion_view'] ?? array();
-		$database_info['_all_properties'] = $database_info['properties'] ?? array();
-		$view_type                       = $database_data['view_type'] ?? $database_info['view_type'] ?? $configured_view;
-
-		if ( 'auto' === $view_type && isset( $source_view['type'] ) ) {
-			$view_type = $source_view['type'];
-		}
-		if ( isset( $source_view['configuration']['properties'] ) ) {
-			$ordered = array();
-			foreach ( $source_view['configuration']['properties'] as $column ) {
-				if ( empty( $column['visible'] ) ) {
-					continue;
-				}
-				foreach ( ( $database_info['properties'] ?? array() ) as $name => $property ) {
-					if ( ( $property['id'] ?? '' ) === ( $column['property_id'] ?? '' ) ) {
-						$ordered[ $name ] = $property;
+		$source_view = $info['notion_view'] ?? array();
+		$all         = $info['properties'] ?? array();
+		$visible     = $all;
+		$columns     = $source_view['configuration']['properties'] ?? null;
+		if ( is_array( $columns ) ) {
+			$visible = array();
+			foreach ( $columns as $column ) {
+				foreach ( $all as $name => $property ) {
+					if ( ! empty( $column['visible'] ) && ( $property['id'] ?? '' ) === ( $column['property_id'] ?? '' ) ) {
+						$visible[ $name ] = $property;
 					}
 				}
 			}
-			$database_info['properties'] = $ordered;
-		}
-		if ( ! in_array( $view_type, array( 'table', 'gallery', 'list', 'board' ), true ) ) {
-			$view_type = self::detect_view_type( $title );
 		}
 
-		switch ( $view_type ) {
+		$view = self::choose_view( (string) ( $database_data['view_type'] ?? $info['view_type'] ?? '' ), $info, $title );
+		self::prefetch_media( $records, $visible, $view );
+		$links = self::local_links( $records );
+		switch ( $view ) {
 			case 'gallery':
-				return self::render_gallery_view( $records, $database_info );
+				// Without a view, Notion does not say which properties a card shows: two keep it readable.
+				$content = self::gallery( $records, $links, $visible, is_array( $columns ) ? PHP_INT_MAX : 2 );
+				break;
 			case 'board':
-				return self::render_board_view( $records, $database_info );
+				$content = self::board( $records, $links, self::group_records( $records, $all, $source_view['configuration']['group_by'] ?? array() ), is_array( $columns ) ? $visible : array() );
+				break;
 			case 'list':
-				return self::render_list_view( $records, $title );
+				$content = self::listing( $records, $links );
+				break;
 			default:
-				return self::render_table_view( $records, $database_info );
+				$content = self::table( $records, $links, $visible );
 		}
+		return '<div class="notion-database notion-database-' . $view . '">' . $heading . $content . '</div>';
 	}
 
-	public static function render_database_preview_records_with_data( string $database_id, array $database_info, array $records ): string {
-		$database_info['id'] = $database_id;
-		if ( empty( $records ) ) {
-			return '<div class="notion-database-empty">' . __( '暂无记录', 'notion-to-wordpress' ) . '</div>';
-		}
-		try {
-			return self::render_database( array( 'database_info' => $database_info, 'records' => $records ) );
-		} catch ( Exception $e ) {
-			Logger::error_log( '数据库记录预览异常（批量模式）: ' . $database_id . ', 错误: ' . $e->getMessage(), 'Database Block' );
-			return '<div class="notion-database-preview-error">记录预览暂时无法加载</div>';
-		}
-	}
-
-	private static function extract_database_title( array $database_info ): string {
-		$title = '';
-		if ( isset( $database_info['title'] ) && is_array( $database_info['title'] ) ) {
-			foreach ( $database_info['title'] as $part ) {
-				$title .= $part['plain_text'] ?? '';
+	/** @param array<string, mixed> $info */
+	private static function choose_view( string $requested, array $info, string $title ): string {
+		$options    = get_option( 'notion_to_wordpress_options', array() );
+		$configured = $options['embedded_database_views'][ Database_Config::normalize_hex_id( (string) ( $info['id'] ?? '' ) ) ] ?? $options['embedded_database_view'] ?? 'auto';
+		foreach ( array( $requested, $configured, $info['notion_view']['type'] ?? '' ) as $view ) {
+			if ( in_array( $view, self::VIEWS, true ) ) {
+				return $view;
 			}
 		}
-		return $title;
-	}
-
-	private static function detect_view_type( string $title ): string {
-		$lower = strtolower( $title );
-		if ( false !== strpos( $lower, 'gallery' ) || false !== strpos( $lower, '画廊' ) ) {
-			return 'gallery';
-		}
-		if ( false !== strpos( $lower, 'board' ) || false !== strpos( $lower, '看板' ) ) {
-			return 'board';
-		}
-		if ( false !== strpos( $lower, 'list' ) || false !== strpos( $lower, '列表' ) ) {
-			return 'list';
+		foreach ( array( 'gallery' => '/gallery|画廊/iu', 'board' => '/board|看板/iu', 'list' => '/list|列表/iu' ) as $view => $pattern ) {
+			if ( preg_match( $pattern, $title ) ) {
+				return $view;
+			}
 		}
 		return 'table';
 	}
 
-	private static function render_table_view( array $records, array $database_info ): string {
-		$title      = self::extract_database_title( $database_info ) ?: ( function_exists( '__' ) ? __( '表格视图', 'notion-to-wordpress' ) : '表格视图' );
-		$properties = $database_info['properties'] ?? array();
-
-		$html  = '<div class="notion-database notion-database-table"><h4 class="notion-database-title">' . esc_html( $title ) . '</h4><table class="notion-table"><thead><tr>';
-		$html .= '<th class="notion-table-header-cell">' . ( function_exists( '__' ) ? __( '标题', 'notion-to-wordpress' ) : '标题' ) . '</th>';
-		foreach ( $properties as $prop_name => $prop_config ) {
-			if ( 'title' !== ( $prop_config['type'] ?? '' ) ) {
-				$html .= '<th class="notion-table-header-cell">' . esc_html( $prop_name ) . '</th>';
-			}
-		}
-		$html .= '</tr></thead><tbody>';
-
+	/**
+	 * Load covers and attached files together instead of one per row.
+	 *
+	 * @param array<int, array<string, mixed>>    $records
+	 * @param array<string, array<string, mixed>> $visible
+	 */
+	private static function prefetch_media( array $records, array $visible, string $view ): void {
+		$files = array();
 		foreach ( $records as $record ) {
-			$rec_props = $record['properties'] ?? array();
-			$icon      = self::extract_icon( $record );
-			$html     .= '<tr><td class="notion-table-title-cell">'
-				. ( $icon ? '<span class="notion-icon">' . $icon . '</span>' : '' )
-				. self::render_record_link( $record, self::extract_title( $rec_props ) )
-				. '</td>';
-
-			foreach ( $properties as $prop_name => $prop_config ) {
-				$prop_type = $prop_config['type'] ?? '';
-				if ( 'title' !== $prop_type ) {
-					$html .= '<td class="notion-table-cell">' . self::format_property_value( $rec_props[ $prop_name ] ?? null, $prop_type ) . '</td>';
-				}
+			$cover = self::cover_source( $record );
+			if ( '' !== $cover && in_array( $view, array( 'gallery', 'board' ), true ) ) {
+				$files[] = array( 'url' => $cover, 'name' => '', 'alt' => '', 'kind' => 'image' );
 			}
-			$html .= '</tr>';
-		}
-
-		return $html . '</tbody></table></div>';
-	}
-
-	private static function render_gallery_view( array $records, array $database_info ): string {
-		$title   = self::extract_database_title( $database_info ) ?: __( '画廊视图', 'notion-to-wordpress' );
-		$visible = isset( $database_info['notion_view']['configuration']['properties'] )
-			? array_flip( array_keys( $database_info['properties'] ) )
-			: null;
-
-		$html = '<div class="notion-database notion-database-gallery"><h4 class="notion-database-title">' . esc_html( $title ) . '</h4><div class="notion-gallery-grid">';
-		foreach ( $records as $record ) {
-			$properties = $record['properties'] ?? array();
-			$rec_title  = self::extract_title( $properties );
-			$icon       = self::extract_icon( $record );
-			$cover      = self::extract_cover( $record );
-			$filtered   = null === $visible ? $properties : array_intersect_key( $properties, $visible );
-			$max_props  = null === $visible ? 2 : PHP_INT_MAX;
-
-			$html .= '<div class="notion-gallery-item">';
-			if ( $cover ) {
-				$html .= '<div class="notion-gallery-cover"><img src="' . esc_url( $cover ) . '" alt="' . esc_attr( $rec_title ) . '" loading="lazy"></div>';
-			}
-			$html .= '<div class="notion-gallery-content"><div class="notion-gallery-title">'
-				. ( $icon ? '<span class="notion-icon">' . $icon . '</span>' : '' )
-				. self::render_record_link( $record, $rec_title )
-				. '</div><div class="notion-gallery-properties">';
-
-			$count = 0;
-			foreach ( $filtered as $prop_name => $prop_value ) {
-				if ( $count >= $max_props ) {
-					break;
-				}
-				$prop_type = is_array( $prop_value ) ? ( $prop_value['type'] ?? '' ) : '';
-				if ( 'title' === $prop_type ) {
-					continue;
-				}
-				$formatted = self::format_property_value( $prop_value, $prop_type );
-				if ( $formatted ) {
-					$html .= '<div class="notion-gallery-property"><span class="notion-property-name">' . esc_html( $prop_name ) . ':</span> ' . $formatted . '</div>';
-					++$count;
-				}
-			}
-			$html .= '</div></div></div>';
-		}
-
-		return $html . '</div></div>';
-	}
-
-	private static function render_board_view( array $records, array $database_info ): string {
-		$title   = self::extract_database_title( $database_info ) ?: __( '看板视图', 'notion-to-wordpress' );
-		$grouped = self::group_records_by_status( $records, $database_info );
-
-		$html = '<div class="notion-database notion-database-board"><h4 class="notion-database-title">' . esc_html( $title ) . '</h4><div class="notion-board-columns">';
-		foreach ( $grouped as $status => $status_records ) {
-			$html .= '<div class="notion-board-column"><div class="notion-board-header"><h5>' . esc_html( $status ) . '</h5><span class="notion-board-count">' . count( $status_records ) . '</span></div><div class="notion-board-items">';
-			foreach ( $status_records as $record ) {
-				$rec_title = self::extract_title( $record['properties'] ?? array() );
-				$icon      = self::extract_icon( $record );
-				$cover     = self::extract_cover( $record );
-				$html     .= '<div class="notion-board-item">'
-					. ( $cover ? '<div class="notion-board-cover"><img src="' . esc_url( $cover ) . '" alt="' . esc_attr( $rec_title ) . '" loading="lazy"></div>' : '' )
-					. '<div class="notion-board-title">' . ( $icon ? '<span class="notion-icon">' . $icon . '</span>' : '' ) . self::render_record_link( $record, $rec_title ) . '</div></div>';
-			}
-			$html .= '</div></div>';
-		}
-		return $html . '</div></div>';
-	}
-
-	private static function render_list_view( array $records, string $title ): string {
-		$html = '<div class="notion-database notion-database-list"><h4 class="notion-database-title">' . esc_html( $title ) . '</h4><ul class="notion-database-list-items">';
-		foreach ( $records as $record ) {
-			$html .= '<li>' . self::extract_icon( $record ) . self::render_record_link( $record, self::extract_title( $record['properties'] ?? array() ) ) . '</li>';
-		}
-		return $html . '</ul></div>';
-	}
-
-	private static function render_record_link( array $record, string $title ): string {
-		$notion_id = $record['id'] ?? '';
-		if ( '' !== $notion_id && function_exists( 'get_permalink' ) ) {
-			$normalized = strtolower( str_replace( '-', '', $notion_id ) );
-			if ( preg_match( '/^[a-f0-9]{32}$/', $normalized ) ) {
-				$hyphenated = substr( $normalized, 0, 8 ) . '-' . substr( $normalized, 8, 4 ) . '-' . substr( $normalized, 12, 4 ) . '-' . substr( $normalized, 16, 4 ) . '-' . substr( $normalized, 20 );
-				foreach ( array_unique( array( $notion_id, $normalized, $hyphenated ) ) as $candidate ) {
-					$post_id = Integrator::get_post_by_notion_id( $candidate );
-					$post    = $post_id > 0 ? get_post( $post_id ) : null;
-					if ( $post && 'publish' === $post->post_status ) {
-						$permalink = get_permalink( $post_id );
-						if ( $permalink ) {
-							return '<a href="' . esc_url( $permalink ) . '">' . esc_html( $title ) . '</a>';
-						}
+			foreach ( array_intersect_key( $record['properties'] ?? array(), $visible ) as $property ) {
+				foreach ( $property['files'] ?? array() as $file ) {
+					if ( isset( $file['file']['url'] ) ) {
+						$files[] = array( 'url' => $file['file']['url'], 'name' => (string) ( $file['name'] ?? '' ), 'alt' => '', 'kind' => 'file' );
 					}
 				}
 			}
 		}
-		$url = esc_url( $record['url'] ?? '' );
-		return '' === $url ? esc_html( $title ) : '<a href="' . $url . '" target="_blank" rel="noopener noreferrer">' . esc_html( $title ) . '</a>';
-	}
-
-	private static function extract_title( array $properties ): string {
-		foreach ( $properties as $prop_value ) {
-			if ( is_array( $prop_value ) && 'title' === ( $prop_value['type'] ?? '' ) && ! empty( $prop_value['title'] ) && is_array( $prop_value['title'] ) ) {
-				return implode( '', array_map( static fn( array $p ): string => $p['plain_text'] ?? ( $p['text']['content'] ?? '' ), $prop_value['title'] ) );
-			}
-		}
-		return function_exists( '__' ) ? __( '无标题', 'notion-to-wordpress' ) : '无标题';
-	}
-
-	private static function extract_icon( array $record ): string {
-		$icon = $record['icon'] ?? null;
-		if ( ! $icon ) {
-			return '';
-		}
-		if ( isset( $icon['emoji'] ) ) {
-			return esc_html( $icon['emoji'] );
-		}
-		return isset( $icon['external']['url'] ) ? '<img src="' . esc_url( $icon['external']['url'] ) . '" alt="icon" class="notion-icon-img">' : '';
-	}
-
-	private static function extract_cover( array $record ): string {
-		$url = $record['cover']['external']['url'] ?? $record['cover']['file']['url'] ?? '';
-		return '' !== $url ? Attachment_Processor::resolve_url( $url, '', '', 'image' ) : '';
-	}
-
-	private static function format_property_value( $prop_value, string $prop_type ): string {
-		if ( ! $prop_value ) {
-			return '';
-		}
-		switch ( $prop_type ) {
-			case 'select':
-				return isset( $prop_value['select']['name'] ) ? '<span class="notion-select">' . esc_html( $prop_value['select']['name'] ) . '</span>' : '';
-			case 'status':
-				return isset( $prop_value['status']['name'] ) ? '<span class="notion-status">' . esc_html( $prop_value['status']['name'] ) . '</span>' : '';
-			case 'multi_select':
-				if ( empty( $prop_value['multi_select'] ) || ! is_array( $prop_value['multi_select'] ) ) {
-					return '';
-				}
-				return implode( ' ', array_map( static fn( $item ) => '<span class="notion-tag">' . esc_html( $item['name'] ?? '' ) . '</span>', $prop_value['multi_select'] ) );
-			case 'date':
-				return isset( $prop_value['date']['start'] ) ? esc_html( $prop_value['date']['start'] ) : '';
-			case 'url':
-				$url = $prop_value['url'] ?? '';
-				if ( '' === $url ) {
-					return '';
-				}
-				return '<a href="' . esc_url( $url ) . '" target="_blank">' . esc_html( strlen( $url ) > 20 ? substr( $url, 0, 17 ) . '…' : $url ) . '</a>';
-			case 'rich_text':
-				return ! empty( $prop_value['rich_text'] ) ? Text_Processor::extract_rich_text_complete( $prop_value['rich_text'] ) : '';
-			default:
-				return esc_html( is_string( $prop_value ) ? $prop_value : '' );
+		if ( $files ) {
+			$options = get_option( 'notion_to_wordpress_options', array() );
+			Attachment_Processor::prefetch( $files, (int) ( $options['concurrent_requests'] ?? 5 ) );
 		}
 	}
 
-	private static function group_records_by_status( array $records, array $database_info = array() ): array {
-		$grouped        = array();
-		$config         = $database_info['notion_view']['configuration']['group_by'] ?? array();
-		$group_property = '';
-		$schema         = array();
-
-		foreach ( ( $database_info['_all_properties'] ?? $database_info['properties'] ?? array() ) as $name => $property ) {
-			if ( ! empty( $config['property_id'] ) && ( $property['id'] ?? '' ) === $config['property_id'] ) {
-				$group_property = $name;
-				$schema         = $property;
-				break;
-			}
-		}
-
-		$option_groups = array();
-		if ( 'status' === ( $config['type'] ?? '' ) && 'group' === ( $config['group_by'] ?? '' ) ) {
-			foreach ( ( $schema['status']['groups'] ?? array() ) as $group ) {
-				foreach ( ( $group['option_ids'] ?? array() ) as $option_id ) {
-					$option_groups[ $option_id ] = $group['name'];
-				}
-				$grouped[ $group['name'] ] = array();
-			}
-		} elseif ( '' !== $group_property ) {
-			foreach ( ( $schema[ $schema['type'] ]['options'] ?? array() ) as $option ) {
-				$grouped[ $option['name'] ] = array();
-			}
-		}
-
-		$fallback_status = __( '未分类', 'notion-to-wordpress' );
+	/**
+	 * Addresses of the rows that are published on this site, found with a single query.
+	 *
+	 * @param array<int, array<string, mixed>> $records
+	 * @return array<string, string>
+	 */
+	private static function local_links( array $records ): array {
+		global $wpdb;
+		$links = array();
+		$ids   = array();
 		foreach ( $records as $record ) {
-			$properties = $record['properties'] ?? array();
-			if ( '' !== $group_property ) {
-				$value  = $properties[ $group_property ] ?? array();
-				$type   = $value['type'] ?? '';
-				$labels = array();
-				if ( 'multi_select' === $type ) {
-					$labels = array_column( $value['multi_select'] ?? array(), 'name' );
-				} elseif ( 'status' === $type || 'select' === $type ) {
-					$option   = $value[ $type ] ?? array();
-					$labels[] = $option_groups[ $option['id'] ?? '' ] ?? ( $option['name'] ?? $fallback_status );
-				} else {
-					$labels[] = wp_strip_all_tags( self::format_property_value( $value, $type ) ) ?: $fallback_status;
-				}
-				foreach ( array_unique( $labels ?: array( $fallback_status ) ) as $label ) {
-					$grouped[ $label ][] = $record;
-				}
-				continue;
+			$ids = array_merge( $ids, Database_Config::id_variants( (string) ( $record['id'] ?? '' ) ) );
+		}
+		foreach ( array_chunk( array_unique( $ids ), 500 ) as $chunk ) {
+			$placeholders = implode( ',', array_fill( 0, count( $chunk ), '%s' ) );
+			$rows         = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT p.ID, pm.meta_value FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id AND p.post_status = 'publish'
+					WHERE pm.meta_key = '_notion_page_id' AND pm.meta_value IN ({$placeholders})",
+					...$chunk
+				)
+			);
+			if ( $rows ) {
+				_prime_post_caches( array_column( $rows, 'ID' ), false, false );
 			}
+			foreach ( $rows as $row ) {
+				$links[ Database_Config::normalize_hex_id( $row->meta_value ) ] = (string) get_permalink( (int) $row->ID );
+			}
+		}
+		return $links;
+	}
 
-			$status = $fallback_status;
-			foreach ( $properties as $prop_name => $prop_value ) {
-				if ( ! is_array( $prop_value ) || ! isset( $prop_value['type'] ) ) {
-					continue;
-				}
-				if ( 'status' === $prop_value['type'] ) {
-					$status = $prop_value['status']['name'] ?? $status;
-					break;
-				}
-				if ( 'select' === $prop_value['type'] && preg_match( '/状态|status|state/i', $prop_name ) ) {
-					$status = $prop_value['select']['name'] ?? $status;
-					break;
-				}
+	/**
+	 * @param array<int, array<string, mixed>>    $records
+	 * @param array<string, string>               $links
+	 * @param array<string, array<string, mixed>> $properties
+	 */
+	private static function table( array $records, array $links, array $properties ): string {
+		$title_name = __( '标题', 'notion-to-wordpress' );
+		$columns    = array();
+		foreach ( $properties as $name => $property ) {
+			if ( 'title' === ( $property['type'] ?? '' ) ) {
+				$title_name = $name;
+			} else {
+				$columns[] = $name;
 			}
-			$grouped[ $status ][] = $record;
 		}
 
-		if ( ! empty( $config['hide_empty_groups'] ) ) {
-			$grouped = array_filter( $grouped, static fn( array $items ): bool => ! empty( $items ) );
+		$html = '<div class="notion-table-wrap"><table class="notion-table"><thead><tr><th scope="col">' . esc_html( $title_name ) . '</th>';
+		foreach ( $columns as $name ) {
+			$html .= '<th scope="col">' . esc_html( (string) $name ) . '</th>';
+		}
+		$html .= '</tr></thead><tbody>';
+		foreach ( $records as $record ) {
+			$html .= '<tr><td class="notion-table-title-cell">' . self::record_title( $record, $links ) . '</td>';
+			foreach ( $columns as $name ) {
+				$html .= '<td>' . Property_Formatter::to_html( $record['properties'][ $name ] ?? array() ) . '</td>';
+			}
+			$html .= '</tr>';
+		}
+		return $html . '</tbody></table></div>';
+	}
+
+	/**
+	 * @param array<int, array<string, mixed>>    $records
+	 * @param array<string, string>               $links
+	 * @param array<string, array<string, mixed>> $properties
+	 */
+	private static function gallery( array $records, array $links, array $properties, int $limit ): string {
+		$html = '<div class="notion-gallery-grid">';
+		foreach ( $records as $record ) {
+			$html .= '<div class="notion-gallery-item">' . self::cover( $record, 'notion-gallery-cover' )
+				. '<div class="notion-gallery-content"><div class="notion-gallery-title">' . self::record_title( $record, $links ) . '</div>'
+				. self::card_properties( $record, $properties, $limit ) . '</div></div>';
+		}
+		return $html . '</div>';
+	}
+
+	/**
+	 * @param array<int, array<string, mixed>>                $records
+	 * @param array<string, string>                           $links
+	 * @param array<string, array<int, array<string, mixed>>> $groups
+	 * @param array<string, array<string, mixed>>             $properties
+	 */
+	private static function board( array $records, array $links, array $groups, array $properties ): string {
+		$html = '<div class="notion-board-columns">';
+		foreach ( $groups as $label => $items ) {
+			$html .= '<div class="notion-board-column"><div class="notion-board-header"><h5>' . esc_html( (string) $label ) . '</h5><span class="notion-board-count">' . count( $items ) . '</span></div><div class="notion-board-items">';
+			foreach ( $items as $record ) {
+				$html .= '<div class="notion-board-item">' . self::cover( $record, 'notion-board-cover' ) . '<div class="notion-board-title">' . self::record_title( $record, $links ) . '</div>'
+					. self::card_properties( $record, $properties, PHP_INT_MAX ) . '</div>';
+			}
+			$html .= '</div></div>';
+		}
+		return $html . '</div>';
+	}
+
+	/**
+	 * @param array<int, array<string, mixed>> $records
+	 * @param array<string, string>            $links
+	 */
+	private static function listing( array $records, array $links ): string {
+		$html = '<ul class="notion-database-list-items">';
+		foreach ( $records as $record ) {
+			$html .= '<li>' . self::record_title( $record, $links ) . '</li>';
+		}
+		return $html . '</ul>';
+	}
+
+	/**
+	 * @param array<string, mixed>                $record
+	 * @param array<string, array<string, mixed>> $properties
+	 */
+	private static function card_properties( array $record, array $properties, int $limit ): string {
+		$html = '';
+		foreach ( array_keys( $properties ) as $name ) {
+			$property = $record['properties'][ $name ] ?? array();
+			$value    = 'title' === ( $property['type'] ?? '' ) ? '' : Property_Formatter::to_html( $property );
+			if ( '' !== $value && $limit-- > 0 ) {
+				$html .= '<div class="notion-card-property"><span class="notion-property-name">' . esc_html( (string) $name ) . '</span> ' . $value . '</div>';
+			}
+		}
+		return '' === $html ? '' : '<div class="notion-card-properties">' . $html . '</div>';
+	}
+
+	/**
+	 * @param array<string, mixed>  $record
+	 * @param array<string, string> $links
+	 */
+	private static function record_title( array $record, array $links ): string {
+		$title = '';
+		foreach ( $record['properties'] ?? array() as $property ) {
+			if ( 'title' === ( $property['type'] ?? '' ) ) {
+				$title = Property_Formatter::to_text( $property );
+			}
+		}
+		$title = '' === $title ? __( '无标题', 'notion-to-wordpress' ) : $title;
+		$icon  = Content_Converter::icon( $record['icon'] ?? null );
+		$html  = '' === $icon ? '' : '<span class="notion-icon">' . $icon . '</span>';
+		$local = $links[ Database_Config::normalize_hex_id( (string) ( $record['id'] ?? '' ) ) ] ?? '';
+		if ( '' !== $local ) {
+			return $html . '<a href="' . esc_url( $local ) . '">' . esc_html( $title ) . '</a>';
+		}
+		$url = (string) ( $record['url'] ?? '' );
+		return $html . ( '' === $url ? esc_html( $title ) : '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $title ) . '</a>' );
+	}
+
+	/** @param array<string, mixed> $record */
+	private static function cover_source( array $record ): string {
+		return (string) ( $record['cover']['external']['url'] ?? $record['cover']['file']['url'] ?? '' );
+	}
+
+	/** @param array<string, mixed> $record */
+	private static function cover( array $record, string $class ): string {
+		$url = self::cover_source( $record );
+		return '' === $url ? '' : '<div class="' . $class . '"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', '', 'image' ) ) . '" alt="" loading="lazy"></div>';
+	}
+
+	/**
+	 * @param array<int, array<string, mixed>>    $records
+	 * @param array<string, array<string, mixed>> $schema
+	 * @param array<string, mixed>                $config Group settings of the Notion view.
+	 * @return array<string, array<int, array<string, mixed>>>
+	 */
+	private static function group_records( array $records, array $schema, array $config ): array {
+		$groups        = array();
+		$option_groups = array();
+		$group_by      = '';
+		foreach ( $schema as $name => $property ) {
+			$is_configured = ! empty( $config['property_id'] ) && ( $property['id'] ?? '' ) === $config['property_id'];
+			$is_status     = empty( $config['property_id'] ) && '' === $group_by && ( 'status' === ( $property['type'] ?? '' ) || ( 'select' === ( $property['type'] ?? '' ) && preg_match( '/状态|status|state/iu', (string) $name ) ) );
+			if ( $is_configured || $is_status ) {
+				$group_by = (string) $name;
+			}
+		}
+
+		// Columns appear in the order of the options in Notion, including empty ones.
+		$property = $schema[ $group_by ] ?? array();
+		if ( 'status' === ( $config['type'] ?? '' ) && 'group' === ( $config['group_by'] ?? '' ) ) {
+			foreach ( $property['status']['groups'] ?? array() as $group ) {
+				$groups[ $group['name'] ] = array();
+				$option_groups           += array_fill_keys( $group['option_ids'] ?? array(), $group['name'] );
+			}
+		} else {
+			foreach ( $property[ $property['type'] ?? '' ]['options'] ?? array() as $option ) {
+				$groups[ $option['name'] ] = array();
+			}
+		}
+
+		$fallback = __( '未分类', 'notion-to-wordpress' );
+		foreach ( $records as $record ) {
+			$value  = $record['properties'][ $group_by ] ?? array();
+			$type   = $value['type'] ?? '';
+			$labels = 'multi_select' === $type ? array_column( $value['multi_select'], 'name' ) : array( $option_groups[ $value[ $type ]['id'] ?? '' ] ?? Property_Formatter::to_text( $value ) );
+			foreach ( array_filter( $labels, static fn( $label ): bool => '' !== (string) $label ) ?: array( $fallback ) as $label ) {
+				$groups[ $label ][] = $record;
+			}
+		}
+
+		if ( ! empty( $config['hide_empty_groups'] ) || empty( $config ) ) {
+			$groups = array_filter( $groups );
 		}
 		$sort = $config['sort']['type'] ?? 'manual';
 		if ( 'ascending' === $sort ) {
-			ksort( $grouped, SORT_NATURAL | SORT_FLAG_CASE );
+			ksort( $groups, SORT_NATURAL | SORT_FLAG_CASE );
 		} elseif ( 'descending' === $sort ) {
-			krsort( $grouped, SORT_NATURAL | SORT_FLAG_CASE );
+			krsort( $groups, SORT_NATURAL | SORT_FLAG_CASE );
 		}
-		return $grouped;
+		return $groups;
 	}
 }

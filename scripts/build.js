@@ -4,7 +4,6 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const archiver = require('archiver');
-const { glob } = require('glob');
 
 const projectRoot = path.resolve(__dirname, '..');
 const buildDir = path.join(projectRoot, 'build');
@@ -18,7 +17,7 @@ function getPluginVersion() {
   return match ? match[1] : '1.0.0';
 }
 
-async function collectEntries() {
+function collectEntries() {
   const entries = [];
   for (const file of requiredFiles) {
     const abs = path.join(projectRoot, file);
@@ -29,9 +28,10 @@ async function collectEntries() {
   for (const dir of requiredDirs) {
     const absDir = path.join(projectRoot, dir);
     if (!fs.existsSync(absDir)) continue;
-    const files = await glob('**/*', { cwd: absDir, dot: false, nodir: true });
-    for (const file of files) {
-      entries.push({ abs: path.join(absDir, file), rel: `${dir}/${file.replace(/\\/g, '/')}` });
+    for (const file of fs.readdirSync(absDir, { recursive: true, withFileTypes: true })) {
+      const abs = path.join(file.parentPath, file.name);
+      const rel = path.relative(projectRoot, abs).replace(/\\/g, '/');
+      if (file.isFile() && !/(^|\/)\./.test(rel)) entries.push({ abs, rel });
     }
   }
   entries.sort((a, b) => a.rel.localeCompare(b.rel, 'en'));
@@ -46,7 +46,7 @@ async function build() {
   const zipFileName = `${pluginName}-${version}.zip`;
   const zipPath = path.join(buildDir, zipFileName);
   const archiveDate = new Date('1980-01-01T00:00:00.000Z');
-  const entries = await collectEntries();
+  const entries = collectEntries();
 
   await new Promise((resolve, reject) => {
     const output = fs.createWriteStream(zipPath);

@@ -1,118 +1,100 @@
 === Notion-to-WordPress ===
 Contributors: Frank-Loong
 Donate link: https://github.com/Frank-Loong/Notion-to-WordPress
-Tags: notion, import, sync, api, math, mermaid, cms, webhook, incremental
-Requires at least: 5.0
+Tags: notion, sync, import, webhook, math
+Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.0.0-beta.3
+Stable tag: 2.0.0-beta.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
+Write in Notion, publish with WordPress. Databases, subpages, images and formulas stay in sync automatically.
+
 == Description ==
-Notion-to-WordPress syncs Notion databases to WordPress posts. Write in Notion,
-publish on WordPress — no copy-pasting. Supports incremental sync, scheduled
-sync and webhook sync.
+Notion-to-WordPress publishes the pages of your Notion databases as WordPress
+posts and keeps them up to date. Notion is the source of the content: a sync
+replaces the text and the mapped fields of a post, and leaves everything else
+alone.
 
-**This is a beta release.** See "Known limitations" below before using it on a
-production site.
+**This is a beta release.** Please read "Known limitations" first.
 
-*Sync modes*
-* **Manual Sync** – on-demand, with progress reporting in the admin screen
-* **Scheduled Sync** – WP-Cron with configurable intervals
-* **Webhook Sync** – Notion events trigger a sync
+*Keeping in sync*
 
-*Core features*
-* Incremental sync – only pages changed since the last run are processed
-* Deletion detection – optionally removes posts whose Notion source is gone
-* Visual field mapping – connect Notion properties to categories, tags, custom fields & featured image
-* Rendering – KaTeX, mhchem, Mermaid, code blocks, tables, embeds
-* Secure by design – nonce & capability checks, CSP, MIME/size validation
-* Multilingual – English & Simplified Chinese ready
-* Clean uninstall – optional wipe of settings, logs & imported posts
+* Every 10 minutes by default, on demand, or right after a change through a Notion webhook
+* Only changed pages are imported; edits made while a sync runs or fails are picked up by the next one
+* A sync works in short steps, continues in the background and survives timeouts
+* Rate limits and temporary errors of Notion are retried
 
-Need screenshots? See the GitHub README.
+*Content*
+
+* Text, lists, tables, toggles, callouts, columns, code, bookmarks and embeds, nested to any depth and without a length limit
+* Formulas and chemistry (KaTeX, mhchem) and Mermaid diagrams, loaded from your own site and only where needed
+* Inline databases as table, gallery, list or board, with the filter and order of the Notion view
+* Subpages as pages of their own, with their hierarchy; links between synced pages lead to your site
+* Images and files are stored in the media library once
+* Stored as HTML or as block editor blocks
+
+*Safety*
+
+* A post is removed only when Notion confirms that the page is in its trash. Failed requests and revoked access never remove anything
+* Removed posts go to the WordPress trash or become drafts, and return when the page is restored
+* Webhook notifications are checked by secret address and signature
 
 == Installation ==
-1. Upload the ZIP to `/wp-content/plugins/` or install via **Plugins → Add New**.
-2. Activate **Notion-to-WordPress**.
-3. Open **Notion to WordPress** in the sidebar, paste your **Internal Integration Token** & **Database ID**.
-4. Pick a **Sync schedule** (start with *Manual*) and save.
+1. Upload the ZIP under **Plugins → Add New → Upload Plugin** and activate it.
+2. Create an internal integration at https://www.notion.so/profile/integrations and copy its secret.
+3. In Notion, open the database, choose **··· → Connections** and add the integration.
+4. In WordPress, open **Notion to WordPress → Connection & sync**, paste the secret and the link to the database, and choose **Test connection**.
+5. Save, then start a **Smart sync** in the overview.
 
-== Usage ==
-* **Smart Sync** — incremental sync; only pages changed since the last run are processed
-* **Manual Sync** — on-demand sync with progress reporting in the admin screen
-* **Scheduled Sync** — WP-Cron background processing with configurable intervals
-* **Webhook Sync** — Notion events trigger a sync
-* **Field Mapping** — visual mapping interface for any Notion property to WP fields
-* **Deletion Detection** — automatic cleanup of removed Notion pages
-
-Detailed guides live in the [Wiki](https://github.com/Frank-Loong/Notion-to-WordPress/wiki).
+The complete guide is on GitHub, in English and Chinese:
+https://github.com/Frank-Loong/Notion-to-WordPress/blob/main/docs/Wiki.md
 
 == Frequently Asked Questions ==
-= How does incremental sync work? =
-The plugin records each page's `last_edited_time` and, on an incremental run,
-asks Notion only for pages edited after the stored sync time. Unchanged pages
-are not re-imported.
+= Why does a page not appear? =
+Only pages whose status is "Published", "Public", "Live" or a Chinese
+equivalent become public. All others are saved as drafts. Pages that failed are
+listed in the overview together with the reason.
 
-= Is my content safe with deletion detection? =
-Deletion detection is **enabled by default** for scheduled and webhook syncs and
-can be switched off per sync mode in the settings. Every deletion is written to
-the plugin log, and posts carrying the `_notion_protect_from_deletion` meta
-field are skipped. The plugin does not take its own backups — use your existing
-WordPress backup solution, and switch deletion detection off if you are unsure.
+= What happens to edits I make in WordPress? =
+The next update from Notion replaces the text and all mapped fields. Authors,
+comments, and fields without a mapping are kept.
 
-= Math / Mermaid not rendered? =
-Ensure your theme prints `wp_footer()` and doesn't block the assets.
+= Can a network problem delete my posts? =
+No. A post is only moved to the trash (or changed to a draft) when Notion
+explicitly reports its page as trashed. The custom field
+`_notion_protect_from_deletion` with the value `yes` protects a post even then.
 
-= How to sync part of a database? =
-Use a filtered view in Notion; the plugin respects it.
+= Does the plugin send data to other services? =
+It reads from the Notion API and downloads the files your pages use. Link cards
+read the title and image of the linked website. Formulas and
+diagrams are loaded from your own site unless you choose a CDN.
 
 = What happens on uninstall? =
-You can choose to remove all plugin data or keep imported posts.
+Settings and logs are removed. Synced posts and files stay unless you ask for
+their removal under **Advanced & logs**.
 
 == Known limitations ==
-This is a beta release. The following have not been verified in a running
-environment by the maintainers:
-
-* **Scheduled sync timing** — the WP-Cron hook is registered, but an actual
-  scheduled run has not been observed end to end.
-* **Webhook delivery** — the REST route is registered and the handler is unit
-  tested, but delivery from Notion's servers has not been exercised.
-* **Multisite** — network activation code exists but has not been tested on a
-  multisite install.
-* **PHP versions** — the plugin has been run on PHP 8.2 only. PHP 8.0 and 8.3
-  are covered by the unit-test matrix in CI, but have not been exercised in a
-  real WordPress runtime.
-* **Database engine** — the plugin has been run against SQLite only; MySQL and
-  MariaDB have not been exercised.
-* **Translations** — the bundled `.mo` files are not re-synced by the build.
+* The automated tests run against a simulated Notion API. A sync with a real Notion account should be tried on a staging site first.
+* Notion does not report changes of subpages with their database, so the scheduled sync checks them individually, up to 100 per run. A webhook updates them right away.
+* Multisite: each site has its own settings. Activating the plugin for a whole network is not covered by the tests.
+* Timeline, calendar, chart, form and map views are shown as a table.
 
 == Changelog ==
-= 2.0.0-beta.3 =
-* Slimmed the framework core: removed the unused async scheduler, DI container
-  and duplicate wrapper classes, and removed seven unused standalone service
-  classes.
-* Slimmed `Content_Converter.php` and `API.php`; consolidated the Webhook,
-  Integrator, Import Coordinator, admin and uninstall code paths.
-* Added a `Changelog` and `Known limitations` section to this file.
+= 2.0.0-beta.4 =
+* The first sync after the update imports every page once more, to repair content that earlier versions stored incompletely.
+* Content: complete pages of any length, deeply nested blocks, toggle headings, tables of contents, links between pages, backslashes in formulas, and all property types in inline databases.
+* Sync: retries, resumable steps, no overlapping syncs, correct handling of time zones and of edits made during a sync, databases with several data sources.
+* Fields: password, emptied tags and categories, and custom fields follow Notion. Authors are no longer overwritten.
+* Removal: a webhook moves posts to the trash instead of deleting them permanently.
+* Settings: new settings page. Options that never had an effect were removed. The API key is no longer shown.
+* Front end: nothing is loaded on pages without Notion content. Dark mode and theme colors are respected.
+* Requires WordPress 6.0.
 
-= 2.0.0-beta.2 and earlier =
+= 2.0.0-beta.3 and earlier =
 See the commit history:
 https://github.com/Frank-Loong/Notion-to-WordPress/commits
 
-== Screenshots ==
-1. Admin – Sync Dashboard
-2. Settings – API & Schedule
-3. Front-end – Rendered Content
-4. Webhook – Setup Screen
-
 == Chinese Readme (中文说明) ==
-完整中文文档请参阅仓库中的 [README-zh_CN.md](https://github.com/Frank-Loong/Notion-to-WordPress/blob/dev/README-zh_CN.md)
-
-== Support & Contribution ==
-Issues, PRs, translations welcome!  
-GitHub: https://github.com/Frank-Loong/Notion-to-WordPress
-
-== License ==
-This plugin is licensed under GPL v3 or later.
+完整中文文档请参阅仓库中的 [README-zh_CN.md](https://github.com/Frank-Loong/Notion-to-WordPress/blob/main/README-zh_CN.md)

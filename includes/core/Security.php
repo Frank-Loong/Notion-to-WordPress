@@ -40,6 +40,7 @@ class Security {
 			'video'   => array( 'controls' => true, 'width' => true, 'height' => true, 'src' => true, 'poster' => true, 'preload' => true, 'playsinline' => true, 'class' => true, 'id' => true ),
 			'audio'   => array( 'controls' => true, 'preload' => true, 'src' => true, 'class' => true, 'id' => true ),
 			'source'  => array( 'src' => true, 'type' => true ),
+			'img'     => array( 'referrerpolicy' => true, 'decoding' => true ),
 		);
 		foreach ( $extensions as $tag => $attrs ) {
 			$allowed_html[ $tag ] = array_merge( $allowed_html[ $tag ] ?? array(), $attrs );
@@ -57,7 +58,7 @@ class Security {
 	}
 
 	private static function get_allowed_iframe_hosts( string $whitelist_string ): array {
-		$hosts = array_filter( array_map( 'trim', explode( ',', $whitelist_string ) ) );
+		$hosts = array_filter( array_map( 'trim', explode( ',', strtolower( $whitelist_string ) ) ) );
 		return empty( $hosts ) ? self::DEFAULT_IFRAME_WHITELIST : $hosts;
 	}
 
@@ -202,13 +203,6 @@ class Security {
 						}
 					}
 					break;
-				case 'image_types':
-					foreach ( array_filter( array_map( 'trim', explode( ',', (string) $value ) ) ) as $type ) {
-						if ( ! in_array( $type, Validation_Rules::ALLOWED_IMAGE_TYPES, true ) ) {
-							$warnings[] = sprintf( __( '%1$s: 图片类型可能不支持: %2$s', 'notion-to-wordpress' ), $field, $type );
-						}
-					}
-					break;
 				case 'database_id_list':
 					if ( ! is_array( $value ) ) {
 						$errors[] = sprintf( __( '%s: 附加数据库列表格式不正确', 'notion-to-wordpress' ), $field );
@@ -244,13 +238,12 @@ class Security {
 		return self::validate_batch(
 			$options,
 			array(
-				'notion_api_key'      => array( 'type' => 'api_key', 'required' => false ),
-				'notion_database_id'  => array( 'type' => 'database_id', 'required' => false ),
-				'notion_databases'    => array( 'type' => 'database_id_list', 'required' => false ),
-				'debug_level'         => array( 'type' => 'debug_level', 'required' => false ),
-				'sync_schedule'       => array( 'type' => 'sync_schedule', 'required' => false ),
-				'iframe_whitelist'    => array( 'type' => 'iframe_whitelist', 'required' => false ),
-				'allowed_image_types' => array( 'type' => 'image_types', 'required' => false ),
+				'notion_api_key'     => array( 'type' => 'api_key', 'required' => false ),
+				'notion_database_id' => array( 'type' => 'database_id', 'required' => false ),
+				'notion_databases'   => array( 'type' => 'database_id_list', 'required' => false ),
+				'debug_level'        => array( 'type' => 'debug_level', 'required' => false ),
+				'sync_schedule'      => array( 'type' => 'sync_schedule', 'required' => false ),
+				'iframe_whitelist'   => array( 'type' => 'iframe_whitelist', 'required' => false ),
 			)
 		);
 	}

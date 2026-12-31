@@ -88,30 +88,44 @@ class DatabaseConfigTest extends \PHPUnit\Framework\TestCase {
         Database_Config::parse_database_list( "Blog|aaaaaaaa1111aaaa1111aaaa1111aaaa\nBAD_ID" );
     }
 
-    public function test_migrates_legacy_cursor_only_to_primary_database(): void {
-        $options = Database_Config::migrate_sync_state( [
-            'notion_database_id' => 'primary',
-            'notion_databases'   => [ [ 'id' => 'secondary' ] ],
-            'last_sync_time'     => '2026-08-24 10:00:00',
-        ] );
+    public function test_parse_database_list_accepts_notion_links(): void {
+        $dbs = Database_Config::parse_database_list( 'Blog|https://www.notion.so/team/Blog-aaaaaaaa1111aaaa1111aaaa1111aaaa?v=bbbbbbbb2222bbbb2222bbbb2222bbbb' );
 
-        $this->assertSame( '2026-08-24 10:00:00', Database_Config::get_last_sync_time( $options, 'primary' ) );
-        $this->assertSame( '', Database_Config::get_last_sync_time( $options, 'secondary' ) );
+        $this->assertSame( [ [ 'id' => 'aaaaaaaa1111aaaa1111aaaa1111aaaa', 'name' => 'Blog' ] ], $dbs );
     }
 
-    public function test_updates_only_the_completed_database_cursor(): void {
-        $GLOBALS['__wp_options']['notion_to_wordpress_options'] = [
-            'notion_database_id'  => 'primary',
-            'database_sync_state' => [
-                'primary'   => [ 'last_sync_time' => 'old-primary' ],
-                'secondary' => [ 'last_sync_time' => 'old-secondary' ],
-            ],
+    public function test_finds_a_configured_database_across_uuid_formats(): void {
+        $options = [
+            'notion_database_id' => 'a42a62ed9b514b989deaea6d091bc508',
+            'notion_databases'   => [ [ 'id' => '11111111-2222-3333-4444-555555555555' ] ],
         ];
 
-        Database_Config::mark_database_sync_completed( 'primary', 'new-primary' );
-        $state = $GLOBALS['__wp_options']['notion_to_wordpress_options']['database_sync_state'];
+        $this->assertSame( 'a42a62ed9b514b989deaea6d091bc508', Database_Config::find_configured_database( 'A42A62ED-9B51-4B98-9DEA-EA6D091BC508', $options )['id'] ?? null );
+        $this->assertSame( '11111111-2222-3333-4444-555555555555', Database_Config::find_configured_database( '11111111222233334444555555555555', $options )['id'] ?? null );
+        $this->assertNull( Database_Config::find_configured_database( '99999999999999999999999999999999', $options ) );
+    }
 
-        $this->assertSame( 'new-primary', $state['primary']['last_sync_time'] );
-        $this->assertSame( 'old-secondary', $state['secondary']['last_sync_time'] );
+    public function test_sync_progress_is_kept_per_database_and_apart_from_the_settings(): void {
+        $settings = [ 'notion_database_id' => 'primary' ];
+        $GLOBALS['__wp_options'] = [ 'notion_to_wordpress_options' => $settings ];
+
+        Database_Config::update_sync_state( 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA', [ 'cursor' => 'one', 'round' => 3 ] );
+        Database_Config::update_sync_state( 'bbbbbbbb2222bbbb2222bbbb2222bbbb', [ 'cursor' => 'two' ] );
+        Database_Config::update_sync_state( 'aaaaaaaa1111aaaa1111aaaa1111aaaa', [ 'cursor' => 'three' ] );
+
+        $first = Database_Config::get_sync_state( 'aaaaaaaa1111aaaa1111aaaa1111aaaa' );
+        $this->assertSame( 'three', $first['cursor'] );
+        $this->assertSame( 3, $first['round'] );
+        $this->assertSame( 'two', Database_Config::get_sync_state( 'bbbbbbbb-2222-bbbb-2222-bbbb2222bbbb' )['cursor'] );
+        $this->assertSame( '', Database_Config::get_sync_state( 'never-synced' )['cursor'] );
+        $this->assertSame( $settings, $GLOBALS['__wp_options']['notion_to_wordpress_options'] );
+    }
+
+    public function test_changing_one_setting_keeps_the_others(): void {
+        $GLOBALS['__wp_options'] = [ 'notion_to_wordpress_options' => [ 'a' => 1, 'b' => 2 ] ];
+
+        Database_Config::update_options( [ 'b' => 3 ] );
+
+        $this->assertSame( [ 'a' => 1, 'b' => 3 ], $GLOBALS['__wp_options']['notion_to_wordpress_options'] );
     }
 }

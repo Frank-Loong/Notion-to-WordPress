@@ -1,234 +1,73 @@
 const path = require('path');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
-const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');
-const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 
 const isDevelopment = process.env.NODE_ENV !== 'production';
 
-module.exports = {
-  // 模式
-  mode: isDevelopment ? 'development' : 'production',
+/** An entry that only has styles still gets an empty script; do not ship it. */
+class RemoveEmptyScripts {
+  constructor(names) {
+    this.names = names;
+  }
 
-  // 入口文件
+  apply(compiler) {
+    compiler.hooks.thisCompilation.tap('RemoveEmptyScripts', compilation => {
+      compilation.hooks.processAssets.tap(
+        {
+          name: 'RemoveEmptyScripts',
+          stage: compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_SUMMARIZE,
+        },
+        () => this.names.forEach(name => compilation.deleteAsset(name))
+      );
+    });
+  }
+}
+
+// WordPress loads these files by name, each on its own: no shared chunks, no runtime file.
+module.exports = {
+  mode: isDevelopment ? 'development' : 'production',
+  target: 'browserslist',
   entry: {
     admin: './src/admin/admin.ts',
-    frontend: './src/frontend/frontend.ts',
+    frontend: './src/styles/frontend/frontend.scss',
     'katex-mermaid': './src/frontend/components/MathRenderer.ts',
   },
-
-  // 输出配置
   output: {
     path: path.resolve(__dirname, 'assets/dist'),
-    // PHP enqueues these files by name. Keep public entrypoint filenames stable.
     filename: 'js/[name].js',
-    chunkFilename: 'js/[name].chunk.js',
-    // Resolve lazy chunks relative to the loaded runtime file so WordPress
-    // installations remain functional even when the plugin directory is renamed.
-    publicPath: 'auto',
     clean: true,
   },
-
-  // 解析配置
-  resolve: {
-    extensions: ['.ts', '.js', '.json'],
-    alias: {
-      '@': path.resolve(__dirname, 'src'),
-      '@/admin': path.resolve(__dirname, 'src/admin'),
-      '@/frontend': path.resolve(__dirname, 'src/frontend'),
-      '@/shared': path.resolve(__dirname, 'src/shared'),
-      '@/utils': path.resolve(__dirname, 'src/shared/utils'),
-      '@/types': path.resolve(__dirname, 'src/shared/types'),
-      '@/constants': path.resolve(__dirname, 'src/shared/constants'),
-      '@/core': path.resolve(__dirname, 'src/shared/core'),
-    },
-  },
-
-  // 模块规则
+  resolve: { extensions: ['.ts', '.js'] },
   module: {
     rules: [
-      // TypeScript处理
+      { test: /\.ts$/, exclude: /node_modules/, use: 'babel-loader' },
       {
-        test: /\.ts$/,
-        exclude: /node_modules/,
+        test: /\.scss$/,
         use: [
-          {
-            loader: 'babel-loader',
-            options: {
-              presets: [
-                [
-                  '@babel/preset-env',
-                  {
-                    targets: {
-                      browsers: ['> 1%', 'last 2 versions', 'not ie <= 11'],
-                    },
-                    modules: false,
-                    useBuiltIns: 'usage',
-                    corejs: 3,
-                  },
-                ],
-                '@babel/preset-typescript',
-              ],
-              plugins: [
-                '@babel/plugin-transform-class-properties',
-                '@babel/plugin-transform-object-rest-spread',
-              ],
-            },
-          },
+          MiniCssExtractPlugin.loader,
+          'css-loader',
+          'postcss-loader',
+          'sass-loader',
         ],
-      },
-
-      // JavaScript处理（向后兼容）
-      {
-        test: /\.js$/,
-        exclude: /node_modules/,
-        use: {
-          loader: 'babel-loader',
-          options: {
-            presets: [
-              [
-                '@babel/preset-env',
-                {
-                  targets: {
-                    browsers: ['> 1%', 'last 2 versions', 'not ie <= 11'],
-                  },
-                  modules: false,
-                  useBuiltIns: 'usage',
-                  corejs: 3,
-                },
-              ],
-            ],
-          },
-        },
-      },
-
-      // SCSS/CSS处理
-      {
-        test: /\.(scss|sass|css)$/,
-        use: [
-          isDevelopment ? 'style-loader' : MiniCssExtractPlugin.loader,
-          {
-            loader: 'css-loader',
-            options: {
-              sourceMap: isDevelopment,
-              importLoaders: 2,
-            },
-          },
-          {
-            loader: 'postcss-loader',
-            options: {
-              sourceMap: isDevelopment,
-              postcssOptions: {
-                plugins: [
-                  ['autoprefixer'],
-                  ...(isDevelopment
-                    ? []
-                    : [['cssnano', { preset: 'default' }]]),
-                ],
-              },
-            },
-          },
-          {
-            loader: 'sass-loader',
-            options: {
-              sourceMap: isDevelopment,
-              sassOptions: {
-                includePaths: [path.resolve(__dirname, 'src/styles')],
-              },
-            },
-          },
-        ],
-      },
-
-      // 资源文件处理
-      {
-        test: /\.(png|jpe?g|gif|svg|woff2?|eot|ttf|otf)$/,
-        type: 'asset',
-        parser: {
-          dataUrlCondition: {
-            maxSize: 8 * 1024, // 8KB
-          },
-        },
-        generator: {
-          filename: 'assets/[name].[hash:8][ext]',
-        },
       },
     ],
   },
-
-  // 插件配置
   plugins: [
-    // 清理输出目录
-    new CleanWebpackPlugin(),
-
-    // TypeScript类型检查
-    new ForkTsCheckerWebpackPlugin({
-      typescript: {
-        configFile: path.resolve(__dirname, 'tsconfig.json'),
-      },
-    }),
-
-    // CSS提取
-    new MiniCssExtractPlugin({
-      filename: 'css/[name].css',
-      chunkFilename: 'css/[name].chunk.css',
-    }),
+    new ForkTsCheckerWebpackPlugin(),
+    new MiniCssExtractPlugin({ filename: 'css/[name].css' }),
+    new RemoveEmptyScripts(['js/frontend.js']),
   ],
-
-  // 优化配置
   optimization: {
-    chunkIds: 'named',
     minimize: !isDevelopment,
-    minimizer: [
-      new TerserPlugin({
-        terserOptions: {
-          compress: {
-            drop_console: !isDevelopment,
-          },
-        },
-      }),
-      new CssMinimizerPlugin(),
-    ],
-
-    // 代码分割
-    splitChunks: {
-      chunks: 'all',
-      cacheGroups: {
-        // 第三方库
-        vendor: {
-          test: /[\\/]node_modules[\\/]/,
-          name: 'vendors',
-          chunks: 'all',
-          priority: 10,
-        },
-      },
-    },
-
-    // 运行时代码分离
-    runtimeChunk: {
-      name: 'runtime',
-    },
+    // Sass already writes compressed styles.
+    minimizer: [new TerserPlugin({ extractComments: false })],
   },
-
-  // 源码映射
-  devtool: isDevelopment ? 'eval-source-map' : false,
-
-  // 性能提示
+  devtool: isDevelopment ? 'inline-source-map' : false,
   performance: {
-    hints: isDevelopment ? false : 'warning',
-    // The admin UI intentionally includes WordPress management modules in one
-    // entrypoint. Keep a measured budget while avoiding a false-positive at 500 KiB.
-    maxEntrypointSize: 550 * 1024,
-    maxAssetSize: 550 * 1024,
+    hints: isDevelopment ? false : 'error',
+    maxEntrypointSize: 60 * 1024,
+    maxAssetSize: 60 * 1024,
   },
-
-  // 统计信息
-  stats: {
-    colors: true,
-    modules: false,
-    children: false,
-    chunks: false,
-    chunkModules: false,
-  },
+  stats: 'errors-warnings',
 };

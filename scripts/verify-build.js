@@ -72,9 +72,11 @@ function verifyArchive(archivePath, version) {
     'uninstall.php',
     'includes/framework/Autoloader.php',
     'assets/dist/js/admin.js',
-    'assets/dist/js/frontend.js',
-    'assets/dist/js/runtime.js',
-    'assets/dist/js/vendors.js',
+    'assets/dist/js/katex-mermaid.js',
+    'assets/dist/css/admin.css',
+    'assets/dist/css/frontend.css',
+    'assets/vendor/katex/katex.min.js',
+    'assets/vendor/mermaid/mermaid.min.js',
   ];
   const requiredDirectories = ['admin/', 'assets/', 'includes/', 'languages/'];
   const forbiddenPatterns = [

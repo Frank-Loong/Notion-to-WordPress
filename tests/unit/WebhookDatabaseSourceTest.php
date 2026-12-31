@@ -9,9 +9,6 @@ final class WebhookDatabaseSourceTest extends \PHPUnit\Framework\TestCase {
 	private $extract_database_id;
 
 	/** @var \ReflectionMethod */
-	private $find_configured_database;
-
-	/** @var \ReflectionMethod */
 	private $parse_event_timestamp;
 
 	/** @var \ReflectionMethod */
@@ -22,14 +19,12 @@ final class WebhookDatabaseSourceTest extends \PHPUnit\Framework\TestCase {
 
 	protected function setUp(): void {
 		Autoloader::register( dirname( __DIR__, 2 ) );
-		$reflection                     = new \ReflectionClass( Webhook::class );
-		$this->webhook                  = $reflection->newInstanceWithoutConstructor();
-		$this->extract_database_id      = $reflection->getMethod( 'extract_database_id' );
-		$this->find_configured_database = $reflection->getMethod( 'find_configured_database' );
-		$this->parse_event_timestamp    = $reflection->getMethod( 'parse_event_timestamp' );
-		$this->classify_event           = $reflection->getMethod( 'classify_event' );
+		$reflection                  = new \ReflectionClass( Webhook::class );
+		$this->webhook               = new Webhook();
+		$this->extract_database_id   = $reflection->getMethod( 'extract_database_id' );
+		$this->parse_event_timestamp = $reflection->getMethod( 'parse_event_timestamp' );
+		$this->classify_event        = $reflection->getMethod( 'classify_event' );
 		$this->extract_database_id->setAccessible( true );
-		$this->find_configured_database->setAccessible( true );
 		$this->parse_event_timestamp->setAccessible( true );
 		$this->classify_event->setAccessible( true );
 	}
@@ -101,31 +96,6 @@ final class WebhookDatabaseSourceTest extends \PHPUnit\Framework\TestCase {
 		$this->assertSame( '', $this->extract_database_id->invoke( $this->webhook, array() ) );
 	}
 
-	public function test_matches_configured_database_across_uuid_formats(): void {
-		$databases = array(
-			array( 'id' => 'a42a62ed9b514b989deaea6d091bc508' ),
-			array( 'id' => '11111111-2222-3333-4444-555555555555' ),
-		);
-
-		$match_hyphenated = $this->find_configured_database->invoke(
-			$this->webhook,
-			'A42A62ED-9B51-4B98-9DEA-EA6D091BC508',
-			$databases
-		);
-		$this->assertSame( 'a42a62ed9b514b989deaea6d091bc508', $match_hyphenated['id'] ?? null );
-
-		$match_compact = $this->find_configured_database->invoke(
-			$this->webhook,
-			'11111111222233334444555555555555',
-			$databases
-		);
-		$this->assertSame( '11111111-2222-3333-4444-555555555555', $match_compact['id'] ?? null );
-
-		$this->assertNull(
-			$this->find_configured_database->invoke( $this->webhook, '99999999999999999999999999999999', $databases )
-		);
-	}
-
 	public function test_parses_iso8601_and_unix_timestamps(): void {
 		$this->assertSame(
 			strtotime( '2026-12-22T12:00:00.000Z' ),
@@ -146,5 +116,37 @@ final class WebhookDatabaseSourceTest extends \PHPUnit\Framework\TestCase {
 		$this->assertSame( 'database_updated', $this->classify_event->invoke( $this->webhook, 'data_source.content_updated' ) );
 		$this->assertSame( 'database_updated', $this->classify_event->invoke( $this->webhook, 'database.schema_updated' ) );
 		$this->assertSame( 'sync', $this->classify_event->invoke( $this->webhook, 'block.created' ) );
+	}
+
+	/** @dataProvider addresses */
+	public function test_ip_ranges( string $ip, string $range, bool $matches ): void {
+		$method = new \ReflectionMethod( Webhook::class, 'ip_in_range' );
+		$method->setAccessible( true );
+
+		$this->assertSame( $matches, $method->invoke( null, $ip, $range ) );
+	}
+
+	/** @return array<int, array{0: string, 1: string, 2: bool}> */
+	public function addresses(): array {
+		return array(
+			array( '203.0.113.7', '203.0.113.7', true ),
+			array( '203.0.113.7', '203.0.113.0/24', true ),
+			array( '203.0.114.7', '203.0.113.0/24', false ),
+			array( '2001:db8::7', '2001:db8::/32', true ),
+			array( '2001:db9::7', '2001:db8::/32', false ),
+			array( '203.0.113.7', '2001:db8::/32', false ),
+			array( '203.0.113.7', '', false ),
+			array( '203.0.113.7', 'not-an-address', false ),
+		);
+	}
+
+	public function test_an_empty_whitelist_entry_does_not_allow_everyone(): void {
+		$method = new \ReflectionMethod( Webhook::class, 'is_ip_allowed' );
+		$method->setAccessible( true );
+		$_SERVER['REMOTE_ADDR'] = '198.51.100.1';
+
+		$this->assertTrue( $method->invoke( null, '' ) );
+		$this->assertTrue( $method->invoke( null, '198.51.100.1,' ) );
+		$this->assertFalse( $method->invoke( null, '203.0.113.7,' ) );
 	}
 }
