@@ -327,7 +327,7 @@ class Import_Coordinator {
 	 * @param array<string, mixed> $metadata
 	 */
 	private static function is_unfinished( array $metadata ): bool {
-		return 'draft' === $metadata['status'] && in_array( 'status', $metadata['managed'], true );
+		return 'draft' === $metadata['status'] && in_array( 'status', $metadata['managed'] ?? array(), true );
 	}
 
 	// ==================== Single page ====================

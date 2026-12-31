@@ -115,7 +115,7 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 * New: pages that are not finished can stay in Notion instead of becoming drafts. See **All other pages** under **Fields**.
 * New: when you look at a post on your site, the toolbar has **Edit in Notion** and **Update from Notion**.
 * New: one email when Notion could not be read for a day, for example because the key was removed. It can be turned off under **Sync**.
-* Syncs need a third fewer database queries. On a site with 10,000 posts, saving 300 new pages takes about half as long.
+* Syncs need a third fewer database queries. On a site with 10,000 posts, saving 300 new pages takes about half as long, not counting the time Notion needs to answer.
 * Posts without a Notion database load half as many styles.
 
 = 2.2.1 =
