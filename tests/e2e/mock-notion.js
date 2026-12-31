@@ -203,8 +203,11 @@ http
         return send(200, { requests, total: Object.values(requests).reduce((a, b) => a + b, 0) });
       }
       if (url.pathname.startsWith('/site/')) {
-        // A website that somebody links to.
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        // A website that somebody links to. The query adds response headers.
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          ...Object.fromEntries(url.searchParams),
+        });
         return res.end(
           '<title>Site</title><meta property="og:title" content="网页卡片标题"><meta property="og:description" content="链接会显示网站的标题、简介和封面，离开本站前就能看到内容概要。">'
         );

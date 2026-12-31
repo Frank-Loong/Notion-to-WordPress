@@ -1,50 +1,61 @@
-# Content compatibility
+# Content compatibility / 内容兼容性
 
-This matrix describes the content produced by `Content_Converter` and verified
-against WordPress Classic HTML, Gutenberg serialization, and WordPress
-`parse_blocks()`.
+How each kind of Notion block appears in WordPress. The same content can be stored as HTML or as blocks of the
+block editor.
 
-## Compatibility levels
+各类 Notion 区块在 WordPress 中的呈现方式。同样的内容可以保存为 HTML，也可以保存为区块编辑器的区块。
 
-| Level | Meaning |
-| --- | --- |
-| Full | Content and its essential semantics are retained. |
-| Preserved | Text and nested content are retained, but the original Notion interaction or layout is flattened. |
-| Placeholder | The block position is retained, but WordPress cannot reconstruct the Notion-specific data. |
+## Blocks / 区块
 
-## Block matrix
+| Notion | WordPress | Notes / 说明 |
+| --- | --- | --- |
+| Paragraph, headings 1–4, quote, divider / 段落、标题、引用、分割线 | The matching HTML elements | Text and background colors are kept / 保留文字和背景颜色 |
+| Bulleted and numbered lists / 列表 | Nested lists | Start number and number format are kept / 保留起始编号和编号格式 |
+| To-do / 待办 | Read-only checkbox | |
+| Toggle, toggle heading / 折叠列表、折叠标题 | `<details>`, works without JavaScript | |
+| Callout / 标注 | Box with icon, color and nested blocks | |
+| Code / 代码 | `<pre><code class="language-…">` | No syntax highlighting; themes and plugins can add it through the class / 不含语法高亮，可由主题或插件通过类名添加 |
+| Code in the language Mermaid / Mermaid 代码块 | Diagram | The source is shown if it contains an error / 语法有误时显示源代码 |
+| Equation, inline equation / 公式、行内公式 | KaTeX, with `\ce` and `\pu` for chemistry | The source is shown if it contains an error / 语法有误时显示原文 |
+| Simple table / 简单表格 | Table with header row and column | |
+| Columns / 分栏 | Columns, below one another on narrow screens | |
+| Table of contents / 目录 | Links to the headings of the page | |
+| Breadcrumb / 面包屑 | Links to the parent pages on your site | |
+| Image / 图片 | Media library, with responsive sizes | The caption becomes the alternative text / 说明文字同时用作替代文本 |
+| Video, audio, file, PDF / 视频、音频、文件、PDF | Player, download link or viewer | Uploads are stored in the media library / 上传的文件保存到媒体库 |
+| Embed / 嵌入 | Embedded website, or a link card | Depends on the list of allowed websites, and on whether the website permits it / 取决于允许列表，以及该网站是否允许嵌入 |
+| Bookmark, link preview / 书签、链接预览 | Card with title, description and image | |
+| Inline database / 内嵌数据库 | Table, gallery, list or board | See below / 见下文 |
+| Subpage / 子页面 | Link to the page on your site | Published as a page of its own / 作为独立页面发布 |
+| Link to page, page mention / 页面链接、提及 | Link to your site if the page is synced, otherwise to Notion | |
+| Synced block / 同步区块 | Its current content | Checked again about once an hour / 约每小时重新检查 |
+| Template, tabs, meeting notes, transcription / 模板、标签页、会议记录、转写 | Titled sections, one after another | Not interactive / 不可交互 |
+| Unsupported and future blocks / 不支持或将来新增的区块 | HTML comment that names the type | The rest of the page is imported as usual / 页面其余内容照常导入 |
 
-| Level | Notion block types |
-| --- | --- |
-| Full | `paragraph`, `heading_1`–`heading_4`, `bulleted_list_item`, `numbered_list_item`, `to_do`, `toggle`, `quote`, `code`, `callout`, `divider`, `bookmark`, `equation`, `table`, `table_row`, `image`, `video`, `audio`, `file`, `pdf`, `embed`, `synced_block` |
-| Preserved | `column_list`, `column`, `template`, `tab`, `meeting_notes`, `transcription`, `child_page`, `child_database`, `link_to_page` |
-| Placeholder | `breadcrumb`, `table_of_contents`, `unsupported` |
-| Safe fallback | Any unknown future block becomes an escaped HTML diagnostic comment and does not abort the page import. |
+## Inline databases / 内嵌数据库
 
-## Known differences from Notion
+- The filter, order, visible properties and grouping come from the view in Notion. By default this is the first view;
+  the settings can name another one for each database.
+  筛选、排序、可见属性和分组来自 Notion 的视图，默认使用第一个视图，也可以在设置中为单个数据库指定。
+- Table, gallery, list and board are supported. Other views, such as calendar, timeline, chart, form and map, are shown
+  as a table.
+  支持表格、画廊、列表和看板。日历、时间线、图表、表单和地图等其他视图显示为表格。
+- All property types are shown, including formulas, rollups, relations, people, files, unique IDs and buttons (empty).
+  支持所有属性类型，包括公式、汇总、关联、人员、文件、唯一 ID 和按钮（留空）。
+- Rows link to your site if their page is synced, otherwise to Notion.
+  条目所在页面已同步时链接到本站，否则链接到 Notion。
+- The content is refreshed about once an hour, or right away with a manual sync, because Notion does not report changes
+  of an embedded database together with the page that shows it.
+  Notion 不会随页面一起报告内嵌数据库的变化，所以内容约每小时更新一次；手动同步会立即更新。
 
-- Inline rich-text annotations and colors are retained. Block-level colors are
-  not yet applied consistently to every block.
-- Toggle children are retained. Toggleable heading children are retained, but
-  the heading itself is rendered as a normal heading instead of a disclosure.
-- Tabs, columns, templates, and meeting-note sections keep their readable
-  nested content, but do not reproduce Notion's editing interactions.
-- Breadcrumbs and table-of-contents blocks are semantic placeholders because
-  WordPress and Notion do not share the same page hierarchy or heading index.
-- Link-to-page and child-page blocks do not yet resolve a Notion page ID to the
-  corresponding WordPress permalink in every import order.
+## Notion API
 
-## Version policy
+Pages, blocks and databases are read with `Notion-Version: 2022-06-28`; views and databases with several data sources
+use `2026-03-11`. New block types are handled defensively, so an unknown type never stops the import of a page.
 
-The connector currently sends `Notion-Version: 2022-06-28`. New response block
-types are handled defensively, but changing the request version is a separate
-migration because newer Notion API versions introduce data sources and other
-breaking changes.
+## Tests / 测试
 
-Automated coverage lives in:
-
-- `tests/fixtures/notion/core-content-blocks.json`
-- `tests/fixtures/notion/current-content-blocks.json`
-- `tests/unit/ContentConverterSnapshotTest.php`
-- `tests/unit/CurrentContentCompatibilityTest.php`
-- `tests/integration/wordpress-runtime.php content-fixture`
+- `tests/unit/ContentConverterSnapshotTest.php`: the complete output for `tests/fixtures/notion/core-content-blocks.json`
+- `tests/unit/CurrentContentCompatibilityTest.php`: newer block types
+- `tests/e2e/scenarios/40-rendering.php`, `60-media.php` and `70-wordpress.php`: the result after WordPress has saved it
+- `tests/e2e/browser.js`: the page in a browser, on a desktop and a phone, in light and dark colors

@@ -1,10 +1,15 @@
-# 开发指南
+[🏠 主页](../README-zh_CN.md) • [📚 用户指南](Wiki.zh_CN.md) • [📊 项目概览](PROJECT_OVERVIEW-zh_CN.md) • **🚀 开发者指南** • [English](DEVELOPER_GUIDE.md)
+
+# 开发者指南
+
+代码结构见[项目概览](PROJECT_OVERVIEW-zh_CN.md#结构)。
 
 ## 环境要求
 
-- Node.js 18+
-- PHP 8.0+ 与 Composer
-- WordPress 5.0+（用于手动插件测试）
+- PHP 8.0 或更高版本，以及 Composer
+- Node.js 22.15 或更高版本
+- 在 WordPress 中运行测试：MySQL 或 MariaDB，以及 PHP 的 `curl`、`gd`、`mysqli` 扩展
+- 修改界面文字：GNU gettext
 
 ## 初始化
 
@@ -13,31 +18,61 @@ npm ci
 composer install
 ```
 
-## 日常质量检查
+## 检查
 
 ```bash
 npm run check
-vendor/bin/phpcs
-vendor/bin/phpstan analyse --no-progress
-vendor/bin/phpunit
 ```
-
-`npm run check` 会依次运行 Prettier、ESLint、TypeScript 和 Jest。CI 不执行会自动
-改写文件的命令；请在提交前有意识地完成格式调整。
-
-## 构建插件 ZIP
 
 ```bash
-npm run build
-npm run build:verify
+composer test && composer cs-check && composer analyze
 ```
 
-构建产物为 `build/notion-to-wordpress-<version>.zip`。校验会检查所有版本声明和
-归档内容。ZIP 使用内置的 `NTWP` 自动加载器，可独立运行，不依赖 Composer 的
-运行时 `vendor/` 目录。
+`npm run check` 运行 Prettier、ESLint、TypeScript 和 Jest。Composer 脚本分别运行 PHPUnit、PHPCS（WordPress 安全规则）和
+PHPStan。CI 会运行全部检查。
+
+## 在 WordPress 中测试
+
+`tests/e2e/run.sh` 会下载 WordPress，创建 `ntwp_e2e_1` 到 `ntwp_e2e_5` 数据库，启动模拟的 Notion API，并行运行所有场景，
+用时不到一分钟。**每次运行都会删除并重建这些数据库**；数据库用户需要有创建数据库的权限。
+
+```bash
+NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
+```
+
+| 命令 | 用途 |
+| --- | --- |
+| `tests/e2e/run.sh "links between"` | 只运行名称包含该文字的场景 |
+| `tests/e2e/run.sh --browser screenshots` | 浏览器检查（需要 Playwright），截图保存到这个已有的目录 |
+| `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | 使用其他版本的 WordPress，默认为最新版本 |
+| `UPDATE_SNAPSHOTS=1 composer test` | 接受转换结果的变化并更新 `tests/snapshots`，请检查差异 |
+
+`tests/e2e/mock-notion.js` 是模拟的 API，还可以让请求变慢、被限流或失败，故障恢复的场景就依赖这些功能。
+
+## 前端
+
+源代码在 `src`，编译结果在 `assets/dist`。编译结果也会提交到仓库，所以修改 `src` 后，请先运行 `npm run build` 再提交。
+
+## 翻译
+
+代码中的文字是中文。修改后运行下面的脚本，翻译 `languages/notion-to-wordpress-en_US.po` 中新增的条目，然后再运行一次：
+
+```bash
+bash scripts/i18n.sh
+```
+
+## 构建 ZIP
+
+```bash
+npm run build && npm run build:verify
+```
+
+结果是 `build/notion-to-wordpress-<version>.zip`。校验会检查所有版本号和归档内容。`npm run build:reproducible` 确认两次构建
+的结果完全相同。
 
 ## 发布
 
-在插件头部与常量、`package.json`、`readme.txt` 中同步更新版本，并推送相同版本的
-`v<version>` 标签。发布工作流会在创建 GitHub Release 前重新运行 Node 与 PHP 的
-质量检查；任何失败都会阻止发布。
+1. 更新 `notion-to-wordpress.php`（插件头部和常量）、`package.json`、`package-lock.json` 和 `readme.txt` 中的版本号，并在
+   `readme.txt` 中说明变更。
+2. 运行 `bash scripts/i18n.sh` 和 `npm run build`，提交结果。
+3. 推送标签 `v<version>`。发布工作流会重新运行检查并创建 GitHub Release；任何检查失败都会阻止发布。

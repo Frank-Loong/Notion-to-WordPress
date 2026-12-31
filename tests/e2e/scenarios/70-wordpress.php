@@ -90,6 +90,22 @@ E2E::scenario( 'an emptied database is only cleared of deleted pages', static fu
 	E2E::same( 'a page moved elsewhere is no deletion', 'publish', E2E::post( $moved )->post_status );
 } );
 
+E2E::scenario( 'websites that refuse to be embedded become cards', static function (): void {
+	$embed = static fn( array $headers ): array => E2E::block( 'embed', array( 'url' => E2E::mock_origin() . '/site/article' . ( $headers ? '?' . http_build_query( $headers ) : '' ) ) );
+	$cases = array(
+		'no restriction'                   => array( array(), true ),
+		'X-Frame-Options'                  => array( array( 'x-frame-options' => 'DENY' ), false ),
+		'frame-ancestors with other sites' => array( array( 'content-security-policy' => "default-src 'self'; frame-ancestors https://other.example" ), false ),
+		'frame-ancestors with any site'    => array( array( 'x-frame-options' => 'DENY', 'content-security-policy' => 'frame-ancestors *' ), true ),
+	);
+	foreach ( $cases as $name => list( $headers, $framed ) ) {
+		$id = E2E::add( E2E::page( E2E::id(), $name ), array( $embed( $headers ) ) );
+		E2E::sync();
+		$html = E2E::content( $id );
+		E2E::check( $name . ( $framed ? ': embedded' : ': card' ), $framed === ( false !== strpos( $html, '<iframe' ) ) && $framed === ( false === strpos( $html, 'notion-embed-card' ) ), $html );
+	}
+} );
+
 E2E::scenario( 'the schedule follows the settings', static function (): void {
 	delete_option( 'notion_to_wordpress_options' );
 	Installer::deactivate();
@@ -104,6 +120,9 @@ E2E::scenario( 'the schedule follows the settings', static function (): void {
 	E2E::same( 'manual: no event', false, wp_next_scheduled( Sync_Manager::CRON_HOOK ) );
 	E2E::set_option( 'sync_schedule', 'daily' );
 	Installer::ensure_schedules();
+	wp_clear_scheduled_hook( Sync_Manager::CRON_HOOK );
+	do_action( 'init' );
+	E2E::same( 'a lost event returns with the next visit', 'daily', wp_get_schedule( Sync_Manager::CRON_HOOK ) );
 	Installer::deactivate();
 	E2E::same( 'deactivated: no event', false, wp_next_scheduled( Sync_Manager::CRON_HOOK ) );
 } );

@@ -1,10 +1,15 @@
-# Developer Guide
+[🏠 Home](../README.md) • [📚 User Guide](Wiki.md) • [📊 Project Overview](PROJECT_OVERVIEW.md) • **🚀 Developer Guide** • [中文](DEVELOPER_GUIDE-zh_CN.md)
+
+# Developer guide
+
+The [project overview](PROJECT_OVERVIEW.md#structure) explains how the code is organized.
 
 ## Requirements
 
-- Node.js 18+
-- PHP 8.0+ and Composer
-- WordPress 5.0+ for manual plugin testing
+- PHP 8.0 or later with Composer
+- Node.js 22.15 or later
+- For the tests in WordPress: MySQL or MariaDB, and `curl`, `gd` and `mysqli` for PHP
+- For changed texts: GNU gettext
 
 ## Setup
 
@@ -13,33 +18,65 @@ npm ci
 composer install
 ```
 
-## Daily checks
+## Checks
 
 ```bash
 npm run check
-vendor/bin/phpcs
-vendor/bin/phpstan analyse --no-progress
-vendor/bin/phpunit
 ```
-
-`npm run check` runs Prettier, ESLint, TypeScript, and Jest. Do not use
-auto-fixing commands in CI; make formatting changes deliberately before review.
-
-## Build a plugin ZIP
 
 ```bash
-npm run build
-npm run build:verify
+composer test && composer cs-check && composer analyze
 ```
 
-The build creates `build/notion-to-wordpress-<version>.zip`. Verification checks
-all release-version declarations and the archive contents. The ZIP is
-self-contained: the plugin uses its built-in `NTWP` autoloader and does not
-require Composer's `vendor/` directory at runtime.
+`npm run check` runs Prettier, ESLint, TypeScript and Jest. The Composer scripts run PHPUnit, PHPCS (the security rules
+of WordPress) and PHPStan. CI runs all of them.
+
+## Tests in WordPress
+
+`tests/e2e/run.sh` downloads WordPress, creates databases named `ntwp_e2e_1` to `ntwp_e2e_5`, starts a simulated Notion
+API, and runs all scenarios in parallel in less than a minute. It **deletes these databases on every run**; the user
+needs permission to create them.
+
+```bash
+NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
+```
+
+| Command | Purpose |
+| --- | --- |
+| `tests/e2e/run.sh "links between"` | Only the scenarios whose name contains the text |
+| `tests/e2e/run.sh --browser screenshots` | Browser checks (needs Playwright), with screenshots in this existing folder |
+| `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | Another version of WordPress; the default is the latest |
+| `UPDATE_SNAPSHOTS=1 composer test` | Accept a changed output of the converter in `tests/snapshots`. Review the difference |
+
+`tests/e2e/mock-notion.js` is the simulated API. It can also delay, limit and fail requests, which is how the scenarios
+for outages work.
+
+## Front end
+
+The sources are in `src`, the compiled files in `assets/dist`. The latter are committed, so run `npm run build` before you
+commit a change in `src`.
+
+## Translations
+
+The texts in the code are Chinese. After changing one, run the script, translate the new entries in
+`languages/notion-to-wordpress-en_US.po`, and run it again:
+
+```bash
+bash scripts/i18n.sh
+```
+
+## Build a ZIP
+
+```bash
+npm run build && npm run build:verify
+```
+
+The result is `build/notion-to-wordpress-<version>.zip`. The check compares all version numbers and the content of the
+archive. `npm run build:reproducible` makes sure that two builds are identical.
 
 ## Release
 
-Update the version consistently in the plugin header and constant,
-`package.json`, and `readme.txt`; then push a matching `v<version>` tag. The
-release workflow reruns the required Node and PHP checks before creating a
-GitHub Release. A failed check prevents publication.
+1. Update the version in the plugin header and constant in `notion-to-wordpress.php`, in `package.json`,
+   `package-lock.json` and `readme.txt`, and describe the changes in `readme.txt`.
+2. Run `bash scripts/i18n.sh` and `npm run build`, and commit the result.
+3. Push the tag `v<version>`. The release workflow repeats the checks and creates a GitHub release; a failed check stops it.

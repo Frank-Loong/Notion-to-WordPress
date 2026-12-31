@@ -1,260 +1,73 @@
-[🏠 Home](../README.md) • [📚 User Guide](Wiki.md) • **📊 Project Overview** • [🚀 Developer Guide](DEVELOPER_GUIDE.md) • [🔄 Changelog](https://github.com/Frank-Loong/Notion-to-WordPress/commits)
+[🏠 Home](../README.md) • [📚 User Guide](Wiki.md) • **📊 Project Overview** • [🧩 Content compatibility](CONTENT_COMPATIBILITY.md) • [🚀 Developer Guide](DEVELOPER_GUIDE.md)
 
 **🌐 Language:** **English** • [中文](PROJECT_OVERVIEW-zh_CN.md)
 
 ---
 
-# 🚀 Notion-to-WordPress - Project Overview & Feature Comparison
+# Project overview
 
-> **Current Version**: 2.0.0-beta.2
-> **Status**: Beta Stage (2.0.0-beta.2)
-> **Last Updated**: 2026-11-02
+Notion-to-WordPress publishes the pages of Notion databases as WordPress posts and keeps them in sync. It is a beta release.
 
-> This release is still in beta: core sync capabilities are usable, while browser-level visual verification of the knowledge-base rendering and the final release regression are not finished. See the [Notion Knowledge Base Roadmap](KNOWLEDGE_BASE_ROADMAP.md) for the remaining work.
+## Goals
 
-## 📊 Project Overview
+- Notion is the only source of content. A sync replaces the content that it manages in WordPress.
+- The content is complete and accurate, including formulas, diagrams, inline databases and subpages.
+- Images and files are stored on your own site.
+- Syncs run every 10 minutes by default, on demand, or through a webhook.
+- A post is removed only when its source is known to be deleted.
 
-**Notion-to-WordPress** is a WordPress plugin focused on Notion content synchronization. The current release is in beta: core sync and content rendering are usable, and knowledge-base restoration and delivery acceptance are still being completed.
+## How it keeps these promises
 
-### 🎯 Mission Statement
-*Transform your Notion workspace into a powerful WordPress publishing platform with seamless, intelligent, and reliable synchronization.*
+| What can go wrong | What happens |
+| --- | --- |
+| Rate limits or temporary errors of Notion | Waits as long as Notion asks and tries again. If that fails, the published content stays and the next sync continues |
+| The process times out or crashes | A sync works in short steps and stores its progress, so the next request continues. A page that crashes repeatedly is skipped and reported |
+| Several syncs are triggered at once | A lock in the database allows one at a time, so there are no duplicate posts |
+| Edits during a sync | The start time is recorded, and the next sync checks pages edited since then again |
+| Incomplete reads | If any part of a page cannot be read, incomplete content is never saved |
+| A page disappears from the database | It is read individually, and only acted upon when Notion explicitly reports it as trashed |
+| Links to files expire | Files are stored in the media library. Failed downloads are repeated by later syncs |
+| Forged webhooks | The secret address and signature are checked. Even a forged notification could only trigger a read, not change content |
 
----
+## Structure
 
-## 🏆 Why Choose Notion-to-WordPress
+```
+Notion API ← API (retries, rate limits, concurrency, pagination)
+                │
+Sync_Manager ── Import_Coordinator ── Integrator → WordPress
+(job, lock,      (which pages to       (posts, terms, images)
+ progress)        import)
+                │
+       Content_Converter, Database_Renderer, Metadata_Extractor, Attachment_Processor
+                (blocks, inline databases, fields, files)
+```
 
-### 🎯 Quick Comparison Overview
+| Folder | Content |
+| --- | --- |
+| `includes/services` | Notion API, content conversion, files, and the sync job |
+| `includes/handlers` | Importing pages, writing to WordPress, webhook |
+| `includes/framework` | Start, installation and upgrades, front-end assets, autoloading |
+| `includes/core`, `includes/utils` | Text, security, logs, lock, concurrent requests, settings |
+| `admin`, `src` | PHP of the settings page, and its TypeScript and SCSS |
 
-| Feature | **Notion-to-WordPress** | Other Plugins | Advantage |
-|---------|------------------------|---------------|-----------|
-| **Sync Performance** | Smart incremental sync technology | Full sync only | ⚡ Revolutionary |
-| **Real-time Updates** | ✅ Advanced webhook processing | ❌ Basic or none | 🚀 Game-changing |
-| **Deletion Handling** | ✅ Intelligent auto-detection | ❌ Manual cleanup | 🧠 Smart automation |
-| **Error Recovery** | ✅ High reliability | ❌ Basic error handling | 🛡️ Enterprise-grade |
-| **Multi-language** | ✅ Full bilingual support | ❌ English only | 🌍 Global ready |
-| **Content Types** | ✅ Rich content + formulas | ❌ Text only | 📐 Advanced rendering |
+The plugin has no Composer dependencies at runtime and creates no database tables.
 
----
+## Tests
 
-## 🚀 Revolutionary Performance Features
+| Tests | Coverage |
+| --- | --- |
+| `tests/unit` | Conversion, fields, change detection, evidence for deletion, and settings |
+| `tests/e2e/scenarios` | Real WordPress and MySQL with a simulated Notion API: completeness, incremental syncs, deletion, recovery, media, hierarchy, upgrades and uninstalling |
+| `tests/e2e/browser.js` | Posts and settings in a browser: formulas, diagrams, the four views, phone width, dark theme, contrast, both languages |
 
-### **Smart Incremental Sync**
-**Our Innovation**: Only syncs content that has actually changed
-- **Performance**: Significantly faster than traditional full sync
-- **Intelligence**: Timestamp-based change detection
-- **Efficiency**: Reduces server load and API calls
-- **Scalability**: Handles large databases efficiently
+CI runs them on the oldest supported versions (WordPress 6.0, PHP 8.0) and on the latest WordPress.
 
-**Competitors**: Force full database sync every time
-- Slow and resource-intensive
-- No change detection
-- Poor scalability
-- High server load
+## Known limitations
 
-### **Advanced Webhook Processing**
-**Our Innovation**: Event-specific processing with async responses
-- **Real-time**: Updates as you type in Notion
-- **Smart**: Different events trigger optimized strategies
-- **Reliable**: Async processing prevents timeouts
-- **Comprehensive**: Handles all Notion event types
+- The automated tests use a simulated Notion API. Sync your own database to a staging site before relying on it.
+- Notion does not report changes of subpages with their database. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly.
+- Calendar, timeline, chart, form and map views are shown as a table.
+- Syncs go one way. Changes in WordPress are never written to Notion.
+- In a multisite network, every site has its own settings. Activating the plugin for the whole network is not covered by the tests.
 
-**Competitors**: Basic webhook support or none
-- Limited event handling
-- Timeout issues
-- No async processing
-- Poor reliability
-
-### **Intelligent Deletion Detection**
-**Our Innovation**: Automatically identifies and removes orphaned content
-- **Smart**: Compares Notion database with WordPress posts
-- **Clean**: Removes deleted Notion pages from WordPress
-- **Safe**: Configurable deletion policies
-- **Efficient**: Batch processing for large cleanups
-
-**Competitors**: Manual deletion required
-- No automatic cleanup
-- Orphaned content accumulates
-- Manual maintenance burden
-- Data inconsistency
-
----
-
-## 🏆 Major Achievements (v1.1.0)
-
-### 🚀 Performance Revolution
-- **Smart Incremental Sync**: Only processes changed content for optimal performance
-- **Memory Optimization**: Efficient memory usage for large databases
-- **Async Processing**: Fast webhook response times
-
-### 🧠 Intelligence Features
-- **Smart Deletion Detection**: Automatically identifies and cleans orphaned content
-- **Event-Specific Processing**: Different Notion events trigger optimized sync strategies
-- **Content-Aware Sync**: Distinguishes between content and property changes
-
-### 🔄 Triple Sync Architecture
-- **Manual Sync**: Instant user control with real-time feedback
-- **Scheduled Sync**: Automated background processing with configurable intervals
-- **Webhook Sync**: Real-time updates as content changes in Notion
-
-### 🛡️ Enterprise Reliability
-- **High Uptime**: Production-tested reliability
-- **Advanced Error Handling**: Comprehensive logging with automatic recovery
-- **Security Hardened**: WordPress standards compliance with enhanced validation
-
----
-
-## 📈 Current Capabilities
-
-### **Core Sync Features**
-| Feature | Status | Performance | Notes |
-|---------|--------|-------------|-------|
-| **Manual Sync** | Completed | Excellent | Real-time feedback, batch processing |
-| **Incremental Sync** | Completed | Advanced | Smart change detection technology |
-| **Webhook Sync** | Completed | Outstanding | Fast response times |
-| **Deletion Detection** | Completed | Intelligent | Automatic orphan cleanup |
-| **Error Recovery** | Completed | Robust | Auto-retry with exponential backoff |
-
-### **Content Support**
-| Content Type | Support Level | Quality | Notes |
-|--------------|---------------|---------|-------|
-| **Text Blocks** | Completed | Perfect | Rich formatting preserved |
-| **Headings** | Completed | Perfect | H1-H6 with proper hierarchy |
-| **Lists** | Completed | Perfect | Ordered, unordered, nested |
-| **Images** | Completed | Excellent | Auto-upload to WordPress media |
-| **Links** | Completed | Perfect | Internal and external links |
-| **Code Blocks** | Beta Implemented | Good | Code and language markup preserved, no bundled highlighting library |
-| **Quotes** | Completed | Perfect | Blockquote formatting |
-| **Dividers** | Completed | Perfect | HR elements |
-| **Tables** | Completed | Good | Basic table structure |
-| **Formulas** | Beta Implemented | Good | LaTeX rendering with KaTeX, browser rendering re-check pending |
-| **Databases** | Beta Implemented | Good | Table, gallery, list and board views, local link resolution still pending |
-| **Embeds** | Beta Implemented | Good | Allowlisted iframes such as YouTube, other sites fall back to cards |
-
-### **Advanced Features**
-| Feature | Status | Impact | Description |
-|---------|--------|--------|-------------|
-| **Bilingual Interface** | Completed | High | Chinese/English admin interface |
-| **Custom Field Mapping** | Completed | High | Flexible property mapping |
-| **Author Assignment** | Beta Implemented | Medium | Defaults to the first administrator account, no per-post selection yet |
-| **Category Mapping** | Completed | Medium | Notion properties to WP categories |
-| **Tag Support** | Completed | Medium | Multi-select to WordPress tags |
-| **Featured Images** | Completed | High | Auto-set from Notion covers |
-| **SEO Optimization** | Planned | — | Meta descriptions and titles are not implemented in the current release |
-| **Anchor Links** | Completed | Medium | Block-level navigation |
-
----
-
-## 🔧 Technical Excellence
-
-### **Architecture Highlights**
-- **Modular Design**: Clean separation of concerns
-- **WordPress Standards**: Full compliance with WP coding standards
-- **Security First**: Input sanitization, output escaping, nonce verification
-- **Performance Optimized**: Efficient database queries, caching strategies
-- **Extensible**: Hook-based architecture for customization
-
-### **Quality Assurance**
-- **Code Quality**: PSR-12 compliant, comprehensive documentation
-- **Testing**: Multi-environment testing, edge case coverage
-- **Monitoring**: Comprehensive logging, error tracking
-- **Maintenance**: Regular updates, security patches
-
-### **Scalability Features**
-- **Enterprise Ready**: Handles large databases (1000+ pages)
-- **Resource Efficient**: Optimized memory usage and processing
-- **Concurrent Safe**: Thread-safe operations, race condition prevention
-- **API Optimized**: Efficient Notion API usage, rate limit compliance
-
----
-
-## 🌟 Competitive Advantages
-
-### **1. Performance Leadership**
-- **Significantly faster** than traditional solutions
-- **Incremental sync** technology
-- **Async webhook processing**
-- **Memory optimization**
-
-### **2. Intelligence & Automation**
-- **Smart deletion detection**
-- **Event-specific processing**
-- **Content-aware synchronization**
-- **Automatic error recovery**
-
-### **3. Enterprise Features**
-- **High reliability**
-- **Comprehensive logging**
-- **Security hardening**
-- **Scalable architecture**
-
-### **4. User Experience**
-- **Bilingual interface**
-- **Real-time feedback**
-- **Intuitive configuration**
-- **Comprehensive documentation**
-
-### **5. Developer Friendly**
-- **Open source**
-- **Extensible architecture**
-- **Comprehensive API**
-- **Active community**
-
----
-
-## 📊 Key Features & Benefits
-
-### **Performance Benefits**
-- **Smart Sync**: Incremental synchronization technology
-- **Memory Efficiency**: Optimized resource usage
-- **API Optimization**: Efficient Notion API utilization
-- **Low Error Rate**: Robust error handling and recovery
-
-### **Reliability Features**
-- **High Uptime**: Production-tested stability
-- **High Success Rate**: Reliable sync completion
-- **Quick Recovery**: Fast error recovery mechanisms
-- **Data Integrity**: Complete content preservation
-
-### **User Experience**
-- **Quick Setup**: Simple configuration process
-- **Easy Learning**: Intuitive interface design
-- **Responsive Support**: Active community assistance
-- **Growing Community**: Expanding user base
-
----
-
-## 🎯 Future Roadmap
-
-> Peripheral feature expansion is on hold: the scope of the current stage is defined by the [Notion Knowledge Base Roadmap](KNOWLEDGE_BASE_ROADMAP.md), so no separate peripheral expansion schedule is listed here.
-
-### **Current Stage (Knowledge Base Restoration)**
-- **Four-view acceptance**: re-test content, ordering and item links for table, gallery, list and board views
-- **Complex formulas and web cards**: verify screenshots and click behaviour on a dedicated browser sample
-- **Media and cron regression**: real media integration and cron run verification
-- **Final delivery**: ZIP installation package verification and release preparation
-
----
-
-## 🤝 Community & Support
-
-### **Getting Help**
-- **Documentation**: Comprehensive guides and tutorials
-- **Community Forum**: Active user community
-- **GitHub Issues**: Bug reports and feature requests
-- **Direct Support**: Email support for complex issues
-
-### **Contributing**
-- **Open Source**: MIT license, community contributions welcome
-- **Developer Guide**: Complete development and contribution documentation
-- **Code Standards**: WordPress coding standards compliance
-- **Testing**: Comprehensive testing requirements
-
----
-
-<div align="center">
-
-**[⬆️ Back to Top](#-notion-to-wordpress---project-overview--feature-comparison) • [🏠 Home](../README.md) • [📚 Read the Docs](../docs/Wiki.md) • [🚀 Developer Guide](DEVELOPER_GUIDE.md) • [🇨🇳 中文版](PROJECT_OVERVIEW-zh_CN.md)**
-
-© 2025 Frank-Loong · Notion-to-WordPress v2.0.0-beta.2
-
-</div>
+For plans, see the [roadmap](KNOWLEDGE_BASE_ROADMAP.md) (Chinese).
