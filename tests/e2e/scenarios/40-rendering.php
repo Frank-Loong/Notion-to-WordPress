@@ -99,7 +99,7 @@ E2E::scenario( 'an embedded database looks like its view in Notion', static func
 	$html = E2E::content( $id );
 	E2E::check( 'the view is read with its filters', false !== strpos( $html, 'notion-database-gallery' ), $html );
 	E2E::check( 'its properties are shown, others are not', false !== strpos( $html, 'SHOWN' ) && false === strpos( $html, 'HIDDEN' ), $html );
-	E2E::check( 'cards show the first image of the chosen property', (bool) preg_match( '#notion-gallery-cover"><img src="[^"?]*/uploads[^"?]*/shot[^"?]*\.png"#', $html ), $html );
+	E2E::check( 'cards show the first image of the chosen property', (bool) preg_match( '#notion-gallery-cover"><img [^>]*src="[^"?]*/uploads[^"?]*/shot[^"?]*\.png"#', $html ), $html );
 } );
 
 E2E::scenario( 'child pages follow their parent', static function (): void {

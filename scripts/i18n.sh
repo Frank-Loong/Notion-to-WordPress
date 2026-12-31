@@ -13,6 +13,8 @@ version=$(sed -n "s/^ \* Version: *//p" notion-to-wordpress.php)
     --keyword=__:1 --keyword=_e:1 --keyword=_x:1,2c --keyword=_n:1,2 \
     --keyword=esc_html__:1 --keyword=esc_html_e:1 --keyword=esc_attr__:1 --keyword=esc_attr_e:1 \
     --output="$name.pot"
+# WordPress translates the description in the header of the plugin as well.
+printf '\n#: notion-to-wordpress.php\nmsgid "%s"\nmsgstr ""\n' "$(sed -n 's/^ \* Description: *//p' notion-to-wordpress.php)" >> "$name.pot"
 sed -i -e 's/charset=CHARSET/charset=UTF-8/' -e '/^"POT-Creation-Date/d' "$name.pot"
 
 for locale in en_US zh_CN; do

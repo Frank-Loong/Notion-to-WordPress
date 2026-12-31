@@ -34,6 +34,7 @@ class Main {
 		Integrator::init_featured_image_support();
 		Frontend::register();
 		Site_Health::register();
+		Updater::register();
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'notion', Commands::class );
 		}

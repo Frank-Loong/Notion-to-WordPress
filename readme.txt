@@ -5,7 +5,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.0.0-beta.5
+Stable tag: 2.0.0-beta.6
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -83,6 +83,7 @@ even then.
 * **Websites you link to**: for link cards, your server reads the title and image of the linked page.
 * **Embedded websites**: videos and other embeds in your pages are loaded by the browsers of your visitors from their providers, for example YouTube. You decide which websites may be embedded.
 * **A CDN, only if you choose one**: the browsers of your visitors then load the scripts for formulas and diagrams from it, for example from jsDelivr (https://www.jsdelivr.com/terms/terms-of-use). By default they come from your own site.
+* **GitHub** (https://github.com), where new versions are published. WordPress asks api.github.com and raw.githubusercontent.com for them twice a day, without the address of your site. See the privacy statement (https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
 The plugin does not collect usage data.
 
@@ -93,10 +94,20 @@ their removal under **Advanced**.
 == Known limitations ==
 * The automated tests run against a simulated Notion API. A sync with a real Notion account should be tried on a staging site first.
 * Notion does not report changes of subpages with their database, so the scheduled sync checks them individually, up to 100 per run. A webhook updates them right away.
-* Multisite: each site has its own settings. Activating the plugin for a whole network is not covered by the tests.
+* Multisite: each site has its own settings. There are no settings for the whole network.
 * Timeline, calendar, chart, form and map views are shown as a table.
 
 == Changelog ==
+= 2.0.0-beta.6 =
+* Security: Mermaid and KaTeX were updated, because their previous versions had published vulnerabilities. Link previews no longer reach link-local addresses of your server.
+* Updates: new versions appear under **Dashboard > Updates**, like those of other plugins. This works from this version on, so please install it once by hand.
+* Content: SVG images are stored on your site after scripts are removed. Native Notion icons, titles of mentioned websites, places, and the card preview of a gallery or board are shown.
+* Inline databases: quick filters of a view no longer make Notion refuse the request.
+* Webhook: events are recognized, no matter whether Notion calls an inline database a database or a block.
+* Speed: Mermaid is only loaded when a diagram comes into view. If a CDN does not answer, the files on your site are used.
+* Accessibility: the published page and the settings are checked automatically against WCAG 2.2 AA, and work with the high-contrast colors of Windows.
+* Tested with PHP 8.5, WordPress 7.2 and networks of sites.
+
 = 2.0.0-beta.5 =
 * New settings app: a sidebar with clear panes, light and dark, for desktop and phone. A new site only asks for a key and a database. Properties of your database are matched while you type, and mistakes are explained where they happen.
 * Fields: slug, author, custom taxonomies, files, Advanced Custom Fields, and SEO data for Yoast SEO, Rank Math, SEOPress and The SEO Framework. On existing sites, slug, author and SEO stay off until you enter a property.

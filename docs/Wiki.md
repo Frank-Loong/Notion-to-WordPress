@@ -203,6 +203,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
   | `wp notion update 42 43` | Import single posts again |
   | `wp notion status` | Show whether Notion can be reached, and when the last sync ran |
 
+- **New versions** appear under **Dashboard → Updates**, like those of other plugins. Beta versions are only offered if you already use one. WordPress asks GitHub twice a day, without telling it the address of your site.
 - **Hooks** for developers are described in the [developer guide](DEVELOPER_GUIDE.md#hooks).
 
 - **Logs** are stored in `wp-content/uploads/notion-to-wordpress-logs/` under names that cannot be guessed, for 30 days by default. The secret is never logged.

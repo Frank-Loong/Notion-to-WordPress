@@ -68,6 +68,6 @@ CI runs them on the oldest supported versions (WordPress 6.0, PHP 8.0) and on th
 - Notion does not report changes of subpages with their database. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly.
 - Calendar, timeline, chart, form and map views are shown as a table.
 - Syncs go one way. Changes in WordPress are never written to Notion.
-- In a multisite network, every site has its own settings. Activating the plugin for the whole network is not covered by the tests.
+- In a multisite network, every site has its own settings. There are no settings for the whole network.
 
 For plans, see the [roadmap](KNOWLEDGE_BASE_ROADMAP.md) (Chinese).

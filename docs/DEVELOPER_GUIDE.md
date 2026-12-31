@@ -33,7 +33,7 @@ coding standards) and PHPStan (level 8, with the WordPress stubs). CI runs all o
 
 ## Tests in WordPress
 
-`tests/e2e/run.sh` downloads WordPress, creates databases named `ntwp_e2e_1` to `ntwp_e2e_5`, starts a simulated Notion
+`tests/e2e/run.sh` downloads WordPress, creates databases named `ntwp_e2e_1` to `ntwp_e2e_6`, starts a simulated Notion
 API, and runs all scenarios in parallel in less than a minute. It **deletes these databases on every run**; the user
 needs permission to create them.
 

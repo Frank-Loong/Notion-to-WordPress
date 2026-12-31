@@ -33,7 +33,7 @@ composer test && composer cs-check && composer analyze
 
 ## 在 WordPress 中测试
 
-`tests/e2e/run.sh` 会下载 WordPress，创建 `ntwp_e2e_1` 到 `ntwp_e2e_5` 数据库，启动模拟的 Notion API，并行运行所有场景，
+`tests/e2e/run.sh` 会下载 WordPress，创建 `ntwp_e2e_1` 到 `ntwp_e2e_6` 数据库，启动模拟的 Notion API，并行运行所有场景，
 用时不到一分钟。**每次运行都会删除并重建这些数据库**；数据库用户需要有创建数据库的权限。
 
 ```bash

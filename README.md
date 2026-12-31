@@ -57,6 +57,7 @@ Write in Notion, publish with WordPress. Databases, subpages, images and formula
 **Pleasant to use**
 - A calm settings app for desktop and phone, light and dark, in English and Chinese. Properties are matched while you type, and mistakes are explained where they happen
 - Update single posts from the post list, preview a sync with WP-CLI, and see problems in Site Health
+- New versions appear under **Dashboard → Updates** and install with one click
 
 See [Content compatibility](docs/CONTENT_COMPATIBILITY.md) for every kind of block.
 

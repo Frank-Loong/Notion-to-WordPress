@@ -203,6 +203,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
   | `wp notion update 42 43` | 重新导入指定的文章 |
   | `wp notion status` | 显示能否访问 Notion，以及上次同步的时间 |
 
+- **新版本**：会像其他插件一样出现在 **仪表盘 → 更新** 中。只有已经在使用测试版的网站才会收到测试版。WordPress 每天向 GitHub 查询两次，不会告诉它你的网站地址。
 - **钩子**：供开发者使用，见[开发者指南](DEVELOPER_GUIDE-zh_CN.md#钩子)。
 
 - **日志**保存在 `wp-content/uploads/notion-to-wordpress-logs/`，文件名不可猜测，默认保留 30 天。密钥不会写入日志。

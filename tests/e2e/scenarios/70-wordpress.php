@@ -171,3 +171,52 @@ E2E::scenario( 'removing the plugin leaves the content, unless told otherwise', 
 	E2E::same( 'other content is not', array( 'publish', 'attachment' ), array( get_post_status( $other ), get_post_type( $photo ) ) );
 	E2E::same( 'no settings left', array(), $left() );
 } );
+
+E2E::scenario( 'new releases on GitHub are offered as updates', static function (): void {
+	require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+	$file     = 'notion-to-wordpress/notion-to-wordpress.php';
+	$asset    = static fn( string $version ): array => array( 'browser_download_url' => "https://github.com/Frank-Loong/Notion-to-WordPress/releases/download/v$version/notion-to-wordpress-$version.zip" );
+	$release  = static fn( string $version, bool $beta, ?array $asset ): array => array( 'tag_name' => "v$version", 'prerelease' => $beta, 'html_url' => "https://github.com/Frank-Loong/Notion-to-WordPress/releases/tag/v$version", 'assets' => $asset ? array( $asset ) : array() );
+	$releases = array();
+	$agents   = array();
+	$internet = static function ( $answer, array $request, string $url ) use ( &$releases, &$agents ) {
+		$reply = static fn( int $code, string $body ): array => array( 'headers' => array(), 'body' => $body, 'response' => array( 'code' => $code, 'message' => '' ), 'cookies' => array(), 'filename' => null );
+		if ( false !== strpos( $url, 'api.wordpress.org' ) ) {
+			return $reply( 200, '{"plugins":[],"translations":[],"no_update":[]}' );
+		}
+		$agents[] = $request['user-agent'];
+		if ( false !== strpos( $url, 'api.github.com' ) ) {
+			return null === $releases ? $reply( 403, '{"message":"API rate limit exceeded"}' ) : $reply( 200, (string) json_encode( $releases ) );
+		}
+		return $reply( 200, "=== X ===\nRequires at least: 6.0\nTested up to: 9.9\nRequires PHP: 8.0\n\n== Changelog ==\n= 9.0.0 =\n* **Faster** <b>\n* Better\n\n= 1.0 =\n* First\n\n== Other ==\nx" );
+	};
+	$look = static function () use ( $file ): array {
+		delete_site_transient( 'update_plugins' );
+		wp_update_plugins();
+		$found = get_site_transient( 'update_plugins' );
+		return array( $found->response[ $file ] ?? null, $found->no_update[ $file ] ?? null );
+	};
+	add_filter( 'pre_http_request', $internet, 10, 3 );
+	try {
+		$foreign  = array( 'browser_download_url' => 'https://github.com/someone/else/releases/download/v9.9.9/notion-to-wordpress-9.9.9.zip' );
+		$releases = array( $release( '8.0.0', false, $asset( '8.0.0' ) ), $release( '9.0.0', false, $asset( '9.0.0' ) ), $release( '9.1.0', false, null ), $release( '9.9.9', false, $foreign ) );
+		list( $new ) = $look();
+		E2E::same( 'the newest complete release is offered', array( '9.0.0', $asset( '9.0.0' )['browser_download_url'], '8.0', '9.9' ), $new ? array( $new->new_version, $new->package, $new->requires_php, $new->tested ) : null );
+		E2E::check( 'the plugin describes itself in the language of the site', 0 === strpos( get_plugin_data( NOTION_TO_WORDPRESS_FILE )['Description'], 'Publishes the pages' ), get_plugin_data( NOTION_TO_WORDPRESS_FILE )['Description'] );
+		$details = plugins_api( 'plugin_information', array( 'slug' => 'notion-to-wordpress' ) );
+		E2E::check( 'its details list the changes', ! is_wp_error( $details ) && false !== strpos( $details->sections['changelog'], '<h4>9.0.0</h4>' ) && 3 === substr_count( $details->sections['changelog'], '<li>' ) && false !== strpos( $details->sections['changelog'], '<strong>Faster</strong> &lt;b&gt;' ), $details );
+		E2E::same( 'GitHub does not learn the address of the site', array( 'Notion-to-WordPress' ), array_values( array_unique( $agents ) ) );
+
+		$releases = array( $release( NOTION_TO_WORDPRESS_VERSION, true, $asset( NOTION_TO_WORDPRESS_VERSION ) ), $release( '1.0.0', false, $asset( '1.0.0' ) ) );
+		list( $new, $same ) = $look();
+		E2E::same( 'nothing is offered when this is the newest', array( null, NOTION_TO_WORDPRESS_VERSION ), array( $new, $same->new_version ?? null ) );
+		$offer = static fn( string $installed ): ?string => apply_filters( 'update_plugins_github.com', false, array( 'UpdateURI' => 'https://github.com/Frank-Loong/Notion-to-WordPress', 'Version' => $installed ), $file, array() )['version'] ?? null;
+		E2E::same( 'beta versions are only for sites that use one', array( '1.0.0', NOTION_TO_WORDPRESS_VERSION ), array( $offer( '0.9.0' ), $offer( '0.9.0-beta.1' ) ) );
+		E2E::same( 'other plugins from GitHub are left alone', 'theirs', apply_filters( 'update_plugins_github.com', 'theirs', array( 'UpdateURI' => 'https://github.com/someone/else', 'Version' => '1' ), 'x/x.php', array() ) );
+		$releases = null;
+		E2E::same( 'nothing happens when GitHub does not answer', array( null, null ), $look() );
+	} finally {
+		remove_filter( 'pre_http_request', $internet );
+		delete_site_transient( 'update_plugins' );
+	}
+} );

@@ -67,6 +67,6 @@ CI 在最低支持的版本（WordPress 6.0、PHP 8.0）和最新的 WordPress �
 - Notion 不会随数据库一起报告子页面的变化，定时同步每次最多检查 100 个；启用 Webhook 后很快更新。
 - 日历、时间线、图表、表单和地图视图显示为表格。
 - 同步是单向的，不会把 WordPress 中的修改写回 Notion。
-- 在 WordPress 多站点网络中，每个站点单独设置；为整个网络启用插件尚未纳入测试。
+- 在 WordPress 多站点网络中，每个站点单独设置，没有整个网络的统一设置。
 
 后续计划见[知识库还原计划](KNOWLEDGE_BASE_ROADMAP.md)。

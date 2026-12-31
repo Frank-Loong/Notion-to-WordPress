@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Notion to WordPress 2.0.0-beta.5\n"
+"Project-Id-Version: Notion to WordPress 2.0.0-beta.6\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Notion-to-WordPress/"
 "issues\n"
 "POT-Creation-Date: 2025-01-08 17:30+0800\n"
@@ -1434,3 +1434,11 @@ msgstr "这个数据库已不在设置中。"
 #: includes/services/Sync_Manager.php
 msgid "这些内容不属于已连接的 Notion 数据库。"
 msgstr "这些内容不属于已连接的 Notion 数据库。"
+
+#: notion-to-wordpress.php
+msgid ""
+"从 Notion 数据库同步内容到 WordPress 文章，支持增量同步、定时同步和 Webhook "
+"同步。"
+msgstr ""
+"从 Notion 数据库同步内容到 WordPress 文章，支持增量同步、定时同步和 Webhook "
+"同步。"
