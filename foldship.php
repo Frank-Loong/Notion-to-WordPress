@@ -4,7 +4,7 @@
  *
  * @link              https://github.com/Frank-Loong/Notion-to-WordPress
  * @since             1.0.9
- * @package           Notion_To_WordPress
+ * @package           Foldship
  * @wordpress-plugin
  * Plugin Name:       Foldship
  * Plugin URI:        https://github.com/Frank-Loong/Notion-to-WordPress
@@ -16,29 +16,32 @@
  * Author URI:        https://github.com/Frank-Loong
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.txt
- * Text Domain:       notion-to-wordpress
+ * Text Domain:       foldship
  * Update URI:        https://github.com/Frank-Loong/Notion-to-WordPress
  * Domain Path:       /languages
  */
 
 declare(strict_types=1);
 
-use NTWP\Framework\Autoloader;
-use NTWP\Framework\Installer;
-use NTWP\Framework\Main;
+use Foldship\Framework\Autoloader;
+use Foldship\Framework\Installer;
+use Foldship\Framework\Main;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( defined( 'NOTION_TO_WORDPRESS_FILE' ) ) {
-	// The other edition is active: one comes from GitHub, one from WordPress.org. They share their data, so the new one takes over.
-	register_activation_hook( __FILE__, static fn( $network_wide ) => deactivate_plugins( plugin_basename( NOTION_TO_WORDPRESS_FILE ), false, (bool) $network_wide ) );
+if ( defined( 'FOLDSHIP_FILE' ) || defined( 'NOTION_TO_WORDPRESS_FILE' ) ) {
+	// Another copy is active, for example under the former name. They share their data, so the new one takes over.
+	register_activation_hook(
+		__FILE__,
+		static fn( $network_wide ) => deactivate_plugins( plugin_basename( (string) constant( defined( 'FOLDSHIP_FILE' ) ? 'FOLDSHIP_FILE' : 'NOTION_TO_WORDPRESS_FILE' ) ), false, (bool) $network_wide )
+	);
 	return;
 }
 
-define( 'NOTION_TO_WORDPRESS_FILE', __FILE__ );
-define( 'NOTION_TO_WORDPRESS_VERSION', '2.2.0' );
+define( 'FOLDSHIP_FILE', __FILE__ );
+define( 'FOLDSHIP_VERSION', '2.2.0' );
 
 require_once __DIR__ . '/includes/framework/Autoloader.php';
 Autoloader::register( __DIR__ );

@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
-use NTWP\Core\Settings;
+use Foldship\Core\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Database_Config {
 
 	public const META_DATABASE_ID = '_notion_database_id';
-	private const STATE_OPTION    = 'ntwp_sync_state';
+	private const STATE_OPTION    = 'foldship_sync_state';
 
 	public static function normalize_hex_id( string $value ): string {
 		return strtolower( str_replace( '-', '', trim( $value ) ) );

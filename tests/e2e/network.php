@@ -7,18 +7,18 @@
  */
 declare(strict_types=1);
 
-use NTWP\Services\Sync_Manager;
+use Foldship\Services\Sync_Manager;
 
-$wp_root = rtrim( (string) getenv( 'NTWP_TEST_WP_ROOT' ), '/' );
+$wp_root = rtrim( (string) getenv( 'FOLDSHIP_TEST_WP_ROOT' ), '/' );
 if ( PHP_SAPI !== 'cli' || ! is_file( $wp_root . '/wp-load.php' ) ) {
-	fwrite( STDERR, "NTWP_TEST_WP_ROOT must point at a WordPress installation.\n" );
+	fwrite( STDERR, "FOLDSHIP_TEST_WP_ROOT must point at a WordPress installation.\n" );
 	exit( 2 );
 }
 $_SERVER['HTTP_HOST']   = '127.0.0.1';
 $_SERVER['REQUEST_URI'] = $argv[1] ?? '/';
 require $wp_root . '/wp-load.php';
-if ( ! defined( 'NTWP_INTEGRATION_TEST' ) || true !== NTWP_INTEGRATION_TEST || ! is_multisite() ) {
-	fwrite( STDERR, "Refusing to run: this is not a network marked NTWP_INTEGRATION_TEST.\n" );
+if ( ! defined( 'FOLDSHIP_INTEGRATION_TEST' ) || true !== FOLDSHIP_INTEGRATION_TEST || ! is_multisite() ) {
+	fwrite( STDERR, "Refusing to run: this is not a network marked FOLDSHIP_INTEGRATION_TEST.\n" );
 	exit( 2 );
 }
 if ( isset( $argv[1] ) ) {
@@ -28,7 +28,7 @@ if ( isset( $argv[1] ) ) {
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
 require_once __DIR__ . '/support.php';
 
-const NTWP_FILE = 'notion-to-wordpress/notion-to-wordpress.php';
+const PLUGIN = 'foldship/foldship.php';
 
 /** @return mixed */
 function on_site( int $site, callable $run ) {
@@ -52,9 +52,9 @@ $every   = static fn( int $site ): ?int => on_site( $site, static function (): ?
 } );
 $options = static function ( int $site ): array {
 	global $wpdb;
-	return on_site( $site, static fn(): array => $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'notion\_to\_wordpress%' OR option_name LIKE 'ntwp\_%'" ) );
+	return on_site( $site, static fn(): array => $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'foldship\_%'" ) );
 };
-$connect = static fn( int $site, string $database ) => on_site( $site, static fn() => update_option( 'notion_to_wordpress_options', array_merge( get_option( 'notion_to_wordpress_options', array() ), array( 'notion_api_key' => str_repeat( 'k', 40 ), 'databases' => array( array( 'id' => $database ) ) ) ) ) );
+$connect = static fn( int $site, string $database ) => on_site( $site, static fn() => update_option( 'foldship_options', array_merge( get_option( 'foldship_options', array() ), array( 'notion_api_key' => str_repeat( 'k', 40 ), 'databases' => array( array( 'id' => $database ) ) ) ) ) );
 $admin   = 1;
 $other   = 'd0000000-0000-4000-8000-000000000002';
 
@@ -64,7 +64,7 @@ E2E::add( E2E::page( E2E::id(), 'First database' ), array( E2E::p( 'one' ) ) );
 E2E::add( E2E::page( E2E::id(), 'Second database', array(), array( 'parent' => array( 'type' => 'database_id', 'database_id' => $other ) ) ), array( E2E::p( 'two' ) ) );
 
 $blue  = wpmu_create_blog( '127.0.0.1', '/blue/', 'Blue', $admin );
-$error = activate_plugin( NTWP_FILE, '', true );
+$error = activate_plugin( PLUGIN, '', true );
 E2E::check( 'activation for the network', ! is_wp_error( $error ), is_wp_error( $error ) ? $error->get_error_message() : '' );
 E2E::same( 'existing sites sync every ten minutes', array( 600, 600 ), array( $every( 1 ), $every( $blue ) ) );
 
@@ -79,8 +79,8 @@ E2E::same( 'every site has the content of its own database', array( array(), arr
 sync_site( '/' );
 E2E::same( 'a site without a key stays empty', array(), $titles( 1 ) );
 
-define( 'WP_UNINSTALL_PLUGIN', NTWP_FILE );
-deactivate_plugins( NTWP_FILE, false, true );
+define( 'WP_UNINSTALL_PLUGIN', PLUGIN );
+deactivate_plugins( PLUGIN, false, true );
 E2E::same( 'deactivated: no site has an event', array( null, null, null ), array_map( $every, array( 1, $blue, $green ) ) );
 require dirname( __DIR__, 2 ) . '/uninstall.php';
 wp_cache_flush();

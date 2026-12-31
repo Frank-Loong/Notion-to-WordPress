@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -170,18 +170,18 @@ class Database_Chart {
 	 */
 	private function measure( string $field = 'y_axis' ): array {
 		$names  = array(
-			'count'     => __( 'Count', 'notion-to-wordpress' ),
-			'sum'       => __( 'Sum', 'notion-to-wordpress' ),
-			'average'   => __( 'Average', 'notion-to-wordpress' ),
-			'median'    => __( 'Median', 'notion-to-wordpress' ),
-			'min'       => __( 'Minimum', 'notion-to-wordpress' ),
-			'max'       => __( 'Maximum', 'notion-to-wordpress' ),
-			'range'     => __( 'Range', 'notion-to-wordpress' ),
-			'unique'    => __( 'Unique values', 'notion-to-wordpress' ),
-			'empty'     => __( 'Empty', 'notion-to-wordpress' ),
-			'not_empty' => __( 'Filled in', 'notion-to-wordpress' ),
-			'checked'   => __( 'Checked', 'notion-to-wordpress' ),
-			'unchecked' => __( 'Unchecked', 'notion-to-wordpress' ),
+			'count'     => __( 'Count', 'foldship' ),
+			'sum'       => __( 'Sum', 'foldship' ),
+			'average'   => __( 'Average', 'foldship' ),
+			'median'    => __( 'Median', 'foldship' ),
+			'min'       => __( 'Minimum', 'foldship' ),
+			'max'       => __( 'Maximum', 'foldship' ),
+			'range'     => __( 'Range', 'foldship' ),
+			'unique'    => __( 'Unique values', 'foldship' ),
+			'empty'     => __( 'Empty', 'foldship' ),
+			'not_empty' => __( 'Filled in', 'foldship' ),
+			'checked'   => __( 'Checked', 'foldship' ),
+			'unchecked' => __( 'Unchecked', 'foldship' ),
 		);
 		$config = $this->config[ $field ] ?? array();
 		$name   = Database_Renderer::property_name( $this->schema, (string) ( $config['property_id'] ?? '' ) );
@@ -276,7 +276,7 @@ class Database_Chart {
 		}
 		if ( 'date_range' === $aggregator ) {
 			/* translators: %s: number of days. */
-			return sprintf( __( '%s days', 'notion-to-wordpress' ), Property_Formatter::format_number( round( $value ), 'number_with_commas' ) );
+			return sprintf( __( '%s days', 'foldship' ), Property_Formatter::format_number( round( $value ), 'number_with_commas' ) );
 		}
 		$name   = Database_Renderer::property_name( $this->schema, (string) ( $config['property_id'] ?? $this->config['y_axis_property_id'] ?? '' ) );
 		$format = in_array( $aggregator, array( '', 'sum', 'average', 'median', 'min', 'max', 'range' ), true ) ? (string) ( $this->schema[ $name ]['number']['format'] ?? '' ) : '';
@@ -351,7 +351,7 @@ class Database_Chart {
 		$gap   = count( $parts ) > 1 ? 0.6 : 0;
 		foreach ( $parts as $part ) {
 			$share  = 100 * $part['value'] / $total;
-			$name   = '' === $part['label'] ? __( 'Untitled', 'notion-to-wordpress' ) : $part['label'];
+			$name   = '' === $part['label'] ? __( 'Untitled', 'foldship' ) : $part['label'];
 			$value  = $this->format( $part['value'] );
 			$class  = self::color_class( $part['color'] );
 			$rings .= sprintf( '<circle class="%s" cx="21" cy="21" r="15.915" pathLength="100" stroke-dasharray="%s 100" stroke-dashoffset="%s"><title>%s</title></circle>', $class, self::percent( max( 0.4, $share - $gap ) ), self::percent( -$start ), esc_html( $name . ': ' . $value ) );
@@ -501,7 +501,7 @@ class Database_Chart {
 			}
 			$body .= '</tr>';
 		}
-		return '<details class="notion-chart-data"><summary>' . esc_html__( 'Show data', 'notion-to-wordpress' ) . '</summary><div class="notion-table-wrap"><table class="notion-table"><thead>' . $html . '</thead><tbody>' . $body . '</tbody></table></div></details>';
+		return '<details class="notion-chart-data"><summary>' . esc_html__( 'Show data', 'foldship' ) . '</summary><div class="notion-table-wrap"><table class="notion-table"><thead>' . $html . '</thead><tbody>' . $body . '</tbody></table></div></details>';
 	}
 
 	// ==================== Scale ====================

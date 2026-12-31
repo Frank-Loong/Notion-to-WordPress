@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Utils;
+namespace Foldship\Utils;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -2,9 +2,9 @@ name: Quality checks
 
 on:
   push:
-    branches: [dev, dev-class, dev-frontend, main, master, integration]
+    branches: [main, develop]
   pull_request:
-    branches: [dev, dev-class, dev-frontend, main, master, integration]
+    branches: [main, develop]
   workflow_call: # From weekly.yml.
 
 permissions:
@@ -70,9 +70,9 @@ jobs:
         ports: ['3306:3306']
         options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
     env:
-      NTWP_DB_PASSWORD: root
-      NTWP_WP_VERSION: ${{ matrix.wordpress }}
-      NTWP_E2E_DIR: ${{ github.workspace }}/../ntwp-e2e
+      FOLDSHIP_DB_PASSWORD: root
+      FOLDSHIP_WP_VERSION: ${{ matrix.wordpress }}
+      FOLDSHIP_E2E_DIR: ${{ github.workspace }}/../foldship-e2e
     steps:
       - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
@@ -88,9 +88,9 @@ jobs:
       - name: With Advanced Custom Fields
         if: ${{ !cancelled() && matrix.wordpress == 'latest' }}
         run: tests/e2e/run.sh --acf
-      - name: The edition for WordPress.org, with Plugin Check
+      - name: The built archives, with Plugin Check
         if: ${{ !cancelled() && matrix.wordpress == 'latest' }}
-        run: npm ci && npm run build && tests/e2e/run.sh --directory
+        run: npm ci && npm run build && tests/e2e/run.sh --packages
       - name: Install Chromium
         if: ${{ !cancelled() && matrix.browser }}
         run: npm install --global playwright axe-core && playwright install --with-deps chromium

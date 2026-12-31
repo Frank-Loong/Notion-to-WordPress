@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Services\Metadata_Extractor;
+use Foldship\Services\Metadata_Extractor;
 use PHPUnit\Framework\TestCase;
 
 require_once dirname( __DIR__, 2 ) . '/includes/utils/Helper.php';

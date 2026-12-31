@@ -9,21 +9,21 @@
  */
 declare(strict_types=1);
 
-use NTWP\Core\Logger;
-use NTWP\Services\API;
-use NTWP\Services\Database_Config;
-use NTWP\Services\Sync_Manager;
+use Foldship\Core\Logger;
+use Foldship\Services\API;
+use Foldship\Services\Database_Config;
+use Foldship\Services\Sync_Manager;
 
-$wp_root = rtrim( (string) getenv( 'NTWP_TEST_WP_ROOT' ), '/' );
+$wp_root = rtrim( (string) getenv( 'FOLDSHIP_TEST_WP_ROOT' ), '/' );
 $token   = trim( (string) getenv( 'NOTION_TEST_TOKEN' ) );
 if ( PHP_SAPI !== 'cli' || ! is_file( $wp_root . '/wp-load.php' ) || '' === $token ) {
-	fwrite( STDERR, "NTWP_TEST_WP_ROOT, NOTION_TEST_TOKEN and NOTION_TEST_DATABASE are needed.\n" );
+	fwrite( STDERR, "FOLDSHIP_TEST_WP_ROOT, NOTION_TEST_TOKEN and NOTION_TEST_DATABASE are needed.\n" );
 	exit( 2 );
 }
 $_SERVER['HTTP_HOST'] = '127.0.0.1';
 require $wp_root . '/wp-load.php';
-if ( ! defined( 'NTWP_INTEGRATION_TEST' ) || true !== NTWP_INTEGRATION_TEST ) {
-	fwrite( STDERR, "Refusing to run: this site is not marked NTWP_INTEGRATION_TEST.\n" );
+if ( ! defined( 'FOLDSHIP_INTEGRATION_TEST' ) || true !== FOLDSHIP_INTEGRATION_TEST ) {
+	fwrite( STDERR, "Refusing to run: this site is not marked FOLDSHIP_INTEGRATION_TEST.\n" );
 	exit( 2 );
 }
 
@@ -52,7 +52,7 @@ $sync    = static function (): array {
 
 $id = Database_Config::parse_id( trim( (string) getenv( 'NOTION_TEST_DATABASE' ) ) );
 update_option(
-	'notion_to_wordpress_options',
+	'foldship_options',
 	array(
 		'notion_api_key' => $token,
 		'databases'      => array( array( 'id' => $id, 'post_status' => 'publish' ) ),

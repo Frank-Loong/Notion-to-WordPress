@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Core;
+namespace Foldship\Core;
 
-use NTWP\Handlers\Integrator;
-use NTWP\Services\Attachment_Processor;
-use NTWP\Services\Database_Config;
+use Foldship\Handlers\Integrator;
+use Foldship\Services\Attachment_Processor;
+use Foldship\Services\Database_Config;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

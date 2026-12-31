@@ -19,7 +19,7 @@
 
 const http = require('http');
 
-const port = Number(process.env.NTWP_MOCK_PORT || 9100);
+const port = Number(process.env.FOLDSHIP_MOCK_PORT || 9100);
 let db;
 let faults;
 let stats;

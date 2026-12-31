@@ -29,11 +29,11 @@ export function addCopyButton(block: HTMLElement): void {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'notion-code-copy';
-  button.textContent = window.ntwpCode.copy;
+  button.textContent = window.foldshipCode.copy;
   button.addEventListener('click', () => {
     void navigator.clipboard.writeText(block.textContent).then(() => {
-      button.textContent = window.ntwpCode.copied;
-      setTimeout(() => (button.textContent = window.ntwpCode.copy), 2000);
+      button.textContent = window.foldshipCode.copied;
+      setTimeout(() => (button.textContent = window.foldshipCode.copy), 2000);
     });
   });
   const frame = document.createElement('div');

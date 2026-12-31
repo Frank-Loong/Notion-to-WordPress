@@ -50,7 +50,7 @@ It fills titles, slugs, dates, authors, categories, tags, featured images and pa
 
 You need WordPress 6.0 and PHP 8.0 or later.
 
-1. Download the ZIP from [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases/latest), and upload it under **Plugins → Add New → Upload Plugin**.
+1. Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases/latest), and upload it under **Plugins → Add New → Upload Plugin**.
 2. Create an [internal integration](https://www.notion.so/profile/integrations) in Notion, and add it to your database under **··· → Connections**.
 3. Open **Foldship** in WordPress, paste the key and the link, and choose **Connect and sync**.
 

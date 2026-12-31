@@ -15,7 +15,7 @@ const os = require('os');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const site = process.env.NTWP_TEST_BASE_URL;
+const site = process.env.FOLDSHIP_TEST_BASE_URL;
 const root = path.resolve(__dirname, '../..');
 const images = path.resolve(process.argv[2] || 'images');
 const directory = '../.wordpress-org';
@@ -80,7 +80,7 @@ class Recording {
   }
 
   save(name, width) {
-    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ntwp-demo-'));
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'foldship-demo-'));
     const list = this.frames.map(({ image, ms }, index) => {
       fs.writeFileSync(path.join(folder, `${index}.png`), image);
       return `file '${index}.png'\nduration ${ms / 1000}`;
@@ -144,43 +144,43 @@ async function take(browser, language) {
   await Promise.all([page.waitForNavigation(), page.click('#wp-submit')]);
 
   // From an empty site to a finished sync.
-  await page.goto(`${site}/wp-admin/admin.php?page=notion-to-wordpress`);
-  await page.waitForSelector('#ntwp-setup:not([hidden])');
+  await page.goto(`${site}/wp-admin/admin.php?page=foldship`);
+  await page.waitForSelector('#foldship-setup:not([hidden])');
   await pause(800);
   const area = async () => {
-    const box = await page.locator('#ntwp-app').boundingBox();
+    const box = await page.locator('#foldship-app').boundingBox();
     return { x: Math.ceil(box.x), y: Math.max(0, Math.ceil(box.y)), width: Math.floor(box.width), height: 660 };
   };
   const setup = new Recording(page, await area());
   await setup.draw();
   await setup.hold(900);
-  await setup.click(page.locator('#ntwp-setup-key'));
+  await setup.click(page.locator('#foldship-setup-key'));
   await setup.hold(250);
-  await page.fill('#ntwp-setup-key', demo.key);
+  await page.fill('#foldship-setup-key', demo.key);
   await setup.hold(600);
-  await setup.click(page.locator('#ntwp-setup-database'));
+  await setup.click(page.locator('#foldship-setup-database'));
   await setup.hold(250);
-  await page.fill('#ntwp-setup-database', demo.link);
+  await page.fill('#foldship-setup-database', demo.link);
   await setup.hold(700);
-  await setup.click(page.locator('#ntwp-setup-start'));
-  await setup.watch(() => page.isVisible('#ntwp-status[data-result=completed]'));
+  await setup.click(page.locator('#foldship-setup-start'));
+  await setup.watch(() => page.isVisible('#foldship-status[data-result=completed]'));
   await setup.play(6, 80);
   await setup.hold(3200);
   setup.save(`demo-setup${suffix}`, 1200);
   await page.evaluate(() => document.getElementById('demo-pointer').remove());
 
   await page.reload();
-  await page.waitForSelector('#ntwp-status[data-result=completed]');
+  await page.waitForSelector('#foldship-status[data-result=completed]');
   await pause(300);
   const overview = await page.screenshot({ clip: await area() });
   await still(`settings-overview${suffix}.png`, overview);
-  await page.click('#ntwp-tab-connection');
+  await page.click('#foldship-tab-connection');
   await pause(300);
   const connection = await page.screenshot({ clip: await area() });
   await still(`settings-connection${suffix}.png`, connection);
 
   // The webhook connects by itself. A real site has a public address with HTTPS.
-  await page.click('#ntwp-tab-sync');
+  await page.click('#foldship-tab-sync');
   await page.setViewportSize({ width: 1280, height: 640 });
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await pause(300);
@@ -188,13 +188,13 @@ async function take(browser, language) {
   await page.evaluate(address => {
     document.getElementById('webhook_url').value = address;
     document.querySelector('#webhook_url').closest('li').querySelector('.is-warning')?.remove();
-  }, webhook.replace(/^.*(?=\/notion-to-wordpress\/v1)/, 'https://example.com/wp-json'));
+  }, webhook.replace(/^.*(?=\/foldship\/v1)/, 'https://example.com/wp-json'));
   const live = new Recording(page, { ...(await area()), y: 32, height: 608 });
   await live.draw();
   await live.hold(900);
   await live.click(page.locator('#webhook_enabled'));
   await live.play(5, 60);
-  const distance = await page.locator('#ntwp-webhook').evaluate(node => node.getBoundingClientRect().top - 250);
+  const distance = await page.locator('#foldship-webhook').evaluate(node => node.getBoundingClientRect().top - 250);
   for (let step = 0; step < 10; step += 1) {
     await page.evaluate(by => window.scrollBy(0, by), distance / 10);
     await live.hold(40);
@@ -205,7 +205,7 @@ async function take(browser, language) {
   await live.play(5, 60);
   await live.hold(2600);
   live.save(`demo-webhook${suffix}`, 1200);
-  await page.addStyleTag({ content: '#demo-pointer, #ntwp-toast { display: none !important }' });
+  await page.addStyleTag({ content: '#demo-pointer, #foldship-toast { display: none !important }' });
   const connected = await page.screenshot({ clip: live.clip });
   await page.setViewportSize({ width: 1280, height: 760 });
 

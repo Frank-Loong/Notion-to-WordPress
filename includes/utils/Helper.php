@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Utils;
+namespace Foldship\Utils;
 
-use NTWP\Core\Logger;
+use Foldship\Core\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

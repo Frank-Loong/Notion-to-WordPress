@@ -69,8 +69,8 @@ export function initCalendar(root: HTMLElement): void {
     });
     return element;
   };
-  const previous = button(window.ntwpContent.previous, '‹', -1);
-  const following = button(window.ntwpContent.next, '›', 1);
+  const previous = button(window.foldshipContent.previous, '‹', -1);
+  const following = button(window.foldshipContent.next, '›', 1);
   const show = () => {
     months.forEach((month, index) => (month.hidden = index !== current));
     previous.disabled = current === 0;

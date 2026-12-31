@@ -22,17 +22,17 @@ export const hasUnsavedChanges = (): boolean => snapshot() !== saved;
 
 function updateSaveStatus(): void {
   const unsaved = hasUnsavedChanges();
-  byId('ntwp-app').classList.toggle('has-changes', unsaved);
-  byId('ntwp-save-status').textContent = unsaved ? t('unsaved') : '';
-  byId<HTMLButtonElement>('ntwp-save').disabled = !unsaved;
+  byId('foldship-app').classList.toggle('has-changes', unsaved);
+  byId('foldship-save-status').textContent = unsaved ? t('unsaved') : '';
+  byId<HTMLButtonElement>('foldship-save').disabled = !unsaved;
 }
 
 /** Lead to the input the server complained about. */
 function showInvalid(field: string): void {
   const input = document.getElementById(field);
-  const panel = input?.closest('.ntwp-panel');
+  const panel = input?.closest('.foldship-panel');
   if (!input || !panel) return;
-  showTab(panel.id.replace('ntwp-panel-', ''));
+  showTab(panel.id.replace('foldship-panel-', ''));
   const details = input.closest('details');
   if (details) details.open = true;
   input.setAttribute('aria-invalid', 'true');
@@ -50,18 +50,18 @@ function renderKey(hint: string): void {
   if (removing) placeholder = t('key_removed');
   else if (hint) placeholder = t('key_saved', hint);
   keyInput().placeholder = placeholder;
-  byId('ntwp-remove-key').hidden = !hint || removing;
+  byId('foldship-remove-key').hidden = !hint || removing;
 }
 
 function initKey(): void {
   const key = keyInput();
-  const toggle = byId('ntwp-toggle-key');
+  const toggle = byId('foldship-toggle-key');
   toggle.addEventListener('click', () => {
     const reveal = key.type === 'password';
     key.type = reveal ? 'text' : 'password';
     toggle.setAttribute('aria-pressed', String(reveal));
   });
-  byId('ntwp-remove-key').addEventListener('click', () => {
+  byId('foldship-remove-key').addEventListener('click', () => {
     key.value = '';
     clearKey().checked = true;
     renderKey('-');
@@ -128,11 +128,11 @@ function initCopyButtons(): void {
 function initDependencies(): void {
   const update = () => {
     const checked = (id: string) => byId<HTMLInputElement>(id).checked;
-    byId('ntwp-webhook').hidden = !checked('webhook_enabled');
+    byId('foldship-webhook').hidden = !checked('webhook_enabled');
     // The edition for WordPress.org has no CDN.
-    if (document.getElementById('ntwp-cdn')) {
-      byId('ntwp-cdn').hidden = !checked('enable_cdn');
-      byId('ntwp-custom-cdn').hidden =
+    if (document.getElementById('foldship-cdn')) {
+      byId('foldship-cdn').hidden = !checked('enable_cdn');
+      byId('foldship-custom-cdn').hidden =
         byId<HTMLSelectElement>('cdn_provider').value !== 'custom';
     }
   };
@@ -150,35 +150,35 @@ function initDependencies(): void {
 }
 
 function initTools(): void {
-  const log = byId('ntwp-log');
-  onPress('ntwp-view-log', async () => {
-    const file = byId<HTMLSelectElement>('ntwp-log-file').value;
+  const log = byId('foldship-log');
+  onPress('foldship-view-log', async () => {
+    const file = byId<HTMLSelectElement>('foldship-log-file').value;
     const { content } = await post<{ content: string }>('view_log', { file });
     log.textContent = content || t('log_empty');
     log.hidden = false;
     log.scrollTop = log.scrollHeight;
   });
-  onPress('ntwp-clear-logs', async () => {
+  onPress('foldship-clear-logs', async () => {
     if (!(await confirm('clear', true))) return;
     toast((await post<{ message: string }>('clear_logs')).message, 'success');
-    byId('ntwp-logs').hidden = true;
+    byId('foldship-logs').hidden = true;
   });
 
   const changeIndex = async (action: string) => {
     const result = await post<{ message: string }>(action, {}, 180000);
     toast(result.message, 'success');
-    byId('ntwp-create-index').hidden = action === 'create_index';
-    byId('ntwp-remove-index').hidden = action !== 'create_index';
+    byId('foldship-create-index').hidden = action === 'create_index';
+    byId('foldship-remove-index').hidden = action !== 'create_index';
   };
-  onPress('ntwp-create-index', () => changeIndex('create_index'));
-  onPress('ntwp-remove-index', () => changeIndex('remove_index'));
+  onPress('foldship-create-index', () => changeIndex('create_index'));
+  onPress('foldship-remove-index', () => changeIndex('remove_index'));
 }
 
 // ==================== Setup ====================
 
 /** @returns Adds a row for a database, see initList(). */
 export function initSettings(): () => HTMLElement {
-  form = byId<HTMLFormElement>('ntwp-settings');
+  form = byId<HTMLFormElement>('foldship-settings');
   initKey();
   initCopyButtons();
   initWebhook();
@@ -187,7 +187,7 @@ export function initSettings(): () => HTMLElement {
   initList('custom-fields', updateSaveStatus);
   initList('embedded-views', updateSaveStatus);
   const addDatabase = initList('databases', updateSaveStatus);
-  byId('ntwp-reset-mapping').addEventListener('click', () => {
+  byId('foldship-reset-mapping').addEventListener('click', () => {
     all<HTMLInputElement>('[data-mapping]').forEach(input => {
       input.value = input.dataset.mapping!;
       input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -202,14 +202,14 @@ export function initSettings(): () => HTMLElement {
   form.addEventListener('change', updateSaveStatus);
   form.addEventListener('submit', event => {
     event.preventDefault();
-    void busy(byId<HTMLButtonElement>('ntwp-save'), save).then(
+    void busy(byId<HTMLButtonElement>('foldship-save'), save).then(
       updateSaveStatus
     );
   });
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
       event.preventDefault();
-      if (hasUnsavedChanges()) form.requestSubmit(byId('ntwp-save'));
+      if (hasUnsavedChanges()) form.requestSubmit(byId('foldship-save'));
     }
   });
   window.addEventListener('beforeunload', event => {

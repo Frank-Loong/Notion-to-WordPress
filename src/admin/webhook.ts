@@ -23,13 +23,13 @@ function describe(): string {
 }
 
 function render(): void {
-  const status = byId('ntwp-webhook-status');
+  const status = byId('foldship-webhook-status');
   const failed = state.refused > state.event || (!state.token && obstacle);
   status.textContent = describe();
   status.classList.toggle('is-warning', Boolean(failed));
   status.classList.toggle('is-success', !failed && state.event > 0);
   byId<HTMLInputElement>('verification_token').value = state.token;
-  byId('ntwp-reset-token').hidden = !state.token;
+  byId('foldship-reset-token').hidden = !state.token;
 }
 
 /** Ask for news while someone is looking, until the first event has arrived. */
@@ -68,7 +68,7 @@ async function saveSwitch(): Promise<void> {
     render();
   } catch (error) {
     input.checked = !input.checked;
-    byId('ntwp-webhook').hidden = !input.checked;
+    byId('foldship-webhook').hidden = !input.checked;
     toast((error as Error).message, 'error');
   } finally {
     input.disabled = false;
@@ -78,7 +78,7 @@ async function saveSwitch(): Promise<void> {
 
 export function initWebhook(): void {
   toggle().addEventListener('change', () => void saveSwitch());
-  onPress('ntwp-reset-token', async () => {
+  onPress('foldship-reset-token', async () => {
     if (!(await confirm('reset', true))) return;
     state = await post<WebhookState>('reset_webhook_token');
     render();

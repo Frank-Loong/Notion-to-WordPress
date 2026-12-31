@@ -1,20 +1,20 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Handlers;
+namespace Foldship\Handlers;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Security;
-use NTWP\Core\Settings;
-use NTWP\Core\Text_Processor;
-use NTWP\Services\API;
-use NTWP\Services\API_Exception;
-use NTWP\Services\Attachment_Processor;
-use NTWP\Services\Content_Converter;
-use NTWP\Services\Database_Config;
-use NTWP\Services\Incremental_Detector;
-use NTWP\Services\Link_Preview;
-use NTWP\Services\Metadata_Extractor;
+use Foldship\Core\Logger;
+use Foldship\Core\Security;
+use Foldship\Core\Settings;
+use Foldship\Core\Text_Processor;
+use Foldship\Services\API;
+use Foldship\Services\API_Exception;
+use Foldship\Services\Attachment_Processor;
+use Foldship\Services\Content_Converter;
+use Foldship\Services\Database_Config;
+use Foldship\Services\Incremental_Detector;
+use Foldship\Services\Link_Preview;
+use Foldship\Services\Metadata_Extractor;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -167,7 +167,7 @@ class Import_Coordinator {
 				$this->prefetch( $run['queue'], $id );
 				if ( $run['crashes'] > self::MAX_PAGE_CRASHES ) {
 					$this->skip_page( $id );
-					throw new \RuntimeException( __( 'The process stopped several times while handling this page (out of memory or time), so the page was skipped. It is tried again when you edit it or run a full sync.', 'notion-to-wordpress' ) );
+					throw new \RuntimeException( __( 'The process stopped several times while handling this page (out of memory or time), so the page was skipped. It is tried again when you edit it or run a full sync.', 'foldship' ) );
 				}
 				$result         = $this->process_page( $id, $parent_id, $run );
 				$run['failing'] = 0;
@@ -417,7 +417,7 @@ class Import_Coordinator {
 		 * @param array<string, mixed> $page    Page as returned by Notion.
 		 * @param array<int, mixed>    $blocks  Its blocks, nested under "children".
 		 */
-		$content = (string) apply_filters( 'notion_to_wordpress_content', $this->render( $page['id'], $blocks ), $page, $blocks );
+		$content = (string) apply_filters( 'foldship_content', $this->render( $page['id'], $blocks ), $page, $blocks );
 		if ( false === strpos( $content, 'notion-breadcrumb' ) && $parent_id > 0 && 'publish' === get_post_status( $parent_id ) ) {
 			$link    = '<nav class="notion-parent-page"><a href="' . esc_url( (string) get_permalink( $parent_id ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $parent_id ) ) ) . '</a></nav>';
 			$content = ( 'gutenberg' === Settings::get( 'output_format' ) ? "<!-- wp:html -->\n{$link}\n<!-- /wp:html -->" : $link ) . $content;
@@ -452,7 +452,7 @@ class Import_Coordinator {
 		 * @param array<string, mixed> $metadata Values taken from its properties.
 		 * @param bool                 $is_new
 		 */
-		do_action( 'notion_to_wordpress_page_imported', $post_id, $page, $metadata, 0 === $existing );
+		do_action( 'foldship_page_imported', $post_id, $page, $metadata, 0 === $existing );
 		return 0 === $existing ? 'imported' : 'updated';
 	}
 
@@ -533,7 +533,7 @@ class Import_Coordinator {
 		 * @param array<string, mixed> $page        Page as returned by Notion.
 		 * @param string               $database_id
 		 */
-		return (array) apply_filters( 'notion_to_wordpress_metadata', $metadata, $page, $this->database_id );
+		return (array) apply_filters( 'foldship_metadata', $metadata, $page, $this->database_id );
 	}
 
 	/**
@@ -629,7 +629,7 @@ class Import_Coordinator {
 		 * @param int    $post_id
 		 * @param string $page_id
 		 */
-		do_action( 'notion_to_wordpress_page_removed', $post_id, $id );
+		do_action( 'foldship_page_removed', $post_id, $id );
 		return true;
 	}
 

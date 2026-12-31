@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Framework;
+namespace Foldship\Framework;
 
-use NTWP\Core\Settings;
-use NTWP\Utils\Helper;
+use Foldship\Core\Settings;
+use Foldship\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -110,14 +110,14 @@ class Frontend {
 
 	private static function enqueue_for_content( string $content ): void {
 		self::enqueue_style();
-		if ( preg_match( '/<details|class="[^"]*notion-(?:tabs|calendar)\b/', $content ) && ! wp_script_is( 'ntwp-content' ) ) {
+		if ( preg_match( '/<details|class="[^"]*notion-(?:tabs|calendar)\b/', $content ) && ! wp_script_is( 'foldship-content' ) ) {
 			self::enqueue_inline_script(
-				'ntwp-content',
+				'foldship-content',
 				'js/content.js',
-				'ntwpContent',
+				'foldshipContent',
 				array(
-					'previous' => __( 'Previous month', 'notion-to-wordpress' ),
-					'next'     => __( 'Next month', 'notion-to-wordpress' ),
+					'previous' => __( 'Previous month', 'foldship' ),
+					'next'     => __( 'Next month', 'foldship' ),
 				)
 			);
 		}
@@ -127,15 +127,15 @@ class Frontend {
 		 *
 		 * @param bool $highlight
 		 */
-		if ( false !== strpos( $content, '<code class="language-' ) && ! wp_script_is( 'ntwp-code' ) && apply_filters( 'notion_to_wordpress_highlight_code', true ) ) {
+		if ( false !== strpos( $content, '<code class="language-' ) && ! wp_script_is( 'foldship-code' ) && apply_filters( 'foldship_highlight_code', true ) ) {
 			$file = 'assets/dist/js/code.js';
-			self::enqueue_script( 'ntwp-code', add_query_arg( 'ver', Helper::asset_version( $file, NOTION_TO_WORDPRESS_VERSION ), Helper::plugin_url( $file ) ) );
+			self::enqueue_script( 'foldship-code', add_query_arg( 'ver', Helper::asset_version( $file, FOLDSHIP_VERSION ), Helper::plugin_url( $file ) ) );
 			wp_localize_script(
-				'ntwp-code',
-				'ntwpCode',
+				'foldship-code',
+				'foldshipCode',
 				array(
-					'copy'   => __( 'Copy', 'notion-to-wordpress' ),
-					'copied' => __( 'Copied', 'notion-to-wordpress' ),
+					'copy'   => __( 'Copy', 'foldship' ),
+					'copied' => __( 'Copied', 'foldship' ),
 				)
 			);
 		}
@@ -145,35 +145,35 @@ class Frontend {
 		 *
 		 * @param bool $load
 		 */
-		if ( ! apply_filters( 'notion_to_wordpress_load_math_assets', true ) ) {
+		if ( ! apply_filters( 'foldship_load_math_assets', true ) ) {
 			return;
 		}
 		$formulas = false !== strpos( $content, 'notion-equation' );
 		if ( $formulas ) {
-			wp_enqueue_style( 'ntwp-katex', self::library_url( 'katex', 'katex.min.css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Its address names its version.
-			self::enqueue_script( 'ntwp-katex', self::library_url( 'katex', 'katex.min.js' ) );
+			wp_enqueue_style( 'foldship-katex', self::library_url( 'katex', 'katex.min.css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Its address names its version.
+			self::enqueue_script( 'foldship-katex', self::library_url( 'katex', 'katex.min.js' ) );
 			if ( preg_match( '/\\\\(?:ce|pu)\b/', $content ) ) {
-				self::enqueue_script( 'ntwp-mhchem', self::library_url( 'katex', 'contrib/mhchem.min.js' ), array( 'ntwp-katex' ) );
+				self::enqueue_script( 'foldship-mhchem', self::library_url( 'katex', 'contrib/mhchem.min.js' ), array( 'foldship-katex' ) );
 			}
 		}
-		if ( ( $formulas || preg_match( '/<pre[^>]* class="[^"]*\bmermaid\b/', $content ) ) && ! wp_script_is( 'ntwp-render' ) ) {
+		if ( ( $formulas || preg_match( '/<pre[^>]* class="[^"]*\bmermaid\b/', $content ) ) && ! wp_script_is( 'foldship-render' ) ) {
 			$data = array(
 				'mermaid'      => array_values( array_unique( array( self::library_url( 'mermaid', 'mermaid.min.js' ), self::local_url( 'mermaid', 'mermaid.min.js' ) ) ) ),
 				'katex'        => self::local_url( 'katex', 'katex.min.js' ),
 				'mhchem'       => self::local_url( 'katex', 'mhchem.min.js' ),
 				'styles'       => self::local_url( 'katex', 'katex.min.css' ),
-				'formulaError' => __( 'This formula could not be rendered. Its source is shown.', 'notion-to-wordpress' ),
-				'diagramError' => __( 'This diagram could not be rendered', 'notion-to-wordpress' ),
+				'formulaError' => __( 'This formula could not be rendered. Its source is shown.', 'foldship' ),
+				'diagramError' => __( 'This diagram could not be rendered', 'foldship' ),
 			);
-			self::enqueue_inline_script( 'ntwp-render', 'js/katex-mermaid.js', 'ntwpRender', $data );
+			self::enqueue_inline_script( 'foldship-render', 'js/katex-mermaid.js', 'foldshipRender', $data );
 		}
 	}
 
 	private static function enqueue_style(): void {
-		if ( ! wp_style_is( 'ntwp-content' ) ) {
-			wp_register_style( 'ntwp-content', false, array(), NOTION_TO_WORDPRESS_VERSION );
-			wp_enqueue_style( 'ntwp-content' );
-			wp_add_inline_style( 'ntwp-content', Helper::asset( 'css/frontend.css' ) );
+		if ( ! wp_style_is( 'foldship-content' ) ) {
+			wp_register_style( 'foldship-content', false, array(), FOLDSHIP_VERSION );
+			wp_enqueue_style( 'foldship-content' );
+			wp_add_inline_style( 'foldship-content', Helper::asset( 'css/frontend.css' ) );
 		}
 	}
 
@@ -183,7 +183,7 @@ class Frontend {
 	 * @param array<string, mixed> $data What the script finds in window.$name.
 	 */
 	private static function enqueue_inline_script( string $handle, string $file, string $name, array $data ): void {
-		wp_register_script( $handle, false, array(), NOTION_TO_WORDPRESS_VERSION, true );
+		wp_register_script( $handle, false, array(), FOLDSHIP_VERSION, true );
 		wp_enqueue_script( $handle );
 		wp_add_inline_script( $handle, 'window.' . $name . ' = ' . wp_json_encode( $data ) . ';', 'before' );
 		wp_add_inline_script( $handle, Helper::asset( $file ) );

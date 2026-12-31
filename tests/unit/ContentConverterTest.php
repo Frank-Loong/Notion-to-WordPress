@@ -5,17 +5,17 @@
  * @since 2.0.0
  */
 
-use NTWP\Services\Content_Converter;
+use Foldship\Services\Content_Converter;
 
 class ContentConverterTest extends \PHPUnit\Framework\TestCase {
 
     /**
      * A stand-in for the Notion API.
      *
-     * @return \NTWP\Services\API
+     * @return \Foldship\Services\API
      */
     private function make_api_mock() {
-        return $this->getMockBuilder( \NTWP\Services\API::class )
+        return $this->getMockBuilder( \Foldship\Services\API::class )
             ->disableOriginalConstructor()
             ->getMock();
     }
@@ -31,7 +31,7 @@ class ContentConverterTest extends \PHPUnit\Framework\TestCase {
      * Convert blocks in the given format.
      */
     private function convert( array $blocks, string $output_format ): string {
-        $GLOBALS['__wp_options']['notion_to_wordpress_options'] = [ 'output_format' => $output_format ];
+        $GLOBALS['__wp_options']['foldship_options'] = [ 'output_format' => $output_format ];
         $api = $this->make_api_mock();
         return Content_Converter::convert_blocks_to_html( $blocks, $api, null );
     }

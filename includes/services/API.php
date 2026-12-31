@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Settings;
-use NTWP\Utils\Concurrent_Network_Manager;
+use Foldship\Core\Logger;
+use Foldship\Core\Settings;
+use Foldship\Utils\Concurrent_Network_Manager;
 use Throwable;
 use WP_Error;
 
@@ -62,7 +62,7 @@ class API {
 	 * so it must not be reachable from the database or the settings screen.
 	 */
 	private static function base_url(): string {
-		return defined( 'NTWP_NOTION_API_BASE' ) ? rtrim( (string) NTWP_NOTION_API_BASE, '/' ) . '/' : 'https://api.notion.com/v1/';
+		return defined( 'FOLDSHIP_NOTION_API_BASE' ) ? rtrim( (string) FOLDSHIP_NOTION_API_BASE, '/' ) . '/' : 'https://api.notion.com/v1/';
 	}
 
 	/**
@@ -94,7 +94,7 @@ class API {
 	 */
 	private function request_all( array $requests ): array {
 		if ( ! $this->is_api_key_set() ) {
-			throw new \InvalidArgumentException( esc_html( __( 'There is no valid Notion key yet.', 'notion-to-wordpress' ) ) );
+			throw new \InvalidArgumentException( esc_html( __( 'There is no valid Notion key yet.', 'foldship' ) ) );
 		}
 
 		$results = array();
@@ -154,7 +154,7 @@ class API {
 	 */
 	private static function interpret( $response ) {
 		if ( is_wp_error( $response ) ) {
-			return new API_Exception( esc_html__( 'Could not connect to Notion: ', 'notion-to-wordpress' ) . $response->get_error_message() );
+			return new API_Exception( esc_html__( 'Could not connect to Notion: ', 'foldship' ) . $response->get_error_message() );
 		}
 		$status = (int) wp_remote_retrieve_response_code( $response );
 		$body   = json_decode( (string) wp_remote_retrieve_body( $response ), true );
@@ -165,7 +165,7 @@ class API {
 		$body        = is_array( $body ) ? $body : array();
 		$retry_after = wp_remote_retrieve_header( $response, 'retry-after' );
 		/* translators: %1$d: HTTP status code, %2$s: error message returned by Notion. */
-		$message = sprintf( __( 'Notion API error (%1$d): %2$s', 'notion-to-wordpress' ), $status, (string) ( $body['message'] ?? __( 'The response could not be read', 'notion-to-wordpress' ) ) );
+		$message = sprintf( __( 'Notion API error (%1$d): %2$s', 'foldship' ), $status, (string) ( $body['message'] ?? __( 'The response could not be read', 'foldship' ) ) );
 		return new API_Exception( $message, $status >= 200 && $status < 300 ? 502 : $status, $body, is_numeric( $retry_after ) ? max( 0.0, (float) $retry_after ) : null );
 	}
 
@@ -224,7 +224,7 @@ class API {
 			return $this->query_database( $database_id, array( 'sources' => $this->get_data_source_ids( $database_id ) ), $since );
 		}
 		if ( ! isset( $response['results'] ) || ! is_array( $response['results'] ) ) {
-			throw new API_Exception( esc_html__( 'Notion returned an incomplete list of pages.', 'notion-to-wordpress' ), 502 );
+			throw new API_Exception( esc_html__( 'Notion returned an incomplete list of pages.', 'foldship' ), 502 );
 		}
 
 		$rows = $response['results'];
@@ -235,7 +235,7 @@ class API {
 		} elseif ( 'incomplete' === ( $response['request_status']['type'] ?? '' ) ) {
 			// Notion caps how many rows one query may walk through: continue with a new query from the last row.
 			if ( '' === $last || $last === $after ) {
-				throw new API_Exception( esc_html__( 'The Notion database is too large to list all of its pages.', 'notion-to-wordpress' ), 502 );
+				throw new API_Exception( esc_html__( 'The Notion database is too large to list all of its pages.', 'foldship' ), 502 );
 			}
 			$next = array_filter(
 				array(
@@ -272,7 +272,7 @@ class API {
 	private static function next_cursor( array $response, ?string $current ): string {
 		$next = (string) ( $response['next_cursor'] ?? '' );
 		if ( '' === $next || $next === $current ) {
-			throw new API_Exception( esc_html__( 'Notion returned wrong page cursors. Stopped to avoid incomplete content.', 'notion-to-wordpress' ), 502 );
+			throw new API_Exception( esc_html__( 'Notion returned wrong page cursors. Stopped to avoid incomplete content.', 'foldship' ), 502 );
 		}
 		return $next;
 	}
@@ -282,7 +282,7 @@ class API {
 		$database = self::unwrap( $this->request_all( array( array( 'databases/' . $database_id, 'GET', array(), self::DATA_SOURCES_VERSION ) ) )[0] );
 		$ids      = array_values( array_filter( array_column( $database['data_sources'] ?? array(), 'id' ) ) );
 		if ( ! $ids ) {
-			throw new API_Exception( esc_html__( 'The data source of this Notion database cannot be accessed.', 'notion-to-wordpress' ), 404 );
+			throw new API_Exception( esc_html__( 'The data source of this Notion database cannot be accessed.', 'foldship' ), 404 );
 		}
 		return $ids;
 	}
@@ -464,7 +464,7 @@ class API {
 				try {
 					$response = self::unwrap( $response );
 					if ( ! isset( $response['results'] ) || ! is_array( $response['results'] ) ) {
-						throw new API_Exception( esc_html__( 'Notion returned an incomplete list of blocks.', 'notion-to-wordpress' ), 502 );
+						throw new API_Exception( esc_html__( 'Notion returned an incomplete list of blocks.', 'foldship' ), 502 );
 					}
 					$next                = empty( $response['has_more'] ) ? null : self::next_cursor( $response, $cursors[ $block_id ] );
 					$blocks[ $block_id ] = array_merge( $blocks[ $block_id ], $response['results'] );
@@ -522,7 +522,7 @@ class API {
 		foreach ( $view_ids as $view_id ) {
 			$view = $this->send_request( 'views/' . rawurlencode( $view_id ) );
 			if ( Database_Config::normalize_hex_id( (string) ( $view['parent']['database_id'] ?? '' ) ) !== $key ) {
-				throw new \RuntimeException( esc_html__( 'The chosen view does not belong to this inline database.', 'notion-to-wordpress' ) );
+				throw new \RuntimeException( esc_html__( 'The chosen view does not belong to this inline database.', 'foldship' ) );
 			}
 			if ( ! empty( $view['data_source_id'] ) || in_array( $view['type'] ?? '', self::VIEWS_WITHOUT_RECORDS, true ) ) {
 				$snapshots[] = $this->get_view_snapshot( $view );

@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Admin;
+namespace Foldship\Admin;
 
-use NTWP\Services\Database_Config;
-use NTWP\Services\Sync_Manager;
+use Foldship\Services\Database_Config;
+use Foldship\Services\Sync_Manager;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Links between a post and its Notion page, in the list of posts and in the editor. */
 final class Post_Screens {
 
-	private const ACTION   = 'ntwp_sync_posts';
-	private const NONCE    = 'ntwp_post_settings';
+	private const ACTION   = 'foldship_sync_posts';
+	private const NONCE    = 'foldship_post_settings';
 	private const KEEP_KEY = '_notion_protect_from_deletion';
 
 	public function register(): void {
@@ -41,8 +41,8 @@ final class Post_Screens {
 		return array_merge(
 			$actions,
 			array(
-				'ntwp_open' => '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open in Notion', 'notion-to-wordpress' ) . '</a>',
-				'ntwp_sync' => '<a href="' . esc_url( self::sync_url( $post->ID ) ) . '">' . esc_html__( 'Update from Notion', 'notion-to-wordpress' ) . '</a>',
+				'foldship_open' => '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open in Notion', 'foldship' ) . '</a>',
+				'foldship_sync' => '<a href="' . esc_url( self::sync_url( $post->ID ) ) . '">' . esc_html__( 'Update from Notion', 'foldship' ) . '</a>',
 			)
 		);
 	}
@@ -59,7 +59,7 @@ final class Post_Screens {
 	 * @return array<string, string>
 	 */
 	public function add_bulk_action( $actions ): array {
-		$actions[ self::ACTION ] = __( 'Update from Notion', 'notion-to-wordpress' );
+		$actions[ self::ACTION ] = __( 'Update from Notion', 'foldship' );
 		return $actions;
 	}
 
@@ -82,7 +82,7 @@ final class Post_Screens {
 		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
 		check_admin_referer( self::ACTION . $post_id );
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this', 'notion-to-wordpress' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You do not have permission to do this', 'foldship' ), '', array( 'response' => 403 ) );
 		}
 		self::sync( array( $post_id ) );
 		$back = wp_get_referer();
@@ -101,16 +101,16 @@ final class Post_Screens {
 			$changed = $result['imported'] + $result['updated'] + $result['deleted'];
 			$notice  = $changed > 0
 				/* translators: %d: number of posts. */
-				? array( 'success', sprintf( __( 'Items updated from Notion: %d.', 'notion-to-wordpress' ), $changed ) )
-				: array( 'warning', __( 'The Notion page could not be read. The content was left as it is.', 'notion-to-wordpress' ) );
+				? array( 'success', sprintf( __( 'Items updated from Notion: %d.', 'foldship' ), $changed ) )
+				: array( 'warning', __( 'The Notion page could not be read. The content was left as it is.', 'foldship' ) );
 		}
-		set_transient( 'ntwp_notice_' . get_current_user_id(), $notice, MINUTE_IN_SECONDS );
+		set_transient( 'foldship_notice_' . get_current_user_id(), $notice, MINUTE_IN_SECONDS );
 	}
 
 	public function show_result(): void {
-		$notice = get_transient( 'ntwp_notice_' . get_current_user_id() );
+		$notice = get_transient( 'foldship_notice_' . get_current_user_id() );
 		if ( is_array( $notice ) ) {
-			delete_transient( 'ntwp_notice_' . get_current_user_id() );
+			delete_transient( 'foldship_notice_' . get_current_user_id() );
 			echo '<div class="notice notice-' . esc_attr( $notice[0] ) . ' is-dismissible"><p>' . esc_html( $notice[1] ) . '</p></div>';
 		}
 	}
@@ -123,7 +123,7 @@ final class Post_Screens {
 	 */
 	public function add_meta_box( $post_type, $post ): void {
 		if ( $post instanceof WP_Post && '' !== self::notion_url( $post->ID ) ) {
-			add_meta_box( 'ntwp', 'Notion', array( $this, 'print_meta_box' ), $post_type, 'side', 'high' );
+			add_meta_box( 'foldship', 'Notion', array( $this, 'print_meta_box' ), $post_type, 'side', 'high' );
 		}
 	}
 
@@ -131,12 +131,12 @@ final class Post_Screens {
 	public function print_meta_box( $post ): void {
 		wp_nonce_field( self::NONCE, self::NONCE, false );
 		?>
-		<p><?php esc_html_e( 'This content comes from Notion. Edit it there: the next update overwrites changes made here.', 'notion-to-wordpress' ); ?></p>
+		<p><?php esc_html_e( 'This content comes from Notion. Edit it there: the next update overwrites changes made here.', 'foldship' ); ?></p>
 		<p>
-			<a class="button button-primary" href="<?php echo esc_url( self::notion_url( $post->ID ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Edit in Notion', 'notion-to-wordpress' ); ?></a>
-			<a class="button" href="<?php echo esc_url( self::sync_url( $post->ID ) ); ?>"><?php esc_html_e( 'Update now', 'notion-to-wordpress' ); ?></a>
+			<a class="button button-primary" href="<?php echo esc_url( self::notion_url( $post->ID ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Edit in Notion', 'foldship' ); ?></a>
+			<a class="button" href="<?php echo esc_url( self::sync_url( $post->ID ) ); ?>"><?php esc_html_e( 'Update now', 'foldship' ); ?></a>
 		</p>
-		<p><label><input type="checkbox" name="<?php echo esc_attr( self::KEEP_KEY ); ?>" value="yes"<?php checked( get_post_meta( $post->ID, self::KEEP_KEY, true ), 'yes' ); ?>> <?php esc_html_e( 'Keep when deleted in Notion', 'notion-to-wordpress' ); ?></label></p>
+		<p><label><input type="checkbox" name="<?php echo esc_attr( self::KEEP_KEY ); ?>" value="yes"<?php checked( get_post_meta( $post->ID, self::KEEP_KEY, true ), 'yes' ); ?>> <?php esc_html_e( 'Keep when deleted in Notion', 'foldship' ); ?></label></p>
 		<?php
 	}
 

@@ -5,7 +5,7 @@
 #   tests/e2e/run.sh webhook              scenarios whose name contains "webhook"
 #   tests/e2e/run.sh --network            a network of sites; also part of the first line
 #   tests/e2e/run.sh --acf                with the real Advanced Custom Fields, from WordPress.org
-#   tests/e2e/run.sh --directory          the edition for WordPress.org, with its Plugin Check
+#   tests/e2e/run.sh --packages           the built archives: update from version 2.1, both editions, Plugin Check
 #   tests/e2e/run.sh --live               one database in the real Notion, see live.php
 #   tests/e2e/run.sh --benchmark          time, requests and memory for a large database
 #   tests/e2e/run.sh --browser [folder]   published page and settings in Chromium,
@@ -14,34 +14,34 @@
 #
 # Needs PHP with curl, gd and mysqli, Node.js, and a MySQL or MariaDB server:
 #
-#   NTWP_DB_HOST (127.0.0.1)  NTWP_DB_USER (root)  NTWP_DB_PASSWORD (empty)
-#   NTWP_WP_VERSION (latest)  NTWP_E2E_DIR (<temporary folder>/ntwp-e2e)
+#   FOLDSHIP_DB_HOST (127.0.0.1)  FOLDSHIP_DB_USER (root)  FOLDSHIP_DB_PASSWORD (empty)
+#   FOLDSHIP_WP_VERSION (latest)  FOLDSHIP_E2E_DIR (<temporary folder>/foldship-e2e)
 #
 # --browser also needs Playwright with Chromium.
 #
-# Only touches that folder and the databases ntwp_e2e_1 to ntwp_e2e_8, which it recreates.
+# Only touches that folder and the databases foldship_e2e_1 to foldship_e2e_8, which it recreates.
 set -euo pipefail
 
-export NTWP_DB_HOST="${NTWP_DB_HOST:-127.0.0.1}" NTWP_DB_USER="${NTWP_DB_USER:-root}" NTWP_DB_PASSWORD="${NTWP_DB_PASSWORD:-}"
-version="${NTWP_WP_VERSION:-latest}"
+export FOLDSHIP_DB_HOST="${FOLDSHIP_DB_HOST:-127.0.0.1}" FOLDSHIP_DB_USER="${FOLDSHIP_DB_USER:-root}" FOLDSHIP_DB_PASSWORD="${FOLDSHIP_DB_PASSWORD:-}"
+version="${FOLDSHIP_WP_VERSION:-latest}"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-folder="${NTWP_E2E_DIR:-${TMPDIR:-/tmp}/ntwp-e2e}"
-export NTWP_TEST_WP_ROOT="$folder/wordpress-$version"
+folder="${FOLDSHIP_E2E_DIR:-${TMPDIR:-/tmp}/foldship-e2e}"
+export FOLDSHIP_TEST_WP_ROOT="$folder/wordpress-$version"
 
-if [ ! -f "$NTWP_TEST_WP_ROOT/wp-load.php" ]; then
-  mkdir -p "$NTWP_TEST_WP_ROOT"
+if [ ! -f "$FOLDSHIP_TEST_WP_ROOT/wp-load.php" ]; then
+  mkdir -p "$FOLDSHIP_TEST_WP_ROOT"
   [ "$version" = latest ] && archive=latest || archive="wordpress-$version"
-  curl -fsSL "https://wordpress.org/$archive.tar.gz" | tar -xz --strip-components=1 -C "$NTWP_TEST_WP_ROOT"
+  curl -fsSL "https://wordpress.org/$archive.tar.gz" | tar -xz --strip-components=1 -C "$FOLDSHIP_TEST_WP_ROOT"
 fi
-ln -sfn "$root" "$NTWP_TEST_WP_ROOT/wp-content/plugins/notion-to-wordpress"
-cat > "$NTWP_TEST_WP_ROOT/wp-config.php" <<'PHP'
+ln -sfn "$root" "$FOLDSHIP_TEST_WP_ROOT/wp-content/plugins/foldship"
+cat > "$FOLDSHIP_TEST_WP_ROOT/wp-config.php" <<'PHP'
 <?php
 // Every lane has its own database, uploads folder, web port and Notion stand-in.
-$lane = (int) getenv( 'NTWP_LANE' );
-define( 'DB_NAME', 'ntwp_e2e_' . $lane );
-define( 'DB_USER', getenv( 'NTWP_DB_USER' ) );
-define( 'DB_PASSWORD', getenv( 'NTWP_DB_PASSWORD' ) );
-define( 'DB_HOST', getenv( 'NTWP_DB_HOST' ) );
+$lane = (int) getenv( 'FOLDSHIP_LANE' );
+define( 'DB_NAME', 'foldship_e2e_' . $lane );
+define( 'DB_USER', getenv( 'FOLDSHIP_DB_USER' ) );
+define( 'DB_PASSWORD', getenv( 'FOLDSHIP_DB_PASSWORD' ) );
+define( 'DB_HOST', getenv( 'FOLDSHIP_DB_HOST' ) );
 define( 'DB_CHARSET', 'utf8mb4' );
 define( 'DB_COLLATE', '' );
 define( 'UPLOADS', 'wp-content/uploads-' . $lane );
@@ -56,18 +56,20 @@ if ( 6 !== $lane ) {
 	define( 'SITE_ID_CURRENT_SITE', 1 );
 	define( 'BLOG_ID_CURRENT_SITE', 1 );
 }
-if ( 8 === $lane ) { // Both editions side by side.
+if ( 8 === $lane ) { // Installed from the archives.
 	define( 'WP_PLUGIN_DIR', __DIR__ . '/wp-content/plugins-8' );
 	define( 'WP_PLUGIN_URL', WP_HOME . '/wp-content/plugins-8' );
 }
-define( 'NTWP_INTEGRATION_TEST', true );
+define( 'FOLDSHIP_INTEGRATION_TEST', true );
+define( 'NTWP_INTEGRATION_TEST', true ); // For version 2.1.
 define( 'WP_DEBUG', true );
 define( 'WP_DEBUG_DISPLAY', false );
 define( 'WP_DEBUG_LOG', __DIR__ . '/debug-' . $lane . '.log' );
 define( 'DISABLE_WP_CRON', true );
 define( 'AUTOMATIC_UPDATER_DISABLED', true );
-if ( getenv( 'NTWP_NOTION_API_BASE' ) ) { // Otherwise the real Notion.
-	define( 'NTWP_NOTION_API_BASE', getenv( 'NTWP_NOTION_API_BASE' ) );
+if ( getenv( 'FOLDSHIP_NOTION_API_BASE' ) ) { // Otherwise the real Notion.
+	define( 'FOLDSHIP_NOTION_API_BASE', getenv( 'FOLDSHIP_NOTION_API_BASE' ) );
+	define( 'NTWP_NOTION_API_BASE', FOLDSHIP_NOTION_API_BASE );
 	define( 'WP_HTTP_BLOCK_EXTERNAL', true );
 	define( 'WP_ACCESSIBLE_HOSTS', '127.0.0.1,localhost' );
 }
@@ -84,27 +86,27 @@ pids=()
 stop() { for pid in "${pids[@]}"; do kill -- "-$pid" 2> /dev/null || true; done; }
 trap stop EXIT
 
-lane_env() { env NTWP_LANE="$1" NTWP_NOTION_API_BASE="http://127.0.0.1:$((9110 + $1))/v1/" NTWP_TEST_BASE_URL="http://127.0.0.1:$((8100 + $1))" "${@:2}"; }
+lane_env() { env FOLDSHIP_LANE="$1" FOLDSHIP_NOTION_API_BASE="http://127.0.0.1:$((9110 + $1))/v1/" FOLDSHIP_TEST_BASE_URL="http://127.0.0.1:$((8100 + $1))" "${@:2}"; }
 
 # The plugin must not cause any PHP message, on any page.
 clean_log() {
   local messages
-  messages="$(grep -h '\] PHP ' "$NTWP_TEST_WP_ROOT/debug-$1.log" | grep -F -e "$root/" -e "$NTWP_TEST_WP_ROOT/wp-content/plugins/" | sed 's/^\[[^]]*\] //' | sort | uniq -c || true)"
+  messages="$(grep -h '\] PHP ' "$FOLDSHIP_TEST_WP_ROOT/debug-$1.log" | grep -F -e "$root/" -e "$FOLDSHIP_TEST_WP_ROOT/wp-content/plugins/" | sed 's/^\[[^]]*\] //' | sort | uniq -c || true)"
   [ -z "$messages" ] || { printf '\n  FAIL PHP messages\n%s\n' "$messages"; return 1; }
 }
 
 install() {
-  : > "$NTWP_TEST_WP_ROOT/debug-$1.log"
-  rm -rf "$NTWP_TEST_WP_ROOT/wp-content/uploads-$1"
+  : > "$FOLDSHIP_TEST_WP_ROOT/debug-$1.log"
+  rm -rf "$FOLDSHIP_TEST_WP_ROOT/wp-content/uploads-$1"
   lane_env "$1" php -r '
     mysqli_report( MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT );
-    $lane = (int) getenv( "NTWP_LANE" );
-    $database = new mysqli( getenv( "NTWP_DB_HOST" ), getenv( "NTWP_DB_USER" ), getenv( "NTWP_DB_PASSWORD" ) );
-    $database->query( "DROP DATABASE IF EXISTS ntwp_e2e_$lane" );
-    $database->query( "CREATE DATABASE ntwp_e2e_$lane CHARACTER SET utf8mb4" );
+    $lane = (int) getenv( "FOLDSHIP_LANE" );
+    $database = new mysqli( getenv( "FOLDSHIP_DB_HOST" ), getenv( "FOLDSHIP_DB_USER" ), getenv( "FOLDSHIP_DB_PASSWORD" ) );
+    $database->query( "DROP DATABASE IF EXISTS foldship_e2e_$lane" );
+    $database->query( "CREATE DATABASE foldship_e2e_$lane CHARACTER SET utf8mb4" );
     $_SERVER["HTTP_HOST"] = "127.0.0.1:" . ( 8100 + $lane );
     define( "WP_INSTALLING", true );
-    require getenv( "NTWP_TEST_WP_ROOT" ) . "/wp-load.php";
+    require getenv( "FOLDSHIP_TEST_WP_ROOT" ) . "/wp-load.php";
     require ABSPATH . "wp-admin/includes/upgrade.php";
     wp_install( "Test", "admin", "admin@example.test", true, "", "admin" );
     if ( 6 === $lane ) {
@@ -115,15 +117,15 @@ install() {
       populate_network( 1, "127.0.0.1", "admin@example.test", "Network", "/" );
       return;
     }
-    update_option( "active_plugins", array( "notion-to-wordpress/notion-to-wordpress.php" ) );
+    update_option( "active_plugins", array( "foldship/foldship.php" ) );
     update_option( "timezone_string", "Asia/Shanghai" );
   '
 }
 
 serve() {
-  NTWP_MOCK_PORT=$((9110 + $1)) node "$root/tests/e2e/mock-notion.js" > /dev/null &
+  FOLDSHIP_MOCK_PORT=$((9110 + $1)) node "$root/tests/e2e/mock-notion.js" > /dev/null &
   pids+=($!)
-  (cd "$NTWP_TEST_WP_ROOT" && PHP_CLI_SERVER_WORKERS=3 lane_env "$1" php -S "127.0.0.1:$((8100 + $1))" > "$folder/web-$1.log" 2>&1) &
+  (cd "$FOLDSHIP_TEST_WP_ROOT" && PHP_CLI_SERVER_WORKERS=3 lane_env "$1" php -S "127.0.0.1:$((8100 + $1))" > "$folder/web-$1.log" 2>&1) &
   pids+=($!)
   for url in "http://127.0.0.1:$((9110 + $1))/v1/users/me" "http://127.0.0.1:$((8100 + $1))/readme.html"; do
     for _ in $(seq 50); do curl -s -o /dev/null "$url" && break || sleep 0.1; done
@@ -138,9 +140,9 @@ if [ "${1:-}" = '--browser' ]; then
   exit
 fi
 if [ "${1:-}" = '--demo' ]; then
-  languages="$NTWP_TEST_WP_ROOT/wp-content/languages"
+  languages="$FOLDSHIP_TEST_WP_ROOT/wp-content/languages"
   if [ ! -f "$languages/zh_CN.mo" ]; then
-    release="$(php -r 'require getenv( "NTWP_TEST_WP_ROOT" ) . "/wp-includes/version.php"; echo $wp_version;')"
+    release="$(php -r 'require getenv( "FOLDSHIP_TEST_WP_ROOT" ) . "/wp-includes/version.php"; echo $wp_version;')"
     curl -fsSL "https://downloads.wordpress.org/translation/core/$release/zh_CN.zip" -o "$folder/chinese.zip"
     unzip -qo "$folder/chinese.zip" -d "$languages"
   fi
@@ -156,22 +158,25 @@ if [ "${1:-}" = '--network' ]; then
   clean_log 6
   exit
 fi
-if [ "${1:-}" = '--directory' ]; then
-  plugins="$NTWP_TEST_WP_ROOT/wp-content/plugins-8"
+if [ "${1:-}" = '--packages' ]; then
+  plugins="$FOLDSHIP_TEST_WP_ROOT/wp-content/plugins-8"
   mkdir -p "$plugins"
-  ln -sfn "$root" "$plugins/notion-to-wordpress"
   if [ ! -d "$plugins/plugin-check" ]; then
     curl -fsSL https://downloads.wordpress.org/plugin/plugin-check.latest-stable.zip -o "$folder/plugin-check.zip"
     unzip -q "$folder/plugin-check.zip" -d "$plugins"
   fi
-  rm -rf "$plugins/foldship"
-  unzip -q "$root/build/wordpress-org/foldship.zip" -d "$plugins"
+  # The last version with the former name.
+  [ -f "$folder/2.1.0.zip" ] || curl -fsSL https://github.com/Frank-Loong/Notion-to-WordPress/releases/download/v2.1.0/notion-to-wordpress-2.1.0.zip -o "$folder/2.1.0.zip"
+  rm -rf "$plugins/foldship" "$plugins/notion-to-wordpress"
+  unzip -q "$folder/2.1.0.zip" -d "$plugins"
   install 8
+  lane_env 8 php -r 'require getenv( "FOLDSHIP_TEST_WP_ROOT" ) . "/wp-load.php"; update_option( "active_plugins", array() );'
   serve 8
-  lane_env 8 php "$root/tests/e2e/directory.php"
+  lane_env 8 php "$root/tests/e2e/packages.php"
   clean_log 8
-  wp() { lane_env 8 "${NTWP_WP_CLI:-wp}" --path="$NTWP_TEST_WP_ROOT" --allow-root "$@"; }
+  wp() { lane_env 8 "${FOLDSHIP_WP_CLI:-wp}" --path="$FOLDSHIP_TEST_WP_ROOT" --allow-root "$@"; }
   wp plugin activate plugin-check
+  unzip -qo "$root/build/wordpress-org/foldship.zip" -d "$plugins"
   # WordPress.org refuses plugins with errors. The warnings are about its own style.
   report="$(wp plugin check foldship --ignore-warnings || true)"
   grep -q '^Success: Checks complete' <<< "$report" || { printf '%s\n' "$report"; exit 1; }
@@ -180,20 +185,20 @@ if [ "${1:-}" = '--directory' ]; then
 fi
 if [ "${1:-}" = '--live' ]; then
   install 7
-  NTWP_LANE=7 php "$root/tests/e2e/live.php"
+  FOLDSHIP_LANE=7 php "$root/tests/e2e/live.php"
   clean_log 7
   exit
 fi
 if [ "${1:-}" = '--acf' ]; then
-  plugins="$NTWP_TEST_WP_ROOT/wp-content/plugins"
+  plugins="$FOLDSHIP_TEST_WP_ROOT/wp-content/plugins"
   if [ ! -e "$plugins/advanced-custom-fields/acf.php" ]; then
     curl -fsSL https://downloads.wordpress.org/plugin/advanced-custom-fields.latest-stable.zip -o "$folder/acf.zip"
     unzip -q "$folder/acf.zip" -d "$plugins"
   fi
   install 1
   lane_env 1 php -r '
-    require getenv( "NTWP_TEST_WP_ROOT" ) . "/wp-load.php";
-    update_option( "active_plugins", array( "advanced-custom-fields/acf.php", "notion-to-wordpress/notion-to-wordpress.php" ) );
+    require getenv( "FOLDSHIP_TEST_WP_ROOT" ) . "/wp-load.php";
+    update_option( "active_plugins", array( "advanced-custom-fields/acf.php", "foldship/foldship.php" ) );
   '
   serve 1
   lane_env 1 php "$root/tests/e2e/run.php" 'Advanced Custom Fields shows'

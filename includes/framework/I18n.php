@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Framework;
+namespace Foldship\Framework;
 
-use NTWP\Core\Settings;
-use NTWP\Utils\Helper;
+use Foldship\Core\Settings;
+use Foldship\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -16,8 +16,8 @@ class I18n {
 	public static function load(): void {
 		$locale = self::locale();
 		if ( 'en_US' !== $locale || 'auto' !== Settings::get( 'plugin_language' ) ) {
-			unload_textdomain( 'notion-to-wordpress' );
-			load_textdomain( 'notion-to-wordpress', self::file( $locale ), $locale );
+			unload_textdomain( 'foldship' );
+			load_textdomain( 'foldship', self::file( $locale ), $locale );
 		}
 	}
 
@@ -32,6 +32,6 @@ class I18n {
 	}
 
 	private static function file( string $locale ): string {
-		return Helper::plugin_path( "languages/notion-to-wordpress-{$locale}.mo" );
+		return Helper::plugin_path( "languages/foldship-{$locale}.mo" );
 	}
 }

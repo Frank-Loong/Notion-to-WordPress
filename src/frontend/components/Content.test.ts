@@ -5,7 +5,7 @@ const all = (selector: string) =>
   Array.from(document.querySelectorAll<HTMLElement>(selector));
 
 beforeEach(() => {
-  window.ntwpContent = { previous: 'Previous', next: 'Next' };
+  window.foldshipContent = { previous: 'Previous', next: 'Next' };
   window.location.hash = '';
   Element.prototype.scrollIntoView = vi.fn();
 });

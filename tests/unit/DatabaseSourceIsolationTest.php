@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Handlers\Integrator;
-use NTWP\Services\Database_Config;
+use Foldship\Handlers\Integrator;
+use Foldship\Services\Database_Config;
 
 final class DatabaseSourceIsolationWpdbStub {
     public string $postmeta = 'wp_postmeta';

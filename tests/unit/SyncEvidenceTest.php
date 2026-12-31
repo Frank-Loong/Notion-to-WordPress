@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Handlers\Import_Coordinator;
-use NTWP\Services\API_Exception;
+use Foldship\Handlers\Import_Coordinator;
+use Foldship\Services\API_Exception;
 use PHPUnit\Framework\TestCase;
 
 /** What counts as proof that a page was deleted. tests/e2e covers the effect on posts. */
 final class SyncEvidenceTest extends TestCase {
 	/** @dataProvider pages */
 	public function test_only_an_explicit_flag_proves_a_deletion( array $page, bool $deleted ): void {
-		$this->assertSame( $deleted, ntwp_call( Import_Coordinator::class, 'is_trashed', $page ) );
+		$this->assertSame( $deleted, foldship_call( Import_Coordinator::class, 'is_trashed', $page ) );
 	}
 
 	/** @return array<string, array{0: array<string, mixed>, 1: bool}> */

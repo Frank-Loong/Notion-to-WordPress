@@ -1329,6 +1329,11 @@ msgstr "每周一次"
 msgid "What to do"
 msgstr "处理方式"
 
+#: foldship.php
+msgid ""
+"Publishes Notion databases as WordPress posts and keeps them up to date."
+msgstr "把 Notion 数据库发布为 WordPress 文章，并自动保持更新。"
+
 #: includes/core/Security.php
 msgid "The text is too long to check its embeds."
 msgstr "正文过长，无法检查其中的嵌入内容。"
@@ -1362,6 +1367,10 @@ msgstr "图表无法显示"
 #: includes/framework/Frontend.php
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "公式无法显示，这里是它的源代码。"
+
+#: includes/framework/Updater.php
+msgid "The folder of the plugin could not be prepared."
+msgstr "无法准备插件文件夹。"
 
 #: includes/handlers/Import_Coordinator.php
 msgid ""
@@ -1652,8 +1661,3 @@ msgstr "这些内容不属于已连接的 Notion 数据库。"
 #: includes/services/Sync_Manager.php
 msgid "This database is no longer in the settings."
 msgstr "这个数据库已不在设置中。"
-
-#: notion-to-wordpress.php
-msgid ""
-"Publishes Notion databases as WordPress posts and keeps them up to date."
-msgstr "把 Notion 数据库发布为 WordPress 文章，并自动保持更新。"

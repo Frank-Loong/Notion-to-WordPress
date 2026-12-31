@@ -2,7 +2,7 @@
 
 # 开发者指南
 
-代码结构见[工作原理](PROJECT_OVERVIEW-zh_CN.md#结构)。插件目录、文本域和钩子沿用原来的名字 Notion-to-WordPress，这样已安装的网站才能正常更新。
+代码结构见[工作原理](PROJECT_OVERVIEW-zh_CN.md#结构)。请在 `develop` 分支上开发；`main` 只包含已发布的内容。
 
 ## 环境要求
 
@@ -33,11 +33,11 @@ composer test && composer cs-check && composer analyze
 
 ## 在 WordPress 中测试
 
-`tests/e2e/run.sh` 会下载 WordPress，创建 `ntwp_e2e_1` 到 `ntwp_e2e_8` 数据库，启动模拟的 Notion API，并行运行所有场景，
+`tests/e2e/run.sh` 会下载 WordPress，创建 `foldship_e2e_1` 到 `foldship_e2e_8` 数据库，启动模拟的 Notion API，并行运行所有场景，
 用时不到一分钟。**每次运行都会删除并重建这些数据库**；数据库用户需要有创建数据库的权限。
 
 ```bash
-NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
+FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 ```
 
 | 命令 | 用途 |
@@ -45,13 +45,13 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 | `tests/e2e/run.sh "links between"` | 只运行名称包含该文字的场景 |
 | `tests/e2e/run.sh --browser screenshots` | 浏览器检查（需要 Playwright），截图保存到这个已有的目录 |
 | `tests/e2e/run.sh --acf` | 用 WordPress.org 上真实的 Advanced Custom Fields 测试字段 |
-| `tests/e2e/run.sh --directory` | WordPress.org 版：两个版本互相切换，以及官方的 Plugin Check。先运行 `npm run build`；需要 WP-CLI |
+| `tests/e2e/run.sh --packages` | 构建出的安装包：从 2.1 更新、两个版本互相切换，以及官方的 Plugin Check。先运行 `npm run build`；需要 WP-CLI |
 | `tests/e2e/run.sh --live` | 同步真实 Notion 中的一个数据库，见下文 |
 | `tests/e2e/run.sh --demo images` | 重新生成文档中的中英文图片（需要 ffmpeg） |
-| `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | 使用其他版本的 WordPress，默认为最新版本 |
+| `FOLDSHIP_WP_VERSION=6.0 tests/e2e/run.sh` | 使用其他版本的 WordPress，默认为最新版本 |
 | `UPDATE_SNAPSHOTS=1 composer test` | 接受转换结果的变化并更新 `tests/snapshots`，请检查差异 |
 
-只有安装了 WP-CLI（命令为 `wp`，或用 `NTWP_WP_CLI` 指定）时才会测试命令。
+只有安装了 WP-CLI（命令为 `wp`，或用 `FOLDSHIP_WP_CLI` 指定）时才会测试命令。
 
 `tests/e2e/mock-notion.js` 是模拟的 API，还可以让请求变慢、被限流或失败，故障恢复的场景就依赖这些功能。
 
@@ -69,25 +69,25 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 GitHub 上的输出是公开的，因此只包含数量和内容块类型，不包含标题和正文。需要详细信息时，在自己的电脑上运行同样的检查：
 
 ```bash
-NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 NTWP_DB_USER=root NTWP_DB_PASSWORD=密码 tests/e2e/run.sh --live
+NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=密码 tests/e2e/run.sh --live
 ```
 
 ## 钩子
 
 | 过滤器 | 作用 |
 | --- | --- |
-| `notion_to_wordpress_content` `( $content, $page, $blocks )` | 在保存之前修改页面的 HTML 或区块 |
-| `notion_to_wordpress_metadata` `( $metadata, $page, $database_id )` | 修改标题、状态、字段等。状态、摘要、密码、特色图片、分类和标签只有列在 `$metadata['managed']` 中才会写入 |
-| `notion_to_wordpress_load_math_assets` `( true )` | 返回 `false` 时不加载 KaTeX 和 Mermaid，例如主题已经提供 |
-| `notion_to_wordpress_highlight_code` `( true )` | 返回 `false` 时代码保持为普通文本，例如由其他插件着色 |
-| `notion_to_wordpress_map_tiles` `( $address )` | 更换地图图片的来源，地址中包含 `{z}`、`{x}` 和 `{y}` |
-| `notion_to_wordpress_use_external_featured_image` `( false )` | 返回 `true` 时，外部网站的特色图片只保存地址（自定义字段 `_notion_featured_image_url`） |
+| `foldship_content` `( $content, $page, $blocks )` | 在保存之前修改页面的 HTML 或区块 |
+| `foldship_metadata` `( $metadata, $page, $database_id )` | 修改标题、状态、字段等。状态、摘要、密码、特色图片、分类和标签只有列在 `$metadata['managed']` 中才会写入 |
+| `foldship_load_math_assets` `( true )` | 返回 `false` 时不加载 KaTeX 和 Mermaid，例如主题已经提供 |
+| `foldship_highlight_code` `( true )` | 返回 `false` 时代码保持为普通文本，例如由其他插件着色 |
+| `foldship_map_tiles` `( $address )` | 更换地图图片的来源，地址中包含 `{z}`、`{x}` 和 `{y}` |
+| `foldship_use_external_featured_image` `( false )` | 返回 `true` 时，外部网站的特色图片只保存地址（自定义字段 `_notion_featured_image_url`） |
 
 | 动作 | 时机 |
 | --- | --- |
-| `notion_to_wordpress_page_imported` `( $post_id, $page, $metadata, $is_new )` | 页面已完整导入，包括字段和图片 |
-| `notion_to_wordpress_page_removed` `( $post_id, $page_id )` | 因为页面被删除，文章已移除 |
-| `notion_to_wordpress_sync_finished` `( $stats, $status, $trigger )` | 同步结束，例如可以用来清除缓存 |
+| `foldship_page_imported` `( $post_id, $page, $metadata, $is_new )` | 页面已完整导入，包括字段和图片 |
+| `foldship_page_removed` `( $post_id, $page_id )` | 因为页面被删除，文章已移除 |
+| `foldship_sync_finished` `( $stats, $status, $trigger )` | 同步结束，例如可以用来清除缓存 |
 
 `$page` 是 Notion API 返回的内容。添加过滤器后，没有变化的页面不会自动重新导入，请运行一次 `wp notion sync --full`。
 
@@ -106,7 +106,7 @@ npm install --save-dev --save-exact katex@<version>
 
 ## 翻译
 
-代码中的文字是英文。修改后运行下面的脚本，翻译 `languages/notion-to-wordpress-zh_CN.po` 中新增的条目，然后再运行一次：
+代码中的文字是英文。修改后运行下面的脚本，翻译 `languages/foldship-zh_CN.po` 中新增的条目，然后再运行一次：
 
 ```bash
 bash scripts/i18n.sh
@@ -118,22 +118,32 @@ bash scripts/i18n.sh
 npm run build && npm run build:verify
 ```
 
-结果是用于 GitHub 的 `build/notion-to-wordpress-<version>.zip` 和用于插件目录的 `build/wordpress-org/foldship.zip`。
+| `build` 中的文件 | 用途 |
+| --- | --- |
+| `foldship-<version>.zip` | GitHub 上的发布版本 |
+| `notion-to-wordpress-<version>.zip` | 内容相同，供 2.1 及更早版本的网站更新，见下文 |
+| `wordpress-org/foldship.zip` | WordPress.org 插件目录 |
+
 校验会检查所有版本号和归档内容，并确认相同的文件每次都得到相同的归档。
 
 ### WordPress.org 版
 
-`scripts/build.js` 用同一份文件生成这个版本，因为插件目录有自己的规定：
+`scripts/build.js` 用同一份文件生成这个版本，去掉插件目录不接受的内容：`Updater.php` 和 `Update URI` 头部（更新由
+WordPress.org 提供）、来自 CDN 的脚本，以及 cURL 函数。这些代码写在 `// github:start` 和 `// github:end` 之间。
 
-- 文件夹、主文件和文本域都叫 `foldship`，因为那里的名称不能以商标开头。
-- 更新由 WordPress.org 提供，所以不含 `Updater.php` 和 `Update URI` 头部。
-- 脚本不能来自 CDN，也不接受 cURL 函数。这些代码写在 `// github:start` 和 `// github:end` 之间，构建时去掉。
+两个版本使用相同的设置和文章。如果它们装在不同的文件夹中，启用其中一个会停用另一个，删除其中一个会保留数据。
 
-两个版本使用相同的设置、文章、钩子和 Webhook 地址。启用其中一个会停用另一个；只要还装着另一个，删除其中一个就会保留数据。
+### 原来的名字
+
+插件在 2.0 及之前名为 Notion-to-WordPress，文件则到 2.1 为止沿用这个名字。`includes/framework/Former_Name.php` 会把这些网站保存的数据改名一次，
+并让原来的 Webhook 地址和钩子名称继续有效。
+
+这些网站更新时会寻找名为 `notion-to-wordpress-<version>.zip` 的文件，而主文件消失时 WordPress 会停用插件。所以这个
+安装包保留原来的文件夹，并带有一个把 WordPress 指向 `foldship.php` 的文件。只要还有这样的网站，每次发布都需要它。
 
 ## 发布
 
-1. 更新 `notion-to-wordpress.php`（插件头部和常量）、`package.json`、`package-lock.json` 和 `readme.txt` 中的版本号，并在
+1. 更新 `foldship.php`（插件头部和常量）、`package.json`、`package-lock.json` 和 `readme.txt` 中的版本号，并在
    `readme.txt` 中说明变更。
 2. 运行 `bash scripts/i18n.sh` 和 `npm run build`，提交结果。
 3. 推送标签 `v<version>`。发布工作流会重新运行检查并创建 GitHub Release；任何检查失败都会阻止发布。

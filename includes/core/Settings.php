@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Core;
+namespace Foldship\Core;
 
-use NTWP\Services\Database_Config;
-use NTWP\Utils\Helper;
+use Foldship\Services\Database_Config;
+use Foldship\Utils\Helper;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** The settings: their defaults, the values they allow, and the only place that stores them. */
 class Settings {
 
-	public const OPTION = 'notion_to_wordpress_options';
+	public const OPTION = 'foldship_options';
 
 	/** Fields of a post, and the names their Notion properties usually have. */
 	public const FIELD_NAMES = array(
@@ -55,7 +55,7 @@ class Settings {
 	);
 
 	private const CHOICES = array(
-		'sync_schedule'          => array( 'ntwp_ten_minutes', 'hourly', 'twicedaily', 'daily', 'weekly', 'biweekly', 'monthly', 'manual' ),
+		'sync_schedule'          => array( 'foldship_ten_minutes', 'hourly', 'twicedaily', 'daily', 'weekly', 'biweekly', 'monthly', 'manual' ),
 		'deletion_action'        => array( 'trash', 'draft' ),
 		'output_format'          => array( 'classic', 'gutenberg' ),
 		'embedded_database_view' => array( 'auto', 'table', 'board', 'gallery', 'list', 'calendar', 'timeline' ),
@@ -72,7 +72,7 @@ class Settings {
 		return array(
 			'notion_api_key'                 => '',
 			'databases'                      => array(),
-			'sync_schedule'                  => 'ntwp_ten_minutes',
+			'sync_schedule'                  => 'foldship_ten_minutes',
 			'cron_incremental_sync'          => 1,
 			'cron_check_deletions'           => 1,
 			'deletion_action'                => 'trash',
@@ -149,7 +149,7 @@ class Settings {
 		} elseif ( '' !== $api_key ) {
 			// The page never shows the key, so an empty field means "unchanged".
 			if ( ! self::is_api_key( $api_key ) ) {
-				return new WP_Error( 'invalid', __( 'This does not look like a key. Copy the complete secret from the Notion integration page.', 'notion-to-wordpress' ), 'notion_api_key' );
+				return new WP_Error( 'invalid', __( 'This does not look like a key. Copy the complete secret from the Notion integration page.', 'foldship' ), 'notion_api_key' );
 			}
 			$settings['notion_api_key'] = $api_key;
 		}
@@ -184,7 +184,7 @@ class Settings {
 		// github:start
 		$settings['custom_cdn_url'] = esc_url_raw( self::text( $form, 'custom_cdn_url' ), array( 'https' ) );
 		if ( 'custom' === $settings['cdn_provider'] && $settings['enable_cdn'] && '' === $settings['custom_cdn_url'] ) {
-			return new WP_Error( 'invalid', __( 'Enter a custom CDN address that starts with https://.', 'notion-to-wordpress' ), 'custom_cdn_url' );
+			return new WP_Error( 'invalid', __( 'Enter a custom CDN address that starts with https://.', 'foldship' ), 'custom_cdn_url' );
 		}
 		// github:end
 		return $settings;
@@ -203,7 +203,7 @@ class Settings {
 				continue;
 			}
 			if ( '' === $id ) {
-				return new WP_Error( 'invalid', __( 'That is not a database. Paste a Notion database link or the 32-character database ID.', 'notion-to-wordpress' ), 'databases_' . sanitize_key( (string) $index ) . '_id' );
+				return new WP_Error( 'invalid', __( 'That is not a database. Paste a Notion database link or the 32-character database ID.', 'foldship' ), 'databases_' . sanitize_key( (string) $index ) . '_id' );
 			}
 			$databases[ $id ] = array(
 				'id'          => $id,
@@ -236,7 +236,7 @@ class Settings {
 				continue;
 			}
 			if ( '' === $id ) {
-				return new WP_Error( 'invalid', __( 'The link of an inline database is not valid.', 'notion-to-wordpress' ), 'embedded_views_' . sanitize_key( (string) $index ) . '_link' );
+				return new WP_Error( 'invalid', __( 'The link of an inline database is not valid.', 'foldship' ), 'embedded_views_' . sanitize_key( (string) $index ) . '_link' );
 			}
 			if ( in_array( $row['view'] ?? '', self::DATABASE_VIEWS, true ) ) {
 				$layouts[ $id ] = $row['view'];

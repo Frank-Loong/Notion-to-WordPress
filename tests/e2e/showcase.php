@@ -139,13 +139,13 @@ function e2e_showcase(): array {
 	E2E::mock( 'put', array( 'databases' => array( E2E::database( E2E::DB, $schema, array( 'title' => array( $rich( '我的博客' ) ) ) ) ) ) );
 	E2E::add( E2E::page( $parent, '我的知识库：内容示例', array( 'Tags' => E2E::multi( '示例' ) ) ), $blocks );
 	E2E::sync();
-	$site = (string) getenv( 'NTWP_TEST_BASE_URL' );
+	$site = (string) getenv( 'FOLDSHIP_TEST_BASE_URL' );
 	return array(
 		'page'   => add_query_arg( 'p', E2E::post( $parent )->ID, $site . '/' ),
 		'views'  => add_query_arg( 'p', E2E::post( $views )->ID, $site . '/' ),
 		'child'  => add_query_arg( 'p', E2E::post( $child['id'] )->ID, $site . '/' ),
 		'blocks' => $site . '/wp-admin/post.php?action=edit&post=' . $copy,
-		'admin'  => $site . '/wp-admin/admin.php?page=notion-to-wordpress',
+		'admin'  => $site . '/wp-admin/admin.php?page=foldship',
 	);
 }
 

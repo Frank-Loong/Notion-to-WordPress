@@ -3,10 +3,10 @@
 # Translate the empty entries of the .po files, then run this again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-name=languages/notion-to-wordpress
-version=$(sed -n "s/^ \* Version: *//p" notion-to-wordpress.php)
+name=languages/foldship
+version=$(sed -n "s/^ \* Version: *//p" foldship.php)
 
-{ echo notion-to-wordpress.php; echo uninstall.php; find admin includes -name '*.php'; } | LC_ALL=C sort |
+{ echo foldship.php; echo uninstall.php; find admin includes -name '*.php'; } | LC_ALL=C sort |
   xgettext --files-from=- --language=PHP --from-code=UTF-8 --add-location=file --sort-by-file \
     --add-comments=translators --package-name=Foldship --package-version="$version" \
     --msgid-bugs-address='https://github.com/Frank-Loong/Notion-to-WordPress/issues' \
@@ -14,7 +14,7 @@ version=$(sed -n "s/^ \* Version: *//p" notion-to-wordpress.php)
     --keyword=esc_html__:1 --keyword=esc_html_e:1 --keyword=esc_attr__:1 --keyword=esc_attr_e:1 \
     --output="$name.pot"
 # WordPress translates the description in the header of the plugin as well.
-printf '\n#: notion-to-wordpress.php\nmsgid "%s"\nmsgstr ""\n' "$(sed -n 's/^ \* Description: *//p' notion-to-wordpress.php)" >> "$name.pot"
+printf '\n#: foldship.php\nmsgid "%s"\nmsgstr ""\n' "$(sed -n 's/^ \* Description: *//p' foldship.php)" >> "$name.pot"
 sed -i -e 's/charset=CHARSET/charset=UTF-8/' -e '/^"POT-Creation-Date/d' "$name.pot"
 
 for locale in zh_CN; do

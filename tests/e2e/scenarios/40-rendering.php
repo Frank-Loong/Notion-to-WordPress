@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Services\Sync_Manager;
+use Foldship\Services\Sync_Manager;
 
 E2E::scenario( 'blocks keep all of their content', static function (): void {
 	$id     = E2E::id();
@@ -154,7 +154,7 @@ E2E::scenario( 'child pages follow their parent', static function (): void {
 } );
 
 E2E::scenario( 'visitors only download what a page needs', static function (): void {
-	$base = (string) getenv( 'NTWP_TEST_BASE_URL' );
+	$base = (string) getenv( 'FOLDSHIP_TEST_BASE_URL' );
 	if ( '' === $base ) {
 		return;
 	}
@@ -165,7 +165,7 @@ E2E::scenario( 'visitors only download what a page needs', static function (): v
 	E2E::add( E2E::page( $math, 'Math' ), array( E2E::block( 'equation', array( 'expression' => 'x^2' ) ), E2E::block( 'code', array( 'language' => 'css', 'rich_text' => E2E::rich( 'a { }' ) ) ) ) );
 	E2E::sync();
 	$get = static fn( int $post ): string => (string) file_get_contents( $base . '/?p=' . $post );
-	$own = static fn( string $html ): int => preg_match_all( '#(?:src|href)=["\'][^"\']*plugins/notion-to-wordpress/#', $html );
+	$own = static fn( string $html ): int => preg_match_all( '#(?:src|href)=["\'][^"\']*plugins/foldship/#', $html );
 	$styled = static fn( string $html ): int => substr_count( $html, '.notion-code{' );
 	$html   = $get( $plain );
 	E2E::same( 'non-Notion page: nothing', array( 0, 0 ), array( $own( $html ), $styled( $html ) ) );
@@ -175,7 +175,7 @@ E2E::scenario( 'visitors only download what a page needs', static function (): v
 	E2E::check( 'math page: KaTeX without Mermaid', false !== strpos( $html, 'katex.min.js' ) && ! preg_match( '#<script[^>]*mermaid\.min\.js#', $html ) );
 	E2E::check( 'code page: highlighting', (bool) preg_match( '#<script[^>]*/js/code\.js#', $html ) );
 	$html = (string) file_get_contents( $base . '/?s=t' );
-	E2E::check( 'list with excerpts: no scripts', 0 === $own( $html ) && 1 === $styled( $html ) && false !== strpos( $html, 'Math' ), implode( ' ', preg_match_all( '#plugins/notion-to-wordpress/[^"\']*#', $html, $found ) ? $found[0] : array() ) );
+	E2E::check( 'list with excerpts: no scripts', 0 === $own( $html ) && 1 === $styled( $html ) && false !== strpos( $html, 'Math' ), implode( ' ', preg_match_all( '#plugins/foldship/[^"\']*#', $html, $found ) ? $found[0] : array() ) );
 } );
 
 E2E::scenario( 'boards, relations and content without access', static function (): void {

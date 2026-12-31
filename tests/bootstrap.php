@@ -31,8 +31,8 @@ if (!defined('WEEK_IN_SECONDS')) {
     define('WEEK_IN_SECONDS', 604800);
 }
 
-if (!defined('NOTION_TO_WORDPRESS_VERSION')) {
-    define('NOTION_TO_WORDPRESS_VERSION', '2.0.0-beta.1');
+if (!defined('FOLDSHIP_VERSION')) {
+    define('FOLDSHIP_VERSION', '2.0.0-beta.1');
 }
 
 // Unit tests must never use the network. tests/e2e exercises the actual
@@ -55,7 +55,7 @@ if (!function_exists('wp_http_validate_url')) {
  *
  * @param object|class-string $target
  */
-function ntwp_call($target, string $method, ...$arguments) {
+function foldship_call($target, string $method, ...$arguments) {
     $call = static fn() => is_object($target) ? $target->$method(...$arguments) : $target::$method(...$arguments);
     return Closure::bind($call, null, is_object($target) ? get_class($target) : $target)();
 }

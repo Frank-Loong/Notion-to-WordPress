@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
-use NTWP\Core\Settings;
-use NTWP\Core\Text_Processor;
-use NTWP\Utils\Helper;
+use Foldship\Core\Settings;
+use Foldship\Core\Text_Processor;
+use Foldship\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -189,6 +189,6 @@ class Metadata_Extractor {
 			}
 		}
 		/* translators: %s: last characters of the Notion page ID. */
-		return sprintf( __( 'Untitled %s', 'notion-to-wordpress' ), substr( Database_Config::normalize_hex_id( (string) ( $page['id'] ?? '' ) ), -8 ) );
+		return sprintf( __( 'Untitled %s', 'foldship' ), substr( Database_Config::normalize_hex_id( (string) ( $page['id'] ?? '' ) ), -8 ) );
 	}
 }

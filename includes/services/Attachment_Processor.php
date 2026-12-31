@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Security;
-use NTWP\Core\Settings;
-use NTWP\Utils\Concurrent_Network_Manager;
-use NTWP\Utils\Svg_Cleaner;
+use Foldship\Core\Logger;
+use Foldship\Core\Security;
+use Foldship\Core\Settings;
+use Foldship\Utils\Concurrent_Network_Manager;
+use Foldship\Utils\Svg_Cleaner;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -202,7 +202,7 @@ class Attachment_Processor {
 			'limit_response_size' => $max_size + 1,
 			// Checks every redirect, too. Only the test suite may read files from this machine.
 			'reject_unsafe_urls'  => ! Security::is_integration_test(),
-			'user-agent'          => 'Foldship/' . NOTION_TO_WORDPRESS_VERSION,
+			'user-agent'          => 'Foldship/' . FOLDSHIP_VERSION,
 			'stream'              => '' !== $path,
 			'filename'            => '' !== $path ? $path : null,
 		);

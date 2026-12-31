@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Utils\Svg_Cleaner;
+use Foldship\Utils\Svg_Cleaner;
 use PHPUnit\Framework\TestCase;
 
 final class SvgCleanerTest extends TestCase {

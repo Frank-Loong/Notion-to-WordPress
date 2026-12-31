@@ -30,7 +30,7 @@ export async function post<T>(
   if (!(data instanceof FormData)) {
     Object.entries(data).forEach(([key, value]) => body.set(key, value));
   }
-  body.set('action', `notion_to_wordpress_${action}`);
+  body.set('action', `foldship_${action}`);
   body.set('nonce', window.notionToWp.nonce);
 
   const controller = new AbortController();

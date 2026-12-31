@@ -4,18 +4,17 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { unzipSync } = require('fflate');
-const { name, pack, packForDirectory } = require('./build');
+const { name, formerName, version, packAll } = require('./build');
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 try {
-  const { version, archive } = pack();
-  const plugin = read('notion-to-wordpress.php');
+  const plugin = read('foldship.php');
   assert.deepEqual(
     {
       'plugin header': plugin.match(/^ \* Version:\s*(.+)$/m)?.[1],
-      'plugin constant': plugin.match(/NOTION_TO_WORDPRESS_VERSION'\s*,\s*'([^']+)'/)?.[1],
+      'plugin constant': plugin.match(/FOLDSHIP_VERSION'\s*,\s*'([^']+)'/)?.[1],
       'package-lock.json': JSON.parse(read('package-lock.json')).version,
       'readme.txt': read('readme.txt').match(/^Stable tag:\s*(.+)$/m)?.[1],
     },
@@ -23,14 +22,18 @@ try {
     'every file must name the same version'
   );
 
-  const file = path.join(root, 'build', `${name}-${version}.zip`);
-  assert.ok(fs.existsSync(file), `${file} is missing: run "npm run build" first`);
-  assert.ok(fs.readFileSync(file).equals(archive), 'packing the files again gives another archive');
+  const archives = packAll();
+  for (const [file, archive] of Object.entries(archives)) {
+    const packed = path.join(root, 'build', file);
+    assert.ok(fs.existsSync(packed), `${packed} is missing: run "npm run build" first`);
+    assert.ok(fs.readFileSync(packed).equals(archive), `packing ${file} again gives another archive`);
+  }
+  const [release, transition, directory] = Object.values(archives).map(archive => unzipSync(archive));
 
-  const entries = Object.keys(unzipSync(archive));
+  const entries = Object.keys(release);
   for (const required of [
     'LICENSE',
-    'notion-to-wordpress.php',
+    'foldship.php',
     'readme.txt',
     'uninstall.php',
     'admin/views/page.php',
@@ -45,24 +48,31 @@ try {
     'assets/vendor/mermaid/mermaid.min.js',
     'assets/vendor/prismjs/LICENSE',
     'includes/framework/Autoloader.php',
-    'languages/notion-to-wordpress-zh_CN.mo',
+    'languages/foldship-zh_CN.mo',
   ]) {
     assert.ok(entries.includes(`${name}/${required}`), `${required} is missing in the archive`);
   }
   const unexpected = entries.filter(entry => !/\.(php|txt|js|css|woff2|svg|png|jpe?g|webp|pot?|mo)$|\/LICENSE$/.test(entry));
   assert.deepEqual(unexpected, [], 'the archive must only contain files that WordPress needs');
 
-  const directory = packForDirectory();
-  const packed = path.join(root, 'build', 'wordpress-org', `${directory.slug}.zip`);
-  assert.ok(fs.readFileSync(packed).equals(directory.archive), 'packing the edition for WordPress.org again gives another archive');
-  const files = Object.entries(unzipSync(directory.archive)).filter(([entry]) => !entry.includes('/assets/vendor/'));
-  assert.equal(files.length, entries.filter(entry => !entry.includes('/assets/vendor/')).length - 1, 'only the updater is left out');
-  for (const [entry, bytes] of files) {
-    const text = Buffer.from(bytes).toString();
-    const forbidden = text.match(/Update URI|Updater|github:(start|end)|jsdelivr|unpkg|cdnjs/i);
-    assert.ok(!forbidden || entry.endsWith('.pot') || entry.endsWith('.po') || entry.endsWith('.mo'), `${entry} still has "${forbidden?.[0]}"`);
+  assert.deepEqual(
+    Object.keys(transition).sort(),
+    [...entries.map(entry => entry.replace(name, formerName)), `${formerName}/${formerName}.php`].sort(),
+    'sites with the former name get the same files, and one that points to foldship.php'
+  );
+
+  assert.deepEqual(
+    Object.keys(directory).sort(),
+    entries.filter(entry => entry !== `${name}/includes/framework/Updater.php`).sort(),
+    'only the updater is missing for WordPress.org'
+  );
+  for (const [entry, bytes] of Object.entries(directory)) {
+    if (/\.(php|txt)$/.test(entry)) {
+      const forbidden = Buffer.from(bytes).toString().match(/Update URI|Updater|github:(start|end)|jsdelivr|unpkg|cdnjs|curl_/i);
+      assert.ok(!forbidden, `${entry} still has "${forbidden?.[0]}"`);
+    }
   }
-  console.log(`Verified ${path.basename(file)} and wordpress-org/${directory.slug}.zip: ${entries.length} and ${Object.keys(unzipSync(directory.archive)).length} files`);
+  console.log(`Verified ${Object.keys(archives).join(', ')}`);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Handlers;
+namespace Foldship\Handlers;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Text_Processor;
-use NTWP\Services\Attachment_Processor;
-use NTWP\Services\Database_Config;
+use Foldship\Core\Logger;
+use Foldship\Core\Text_Processor;
+use Foldship\Services\Attachment_Processor;
+use Foldship\Services\Database_Config;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -196,7 +196,7 @@ class Integrator {
 
 	private static function set_featured_image( int $post_id, string $image_url, string $title ): void {
 		$is_expiring = Attachment_Processor::is_notion_temp_url( $image_url );
-		if ( ! $is_expiring && apply_filters( 'notion_to_wordpress_use_external_featured_image', false ) ) {
+		if ( ! $is_expiring && apply_filters( 'foldship_use_external_featured_image', false ) ) {
 			update_post_meta( $post_id, '_notion_featured_image_url', esc_url_raw( $image_url ) );
 			return;
 		}

@@ -5,9 +5,9 @@
 
 declare(strict_types=1);
 
-namespace NTWP\Tests\Unit;
+namespace Foldship\Tests\Unit;
 
-use NTWP\Services\Incremental_Detector;
+use Foldship\Services\Incremental_Detector;
 use PHPUnit\Framework\TestCase;
 
 final class IncrementalDetectorTest extends TestCase {

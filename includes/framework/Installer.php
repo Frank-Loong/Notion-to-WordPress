@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Framework;
+namespace Foldship\Framework;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Settings;
-use NTWP\Handlers\Webhook;
-use NTWP\Services\Database_Config;
-use NTWP\Services\Sync_Manager;
-use NTWP\Utils\Database_Index_Manager;
+use Foldship\Core\Logger;
+use Foldship\Core\Settings;
+use Foldship\Handlers\Webhook;
+use Foldship\Services\Database_Config;
+use Foldship\Services\Sync_Manager;
+use Foldship\Utils\Database_Index_Manager;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -17,10 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Activation, upgrades from older versions, and removal. */
 class Installer {
 
-	public const LOG_CLEANUP_HOOK = 'notion_to_wordpress_log_cleanup';
+	public const LOG_CLEANUP_HOOK = 'foldship_log_cleanup';
 
-	private const SCHEMA        = 2;
-	private const SCHEMA_OPTION = 'ntwp_schema';
+	private const SCHEMA       = 2;
+	public const SCHEMA_OPTION = 'foldship_schema';
 
 	/** Settings of older versions that no longer exist or never had an effect. */
 	private const OBSOLETE_OPTIONS = array(
@@ -79,9 +79,10 @@ class Installer {
 	}
 
 	public static function deactivate(): void {
-		foreach ( array( Sync_Manager::CRON_HOOK, Sync_Manager::CONTINUE_HOOK, Webhook::PROCESS_HOOK, self::LOG_CLEANUP_HOOK, 'notion_to_wordpress_cron_update' ) as $hook ) {
+		foreach ( array( Sync_Manager::CRON_HOOK, Sync_Manager::CONTINUE_HOOK, Webhook::PROCESS_HOOK, self::LOG_CLEANUP_HOOK ) as $hook ) {
 			wp_unschedule_hook( $hook );
 		}
+		Former_Name::unschedule();
 	}
 
 	/** Make WP-Cron match the settings. Cheap enough to repair a lost event on any request. */
@@ -105,6 +106,7 @@ class Installer {
 
 	/** Adjust data written by older versions, once. */
 	public static function maybe_upgrade(): void {
+		Former_Name::take_over_data();
 		$version = (int) get_option( self::SCHEMA_OPTION, 0 );
 		if ( self::SCHEMA === $version ) {
 			return;
@@ -200,6 +202,7 @@ class Installer {
 	 */
 	public static function uninstall(): void {
 		global $wpdb;
+		Former_Name::take_over_data();
 		$delete_content = (bool) Settings::get( 'delete_on_uninstall' );
 		self::deactivate();
 		Database_Index_Manager::drop_recommended_indexes();
@@ -212,8 +215,10 @@ class Installer {
 		}
 
 		$names = array();
-		foreach ( array( 'notion_to_wordpress_', 'ntwp_', '_transient_ntwp_', '_transient_timeout_ntwp_', '_transient_notion_to_wordpress_', '_transient_timeout_notion_to_wordpress_' ) as $prefix ) {
-			$names = array_merge( $names, $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $prefix ) . '%' ) ) );
+		foreach ( array_merge( array( 'foldship_' ), Former_Name::PREFIXES ) as $prefix ) {
+			foreach ( array( '', '_transient_', '_transient_timeout_' ) as $kind ) {
+				$names = array_merge( $names, $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $kind . $prefix ) . '%' ) ) );
+			}
 		}
 		array_map( 'delete_option', $names );
 		Logger::delete_log_directory();

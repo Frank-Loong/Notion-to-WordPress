@@ -64,7 +64,7 @@ const fakeMermaid = (
 
 beforeEach(() => {
   document.body.replaceChildren();
-  window.ntwpRender = SOURCES;
+  window.foldshipRender = SOURCES;
   libraries.katex = katex;
   delete libraries.mermaid;
 });

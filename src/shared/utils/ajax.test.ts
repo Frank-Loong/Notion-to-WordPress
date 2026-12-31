@@ -26,7 +26,7 @@ describe('ajax helper', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/wp-admin/admin-ajax.php');
     const body = init!.body as FormData;
-    expect(body.get('action')).toBe('notion_to_wordpress_get_stats');
+    expect(body.get('action')).toBe('foldship_get_stats');
     expect(body.get('nonce')).toBe('test-nonce-123');
     expect(body.get('foo')).toBe('bar');
   });
@@ -41,7 +41,7 @@ describe('ajax helper', () => {
 
     const body = fetchMock.mock.calls[0][1]!.body as FormData;
     expect(body.get('field_mapping[title]')).toBe('标题');
-    expect(body.get('action')).toBe('notion_to_wordpress_save_settings');
+    expect(body.get('action')).toBe('foldship_save_settings');
   });
 
   test('reports the message and the field of a refused request', async () => {

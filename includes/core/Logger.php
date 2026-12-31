@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Core;
+namespace Foldship\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -65,7 +65,7 @@ class Logger {
 			file_put_contents( $folder . '/index.php', '<?php // Silence is golden.' );
 		}
 		// The hash keeps the address secret on servers that ignore .htaccess.
-		$name   = 'debug-' . wp_date( 'Y-m-d' ) . '-' . substr( wp_hash( 'ntwp-log' ), 0, 16 ) . '-';
+		$name   = 'debug-' . wp_date( 'Y-m-d' ) . '-' . substr( wp_hash( 'foldship-log' ), 0, 16 ) . '-';
 		$files  = array_values( array_filter( self::get_log_files(), static fn( string $file ): bool => str_starts_with( $file, $name ) ) );
 		$number = $files ? (int) substr( $files[0], strlen( $name ) ) : 1;
 		clearstatcache();
@@ -79,8 +79,21 @@ class Logger {
 		return false !== file_put_contents( $file, wp_date( 'Y-m-d H:i:s' ) . " $source: " . mb_substr( $message, 0, self::MAX_MESSAGE ) . PHP_EOL, FILE_APPEND | LOCK_EX );
 	}
 
+	/** Continue with the files of a folder that had another name. */
+	public static function move_folder( string $old ): void {
+		if ( is_dir( $old ) && ! is_dir( self::folder() ) ) {
+			self::filesystem()->move( $old, self::folder() );
+		}
+	}
+
+	private static function filesystem(): \WP_Filesystem_Direct {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		return new \WP_Filesystem_Direct( null );
+	}
+
 	private static function folder(): string {
-		return wp_upload_dir()['basedir'] . '/notion-to-wordpress-logs';
+		return wp_upload_dir()['basedir'] . '/foldship-logs';
 	}
 
 	/** @return array<int, string> Names, newest first. */
@@ -109,9 +122,7 @@ class Logger {
 	}
 
 	public static function delete_log_directory(): void {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
-		( new \WP_Filesystem_Direct( null ) )->delete( self::folder(), true );
+		self::filesystem()->delete( self::folder(), true );
 	}
 
 	/** Remove files that are older than the settings allow. Runs once a day. */

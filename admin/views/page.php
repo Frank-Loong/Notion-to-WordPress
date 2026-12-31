@@ -7,8 +7,8 @@ declare(strict_types=1);
  * @var array<string, mixed> $settings
  */
 
-use NTWP\Admin\Form;
-use NTWP\Utils\Helper;
+use Foldship\Admin\Form;
+use Foldship\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -16,49 +16,49 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $form  = new Form( $settings );
 $panes = array(
-	'overview'   => array( 'overview', 'blue', __( 'Overview', 'notion-to-wordpress' ), '' ),
-	'connection' => array( 'link', 'graphite', __( 'Connection', 'notion-to-wordpress' ), __( 'Choose the Notion databases to publish.', 'notion-to-wordpress' ) ),
-	'sync'       => array( 'sync', 'green', __( 'Sync', 'notion-to-wordpress' ), __( 'When to update, and what happens when something is deleted in Notion.', 'notion-to-wordpress' ) ),
-	'mapping'    => array( 'fields', 'orange', __( 'Fields', 'notion-to-wordpress' ), __( 'Which Notion property fills which WordPress field.', 'notion-to-wordpress' ) ),
-	'content'    => array( 'document', 'indigo', __( 'Content', 'notion-to-wordpress' ), __( 'How text, inline databases and formulas are shown.', 'notion-to-wordpress' ) ),
-	'advanced'   => array( 'sliders', 'gray', __( 'Advanced', 'notion-to-wordpress' ), __( 'Performance, language, logs and uninstalling.', 'notion-to-wordpress' ) ),
-	'help'       => array( 'help', 'teal', __( 'Help', 'notion-to-wordpress' ), __( 'Common questions and support.', 'notion-to-wordpress' ) ),
+	'overview'   => array( 'overview', 'blue', __( 'Overview', 'foldship' ), '' ),
+	'connection' => array( 'link', 'graphite', __( 'Connection', 'foldship' ), __( 'Choose the Notion databases to publish.', 'foldship' ) ),
+	'sync'       => array( 'sync', 'green', __( 'Sync', 'foldship' ), __( 'When to update, and what happens when something is deleted in Notion.', 'foldship' ) ),
+	'mapping'    => array( 'fields', 'orange', __( 'Fields', 'foldship' ), __( 'Which Notion property fills which WordPress field.', 'foldship' ) ),
+	'content'    => array( 'document', 'indigo', __( 'Content', 'foldship' ), __( 'How text, inline databases and formulas are shown.', 'foldship' ) ),
+	'advanced'   => array( 'sliders', 'gray', __( 'Advanced', 'foldship' ), __( 'Performance, language, logs and uninstalling.', 'foldship' ) ),
+	'help'       => array( 'help', 'teal', __( 'Help', 'foldship' ), __( 'Common questions and support.', 'foldship' ) ),
 );
 ?>
-<div class="ntwp" id="ntwp-app" data-tab="overview">
+<div class="foldship" id="foldship-app" data-tab="overview">
 	<?php Form::icon_sprite(); ?>
 	<h1 class="screen-reader-text">Foldship</h1>
 
-	<aside class="ntwp-sidebar">
-		<div class="ntwp-brand">
+	<aside class="foldship-sidebar">
+		<div class="foldship-brand">
 			<img src="<?php echo esc_url( Helper::plugin_url( 'assets/icon.svg' ) ); ?>" width="36" height="36" alt="">
 			<div>
 				<strong>Foldship</strong>
-				<span><?php echo esc_html( NOTION_TO_WORDPRESS_VERSION ); ?></span>
+				<span><?php echo esc_html( FOLDSHIP_VERSION ); ?></span>
 			</div>
 		</div>
-		<nav class="ntwp-tabs" role="tablist" aria-orientation="vertical" aria-label="<?php esc_attr_e( 'Plugin settings', 'notion-to-wordpress' ); ?>">
+		<nav class="foldship-tabs" role="tablist" aria-orientation="vertical" aria-label="<?php esc_attr_e( 'Plugin settings', 'foldship' ); ?>">
 			<?php foreach ( $panes as $pane => list( $icon, $color, $label ) ) : ?>
-				<button type="button" class="ntwp-tab" role="tab" id="ntwp-tab-<?php echo esc_attr( $pane ); ?>" data-tab="<?php echo esc_attr( $pane ); ?>" aria-controls="ntwp-panel-<?php echo esc_attr( $pane ); ?>" aria-selected="<?php echo 'overview' === $pane ? 'true' : 'false'; ?>"<?php echo 'overview' === $pane ? '' : ' tabindex="-1"'; ?>>
-					<span class="ntwp-tile is-<?php echo esc_attr( $color ); ?>"><?php Form::icon( $icon ); ?></span><span><?php echo esc_html( $label ); ?></span>
+				<button type="button" class="foldship-tab" role="tab" id="foldship-tab-<?php echo esc_attr( $pane ); ?>" data-tab="<?php echo esc_attr( $pane ); ?>" aria-controls="foldship-panel-<?php echo esc_attr( $pane ); ?>" aria-selected="<?php echo 'overview' === $pane ? 'true' : 'false'; ?>"<?php echo 'overview' === $pane ? '' : ' tabindex="-1"'; ?>>
+					<span class="foldship-tile is-<?php echo esc_attr( $color ); ?>"><?php Form::icon( $icon ); ?></span><span><?php echo esc_html( $label ); ?></span>
 				</button>
 			<?php endforeach; ?>
 		</nav>
 	</aside>
 
-	<form class="ntwp-main" id="ntwp-settings" novalidate>
-		<?php wp_nonce_field( 'notion_to_wordpress_options_update', 'notion_to_wordpress_options_nonce', false ); ?>
-		<div class="ntwp-toolbar">
-			<span class="ntwp-toolbar-title" id="ntwp-title" aria-hidden="true"></span>
-			<span class="ntwp-save-status" id="ntwp-save-status" role="status"></span>
-			<button type="submit" class="ntwp-button is-primary" id="ntwp-save" disabled><span><?php esc_html_e( 'Save', 'notion-to-wordpress' ); ?></span></button>
+	<form class="foldship-main" id="foldship-settings" novalidate>
+		<?php wp_nonce_field( 'foldship_options_update', 'foldship_options_nonce', false ); ?>
+		<div class="foldship-toolbar">
+			<span class="foldship-toolbar-title" id="foldship-title" aria-hidden="true"></span>
+			<span class="foldship-save-status" id="foldship-save-status" role="status"></span>
+			<button type="submit" class="foldship-button is-primary" id="foldship-save" disabled><span><?php esc_html_e( 'Save', 'foldship' ); ?></span></button>
 		</div>
 
-		<div class="ntwp-content">
+		<div class="foldship-content">
 			<hr class="wp-header-end">
 			<?php foreach ( $panes as $pane => list( $icon, $color, $label, $description ) ) : ?>
-				<div class="ntwp-panel<?php echo 'overview' === $pane ? ' is-active' : ''; ?>" role="tabpanel" tabindex="-1" id="ntwp-panel-<?php echo esc_attr( $pane ); ?>" aria-labelledby="ntwp-tab-<?php echo esc_attr( $pane ); ?>">
-					<div class="ntwp-pane-header">
+				<div class="foldship-panel<?php echo 'overview' === $pane ? ' is-active' : ''; ?>" role="tabpanel" tabindex="-1" id="foldship-panel-<?php echo esc_attr( $pane ); ?>" aria-labelledby="foldship-tab-<?php echo esc_attr( $pane ); ?>">
+					<div class="foldship-pane-header">
 						<h2><?php echo esc_html( $label ); ?></h2>
 						<?php if ( '' !== $description ) : ?>
 							<p><?php echo esc_html( $description ); ?></p>
@@ -70,13 +70,13 @@ $panes = array(
 		</div>
 	</form>
 
-	<dialog class="ntwp-dialog" id="ntwp-dialog" aria-labelledby="ntwp-dialog-title" aria-describedby="ntwp-dialog-text">
+	<dialog class="foldship-dialog" id="foldship-dialog" aria-labelledby="foldship-dialog-title" aria-describedby="foldship-dialog-text">
 		<form method="dialog">
-			<h2 id="ntwp-dialog-title"></h2>
-			<p id="ntwp-dialog-text"></p>
+			<h2 id="foldship-dialog-title"></h2>
+			<p id="foldship-dialog-text"></p>
 			<div>
-				<button class="ntwp-button" value=""><span><?php esc_html_e( 'Cancel', 'notion-to-wordpress' ); ?></span></button>
-				<button class="ntwp-button is-primary" value="yes" id="ntwp-dialog-yes"><span></span></button>
+				<button class="foldship-button" value=""><span><?php esc_html_e( 'Cancel', 'foldship' ); ?></span></button>
+				<button class="foldship-button is-primary" value="yes" id="foldship-dialog-yes"><span></span></button>
 			</div>
 		</form>
 	</dialog>

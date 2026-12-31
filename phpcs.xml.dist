@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <ruleset name="Foldship">
     <description>WordPress coding standards for the PHP source.</description>
-    <file>notion-to-wordpress.php</file>
+    <file>foldship.php</file>
     <file>uninstall.php</file>
     <file>includes</file>
     <file>admin</file>

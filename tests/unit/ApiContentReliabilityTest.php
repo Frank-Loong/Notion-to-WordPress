@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Services\API;
-use NTWP\Services\API_Exception;
+use Foldship\Services\API;
+use Foldship\Services\API_Exception;
 
 /** Answers block requests from memory. */
 final class ContentApiFixture extends API {

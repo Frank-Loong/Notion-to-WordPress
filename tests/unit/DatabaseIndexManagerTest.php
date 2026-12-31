@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Utils\Database_Index_Manager;
+use Foldship\Utils\Database_Index_Manager;
 
 final class DatabaseIndexManagerWpdbStub {
     public string $prefix = 'wp_';

@@ -71,11 +71,11 @@ E2E::scenario( 'a deletion webhook moves the post to the trash', static function
 	E2E::add( E2E::page( $id, 'Bye' ), array( E2E::p( 'x' ) ) );
 	E2E::sync();
 	$send = static function ( string $type ) use ( $id ): void {
-		$request = new WP_REST_Request( 'POST', '/notion-to-wordpress/v1/webhook/tok3n' );
+		$request = new WP_REST_Request( 'POST', '/foldship/v1/webhook/tok3n' );
 		$request->set_header( 'content-type', 'application/json' );
 		$request->set_body( (string) json_encode( array( 'id' => wp_generate_uuid4(), 'type' => $type, 'entity' => array( 'type' => 'page', 'id' => $id ), 'data' => array( 'parent' => array( 'type' => 'database', 'id' => E2E::DB ) ) ) ) );
-		( new \NTWP\Handlers\Webhook() )->handle_webhook( new_request( $request ) );
-		do_action( 'ntwp_process_webhook_events' );
+		( new \Foldship\Handlers\Webhook() )->handle_webhook( new_request( $request ) );
+		do_action( 'foldship_process_webhook_events' );
 	};
 	$send( 'page.deleted' );
 	E2E::same( 'page still live in Notion → post stays', 'publish', E2E::post( $id )->post_status ?? 'missing' );

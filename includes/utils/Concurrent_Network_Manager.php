@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Utils;
+namespace Foldship\Utils;
 
 use WP_Error;
 
@@ -140,7 +140,7 @@ class Concurrent_Network_Manager {
 			'hooks'            => $hooks,
 			'timeout'          => $args['timeout'] ?? 30,
 			'connect_timeout'  => min( 10, $args['timeout'] ?? 10 ),
-			'useragent'        => $args['user-agent'] ?? 'Foldship/' . NOTION_TO_WORDPRESS_VERSION,
+			'useragent'        => $args['user-agent'] ?? 'Foldship/' . FOLDSHIP_VERSION,
 			'filename'         => $args['filename'] ?? false,
 			'max_bytes'        => $args['limit_response_size'] ?? false,
 			'follow_redirects' => false,

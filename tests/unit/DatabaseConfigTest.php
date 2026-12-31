@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Core\Settings;
-use NTWP\Services\Database_Config;
+use Foldship\Core\Settings;
+use Foldship\Services\Database_Config;
 use PHPUnit\Framework\TestCase;
 
 final class DatabaseConfigTest extends TestCase {

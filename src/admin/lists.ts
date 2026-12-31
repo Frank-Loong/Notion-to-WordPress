@@ -1,14 +1,14 @@
 import { byId } from './dom';
 
 /**
- * Lists people can extend, see NTWP\Admin\Form::repeater(). Calls `changed` after a row was removed.
+ * Lists people can extend, see Foldship\Admin\Form::repeater(). Calls `changed` after a row was removed.
  *
  * @returns Adds a row and returns it.
  */
 export function initList(name: string, changed: () => void): () => HTMLElement {
-  const list = byId(`ntwp-${name}`);
-  const template = byId<HTMLTemplateElement>(`ntwp-${name}-template`);
-  const button = byId(`ntwp-${name}-add`);
+  const list = byId(`foldship-${name}`);
+  const template = byId<HTMLTemplateElement>(`foldship-${name}-template`);
+  const button = byId(`foldship-${name}-add`);
   let next = Number(list.dataset.next);
   const add = () => {
     list.insertAdjacentHTML(

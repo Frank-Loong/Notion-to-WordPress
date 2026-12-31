@@ -1324,6 +1324,10 @@ msgstr ""
 msgid "This diagram could not be rendered"
 msgstr ""
 
+#: includes/framework/Updater.php
+msgid "The folder of the plugin could not be prepared."
+msgstr ""
+
 #: includes/handlers/Import_Coordinator.php
 msgid ""
 "The process stopped several times while handling this page (out of memory or "
@@ -1610,6 +1614,6 @@ msgstr ""
 msgid "This database is no longer in the settings."
 msgstr ""
 
-#: notion-to-wordpress.php
+#: foldship.php
 msgid "Publishes Notion databases as WordPress posts and keeps them up to date."
 msgstr ""

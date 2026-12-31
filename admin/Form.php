@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Admin;
+namespace Foldship\Admin;
 
-use NTWP\Core\Settings;
-use NTWP\Services\Database_Renderer;
+use Foldship\Core\Settings;
+use Foldship\Services\Database_Renderer;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -48,48 +48,48 @@ final class Form {
 	public static function icon_sprite(): void {
 		echo '<svg hidden aria-hidden="true">';
 		foreach ( self::ICONS as $name => $shapes ) {
-			echo '<symbol id="ntwp-icon-' . esc_attr( $name ) . '" viewBox="0 0 24 24">' . $shapes . '</symbol>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Constant.
+			echo '<symbol id="foldship-icon-' . esc_attr( $name ) . '" viewBox="0 0 24 24">' . $shapes . '</symbol>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Constant.
 		}
 		echo '</svg>';
 	}
 
 	public static function icon( string $name ): void {
-		echo '<svg class="ntwp-icon" aria-hidden="true"><use href="#ntwp-icon-' . esc_attr( $name ) . '"/></svg>';
+		echo '<svg class="foldship-icon" aria-hidden="true"><use href="#foldship-icon-' . esc_attr( $name ) . '"/></svg>';
 	}
 
 	// ==================== Groups and rows ====================
 
 	public function open( string $title = '', string $description = '' ): void {
-		echo '<section class="ntwp-group">';
+		echo '<section class="foldship-group">';
 		if ( '' !== $title ) {
 			echo '<h3>' . esc_html( $title ) . '</h3>';
 		}
 		if ( '' !== $description ) {
-			echo '<p class="ntwp-group-text">' . esc_html( $description ) . '</p>';
+			echo '<p class="foldship-group-text">' . esc_html( $description ) . '</p>';
 		}
-		echo '<div class="ntwp-rows">';
+		echo '<div class="foldship-rows">';
 	}
 
 	public function close( string $footnote = '' ): void {
 		echo '</div>';
 		if ( '' !== $footnote ) {
-			echo '<p class="ntwp-group-text">' . esc_html( $footnote ) . '</p>';
+			echo '<p class="foldship-group-text">' . esc_html( $footnote ) . '</p>';
 		}
 		echo '</section>';
 	}
 
 	/** Start a row. The control follows, then close_row(). An empty ID makes the label plain text. */
 	public function open_row( string $label, string $id = '', string $help = '', bool $wide = false ): void {
-		echo '<div class="ntwp-row' . ( $wide ? ' is-wide' : '' ) . '"><div class="ntwp-row-text">';
+		echo '<div class="foldship-row' . ( $wide ? ' is-wide' : '' ) . '"><div class="foldship-row-text">';
 		if ( '' !== $id ) {
 			echo '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
 		} else {
-			echo '<span class="ntwp-label">' . esc_html( $label ) . '</span>';
+			echo '<span class="foldship-label">' . esc_html( $label ) . '</span>';
 		}
 		if ( '' !== $help ) {
-			echo '<p class="ntwp-help"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '-help"' : '' ) . '>' . esc_html( $help ) . '</p>';
+			echo '<p class="foldship-help"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '-help"' : '' ) . '>' . esc_html( $help ) . '</p>';
 		}
-		echo '</div><div class="ntwp-control">';
+		echo '</div><div class="foldship-control">';
 	}
 
 	public function close_row(): void {
@@ -100,7 +100,7 @@ final class Form {
 
 	public function toggle( string $name, string $label, string $help = '' ): void {
 		$this->open_row( $label, $name, $help );
-		echo '<input type="checkbox" role="switch" class="ntwp-switch" value="1"';
+		echo '<input type="checkbox" role="switch" class="foldship-switch" value="1"';
 		self::attributes(
 			array(
 				'id'               => $name,
@@ -126,7 +126,7 @@ final class Form {
 	 */
 	public function segments( string $name, string $label, array $choices, string $help = '' ): void {
 		$this->open_row( $label, '', $help );
-		echo '<div class="ntwp-segments" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
+		echo '<div class="foldship-segments" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
 		foreach ( $choices as $value => $text ) {
 			echo '<label><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . checked( $this->settings[ $name ], $value, false ) . '><span>' . esc_html( $text ) . '</span></label>';
 		}
@@ -180,7 +180,7 @@ final class Form {
 
 	/** @param array<string, string> $attributes */
 	public static function button( string $label, string $id = '', string $style = '', string $icon = '', array $attributes = array() ): void {
-		echo '<button type="button" class="' . esc_attr( trim( 'ntwp-button ' . $style ) ) . '"';
+		echo '<button type="button" class="' . esc_attr( trim( 'foldship-button ' . $style ) ) . '"';
 		self::attributes( array_merge( array( 'id' => '' !== $id ? $id : null ), $attributes ) );
 		echo '>';
 		if ( '' !== $icon ) {
@@ -191,7 +191,7 @@ final class Form {
 
 	/** @param array<string, string> $attributes */
 	public static function icon_button( string $label, string $icon, array $attributes = array() ): void {
-		echo '<button type="button" class="ntwp-icon-button" title="' . esc_attr( $label ) . '" aria-label="' . esc_attr( $label ) . '"';
+		echo '<button type="button" class="foldship-icon-button" title="' . esc_attr( $label ) . '" aria-label="' . esc_attr( $label ) . '"';
 		self::attributes( $attributes );
 		echo '>';
 		self::icon( $icon );
@@ -211,14 +211,14 @@ final class Form {
 	 * @param array<int, array<string, mixed>> $rows
 	 */
 	public function repeater( string $name, callable $print_row, array $rows, string $add_label ): void {
-		echo '<div class="ntwp-list" id="ntwp-' . esc_attr( $name ) . '" data-next="' . count( $rows ) . '">';
+		echo '<div class="foldship-list" id="foldship-' . esc_attr( $name ) . '" data-next="' . count( $rows ) . '">';
 		foreach ( array_values( $rows ) as $index => $row ) {
 			$print_row( (string) $index, $row );
 		}
-		echo '</div><template id="ntwp-' . esc_attr( $name ) . '-template">';
+		echo '</div><template id="foldship-' . esc_attr( $name ) . '-template">';
 		$print_row( '__index__', array() );
-		echo '</template><div class="ntwp-row">';
-		self::button( $add_label, 'ntwp-' . $name . '-add', 'is-plain', 'plus' );
+		echo '</template><div class="foldship-row">';
+		self::button( $add_label, 'foldship-' . $name . '-add', 'is-plain', 'plus' );
 		echo '</div>';
 	}
 
@@ -233,18 +233,18 @@ final class Form {
 			}
 		}
 		?>
-		<details class="ntwp-database" data-row<?php echo $database ? '' : ' open'; ?>>
+		<details class="foldship-database" data-row<?php echo $database ? '' : ' open'; ?>>
 			<summary>
-				<span class="ntwp-tile is-gray"><?php self::icon( 'database' ); ?></span>
-				<span class="ntwp-row-text">
-					<span class="ntwp-label" data-database-title><?php echo esc_html( ( $database['name'] ?? '' ) ? $database['name'] : ( $database['id'] ?? __( 'New database', 'notion-to-wordpress' ) ) ); ?></span>
-					<span class="ntwp-help" data-database-status role="status"></span>
+				<span class="foldship-tile is-gray"><?php self::icon( 'database' ); ?></span>
+				<span class="foldship-row-text">
+					<span class="foldship-label" data-database-title><?php echo esc_html( ( $database['name'] ?? '' ) ? $database['name'] : ( $database['id'] ?? __( 'New database', 'foldship' ) ) ); ?></span>
+					<span class="foldship-help" data-database-status role="status"></span>
 				</span>
 				<?php self::icon( 'chevron' ); ?>
 			</summary>
-			<div class="ntwp-subrows">
+			<div class="foldship-subrows">
 				<?php
-				$this->open_row( __( 'Database link', 'notion-to-wordpress' ), $id . '_id', '', true );
+				$this->open_row( __( 'Database link', 'foldship' ), $id . '_id', '', true );
 				self::input(
 					array(
 						'type'          => 'text',
@@ -256,7 +256,7 @@ final class Form {
 					)
 				);
 				$this->close_row();
-				$this->open_row( __( 'Name', 'notion-to-wordpress' ), $id . '_name', __( 'Leave empty to use the name in Notion.', 'notion-to-wordpress' ), true );
+				$this->open_row( __( 'Name', 'foldship' ), $id . '_name', __( 'Leave empty to use the name in Notion.', 'foldship' ), true );
 				self::input(
 					array(
 						'type'               => 'text',
@@ -267,22 +267,22 @@ final class Form {
 					)
 				);
 				$this->close_row();
-				$this->open_row( __( 'Default type', 'notion-to-wordpress' ), $id . '_post_type', __( 'Used when a page has no type property.', 'notion-to-wordpress' ) );
+				$this->open_row( __( 'Default type', 'foldship' ), $id . '_post_type', __( 'Used when a page has no type property.', 'foldship' ) );
 				self::options( $name . '[post_type]', $id . '_post_type', $types, $database['post_type'] ?? 'post' );
 				$this->close_row();
-				$this->open_row( __( 'Default status', 'notion-to-wordpress' ), $id . '_post_status', __( 'Used when the database has no status property.', 'notion-to-wordpress' ) );
+				$this->open_row( __( 'Default status', 'foldship' ), $id . '_post_status', __( 'Used when the database has no status property.', 'foldship' ) );
 				self::options(
 					$name . '[post_status]',
 					$id . '_post_status',
 					array(
-						'draft'   => __( 'Draft', 'notion-to-wordpress' ),
-						'publish' => __( 'Published', 'notion-to-wordpress' ),
+						'draft'   => __( 'Draft', 'foldship' ),
+						'publish' => __( 'Published', 'foldship' ),
 					),
 					$database['post_status'] ?? 'draft'
 				);
 				$this->close_row();
 				?>
-				<div class="ntwp-row"><?php self::button( __( 'Remove this database', 'notion-to-wordpress' ), '', 'is-plain is-danger', '', array( 'data-remove' => '' ) ); ?></div>
+				<div class="foldship-row"><?php self::button( __( 'Remove this database', 'foldship' ), '', 'is-plain is-danger', '', array( 'data-remove' => '' ) ); ?></div>
 			</div>
 		</details>
 		<?php
@@ -293,26 +293,26 @@ final class Form {
 		$name   = "custom_field_mappings[$index]";
 		$id     = "custom_field_$index";
 		$labels = array(
-			'text'         => __( 'Text', 'notion-to-wordpress' ),
-			'number'       => __( 'Number', 'notion-to-wordpress' ),
-			'date'         => __( 'Date', 'notion-to-wordpress' ),
-			'checkbox'     => __( 'Checkbox', 'notion-to-wordpress' ),
-			'multi_select' => __( 'Multi-select', 'notion-to-wordpress' ),
-			'rich_text'    => __( 'Formatted text', 'notion-to-wordpress' ),
-			'file'         => __( 'Image or file', 'notion-to-wordpress' ),
-			'taxonomy'     => __( 'Taxonomy', 'notion-to-wordpress' ),
+			'text'         => __( 'Text', 'foldship' ),
+			'number'       => __( 'Number', 'foldship' ),
+			'date'         => __( 'Date', 'foldship' ),
+			'checkbox'     => __( 'Checkbox', 'foldship' ),
+			'multi_select' => __( 'Multi-select', 'foldship' ),
+			'rich_text'    => __( 'Formatted text', 'foldship' ),
+			'file'         => __( 'Image or file', 'foldship' ),
+			'taxonomy'     => __( 'Taxonomy', 'foldship' ),
 		);
 		?>
-		<div class="ntwp-pair ntwp-custom-field" data-row>
+		<div class="foldship-pair foldship-custom-field" data-row>
 			<?php
 			self::input(
 				array(
 					'type'        => 'text',
 					'name'        => $name . '[notion_property]',
 					'value'       => $field['notion_property'] ?? '',
-					'list'        => 'ntwp-properties',
-					'placeholder' => __( 'Notion property', 'notion-to-wordpress' ),
-					'aria-label'  => __( 'Notion property', 'notion-to-wordpress' ),
+					'list'        => 'foldship-properties',
+					'placeholder' => __( 'Notion property', 'foldship' ),
+					'aria-label'  => __( 'Notion property', 'foldship' ),
 				)
 			);
 			self::icon( 'chevron' );
@@ -321,12 +321,12 @@ final class Form {
 					'type'        => 'text',
 					'name'        => $name . '[wp_field]',
 					'value'       => $field['wp_field'] ?? '',
-					'placeholder' => __( 'WordPress field', 'notion-to-wordpress' ),
-					'aria-label'  => __( 'WordPress field', 'notion-to-wordpress' ),
+					'placeholder' => __( 'WordPress field', 'foldship' ),
+					'aria-label'  => __( 'WordPress field', 'foldship' ),
 				)
 			);
 			self::options( $name . '[field_type]', $id . '_type', $labels, in_array( $field['field_type'] ?? '', Settings::FIELD_TYPES, true ) ? $field['field_type'] : 'text' );
-			self::icon_button( __( 'Remove this field', 'notion-to-wordpress' ), 'trash', array( 'data-remove' => '' ) );
+			self::icon_button( __( 'Remove this field', 'foldship' ), 'trash', array( 'data-remove' => '' ) );
 			?>
 		</div>
 		<?php
@@ -336,7 +336,7 @@ final class Form {
 	public function embedded_view_row( string $index, array $view ): void {
 		$name = "embedded_views[$index]";
 		?>
-		<div class="ntwp-pair" data-row>
+		<div class="foldship-pair" data-row>
 			<?php
 			self::input(
 				array(
@@ -345,11 +345,11 @@ final class Form {
 					'name'        => $name . '[link]',
 					'value'       => $view['link'] ?? '',
 					'placeholder' => 'https://www.notion.so/…?v=…',
-					'aria-label'  => __( 'View link', 'notion-to-wordpress' ),
+					'aria-label'  => __( 'View link', 'foldship' ),
 				)
 			);
-			self::options( $name . '[view]', "embedded_views_{$index}_view", array( '' => __( 'Same as Notion', 'notion-to-wordpress' ) ) + self::database_views(), $view['view'] ?? '' );
-			self::icon_button( __( 'Delete', 'notion-to-wordpress' ), 'trash', array( 'data-remove' => '' ) );
+			self::options( $name . '[view]', "embedded_views_{$index}_view", array( '' => __( 'Same as Notion', 'foldship' ) ) + self::database_views(), $view['view'] ?? '' );
+			self::icon_button( __( 'Delete', 'foldship' ), 'trash', array( 'data-remove' => '' ) );
 			?>
 		</div>
 		<?php

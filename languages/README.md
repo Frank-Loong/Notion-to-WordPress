@@ -5,9 +5,9 @@ also be chosen in the settings (**Advanced → Plugin language**).
 
 | File | Content |
 | --- | --- |
-| `notion-to-wordpress.pot` | All texts, collected from the code |
-| `notion-to-wordpress-<locale>.po` | Translation to edit |
-| `notion-to-wordpress-<locale>.mo` | Compiled file that WordPress loads |
+| `foldship.pot` | All texts, collected from the code |
+| `foldship-<locale>.po` | Translation to edit |
+| `foldship-<locale>.mo` | Compiled file that WordPress loads |
 
 ## After changing texts in the code
 
@@ -21,6 +21,6 @@ bash scripts/i18n.sh
 
 ## Adding a language
 
-1. Copy `notion-to-wordpress.pot` to `notion-to-wordpress-<locale>.po`, for example `-fr_FR.po`.
+1. Copy `foldship.pot` to `foldship-<locale>.po`, for example `-fr_FR.po`.
 2. Translate it and compile it to `.mo`. Poedit does this when you save.
 3. Add the locale to the loop in `scripts/i18n.sh`.

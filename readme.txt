@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Write in Notion, publish on WordPress. Pages, databases, images and formulas arrive complete and stay up to date.
 
 == Description ==
-Foldship turns the pages of a Notion database into WordPress posts and keeps them up to date. Paste a key and a link, and your site follows what you write. It was called Notion-to-WordPress until version 2.0.
+Foldship turns the pages of a Notion database into WordPress posts and keeps them up to date. Paste a key and a link, and your site follows what you write. It was called Notion-to-WordPress before.
 
 *Keeping in sync*
 
@@ -80,7 +80,7 @@ even then.
 * **OpenStreetMap**, only for the map view of a database: the browsers of your visitors load the map from tile.openstreetmap.org. See the tile usage policy (https://operations.osmfoundation.org/policies/tiles/) and the privacy policy (https://osmfoundation.org/wiki/Privacy_Policy).
 * **Embedded websites**: videos and other embeds in your pages are loaded by the browsers of your visitors from their providers, for example YouTube. This applies to websites that WordPress supports itself, and to those that you allow.
 * **A CDN, only if you choose one**: the browsers of your visitors then load the scripts for formulas and diagrams from it, for example from jsDelivr (https://www.jsdelivr.com/terms/terms-of-use). By default they come from your own site.
-* **GitHub** (https://github.com), where new versions are published. WordPress asks api.github.com and raw.githubusercontent.com for them twice a day, without the address of your site. See the privacy statement (https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+* **GitHub** (https://github.com), where new versions are published. WordPress asks api.github.com for them twice a day, without the address of your site. See the privacy statement (https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
 The plugin does not collect usage data.
 
@@ -108,7 +108,10 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 
 == Changelog ==
 = 2.2.0 =
-* Ready for the plugin directory of WordPress.org. Sites can switch between that edition and the one from GitHub: activate the other one, and it takes over all settings and posts.
+* The name Foldship is used everywhere now: folder, files, settings, hooks and addresses. Settings, posts and logs of existing sites are taken over by the update.
+* The webhook has a new address. The former one keeps working, so nothing has to be changed in Notion.
+* For developers: hooks begin with `foldship_`. The former names still work, with a deprecation notice.
+* Ready for the plugin directory of WordPress.org. Sites can switch between that edition and the one from GitHub and keep all settings and posts.
 * The texts in the code are English now, so the plugin can be translated into any language. Chinese is included as before.
 * Messages in the log are in English.
 
@@ -170,7 +173,7 @@ https://github.com/Frank-Loong/Notion-to-WordPress/commits
 
 == Upgrade Notice ==
 = 2.2.0 =
-Ready for the plugin directory of WordPress.org, and for translations into more languages.
+The plugin uses its new name everywhere. Settings, posts and the webhook keep working.
 
 = 2.1.0 =
 All database views of Notion, an easier webhook, and a new name: Foldship. The first sync after the update imports every page once more.

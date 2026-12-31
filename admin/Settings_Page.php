@@ -1,20 +1,20 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Admin;
+namespace Foldship\Admin;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Settings;
-use NTWP\Core\Text_Processor;
-use NTWP\Framework\I18n;
-use NTWP\Framework\Installer;
-use NTWP\Handlers\Webhook;
-use NTWP\Services\API;
-use NTWP\Services\API_Exception;
-use NTWP\Services\Database_Config;
-use NTWP\Services\Sync_Manager;
-use NTWP\Utils\Database_Index_Manager;
-use NTWP\Utils\Helper;
+use Foldship\Core\Logger;
+use Foldship\Core\Settings;
+use Foldship\Core\Text_Processor;
+use Foldship\Framework\I18n;
+use Foldship\Framework\Installer;
+use Foldship\Handlers\Webhook;
+use Foldship\Services\API;
+use Foldship\Services\API_Exception;
+use Foldship\Services\Database_Config;
+use Foldship\Services\Sync_Manager;
+use Foldship\Utils\Database_Index_Manager;
+use Foldship\Utils\Helper;
 use Throwable;
 use WP_Error;
 
@@ -25,11 +25,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** The settings page and the requests it makes. */
 final class Settings_Page {
 
-	public const SLUG = 'notion-to-wordpress';
+	public const SLUG = 'foldship';
 
-	private const HOOK_SUFFIX    = 'toplevel_page_notion-to-wordpress';
-	private const NONCE          = 'notion_to_wordpress_nonce';
-	private const SETTINGS_NONCE = 'notion_to_wordpress_options_update';
+	private const HOOK_SUFFIX    = 'toplevel_page_foldship';
+	private const NONCE          = 'foldship_nonce';
+	private const SETTINGS_NONCE = 'foldship_options_update';
 
 	/** Requests of the page: action suffix => method. */
 	private const ACTIONS = array(
@@ -51,9 +51,9 @@ final class Settings_Page {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu_page' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename( Helper::plugin_path( 'notion-to-wordpress.php' ) ), array( $this, 'add_settings_link' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( Helper::plugin_path( 'foldship.php' ) ), array( $this, 'add_settings_link' ) );
 		foreach ( self::ACTIONS as $action => $method ) {
-			add_action( 'wp_ajax_notion_to_wordpress_' . $action, fn() => $this->answer( $method ) );
+			add_action( 'wp_ajax_foldship_' . $action, fn() => $this->answer( $method ) );
 		}
 	}
 
@@ -77,7 +77,7 @@ final class Settings_Page {
 	 */
 	public function add_settings_link( $links ): array {
 		return array_merge(
-			array( 'settings' => '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Settings', 'notion-to-wordpress' ) . '</a>' ),
+			array( 'settings' => '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Settings', 'foldship' ) . '</a>' ),
 			(array) $links
 		);
 	}
@@ -99,13 +99,13 @@ final class Settings_Page {
 			'webhook'  => Webhook::state(),
 			'i18n'     => self::script_texts(),
 		);
-		wp_register_style( 'ntwp-admin', false, array(), NOTION_TO_WORDPRESS_VERSION );
-		wp_enqueue_style( 'ntwp-admin' );
-		wp_add_inline_style( 'ntwp-admin', Helper::asset( 'css/admin.css' ) );
-		wp_register_script( 'ntwp-admin', false, array(), NOTION_TO_WORDPRESS_VERSION, true );
-		wp_enqueue_script( 'ntwp-admin' );
-		wp_add_inline_script( 'ntwp-admin', 'window.notionToWp = ' . wp_json_encode( $data ) . ';', 'before' );
-		wp_add_inline_script( 'ntwp-admin', Helper::asset( 'js/admin.js' ) );
+		wp_register_style( 'foldship-admin', false, array(), FOLDSHIP_VERSION );
+		wp_enqueue_style( 'foldship-admin' );
+		wp_add_inline_style( 'foldship-admin', Helper::asset( 'css/admin.css' ) );
+		wp_register_script( 'foldship-admin', false, array(), FOLDSHIP_VERSION, true );
+		wp_enqueue_script( 'foldship-admin' );
+		wp_add_inline_script( 'foldship-admin', 'window.notionToWp = ' . wp_json_encode( $data ) . ';', 'before' );
+		wp_add_inline_script( 'foldship-admin', Helper::asset( 'js/admin.js' ) );
 	}
 
 	public function render(): void {
@@ -121,11 +121,11 @@ final class Settings_Page {
 
 	private function answer( string $method ): void {
 		$is_form = 'save_settings' === $method;
-		if ( ! check_ajax_referer( $is_form ? self::SETTINGS_NONCE : self::NONCE, $is_form ? 'notion_to_wordpress_options_nonce' : 'nonce', false ) ) {
-			wp_send_json_error( array( 'message' => __( 'Your session has expired. Reload the page.', 'notion-to-wordpress' ) ), 403 );
+		if ( ! check_ajax_referer( $is_form ? self::SETTINGS_NONCE : self::NONCE, $is_form ? 'foldship_options_nonce' : 'nonce', false ) ) {
+			wp_send_json_error( array( 'message' => __( 'Your session has expired. Reload the page.', 'foldship' ) ), 403 );
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'You do not have permission to do this', 'notion-to-wordpress' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'You do not have permission to do this', 'foldship' ) ), 403 );
 		}
 		try {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above; every method sanitizes what it reads.
@@ -172,19 +172,19 @@ final class Settings_Page {
 		$api_key = '' !== $api_key ? $api_key : (string) Settings::get( 'notion_api_key' );
 		$id      = Database_Config::parse_id( self::text( $request, 'database_id' ) );
 		if ( ! Settings::is_api_key( $api_key ) ) {
-			return new WP_Error( 'invalid', __( 'Enter a valid Notion key first.', 'notion-to-wordpress' ), 'notion_api_key' );
+			return new WP_Error( 'invalid', __( 'Enter a valid Notion key first.', 'foldship' ), 'notion_api_key' );
 		}
 		if ( '' === $id ) {
-			return new WP_Error( 'invalid', __( 'That is not a database. Paste a Notion database link or the 32-character database ID.', 'notion-to-wordpress' ), 'database' );
+			return new WP_Error( 'invalid', __( 'That is not a database. Paste a Notion database link or the 32-character database ID.', 'foldship' ), 'database' );
 		}
 		try {
 			$database = ( new API( $api_key ) )->get_database( $id );
 		} catch ( API_Exception $error ) {
 			if ( 401 === $error->getCode() ) {
-				return new WP_Error( 'invalid', __( 'Notion does not accept this key. Please copy it again.', 'notion-to-wordpress' ), 'notion_api_key' );
+				return new WP_Error( 'invalid', __( 'Notion does not accept this key. Please copy it again.', 'foldship' ), 'notion_api_key' );
 			}
 			if ( $error->is_inaccessible() ) {
-				return new WP_Error( 'invalid', __( 'Database not found. Open it in Notion and choose your integration under “Connections” in the “···” menu.', 'notion-to-wordpress' ), 'database' );
+				return new WP_Error( 'invalid', __( 'Database not found. Open it in Notion and choose your integration under “Connections” in the “···” menu.', 'foldship' ), 'database' );
 			}
 			throw $error;
 		}
@@ -259,28 +259,28 @@ final class Settings_Page {
 	 */
 	private function view_log( array $request ) {
 		$content = Logger::get_log_content( self::text( $request, 'file' ) );
-		return null === $content ? new WP_Error( 'missing', __( 'The log file does not exist.', 'notion-to-wordpress' ) ) : array( 'content' => $content );
+		return null === $content ? new WP_Error( 'missing', __( 'The log file does not exist.', 'foldship' ) ) : array( 'content' => $content );
 	}
 
 	/** @return array{message: string}|WP_Error */
 	private function clear_logs() {
 		return Logger::clear_logs()
-			? array( 'message' => __( 'Logs cleared', 'notion-to-wordpress' ) )
-			: new WP_Error( 'failed', __( 'A log file could not be deleted.', 'notion-to-wordpress' ) );
+			? array( 'message' => __( 'Logs cleared', 'foldship' ) )
+			: new WP_Error( 'failed', __( 'A log file could not be deleted.', 'foldship' ) );
 	}
 
 	/** @return array{message: string}|WP_Error */
 	private function create_index() {
 		return Database_Index_Manager::create_recommended_indexes()
-			? array( 'message' => __( 'Index created', 'notion-to-wordpress' ) )
-			: new WP_Error( 'failed', __( 'The index could not be created. The database user may lack the INDEX privilege.', 'notion-to-wordpress' ) );
+			? array( 'message' => __( 'Index created', 'foldship' ) )
+			: new WP_Error( 'failed', __( 'The index could not be created. The database user may lack the INDEX privilege.', 'foldship' ) );
 	}
 
 	/** @return array{message: string}|WP_Error */
 	private function remove_index() {
 		return Database_Index_Manager::drop_recommended_indexes()
-			? array( 'message' => __( 'Index removed', 'notion-to-wordpress' ) )
-			: new WP_Error( 'failed', __( 'The index could not be removed. The database user may lack the INDEX privilege.', 'notion-to-wordpress' ) );
+			? array( 'message' => __( 'Index removed', 'foldship' ) )
+			: new WP_Error( 'failed', __( 'The index could not be removed. The database user may lack the INDEX privilege.', 'foldship' ) );
 	}
 
 	/** @param array<string, mixed> $request */
@@ -328,84 +328,84 @@ final class Settings_Page {
 	/** @return array<string, string> */
 	private static function script_texts(): array {
 		return array(
-			'request_failed'    => __( 'The request failed. Check your connection and try again.', 'notion-to-wordpress' ),
-			'session_expired'   => __( 'Your session has expired. Reload the page.', 'notion-to-wordpress' ),
-			'saved'             => __( 'Settings saved', 'notion-to-wordpress' ),
-			'unsaved'           => __( 'You have unsaved changes', 'notion-to-wordpress' ),
-			'save_first'        => __( 'Save the settings before starting a sync.', 'notion-to-wordpress' ),
-			'copied'            => __( 'Copied', 'notion-to-wordpress' ),
-			'copy_failed'       => __( 'Copying failed. Please copy the text yourself.', 'notion-to-wordpress' ),
+			'request_failed'    => __( 'The request failed. Check your connection and try again.', 'foldship' ),
+			'session_expired'   => __( 'Your session has expired. Reload the page.', 'foldship' ),
+			'saved'             => __( 'Settings saved', 'foldship' ),
+			'unsaved'           => __( 'You have unsaved changes', 'foldship' ),
+			'save_first'        => __( 'Save the settings before starting a sync.', 'foldship' ),
+			'copied'            => __( 'Copied', 'foldship' ),
+			'copy_failed'       => __( 'Copying failed. Please copy the text yourself.', 'foldship' ),
 			/* translators: %1$s: last characters of the saved key. */
-			'key_saved'         => __( 'Saved, ends in %1$s', 'notion-to-wordpress' ),
-			'key_removed'       => __( 'Removed when you save', 'notion-to-wordpress' ),
-			'webhook_waiting'   => __( 'Waiting for Notion to send the token…', 'notion-to-wordpress' ),
-			'webhook_token'     => __( 'The token is here. Paste it into the verification window in Notion.', 'notion-to-wordpress' ),
+			'key_saved'         => __( 'Saved, ends in %1$s', 'foldship' ),
+			'key_removed'       => __( 'Removed when you save', 'foldship' ),
+			'webhook_waiting'   => __( 'Waiting for Notion to send the token…', 'foldship' ),
+			'webhook_token'     => __( 'The token is here. Paste it into the verification window in Notion.', 'foldship' ),
 			/* translators: %1$s: relative time, such as "3 minutes ago". */
-			'webhook_connected' => __( 'Connected. Last notification: %1$s', 'notion-to-wordpress' ),
+			'webhook_connected' => __( 'Connected. Last notification: %1$s', 'foldship' ),
 			/* translators: 1: relative time, such as "3 minutes ago". 2: reason. */
-			'webhook_refused'   => __( '%1$s, a request was refused: %2$s', 'notion-to-wordpress' ),
+			'webhook_refused'   => __( '%1$s, a request was refused: %2$s', 'foldship' ),
 			/* translators: %1$s: technical reason, such as "HTTP 403". */
-			'webhook_obstacle'  => __( 'Even the site itself cannot reach this address (%1$s). Check whether a security plugin, firewall or CDN blocks /wp-json/.', 'notion-to-wordpress' ),
-			'log_empty'         => __( '(empty)', 'notion-to-wordpress' ),
-			'close'             => __( 'Close', 'notion-to-wordpress' ),
+			'webhook_obstacle'  => __( 'Even the site itself cannot reach this address (%1$s). Check whether a security plugin, firewall or CDN blocks /wp-json/.', 'foldship' ),
+			'log_empty'         => __( '(empty)', 'foldship' ),
+			'close'             => __( 'Close', 'foldship' ),
 			// Dialogs.
-			'full_title'        => __( 'Import everything again?', 'notion-to-wordpress' ),
-			'full_text'         => __( 'Every page is read and updated again. This takes a while when there are many.', 'notion-to-wordpress' ),
-			'full_yes'          => __( 'Full sync', 'notion-to-wordpress' ),
-			'clear_title'       => __( 'Clear all logs?', 'notion-to-wordpress' ),
-			'clear_text'        => __( 'This cannot be undone.', 'notion-to-wordpress' ),
-			'clear_yes'         => __( 'Clear', 'notion-to-wordpress' ),
-			'reset_title'       => __( 'Receive a new token?', 'notion-to-wordpress' ),
-			'reset_text'        => __( 'The current token stops working. Until a new one arrives, change notifications are not accepted.', 'notion-to-wordpress' ),
-			'reset_yes'         => __( 'Receive a new one', 'notion-to-wordpress' ),
+			'full_title'        => __( 'Import everything again?', 'foldship' ),
+			'full_text'         => __( 'Every page is read and updated again. This takes a while when there are many.', 'foldship' ),
+			'full_yes'          => __( 'Full sync', 'foldship' ),
+			'clear_title'       => __( 'Clear all logs?', 'foldship' ),
+			'clear_text'        => __( 'This cannot be undone.', 'foldship' ),
+			'clear_yes'         => __( 'Clear', 'foldship' ),
+			'reset_title'       => __( 'Receive a new token?', 'foldship' ),
+			'reset_text'        => __( 'The current token stops working. Until a new one arrives, change notifications are not accepted.', 'foldship' ),
+			'reset_yes'         => __( 'Receive a new one', 'foldship' ),
 			// Status.
-			'never'             => __( 'Never', 'notion-to-wordpress' ),
-			'off'               => __( 'Off', 'notion-to-wordpress' ),
-			'just_now'          => __( 'Just now', 'notion-to-wordpress' ),
-			'soon'              => __( 'Any moment', 'notion-to-wordpress' ),
-			'status_ready'      => __( 'Ready to sync', 'notion-to-wordpress' ),
-			'status_ready_text' => __( 'Start a sync to publish your Notion content here.', 'notion-to-wordpress' ),
-			'status_running'    => __( 'Syncing', 'notion-to-wordpress' ),
-			'status_completed'  => __( 'Everything is up to date', 'notion-to-wordpress' ),
+			'never'             => __( 'Never', 'foldship' ),
+			'off'               => __( 'Off', 'foldship' ),
+			'just_now'          => __( 'Just now', 'foldship' ),
+			'soon'              => __( 'Any moment', 'foldship' ),
+			'status_ready'      => __( 'Ready to sync', 'foldship' ),
+			'status_ready_text' => __( 'Start a sync to publish your Notion content here.', 'foldship' ),
+			'status_running'    => __( 'Syncing', 'foldship' ),
+			'status_completed'  => __( 'Everything is up to date', 'foldship' ),
 			/* translators: %1$s: number of pages. */
-			'status_errors'     => __( 'Pages that could not be synced: %1$s', 'notion-to-wordpress' ),
-			'status_aborted'    => __( 'Sync could not finish', 'notion-to-wordpress' ),
-			'status_cancelled'  => __( 'Sync stopped', 'notion-to-wordpress' ),
-			'status_retry'      => __( 'The next sync tries them again.', 'notion-to-wordpress' ),
-			'listing'           => __( 'Reading the list of pages…', 'notion-to-wordpress' ),
+			'status_errors'     => __( 'Pages that could not be synced: %1$s', 'foldship' ),
+			'status_aborted'    => __( 'Sync could not finish', 'foldship' ),
+			'status_cancelled'  => __( 'Sync stopped', 'foldship' ),
+			'status_retry'      => __( 'The next sync tries them again.', 'foldship' ),
+			'listing'           => __( 'Reading the list of pages…', 'foldship' ),
 			/* translators: 1: number of finished pages, 2: number of pages. */
-			'progress'          => __( 'Page %1$s of %2$s', 'notion-to-wordpress' ),
+			'progress'          => __( 'Page %1$s of %2$s', 'foldship' ),
 			/* translators: 1: number of the current database, 2: number of databases. */
-			'database'          => __( 'Database %1$s of %2$s', 'notion-to-wordpress' ),
-			'background'        => __( 'You can leave this page. The sync continues in the background.', 'notion-to-wordpress' ),
-			'waiting'           => __( 'Connection lost, trying again…', 'notion-to-wordpress' ),
-			'cancelling'        => __( 'Stopping…', 'notion-to-wordpress' ),
+			'database'          => __( 'Database %1$s of %2$s', 'foldship' ),
+			'background'        => __( 'You can leave this page. The sync continues in the background.', 'foldship' ),
+			'waiting'           => __( 'Connection lost, trying again…', 'foldship' ),
+			'cancelling'        => __( 'Stopping…', 'foldship' ),
 			// Results.
-			'no_changes'        => __( 'No changes', 'notion-to-wordpress' ),
+			'no_changes'        => __( 'No changes', 'foldship' ),
 			/* translators: %1$s: number of pages. */
-			'imported'          => __( '%1$s new', 'notion-to-wordpress' ),
+			'imported'          => __( '%1$s new', 'foldship' ),
 			/* translators: %1$s: number of pages. */
-			'updated'           => __( '%1$s updated', 'notion-to-wordpress' ),
+			'updated'           => __( '%1$s updated', 'foldship' ),
 			/* translators: %1$s: number of pages. */
-			'deleted'           => __( '%1$s removed', 'notion-to-wordpress' ),
+			'deleted'           => __( '%1$s removed', 'foldship' ),
 			/* translators: %1$s: number of pages. */
-			'failed'            => __( '%1$s failed', 'notion-to-wordpress' ),
-			'aborted'           => __( 'Not completed', 'notion-to-wordpress' ),
-			'cancelled'         => __( 'Stopped', 'notion-to-wordpress' ),
-			'trigger_manual'    => __( 'Manual sync', 'notion-to-wordpress' ),
-			'trigger_cron'      => __( 'Scheduled sync', 'notion-to-wordpress' ),
-			'trigger_webhook'   => __( 'Change notification', 'notion-to-wordpress' ),
-			'trigger_post'      => __( 'Single update', 'notion-to-wordpress' ),
-			'trigger_cli'       => __( 'Command line', 'notion-to-wordpress' ),
+			'failed'            => __( '%1$s failed', 'foldship' ),
+			'aborted'           => __( 'Not completed', 'foldship' ),
+			'cancelled'         => __( 'Stopped', 'foldship' ),
+			'trigger_manual'    => __( 'Manual sync', 'foldship' ),
+			'trigger_cron'      => __( 'Scheduled sync', 'foldship' ),
+			'trigger_webhook'   => __( 'Change notification', 'foldship' ),
+			'trigger_post'      => __( 'Single update', 'foldship' ),
+			'trigger_cli'       => __( 'Command line', 'foldship' ),
 			// Databases and properties.
-			'checking'          => __( 'Connecting…', 'notion-to-wordpress' ),
+			'checking'          => __( 'Connecting…', 'foldship' ),
 			/* translators: %1$s: number of properties. */
-			'connected'         => __( 'Connected, %1$s properties', 'notion-to-wordpress' ),
-			'new_database'      => __( 'New database', 'notion-to-wordpress' ),
-			'reading'           => __( 'Reading properties…', 'notion-to-wordpress' ),
-			'no_properties'     => __( 'The properties of the database could not be read. Check the Connection page.', 'notion-to-wordpress' ),
-			'no_match'          => __( 'Not in the database', 'notion-to-wordpress' ),
-			'not_synced'        => __( 'Not synced', 'notion-to-wordpress' ),
+			'connected'         => __( 'Connected, %1$s properties', 'foldship' ),
+			'new_database'      => __( 'New database', 'foldship' ),
+			'reading'           => __( 'Reading properties…', 'foldship' ),
+			'no_properties'     => __( 'The properties of the database could not be read. Check the Connection page.', 'foldship' ),
+			'no_match'          => __( 'Not in the database', 'foldship' ),
+			'not_synced'        => __( 'Not synced', 'foldship' ),
 		);
 	}
 }

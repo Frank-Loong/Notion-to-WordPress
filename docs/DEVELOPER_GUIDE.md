@@ -2,8 +2,8 @@
 
 # Developer guide
 
-[How it works](PROJECT_OVERVIEW.md#structure) explains the structure of the code. The folder, the text domain and the hooks
-keep the former name of the plugin, Notion-to-WordPress, so that installed copies can update.
+[How it works](PROJECT_OVERVIEW.md#structure) explains the structure of the code. Work on the branch `develop`; `main`
+only has what is published.
 
 ## Requirements
 
@@ -34,12 +34,12 @@ coding standards) and PHPStan (level 8, with the WordPress stubs). CI runs all o
 
 ## Tests in WordPress
 
-`tests/e2e/run.sh` downloads WordPress, creates databases named `ntwp_e2e_1` to `ntwp_e2e_8`, starts a simulated Notion
+`tests/e2e/run.sh` downloads WordPress, creates databases named `foldship_e2e_1` to `foldship_e2e_8`, starts a simulated Notion
 API, and runs all scenarios in parallel in less than a minute. It **deletes these databases on every run**; the user
 needs permission to create them.
 
 ```bash
-NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
+FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 ```
 
 | Command | Purpose |
@@ -47,13 +47,13 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 | `tests/e2e/run.sh "links between"` | Only the scenarios whose name contains the text |
 | `tests/e2e/run.sh --browser screenshots` | Browser checks (needs Playwright), with screenshots in this existing folder |
 | `tests/e2e/run.sh --acf` | Fields with the real Advanced Custom Fields from WordPress.org |
-| `tests/e2e/run.sh --directory` | The edition for WordPress.org: switching between the editions, and the official Plugin Check. Run `npm run build` first; needs WP-CLI |
+| `tests/e2e/run.sh --packages` | The built archives: update from version 2.1, switching between the editions, and the official Plugin Check. Run `npm run build` first; needs WP-CLI |
 | `tests/e2e/run.sh --live` | One database of the real Notion, see below |
 | `tests/e2e/run.sh --demo images` | Take the pictures of the documentation again, in both languages (needs ffmpeg) |
-| `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | Another version of WordPress; the default is the latest |
+| `FOLDSHIP_WP_VERSION=6.0 tests/e2e/run.sh` | Another version of WordPress; the default is the latest |
 | `UPDATE_SNAPSHOTS=1 composer test` | Accept a changed output of the converter in `tests/snapshots`. Review the difference |
 
-The commands are only tested if WP-CLI is installed as `wp`, or named in `NTWP_WP_CLI`.
+The commands are only tested if WP-CLI is installed as `wp`, or named in `FOLDSHIP_WP_CLI`.
 
 `tests/e2e/mock-notion.js` is the simulated API. It can also delay, limit and fail requests, which is how the scenarios
 for outages work.
@@ -73,25 +73,25 @@ The output on GitHub is public, so it only contains counts and kinds of blocks, 
 the same check on your computer:
 
 ```bash
-NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=link NTWP_DB_USER=root NTWP_DB_PASSWORD=secret tests/e2e/run.sh --live
+NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=link FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret tests/e2e/run.sh --live
 ```
 
 ## Hooks
 
 | Filter | Purpose |
 | --- | --- |
-| `notion_to_wordpress_content` `( $content, $page, $blocks )` | Change the HTML or blocks of a page before they are saved |
-| `notion_to_wordpress_metadata` `( $metadata, $page, $database_id )` | Change title, status, fields and so on. Status, excerpt, password, featured image, categories and tags are only stored if `$metadata['managed']` names them |
-| `notion_to_wordpress_load_math_assets` `( true )` | Return `false` to not load KaTeX and Mermaid, for example because your theme provides them |
-| `notion_to_wordpress_highlight_code` `( true )` | Return `false` to leave source code as plain text, for example because another plugin highlights it |
-| `notion_to_wordpress_map_tiles` `( $address )` | Use other tiles for maps. The address contains `{z}`, `{x}` and `{y}` |
-| `notion_to_wordpress_use_external_featured_image` `( false )` | Return `true` to only store the address of featured images on other websites (custom field `_notion_featured_image_url`) |
+| `foldship_content` `( $content, $page, $blocks )` | Change the HTML or blocks of a page before they are saved |
+| `foldship_metadata` `( $metadata, $page, $database_id )` | Change title, status, fields and so on. Status, excerpt, password, featured image, categories and tags are only stored if `$metadata['managed']` names them |
+| `foldship_load_math_assets` `( true )` | Return `false` to not load KaTeX and Mermaid, for example because your theme provides them |
+| `foldship_highlight_code` `( true )` | Return `false` to leave source code as plain text, for example because another plugin highlights it |
+| `foldship_map_tiles` `( $address )` | Use other tiles for maps. The address contains `{z}`, `{x}` and `{y}` |
+| `foldship_use_external_featured_image` `( false )` | Return `true` to only store the address of featured images on other websites (custom field `_notion_featured_image_url`) |
 
 | Action | When |
 | --- | --- |
-| `notion_to_wordpress_page_imported` `( $post_id, $page, $metadata, $is_new )` | A page has been imported completely, with its fields and images |
-| `notion_to_wordpress_page_removed` `( $post_id, $page_id )` | A post has been removed because its page was deleted |
-| `notion_to_wordpress_sync_finished` `( $stats, $status, $trigger )` | A sync has ended, for example to clear a cache |
+| `foldship_page_imported` `( $post_id, $page, $metadata, $is_new )` | A page has been imported completely, with its fields and images |
+| `foldship_page_removed` `( $post_id, $page_id )` | A post has been removed because its page was deleted |
+| `foldship_sync_finished` `( $stats, $status, $trigger )` | A sync has ended, for example to clear a cache |
 
 `$page` is the answer of the Notion API. Unchanged pages are not imported again after you add a filter; run
 `wp notion sync --full` once.
@@ -113,7 +113,7 @@ npm install --save-dev --save-exact katex@<version>
 ## Translations
 
 The texts in the code are English. After changing one, run the script, translate the new entries in
-`languages/notion-to-wordpress-zh_CN.po`, and run it again:
+`languages/foldship-zh_CN.po`, and run it again:
 
 ```bash
 bash scripts/i18n.sh
@@ -125,25 +125,36 @@ bash scripts/i18n.sh
 npm run build && npm run build:verify
 ```
 
-This makes `build/notion-to-wordpress-<version>.zip` for GitHub and `build/wordpress-org/foldship.zip` for the plugin
-directory. The check compares all version numbers and the content of the archives, and makes sure that packing the same
-files again gives the same archives.
+| File in `build` | For |
+| --- | --- |
+| `foldship-<version>.zip` | The releases on GitHub |
+| `notion-to-wordpress-<version>.zip` | The same, for updates of sites with version 2.1 or older, see below |
+| `wordpress-org/foldship.zip` | The plugin directory of WordPress.org |
+
+The check compares all version numbers and the content of the archives, and makes sure that packing the same files again
+gives the same archives.
 
 ### The edition for WordPress.org
 
-`scripts/build.js` makes it from the same files, because the directory has its own rules:
+`scripts/build.js` makes it from the same files, without what the directory does not accept: `Updater.php` and the
+`Update URI` header, because WordPress.org delivers the updates, scripts from a CDN, and cURL functions. That code stands
+between `// github:start` and `// github:end`.
 
-- The folder, main file and text domain are called `foldship`, since names there must not start with a trademark.
-- WordPress.org delivers the updates, so `Updater.php` and the `Update URI` header are left out.
-- Scripts must not come from a CDN, and cURL functions are not accepted. That code stands between `// github:start` and
-  `// github:end`, and is removed.
+Both editions use the same settings and posts. If they are installed in different folders, activating one switches the
+other off, and deleting one keeps the data.
 
-Both editions use the same settings, posts, hooks and webhook address. Activating one switches the other off, and
-deleting one keeps the data as long as the other is installed.
+### The former name
+
+The plugin was called Notion-to-WordPress until version 2.0, and its files until version 2.1. `includes/framework/Former_Name.php` renames the stored data
+of these sites once, and keeps their webhook address and the former names of the hooks working.
+
+Their updates look for a file named `notion-to-wordpress-<version>.zip`, and WordPress switches a plugin off when its main
+file is gone. So this archive has the former folder, and a file that points WordPress to `foldship.php`. Every release
+needs it as long as such sites exist.
 
 ## Release
 
-1. Update the version in the plugin header and constant in `notion-to-wordpress.php`, in `package.json`,
+1. Update the version in the plugin header and constant in `foldship.php`, in `package.json`,
    `package-lock.json` and `readme.txt`, and describe the changes in `readme.txt`.
 2. Run `bash scripts/i18n.sh` and `npm run build`, and commit the result.
 3. Push the tag `v<version>`. The release workflow repeats the checks and creates a GitHub release; a failed check stops it.

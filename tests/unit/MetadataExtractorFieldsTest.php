@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Services\Metadata_Extractor;
+use Foldship\Services\Metadata_Extractor;
 use PHPUnit\Framework\TestCase;
 
 /** Slug, author, SEO and custom fields, and the defaults of a database. */
