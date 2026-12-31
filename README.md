@@ -16,7 +16,7 @@
 
 </div>
 
-Foldship is a WordPress plugin that turns the pages of a Notion database into posts and keeps them up to date. Edit in Notion, and your site follows. No copying, no second editor, no service in between.
+Foldship is a free, open-source plugin that syncs Notion to WordPress: the pages of a Notion database become posts and stay up to date. Edit in Notion, and your site follows. No copying, no second editor, no service in between.
 
 ## Two fields to start
 
