@@ -86,3 +86,23 @@ E2E::scenario( 'databases with several data sources sync completely', static fun
 	E2E::sync();
 	E2E::check( 'pages of both sources imported', E2E::post( $ids[0] ) && E2E::post( $ids[1] ) );
 } );
+
+E2E::scenario( 'the lock changes hands only when it has expired', static function (): void {
+	$option = \NTWP\Utils\Sync_Lock::OPTION;
+	$expire = static fn( int $seconds ): int => (int) $GLOBALS['wpdb']->update( $GLOBALS['wpdb']->options, array( 'option_value' => ( time() + $seconds ) . '|someone' ), array( 'option_name' => $option ) );
+	$first  = new \NTWP\Utils\Sync_Lock();
+	$second = new \NTWP\Utils\Sync_Lock();
+	E2E::same( 'one at a time', array( true, false ), array( $first->acquire(), $second->acquire() ) );
+	E2E::check( 'the holder keeps it', $first->refresh() );
+	$expire( -1 );
+	E2E::check( 'a lock left behind by a crash is taken over', $second->acquire() );
+	$value = new ReflectionProperty( $first, 'value' );
+	$value->setAccessible( true );
+	$value->setValue( $first, ( time() + 30 ) . '|old' );
+	E2E::check( 'the previous holder notices', ! $first->refresh() );
+	$first->release();
+	E2E::check( 'and cannot release what is not its own', ! ( new \NTWP\Utils\Sync_Lock() )->acquire() );
+	$second->release();
+	E2E::check( 'free again', $first->acquire() );
+	$first->release();
+} );

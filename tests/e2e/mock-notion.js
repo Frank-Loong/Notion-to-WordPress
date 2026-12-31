@@ -10,7 +10,8 @@
  * Test control (never part of the Notion API):
  *   POST /__reset              forget everything
  *   POST /__put                { databases, pages, blocks, views, files } merged in;
- *                              rateLimit: requests per second, latency: milliseconds per answer
+ *                              rateLimit: requests per second, latency: milliseconds per answer,
+ *                              queryLimit: rows after which Notion ends a query as incomplete
  *   POST /__fault              { match, status, times, retryAfter, message }
  *   POST /__stats              { requests: {...}, total, connections } and reset counters
  */
@@ -25,6 +26,7 @@ let stats;
 let rateWindow = [];
 let rateLimit = 0;
 let latency = 0;
+let queryLimit = 0;
 
 function reset() {
   db = { databases: {}, pages: {}, blocks: {}, views: {}, files: {} };
@@ -33,6 +35,7 @@ function reset() {
   rateWindow = [];
   rateLimit = 0;
   latency = 0;
+  queryLimit = 0;
 }
 reset();
 
@@ -93,7 +96,17 @@ function query(sourceKey, body, field) {
       key(page.parent?.[field] || '') === sourceKey &&
       matches(page, body.filter)
   );
-  return paginate(pages.map(strip), body.page_size, body.start_cursor);
+  if (body.sorts?.[0]?.timestamp === 'last_edited_time') {
+    pages.sort((a, b) => a.last_edited_time.localeCompare(b.last_edited_time));
+  }
+  if (queryLimit === 0 || pages.length <= queryLimit) {
+    return paginate(pages.map(strip), body.page_size, body.start_cursor);
+  }
+  const answer = paginate(pages.slice(0, queryLimit).map(strip), body.page_size, body.start_cursor);
+  if (!answer.body.has_more) {
+    answer.body.request_status = { type: 'incomplete', incomplete_reason: 'query_result_limit_reached' };
+  }
+  return answer;
 }
 
 function strip(page) {
@@ -182,6 +195,7 @@ function indexBlocks(parentId, blocks) {
 function put(data) {
   if (data.rateLimit !== undefined) rateLimit = data.rateLimit;
   if (data.latency !== undefined) latency = data.latency;
+  if (data.queryLimit !== undefined) queryLimit = data.queryLimit;
   for (const item of data.databases || []) db.databases[key(item.id)] = item;
   for (const item of data.views || []) db.views[key(item.id)] = item;
   for (const [name, file] of Object.entries(data.files || {})) db.files[name] = file;

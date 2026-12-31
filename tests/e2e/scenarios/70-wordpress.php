@@ -133,10 +133,13 @@ E2E::scenario( 'data of older versions is taken over', static function (): void 
 	$post = wp_insert_post( array( 'post_title' => 'Old post', 'post_content' => 'old text', 'post_status' => 'publish', 'meta_input' => array( '_notion_page_id' => str_replace( '-', '', $id ), '_notion_content_hash' => 'x' ) ) );
 	delete_option( 'ntwp_schema' );
 	E2E::set_option( 'webhook_delete_action', 'draft' );
+	E2E::set_option( 'databases', null );
+	E2E::set_option( 'notion_database_id', E2E::DB );
 	E2E::set_option( 'performance_level', 'aggressive' );
 	E2E::set_option( 'database_sync_state', array( 'x' => array( 'last_sync_time' => '2099-01-01 00:00:00' ) ) );
 	Installer::maybe_upgrade();
 	$options = get_option( 'notion_to_wordpress_options' );
+	E2E::same( 'old posts belong to the only database there was', E2E::DB, get_post_meta( $post, '_notion_database_id', true ) );
 	E2E::same( 'the deletion setting is kept', 'draft', $options['deletion_action'] ?? null );
 	E2E::check( 'settings without effect are gone', ! isset( $options['performance_level'], $options['database_sync_state'] ) && ! isset( $options['webhook_delete_action'] ) );
 	E2E::sync();
