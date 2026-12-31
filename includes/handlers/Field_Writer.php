@@ -108,9 +108,9 @@ class Field_Writer {
 			self::write_meta( $post_id, $name, $value );
 			return;
 		}
-		$time = in_array( $field['type'], array( 'date_picker', 'date_time_picker' ), true ) ? strtotime( (string) $value ) : false;
-		if ( false !== $time ) {
-			$value = 'date_picker' === $field['type'] ? substr( str_replace( '-', '', (string) $value ), 0, 8 ) : wp_date( 'Y-m-d H:i:s', $time );
+		if ( 'date_picker' === $field['type'] || 'date_time_picker' === $field['type'] ) {
+			$time  = '' === $value ? false : date_create_immutable( (string) $value, wp_timezone() );
+			$value = $time ? $time->setTimezone( wp_timezone() )->format( 'date_picker' === $field['type'] ? 'Ymd' : 'Y-m-d H:i:s' ) : '';
 		} elseif ( 'checkbox' === $field['type'] || ! empty( $field['multiple'] ) ) {
 			$value = '' === $value ? array() : explode( ',', (string) $value );
 		}

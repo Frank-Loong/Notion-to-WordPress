@@ -354,7 +354,7 @@ class Webhook {
 	}
 
 	private static function is_ip_allowed( string $whitelist ): bool {
-		$ranges = array_filter( (array) preg_split( '/[\s,]+/', $whitelist ), static fn( string $range ): bool => '' !== $range );
+		$ranges = preg_split( '/[\s,]+/', $whitelist, -1, PREG_SPLIT_NO_EMPTY );
 		if ( ! $ranges ) {
 			return true;
 		}

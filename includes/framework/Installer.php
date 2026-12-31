@@ -139,13 +139,15 @@ class Installer {
 		if ( isset( $options['databases'] ) ) {
 			return $options;
 		}
-		$options['databases'] = array();
+		$databases = array();
 		foreach ( array_merge( array( $options['notion_database_id'] ?? '' ), (array) ( $options['notion_databases'] ?? array() ) ) as $database ) {
 			$database = is_array( $database ) ? $database : array( 'id' => (string) $database );
-			if ( '' !== trim( (string) ( $database['id'] ?? '' ) ) ) {
-				$options['databases'][] = $database;
+			$id       = Database_Config::normalize_hex_id( trim( (string) ( $database['id'] ?? '' ) ) );
+			if ( '' !== $id ) {
+				$databases[ $id ] = array_merge( $databases[ $id ] ?? array(), $database );
 			}
 		}
+		$options['databases'] = array_values( $databases );
 		// Fields that are new in this version must not change existing posts until somebody asks for it.
 		$options['field_mapping'] = array_merge(
 			array_fill_keys( array( 'slug', 'author', 'seo_title', 'seo_description', 'seo_keyword' ), '' ),

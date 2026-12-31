@@ -93,6 +93,19 @@ final class E2E {
 		return (array) json_decode( $out, true );
 	}
 
+	/** Run a sync with extra code in WordPress, only for this lane. */
+	public static function sync_with( string $code ): void {
+		$lane = (int) getenv( 'NTWP_LANE' );
+		$file = WPMU_PLUGIN_DIR . "/ntwp-e2e-$lane.php";
+		wp_mkdir_p( WPMU_PLUGIN_DIR );
+		file_put_contents( $file, "<?php\nif ( '$lane' !== getenv( 'NTWP_LANE' ) ) { return; }\n" . $code );
+		try {
+			self::sync();
+		} finally {
+			unlink( $file );
+		}
+	}
+
 	public static function id(): string {
 		return sprintf( 'a0000000-0000-4000-8000-%012x', ++self::$sequence );
 	}

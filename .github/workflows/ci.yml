@@ -78,6 +78,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           extensions: curl, gd, mysqli, posix
+          tools: wp-cli
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

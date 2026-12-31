@@ -189,16 +189,14 @@ async function settingsPage(browser, urls) {
   await page.goto(urls.admin);
 
   const open = tab => page.click(`#ntwp-tab-${tab}`);
-  const toast = async () => {
+  /** Do something, and return the message it leads to. */
+  const toast = async action => {
+    await page.evaluate(() => document.getElementById('ntwp-toast')?.remove());
+    await action();
     await page.waitForSelector('#ntwp-toast.is-visible');
-    const text = await page.textContent('#ntwp-toast');
-    await page.evaluate(() => document.getElementById('ntwp-toast').remove());
-    return text;
+    return page.textContent('#ntwp-toast');
   };
-  const save = async () => {
-    await page.click('#ntwp-save');
-    return toast();
-  };
+  const save = () => toast(() => page.click('#ntwp-save'));
   const answer = async button => {
     await page.waitForSelector('#ntwp-dialog[open]');
     await page.click(button);
@@ -227,8 +225,7 @@ async function settingsPage(browser, urls) {
   await page.waitForSelector('[data-row][data-result=error]');
   check('a wrong database is reported while typing', await invalid(database));
   await page.click('.ntwp-database summary');
-  await page.keyboard.press('Control+s');
-  await toast();
+  await toast(() => page.keyboard.press('Control+s'));
   check('a wrong database is not saved', (await invalid(database)) && (await focused(database)));
   await page.fill(database, id);
   check('undoing a change clears the notice', (await page.textContent('#ntwp-save-status')) === '' && (await saveIsOff()));
@@ -277,8 +274,7 @@ async function settingsPage(browser, urls) {
   await screenshot(page, 'settings-setup');
   await page.fill('#ntwp-setup-key', `ntn_${'k'.repeat(40)}`);
   await page.fill('#ntwp-setup-database', 'https://www.notion.so/0123456789abcdef0123456789abcdef');
-  await page.click('#ntwp-setup-start');
-  await toast();
+  await toast(() => page.click('#ntwp-setup-start'));
   check('a database without access is explained', (await focused('#ntwp-setup-database')) && (await invalid('#ntwp-setup-database')));
   await page.fill('#ntwp-setup-database', id);
   await page.keyboard.press('Enter');
@@ -299,8 +295,7 @@ async function settingsPage(browser, urls) {
   await open('sync');
   check('webhook settings appear with the webhook', !(await page.isVisible('#webhook_url')));
   await page.check('#webhook_enabled');
-  await page.click('[data-copy=webhook_url]');
-  await toast();
+  await toast(() => page.click('[data-copy=webhook_url]'));
   check('the webhook address is copied', (await page.evaluate(() => navigator.clipboard.readText())) === (await page.inputValue('#webhook_url')));
   await save();
   await page.request.post(await page.inputValue('#webhook_url'), { data: { verification_token: 'from-notion' } });
@@ -368,6 +363,53 @@ async function settingsPage(browser, urls) {
     await screenshot(page, `settings-phone-${pane}`);
   }
   check('no script errors', errors.length === 0, errors.join(' | '));
+  const session = await context.storageState();
+  await context.close();
+  return session;
+}
+
+async function postScreens(browser, urls, storageState) {
+  console.log('\npost list and editor');
+  const check = report;
+  const origin = new URL(urls.admin).origin;
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, storageState });
+  await context.route(/gravatar/, route => route.abort());
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  const notice = () => page.textContent('.notice-success');
+
+  await page.goto(`${origin}/wp-admin/edit.php`);
+  const row = page.locator('#the-list tr', { hasText: '我的知识库' });
+  check('the list links to Notion', /^https:\/\/www\.notion\.so\/[0-9a-f]{32}$/.test(await row.locator('.ntwp_open a').getAttribute('href')));
+  await row.hover();
+  await Promise.all([page.waitForNavigation(), row.locator('.ntwp_sync a').click()]);
+  check('a post can be updated from the list', /: \d/.test(await notice()), await notice());
+  await page.reload();
+  check('the message is shown once', (await page.locator('.notice-success').count()) === 0);
+  await page.check('#cb-select-all-1');
+  await page.selectOption('#bulk-action-selector-top', 'ntwp_sync_posts');
+  await Promise.all([page.waitForNavigation(), page.click('#doaction')]);
+  check('several at once, too', /: \d/.test(await notice()), await notice());
+  await screenshot(page, 'post-list');
+
+  const keep = 'input[name=_notion_protect_from_deletion]';
+  const id = new URL(urls.page).searchParams.get('p');
+  const editor = `${origin}/wp-admin/post.php?post=${id}&action=edit`;
+  const saved = page.waitForResponse(response => /meta-box-loader/.test(response.url()), { timeout: 30000 });
+  await page.goto(editor);
+  await page.waitForSelector('.editor-header, .edit-post-header');
+  await page.evaluate(() => window.wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+  await page.waitForSelector(keep, { state: 'attached' });
+  await page.evaluate(name => document.querySelector(name).click(), keep);
+  await screenshot(page, 'post-editor');
+  await page.evaluate(() => {
+    window.wp.data.dispatch('core/editor').editPost({ meta: {} });
+    return window.wp.data.dispatch('core/editor').savePost();
+  });
+  await saved;
+  await page.goto(editor);
+  await page.waitForSelector(keep, { state: 'attached' });
+  check('the editor can protect a post', await page.isChecked(keep));
   await context.close();
 }
 
@@ -377,7 +419,7 @@ async function settingsPage(browser, urls) {
   const browser = await chromium.launch();
   try {
     await publishedPage(browser, urls);
-    await settingsPage(browser, urls);
+    await postScreens(browser, urls, await settingsPage(browser, urls));
   } finally {
     await browser.close();
   }
