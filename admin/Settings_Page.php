@@ -239,11 +239,8 @@ final class Settings_Page {
 	 * @return array{content: string}|WP_Error
 	 */
 	private function view_log( array $request ) {
-		$file = self::text( $request, 'file' );
-		if ( ! in_array( $file, Logger::get_log_files(), true ) ) {
-			return new WP_Error( 'missing', __( '日志文件不存在。', 'notion-to-wordpress' ) );
-		}
-		return array( 'content' => Logger::get_log_content( $file ) );
+		$content = Logger::get_log_content( self::text( $request, 'file' ) );
+		return null === $content ? new WP_Error( 'missing', __( '日志文件不存在。', 'notion-to-wordpress' ) ) : array( 'content' => $content );
 	}
 
 	/** @return array{message: string}|WP_Error */

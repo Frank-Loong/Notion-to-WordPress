@@ -143,20 +143,37 @@ class Integrator {
 		);
 	}
 
-	/** @param array<string, mixed> $metadata */
+	/**
+	 * The image of the property, or else the cover of the page.
+	 *
+	 * @param array<string, mixed> $metadata
+	 */
 	public static function apply_featured_image( int $post_id, array $metadata ): void {
 		$url = (string) ( $metadata['featured_image'] ?? '' );
 		if ( '' !== $url ) {
 			self::set_featured_image( $post_id, $url );
+			delete_post_meta( $post_id, '_notion_cover_id' );
 			return;
 		}
-		if ( in_array( 'featured_image', $metadata['managed'] ?? array(), true ) ) {
-			delete_post_meta( $post_id, '_notion_featured_image_url' );
-			$thumbnail = (int) get_post_thumbnail_id( $post_id );
-			// Only undo what the plugin set; an image picked in WordPress stays.
-			if ( $thumbnail > 0 && '' !== (string) get_post_meta( $thumbnail, '_notion_base_url', true ) ) {
-				delete_post_thumbnail( $post_id );
-			}
+
+		// Only replace what the plugin set; an image picked in WordPress stays.
+		$thumbnail = (int) get_post_thumbnail_id( $post_id );
+		$is_own    = in_array( 'featured_image', $metadata['managed'] ?? array(), true )
+			? '' !== (string) get_post_meta( $thumbnail, '_notion_base_url', true )
+			: (int) get_post_meta( $post_id, '_notion_cover_id', true ) === $thumbnail;
+		if ( $thumbnail > 0 && ! $is_own ) {
+			return;
+		}
+		$cover = (string) ( $metadata['cover'] ?? '' );
+		if ( '' !== $cover ) {
+			self::set_featured_image( $post_id, $cover );
+			update_post_meta( $post_id, '_notion_cover_id', (int) get_post_thumbnail_id( $post_id ) );
+			return;
+		}
+		delete_post_meta( $post_id, '_notion_cover_id' );
+		delete_post_meta( $post_id, '_notion_featured_image_url' );
+		if ( $thumbnail > 0 ) {
+			delete_post_thumbnail( $post_id );
 		}
 	}
 

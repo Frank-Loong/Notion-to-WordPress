@@ -185,3 +185,29 @@ E2E::scenario( 'a cover from another website is stored locally', static function
 	E2E::sync();
 	E2E::check( 'removing it in Notion removes it here', ! has_post_thumbnail( E2E::post( $id )->ID ) );
 } );
+
+E2E::scenario( 'the cover of a page is its featured image', static function (): void {
+	E2E::mock( 'put', array( 'files' => array( 'a.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 61 ) ), 'b.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 62 ) ), 'c.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 63 ) ) ) ) );
+	$id     = E2E::id();
+	$minute = 60;
+	$sync   = static function ( ?string $cover, array $properties = array() ) use ( $id, &$minute ): string {
+		$file = static fn( string $name ): array => array( 'type' => 'file', 'name' => $name, 'file' => array( 'url' => E2E::mock_origin() . '/files/' . $name . '?X-Amz-Algorithm=AWS4&X-Amz-Signature=' . wp_rand() ) );
+		$page = array_map( static fn( ?string $name ): array => array( 'type' => 'files', 'files' => null === $name ? array() : array( $file( $name ) ) ), $properties );
+		E2E::add( E2E::page( $id, 'Covered', $page, array( 'cover' => null === $cover ? null : $file( $cover ), 'last_edited_time' => gmdate( 'c', time() - --$minute * 60 ) ) ), array( E2E::p( "v$minute" ) ) );
+		E2E::sync();
+		$thumbnail = (int) get_post_thumbnail_id( E2E::post( $id )->ID );
+		return $thumbnail > 0 ? basename( (string) ( get_post_meta( $thumbnail, '_notion_base_url', true ) ?: get_attached_file( $thumbnail ) ), '.png' ) : '';
+	};
+	E2E::same( 'without a property', 'a', $sync( 'a.png' ) );
+	E2E::same( 'it can change', 'b', $sync( 'b.png' ) );
+	E2E::same( 'it can be removed', '', $sync( null ) );
+	E2E::same( 'the property comes first', 'c', $sync( 'a.png', array( 'Featured Image' => 'c.png' ) ) );
+	E2E::same( 'the cover is used when it is emptied', 'a', $sync( 'a.png', array( 'Featured Image' => null ) ) );
+	E2E::same( 'both can be empty', '', $sync( null, array( 'Featured Image' => null ) ) );
+	$own = wp_insert_attachment( array( 'post_title' => 'own', 'post_mime_type' => 'image/png' ), 'own.png' );
+	set_post_thumbnail( E2E::post( $id )->ID, $own );
+	E2E::same( 'an image chosen in WordPress stays', array( 'own', 'own' ), array( $sync( 'b.png' ), $sync( null ) ) );
+	delete_post_thumbnail( E2E::post( $id )->ID );
+	E2E::set_option( 'field_mapping', array_merge( \NTWP\Core\Settings::FIELD_NAMES, array( 'featured_image' => '' ) ) );
+	E2E::same( 'covers can be turned off', '', $sync( 'b.png' ) );
+} );

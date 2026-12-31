@@ -9,6 +9,7 @@ block editor.
 
 | Notion | WordPress | Notes / 说明 |
 | --- | --- | --- |
+| Cover of the page / 页面封面 | Featured image | Unless a property names another one / 除非属性指定了其他图片 |
 | Paragraph, headings 1–4, quote, divider / 段落、标题、引用、分割线 | The matching HTML elements | Text and background colors are kept / 保留文字和背景颜色 |
 | Bulleted and numbered lists / 列表 | Nested lists | Start number and number format are kept / 保留起始编号和编号格式 |
 | To-do / 待办 | Read-only checkbox | |

@@ -35,7 +35,7 @@ $groups     = array(
 		__( '展示和归类', 'notion-to-wordpress' ),
 		array(
 			'excerpt'        => array( __( '摘要', 'notion-to-wordpress' ), '' ),
-			'featured_image' => array( __( '特色图片', 'notion-to-wordpress' ), '' ),
+			'featured_image' => array( __( '特色图片', 'notion-to-wordpress' ), __( '没有图片时使用页面的封面。清空名称则两者都不使用。', 'notion-to-wordpress' ) ),
 			'categories'     => array( __( '分类', 'notion-to-wordpress' ), '' ),
 			'tags'           => array( __( '标签', 'notion-to-wordpress' ), '' ),
 		),

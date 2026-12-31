@@ -478,14 +478,9 @@ class Import_Coordinator {
 	 * @param array<int, array<string, mixed>> $blocks
 	 */
 	private function remember_import( string $id, array $page, int $parent_id, array $metadata, array $blocks, int $post_id ): void {
-		$has_database = self::contains( $blocks, static fn( array $block ): bool => 'child_database' === $block['type'] );
-		$volatile     = $has_database || self::contains( $blocks, static fn( array $block ): bool => ! empty( $block['synced_block']['synced_from'] ) );
-		foreach ( array(
-			'_notion_has_database' => $has_database,
-			'_notion_volatile'     => $volatile,
-		) as $key => $value ) {
-			$value ? update_post_meta( $post_id, $key, 1 ) : delete_post_meta( $post_id, $key );
-		}
+		// Notion does not report changes of these with the page.
+		$volatile = self::contains( $blocks, static fn( array $block ): bool => 'child_database' === $block['type'] || ! empty( $block['synced_block']['synced_from'] ) );
+		$volatile ? update_post_meta( $post_id, '_notion_volatile', 1 ) : delete_post_meta( $post_id, '_notion_volatile' );
 
 		$edited   = (string) ( $page['last_edited_time'] ?? '' );
 		$record   = array(

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use NTWP\Core\Logger;
 use NTWP\Framework\Installer;
 use NTWP\Services\Sync_Manager;
 
@@ -219,4 +220,54 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 		remove_filter( 'pre_http_request', $internet );
 		delete_site_transient( 'update_plugins' );
 	}
+} );
+
+E2E::scenario( 'logs stay readable, small and private', static function (): void {
+	$folder = wp_upload_dir()['basedir'] . '/notion-to-wordpress-logs/';
+	Logger::clear_logs();
+	E2E::set_option( 'debug_level', 3 );
+	Logger::init();
+	Logger::info_log( 'kept', 'Test' );
+	Logger::info_log( 'kept', 'Test' );
+	Logger::debug_log( 'too detailed', 'Test' );
+	Logger::info_log( str_repeat( '长', 9000 ), 'Test' );
+	$name = Logger::get_log_files()[0] ?? '';
+	$text = (string) Logger::get_log_content( $name );
+	E2E::check( 'messages of the chosen level, once', 1 === substr_count( $text, 'Test: kept' ) && false === strpos( $text, 'too detailed' ), $text );
+	E2E::check( 'long messages are cut without breaking a character', strlen( $text ) < 11000 && mb_check_encoding( $text, 'UTF-8' ), strlen( $text ) );
+	E2E::check( 'names cannot be guessed, and the folder is closed', (bool) preg_match( '/^debug-[\d-]{10}-[0-9a-f]{16}\.log$/', $name ) && is_file( $folder . '.htaccess' ) && is_file( $folder . 'index.php' ), $name );
+	E2E::same( 'other files cannot be read', null, Logger::get_log_content( '../../../wp-config.php' ) );
+
+	file_put_contents( $folder . $name, str_repeat( str_repeat( '日志', 50 ) . "\n", 20000 ) );
+	$text = (string) Logger::get_log_content( $name );
+	E2E::check( 'only the end of a large file is shown, from the start of a line', strlen( $text ) <= MB_IN_BYTES && 0 === strpos( $text, '日志' ) && mb_check_encoding( $text, 'UTF-8' ), strlen( $text ) );
+	for ( $i = 0; $i < 12; $i++ ) {
+		file_put_contents( $folder . $name, str_repeat( 'x', 5 * MB_IN_BYTES + 1 ) );
+		Logger::info_log( "full $i", 'Test' );
+	}
+	E2E::same( 'a full file is replaced, and ten are kept', 11, count( Logger::get_log_files() ) );
+	E2E::check( 'the current one is small again', filesize( $folder . $name ) < 100 );
+	E2E::set_option( 'log_retention_days', 0 );
+	touch( $folder . $name, time() - 8 * DAY_IN_SECONDS );
+	Logger::run_log_cleanup();
+	E2E::same( 'files are kept when asked to', 11, count( Logger::get_log_files() ) );
+	E2E::set_option( 'log_retention_days', 7 );
+	Logger::run_log_cleanup();
+	E2E::check( 'otherwise old files are removed', 10 === count( Logger::get_log_files() ) && ! in_array( $name, Logger::get_log_files(), true ) );
+	E2E::same( 'all can be cleared', array( true, array() ), array( Logger::clear_logs(), Logger::get_log_files() ) );
+} );
+
+E2E::scenario( 'formulas and diagrams can come from a CDN', static function (): void {
+	$url = static function ( string $provider, string $custom = '' ): string {
+		foreach ( array( 'enable_cdn' => 1, 'cdn_provider' => $provider, 'custom_cdn_url' => $custom ) as $key => $value ) {
+			E2E::set_option( $key, $value );
+		}
+		$method = new ReflectionMethod( \NTWP\Framework\Frontend::class, 'library_url' );
+		$method->setAccessible( true );
+		return $method->invoke( null, 'katex', 'katex.min.js' );
+	};
+	E2E::check( 'jsDelivr', (bool) preg_match( '#^https://cdn\.jsdelivr\.net/npm/katex@[\d.]+/dist/katex\.min\.js$#', $url( 'jsdelivr' ) ), $url( 'jsdelivr' ) );
+	E2E::check( 'unpkg', (bool) preg_match( '#^https://unpkg\.com/katex@[\d.]+/dist/katex\.min\.js$#', $url( 'unpkg' ) ), $url( 'unpkg' ) );
+	E2E::check( 'cdnjs', (bool) preg_match( '#^https://cdnjs\.cloudflare\.com/ajax/libs/KaTeX/[\d.]+/katex\.min\.js$#', $url( 'cdnjs' ) ), $url( 'cdnjs' ) );
+	E2E::check( 'a mirror', (bool) preg_match( '#^https://cdn\.example/npm/katex@[\d.]+/dist/katex\.min\.js$#', $url( 'custom', 'https://cdn.example/' ) ), $url( 'custom', 'https://cdn.example/' ) );
 } );

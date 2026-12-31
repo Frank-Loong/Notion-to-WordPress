@@ -340,7 +340,7 @@ msgstr "无法读取数据库的属性，请检查“连接”。"
 msgid "日志已清除"
 msgstr "日志已清除"
 
-#: admin/Settings_Page.php includes/core/Logger.php
+#: admin/Settings_Page.php
 msgid "日志文件不存在。"
 msgstr "日志文件不存在。"
 
@@ -928,6 +928,10 @@ msgid "标题"
 msgstr "标题"
 
 #: admin/views/mapping.php
+msgid "没有图片时使用页面的封面。清空名称则两者都不使用。"
+msgstr "没有图片时使用页面的封面。清空名称则两者都不使用。"
+
+#: admin/views/mapping.php
 msgid "添加字段"
 msgstr "添加字段"
 
@@ -1243,28 +1247,6 @@ msgstr "验证令牌"
 msgid "验证签名"
 msgstr "验证签名"
 
-#: includes/core/Logger.php
-msgid "无效的文件名。"
-msgstr "无效的文件名。"
-
-#. translators: %d: number of files.
-#: includes/core/Logger.php
-#, php-format
-msgid "日志清理任务完成：删除了 %d 个过期日志文件。"
-msgstr "日志清理任务完成：删除了 %d 个过期日志文件。"
-
-#: includes/core/Logger.php
-msgid "日志清理任务跳过：日志目录不存在。"
-msgstr "日志清理任务跳过：日志目录不存在。"
-
-#: includes/core/Logger.php
-msgid "日志清理任务跳过：未设置保留期限。"
-msgstr "日志清理任务跳过：未设置保留期限。"
-
-#: includes/core/Logger.php
-msgid "日志清理任务跳过：没有找到日志文件。"
-msgstr "日志清理任务跳过：没有找到日志文件。"
-
 #: includes/core/Settings.php
 msgid "密钥格式不正确。请从 Notion 集成页面完整复制。"
 msgstr "密钥格式不正确。请从 Notion 集成页面完整复制。"
@@ -1356,6 +1338,10 @@ msgstr "响应无法解析"
 #: includes/services/API.php
 msgid "尚未配置有效的 Notion API Key。"
 msgstr "尚未配置有效的 Notion API Key。"
+
+#: includes/services/API.php
+msgid "所选视图不属于当前内嵌数据库。"
+msgstr "所选视图不属于当前内嵌数据库。"
 
 #: includes/services/API.php
 msgid "无法连接 Notion："

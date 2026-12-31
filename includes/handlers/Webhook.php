@@ -105,7 +105,7 @@ class Webhook {
 			return self::reject( __( 'Webhook 事件时间戳超出允许范围', 'notion-to-wordpress' ), 403 );
 		}
 
-		$this->queue_event( $type, $body, (string) $request->get_body() );
+		$this->queue_event( $body, (string) $request->get_body() );
 		return new WP_REST_Response(
 			array(
 				'status'  => 'success',
@@ -129,13 +129,12 @@ class Webhook {
 	// ==================== Queue ====================
 
 	/** @param array<string, mixed> $body */
-	private function queue_event( string $type, array $body, string $raw ): void {
+	private function queue_event( array $body, string $raw ): void {
 		$parent = $body['data']['parent'] ?? $body['event']['data']['parent'] ?? array();
 		// One row per event: add_option() is atomic, so a repeated delivery is stored once.
 		add_option(
 			self::EVENT_PREFIX . md5( (string) ( $body['id'] ?? $body['event']['id'] ?? $raw ) ),
 			array(
-				'kind'     => $this->classify_event( $type ),
 				'page'     => Database_Config::normalize_hex_id( $this->extract_page_id( $body ) ),
 				'parent'   => 'page' === ( $parent['type'] ?? '' ) ? Database_Config::normalize_hex_id( (string) ( $parent['id'] ?? '' ) ) : '',
 				'database' => $this->extract_database_id( $body ),
@@ -268,16 +267,6 @@ class Webhook {
 
 	// ==================== Payload ====================
 
-	private function classify_event( string $type ): string {
-		if ( 'page.deleted' === $type ) {
-			return 'page_deleted';
-		}
-		if ( 0 === strpos( $type, 'page.' ) ) {
-			return 'page_updated';
-		}
-		return preg_match( '/^(database|data_source)\./', $type ) ? 'database_updated' : 'sync';
-	}
-
 	/** @param array<string, mixed> $body */
 	private function extract_page_id( array $body ): string {
 		$entity = $body['entity'] ?? $body['event']['entity'] ?? array();
@@ -316,7 +305,7 @@ class Webhook {
 		}
 		foreach ( array( $payload, $payload['event'] ?? array() ) as $event ) {
 			// Notion also calls an embedded database a block.
-			if ( in_array( $event['entity']['type'] ?? '', array( 'database', 'data_source' ), true ) || 'database_updated' === $this->classify_event( (string) ( $event['type'] ?? '' ) ) ) {
+			if ( in_array( $event['entity']['type'] ?? '', array( 'database', 'data_source' ), true ) || preg_match( '/^(database|data_source)\./', (string) ( $event['type'] ?? '' ) ) ) {
 				$candidates[] = $event['entity']['id'] ?? '';
 			}
 		}

@@ -354,7 +354,7 @@ msgstr ""
 msgid "日志已清除"
 msgstr "Logs cleared"
 
-#: admin/Settings_Page.php includes/core/Logger.php
+#: admin/Settings_Page.php
 msgid "日志文件不存在。"
 msgstr "The log file does not exist."
 
@@ -962,6 +962,12 @@ msgid "标题"
 msgstr "Title"
 
 #: admin/views/mapping.php
+msgid "没有图片时使用页面的封面。清空名称则两者都不使用。"
+msgstr ""
+"Without an image, the cover of the page is used. Leave the name blank to use "
+"neither."
+
+#: admin/views/mapping.php
 msgid "添加字段"
 msgstr "Add field"
 
@@ -1291,28 +1297,6 @@ msgstr "Verification token"
 msgid "验证签名"
 msgstr "Verify signatures"
 
-#: includes/core/Logger.php
-msgid "无效的文件名。"
-msgstr "The file name is not valid."
-
-#. translators: %d: number of files.
-#: includes/core/Logger.php
-#, php-format
-msgid "日志清理任务完成：删除了 %d 个过期日志文件。"
-msgstr "Log cleanup: %d expired log files deleted."
-
-#: includes/core/Logger.php
-msgid "日志清理任务跳过：日志目录不存在。"
-msgstr "Log cleanup skipped: there is no log folder."
-
-#: includes/core/Logger.php
-msgid "日志清理任务跳过：未设置保留期限。"
-msgstr "Log cleanup task skipped: retention period not set."
-
-#: includes/core/Logger.php
-msgid "日志清理任务跳过：没有找到日志文件。"
-msgstr "Log cleanup skipped: there are no log files."
-
 #: includes/core/Settings.php
 msgid "密钥格式不正确。请从 Notion 集成页面完整复制。"
 msgstr ""
@@ -1412,6 +1396,10 @@ msgstr "The response could not be read"
 #: includes/services/API.php
 msgid "尚未配置有效的 Notion API Key。"
 msgstr "No valid Notion API key is configured."
+
+#: includes/services/API.php
+msgid "所选视图不属于当前内嵌数据库。"
+msgstr "The chosen view does not belong to this inline database."
 
 #: includes/services/API.php
 msgid "无法连接 Notion："

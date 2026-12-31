@@ -122,7 +122,7 @@ Keep the scheduled sync enabled as well: notifications can be late or get lost, 
 | Slug | `Slug`, `别名` | Text | The end of the address. If empty, WordPress derives it from the title |
 | Author | `Author`, `作者` | Person, text, select | Matched with WordPress users by email address, user name or display name. Without a match the author stays |
 | Excerpt | `Summary`, `摘要`, `Excerpt` | Text | |
-| Featured image | `Featured Image`, `特色图片` | File, URL | |
+| Featured image | `Featured Image`, `特色图片` | File, URL | Without a value, the cover of the page is used. An image chosen in WordPress is not replaced by a cover. Leave the name blank to use neither |
 | Categories | `Categories`, `分类`, `Category` | Multi-select, select | Missing categories are created |
 | Tags | `Tags`, `标签`, `Tag` | Multi-select, select | |
 | Password | `Password`, `密码` | Text | If set, the post is published with this password |

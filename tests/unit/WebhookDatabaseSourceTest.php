@@ -92,17 +92,6 @@ final class WebhookDatabaseSourceTest extends \PHPUnit\Framework\TestCase {
 		$this->assertNull( ntwp_call( $this->webhook, 'parse_event_timestamp', 'not-a-timestamp' ) );
 	}
 
-	public function test_classifies_modern_and_legacy_notion_events(): void {
-		$this->assertSame( 'page_updated', ntwp_call( $this->webhook, 'classify_event', 'page.properties_updated' ) );
-		$this->assertSame( 'page_updated', ntwp_call( $this->webhook, 'classify_event', 'page.property_updated' ) );
-		$this->assertSame( 'page_updated', ntwp_call( $this->webhook, 'classify_event', 'page.content_updated' ) );
-		$this->assertSame( 'page_updated', ntwp_call( $this->webhook, 'classify_event', 'page.moved' ) );
-		$this->assertSame( 'page_deleted', ntwp_call( $this->webhook, 'classify_event', 'page.deleted' ) );
-		$this->assertSame( 'database_updated', ntwp_call( $this->webhook, 'classify_event', 'data_source.content_updated' ) );
-		$this->assertSame( 'database_updated', ntwp_call( $this->webhook, 'classify_event', 'database.schema_updated' ) );
-		$this->assertSame( 'sync', ntwp_call( $this->webhook, 'classify_event', 'block.created' ) );
-	}
-
 	/** @dataProvider addresses */
 	public function test_ip_ranges( string $ip, string $range, bool $matches ): void {
 		$this->assertSame( $matches, ntwp_call( Webhook::class, 'ip_in_range', $ip, $range ) );

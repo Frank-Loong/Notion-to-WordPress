@@ -493,7 +493,7 @@ class API {
 
 		$view = $this->send_request( 'views/' . rawurlencode( $view_id ) );
 		if ( Database_Config::normalize_hex_id( (string) ( $view['parent']['database_id'] ?? '' ) ) !== $key ) {
-			throw new \RuntimeException( '所选视图不属于当前内嵌数据库。' );
+			throw new \RuntimeException( esc_html__( '所选视图不属于当前内嵌数据库。', 'notion-to-wordpress' ) );
 		}
 		$source_id = $view['data_source_id'] ?? '';
 		if ( '' === $source_id ) {

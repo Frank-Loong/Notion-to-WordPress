@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+use NTWP\Services\Sync_Manager;
+
 E2E::scenario( 'blocks keep all of their content', static function (): void {
 	$id     = E2E::id();
 	$target = E2E::id();
@@ -135,4 +137,64 @@ E2E::scenario( 'visitors only download what a page needs', static function (): v
 	E2E::check( 'text page: no KaTeX, no Mermaid', false === strpos( $html, 'katex' ) && false === strpos( $html, 'mermaid' ) );
 	$html = $get( E2E::post( $math )->ID );
 	E2E::check( 'math page: KaTeX without Mermaid', false !== strpos( $html, 'katex.min.js' ) && ! preg_match( '#<script[^>]*mermaid\.min\.js#', $html ) );
+} );
+
+E2E::scenario( 'boards, relations and content without access', static function (): void {
+	$inline = 'c0000000-0000-4000-8000-0000000000b0';
+	$source = 'e0000000-0000-4000-8000-0000000000b0';
+	$denied = 'c0000000-0000-4000-8000-0000000000b1';
+	$empty  = 'c0000000-0000-4000-8000-0000000000b2';
+	$shared = E2E::id();
+	$target = E2E::add( E2E::page( E2E::id(), 'Related' ), array( E2E::p( 'x' ) ) );
+	$option = static fn( string $name ): array => array( 'id' => "o$name", 'name' => $name );
+	$schema = array(
+		'Title' => array( 'id' => 'title', 'type' => 'title' ),
+		'Year'  => array( 'id' => 'y', 'type' => 'select', 'select' => array( 'options' => array( $option( '2024' ), $option( '2025' ), $option( '2026' ) ) ) ),
+		'State' => array( 'id' => 's', 'type' => 'status', 'status' => array( 'options' => array( $option( 'Draft' ), $option( 'Review' ) ), 'groups' => array( array( 'name' => 'To do', 'option_ids' => array( 'oDraft' ) ), array( 'name' => 'Doing', 'option_ids' => array( 'oReview' ) ) ) ) ),
+		'Link'  => array( 'id' => 'l', 'type' => 'relation' ),
+		'Site'  => array( 'id' => 'u', 'type' => 'url' ),
+	);
+	$row    = static fn( string $title, ?string $year, string $state ): array => E2E::page( E2E::id(), $title, array( 'Year' => array( 'type' => 'select', 'select' => null === $year ? null : $option( $year ) ), 'State' => array( 'type' => 'status', 'status' => $option( $state ) ), 'Link' => array( 'type' => 'relation', 'relation' => array( array( 'id' => $target ), array( 'id' => $shared ) ) ), 'Site' => array( 'type' => 'url', 'url' => 'https://www.example.com/a/' ) ), array( 'parent' => array( 'type' => 'data_source_id', 'data_source_id' => $source, 'database_id' => $inline ) ) );
+	$board  = static fn( array $group ): array => array( 'id' => 'f0000000-0000-4000-8000-0000000000b0', 'type' => 'board', 'parent' => array( 'type' => 'database_id', 'database_id' => $inline ), 'data_source_id' => $source, 'configuration' => array( 'type' => 'board', 'group_by' => $group, 'properties' => array( array( 'property_id' => 'l' ), array( 'property_id' => 'u' ) ) ) );
+	$block  = static fn( string $id, string $title ): array => array_merge( E2E::block( 'child_database', array( 'title' => $title ) ), array( 'id' => $id ) );
+	E2E::mock(
+		'put',
+		array(
+			'databases' => array( E2E::database( $inline, $schema ), E2E::database( $empty, $schema ) ),
+			'pages'     => array( $row( 'Row one', '2025', 'Draft' ), $row( 'Row two', '2024', 'Review' ), $row( 'Row three', null, 'Draft' ), E2E::page( $shared, 'Not published here', array(), array( 'parent' => array( 'type' => 'workspace', 'workspace' => true ) ) ) ),
+			'views'     => array( $board( array( 'type' => 'select', 'property_id' => 'y', 'sort' => array( 'type' => 'descending' ), 'hide_empty_groups' => false ) ) ),
+		)
+	);
+	$id = E2E::add(
+		E2E::page( E2E::id(), 'Board' ),
+		array(
+			$block( $inline, 'Inline' ),
+			$block( $denied, 'No access' ),
+			$block( $empty, 'Nothing' ),
+			E2E::block( 'link_to_page', array( 'type' => 'page_id', 'page_id' => $shared ) ),
+			E2E::block( 'link_to_page', array( 'type' => 'page_id', 'page_id' => E2E::id() ) ),
+			E2E::block( 'link_to_page', array( 'type' => 'database_id', 'database_id' => $inline ) ),
+			E2E::block( 'numbered_list_item', array( 'rich_text' => E2E::rich( 'third' ), 'list_start_index' => 3, 'list_format' => 'letters' ) ),
+			E2E::block( 'video', array( 'type' => 'external', 'external' => array( 'url' => 'https://vimeo.com/76979871/abc123' ) ) ),
+			E2E::block( 'video', array( 'type' => 'external', 'external' => array( 'url' => 'https://www.bilibili.com/video/BV1xx411c7mD?p=2' ) ) ),
+		)
+	);
+	E2E::sync();
+	$html = E2E::content( $id );
+	E2E::same( 'the page arrives', 0, Sync_Manager::status()['stats']['failed'] ?? null );
+	E2E::check( 'groups that are numbers, sorted, with the empty one', (bool) preg_match( '#notion-database-board.*2026.*2025.*Row one.*2024.*Row two#s', $html ), $html );
+	E2E::check( 'rows without a group come along', false !== strpos( $html, 'Row three' ) );
+	E2E::check( 'related pages are links', false !== strpos( $html, (string) get_permalink( E2E::post( $target )->ID ) ), $html );
+	E2E::check( 'short addresses', false !== strpos( $html, '>example.com/a</a>' ), $html );
+	E2E::check( 'a database without access shows its title', false !== strpos( $html, 'No access' ) );
+	E2E::check( 'an empty database says so', (bool) preg_match( '#notion-database-empty[^>]*>(?:(?!</div>).)*<p>#s', $html ), substr( $html, (int) strpos( $html, 'No access' ) ) );
+	E2E::check( 'a linked page has its title', false !== strpos( $html, '>Not published here</a>' ), $html );
+	E2E::check( 'a linked database, too', false !== strpos( $html, '>DB</a>' ), $html );
+	E2E::check( 'numbered lists keep their start and style', (bool) preg_match( '#<ol[^>]* start="3" type="a"#', $html ), $html );
+	E2E::check( 'Vimeo and Bilibili play', false !== strpos( $html, 'player.vimeo.com/video/76979871?h=abc123' ) && false !== strpos( $html, 'bvid=BV1xx411c7mD&#038;page=2' ) || false !== strpos( $html, 'bvid=BV1xx411c7mD&amp;page=2' ), $html );
+
+	E2E::mock( 'put', array( 'views' => array( $board( array( 'type' => 'status', 'group_by' => 'group', 'property_id' => 's', 'sort' => array( 'type' => 'manual' ), 'hide_empty_groups' => true ) ) ) ) );
+	Sync_Manager::start( 'manual', true, true );
+	Sync_Manager::step( 60 );
+	E2E::check( 'groups of a status', (bool) preg_match( '#To do.*Row one.*Doing.*Row two#s', E2E::content( $id ) ), E2E::content( $id ) );
 } );

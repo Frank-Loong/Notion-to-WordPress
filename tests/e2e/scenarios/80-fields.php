@@ -220,3 +220,47 @@ E2E::scenario( 'WP-CLI', static function (): void {
 	$output = $run( 'sync' );
 	E2E::check( 'problems are reported', false !== strpos( $output, 'Error:' ), $output );
 } );
+
+E2E::scenario( 'custom fields have the chosen format', static function (): void {
+	$fields = array( 'When' => 'date', 'Edited' => 'date', 'Done' => 'checkbox', 'Open' => 'checkbox', 'Tags' => 'multi_select', 'Text' => 'rich_text', 'Site' => 'text', 'Total' => 'number', 'People' => 'text', 'Docs' => 'text' );
+	E2E::set_option( 'custom_field_mappings', array_map( static fn( string $name, string $type ): array => array( 'notion_property' => $name, 'wp_field' => strtolower( $name ), 'field_type' => $type ), array_keys( $fields ), $fields ) );
+	$id = E2E::add(
+		E2E::page(
+			E2E::id(),
+			'Fields',
+			array(
+				'When'   => array( 'type' => 'formula', 'formula' => array( 'type' => 'date', 'date' => array( 'start' => '2026-03-04' ) ) ),
+				'Edited' => array( 'type' => 'last_edited_time', 'last_edited_time' => '2026-02-03T04:05:00.000Z' ),
+				'Done'   => array( 'type' => 'formula', 'formula' => array( 'type' => 'boolean', 'boolean' => true ) ),
+				'Open'   => array( 'type' => 'checkbox', 'checkbox' => false ),
+				'Tags'   => E2E::multi( 'red', 'blue' ),
+				'Text'   => array( 'type' => 'rich_text', 'rich_text' => E2E::rich( 'bold "text"', array( 'bold' => true ) ) ),
+				'Site'   => array( 'type' => 'url', 'url' => 'https://example.com/?a=1&b=2' ),
+				'Total'  => array( 'type' => 'rollup', 'rollup' => array( 'type' => 'number', 'number' => 2.5 ) ),
+				'People' => array( 'type' => 'people', 'people' => array( array( 'name' => 'Ada' ), array( 'name' => 'Bob' ) ) ),
+				'Docs'   => array( 'type' => 'files', 'files' => array( array( 'name' => 'a.pdf' ), array( 'name' => 'b.pdf' ) ) ),
+			)
+		),
+		array( E2E::p( 'x' ) )
+	);
+	E2E::sync();
+	$post  = E2E::post( $id )->ID;
+	$value = static fn( string $field ) => get_post_meta( $post, $field, true );
+	E2E::same( 'dates', array( '2026-03-04', '2026-02-03T04:05:00.000Z' ), array( $value( 'when' ), $value( 'edited' ) ) );
+	E2E::same( 'checkboxes', array( '1', '0' ), array( $value( 'done' ), $value( 'open' ) ) );
+	E2E::same( 'several options', 'red,blue', $value( 'tags' ) );
+	E2E::check( 'text with its formatting', (bool) preg_match( '#^<strong>bold (?:"|&quot;)text(?:"|&quot;)</strong>$#', $value( 'text' ) ), $value( 'text' ) );
+	E2E::same( 'addresses', 'https://example.com/?a=1&b=2', $value( 'site' ) );
+	E2E::same( 'numbers of a rollup', '2.5', $value( 'total' ) );
+	E2E::same( 'people and files', array( 'Ada, Bob', 'a.pdf, b.pdf' ), array( $value( 'people' ), $value( 'docs' ) ) );
+} );
+
+E2E::scenario( 'a featured image can stay on its own website', static function (): void {
+	$id = E2E::add( E2E::page( E2E::id(), 'Cover', array(), array( 'cover' => array( 'type' => 'external', 'external' => array( 'url' => 'https://img.example/cover.png' ) ) ) ), array( E2E::p( 'x' ) ) );
+	E2E::sync_with( "add_filter( 'notion_to_wordpress_use_external_featured_image', '__return_true' );" );
+	$post = E2E::post( $id )->ID;
+	E2E::same( 'nothing is downloaded', 0, count( get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any' ) ) ) );
+	E2E::check( 'themes find an image', has_post_thumbnail( $post ) );
+	$html = get_the_post_thumbnail( $post, 'large', array( 'class' => 'x', 'sizes' => '100vw' ) );
+	E2E::check( 'and show it', (bool) preg_match( '#^<img [^>]*src="https://img\.example/cover\.png"[^>]*alt="Cover"#', $html ) && false !== strpos( $html, 'sizes="100vw"' ), $html );
+} );

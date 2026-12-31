@@ -178,6 +178,69 @@ E2E::scenario( 'webhooks are authenticated and never lost', static function (): 
 	delete_option( 'ntwp_evt_' . md5( $event['id'] ) );
 } );
 
+E2E::scenario( 'webhooks update exactly what they are about', static function (): void {
+	foreach ( array( 'webhook_enabled' => 1, 'webhook_token' => 'tok3n', 'webhook_signature_verification' => 0 ) as $key => $value ) {
+		E2E::set_option( $key, $value );
+	}
+	$source = 'e0000000-0000-4000-8000-0000000000aa';
+	$second = 'd0000000-0000-4000-8000-0000000000aa';
+	$stored = static fn(): int => (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE 'ntwp\_evt\_%'" );
+	$event  = static function ( string $type, string $entity, string $id, array $parent = array(), bool $process = true ): int {
+		$request = new WP_REST_Request( 'POST', '/notion-to-wordpress/v1/webhook/tok3n' );
+		$request->set_header( 'content-type', 'application/json' );
+		$request->set_body( (string) json_encode( array( 'id' => wp_generate_uuid4(), 'timestamp' => gmdate( 'c' ), 'type' => $type, 'entity' => array( 'type' => $entity, 'id' => $id ), 'data' => array( 'parent' => $parent ) ) ) );
+		$status = ( new Webhook() )->handle_webhook( new_request( $request ) )->get_status();
+		if ( $process ) {
+			do_action( 'ntwp_process_webhook_events' );
+			wp_cache_flush();
+		}
+		return $status;
+	};
+	$child  = E2E::block( 'child_page', array( 'title' => 'Child' ) );
+	$id     = E2E::add( E2E::page( E2E::id(), 'Watched' ), array( E2E::p( 'v1' ), $child ) );
+	$kid    = static fn( string $text, int $age = 7200 ): string => E2E::add( E2E::page( $child['id'], 'Child', array(), array( 'last_edited_time' => gmdate( 'c', time() - $age ), 'parent' => array( 'type' => 'page_id', 'page_id' => $id ) ) ), array( E2E::p( $text ) ) );
+	$kid( 'child v1' );
+	$other  = E2E::add( E2E::page( E2E::id(), 'Other' ), array( E2E::p( 'v1' ) ) );
+	E2E::sync();
+
+	$now = array( 'last_edited_time' => gmdate( 'c' ) );
+	E2E::add( E2E::page( $id, 'Watched', array(), $now ), array( E2E::p( 'v2' ), $child ) );
+	E2E::add( E2E::page( $other, 'Other', array(), $now ), array( E2E::p( 'v2' ) ) );
+	$event( 'page.content_updated', 'page', $id, array( 'type' => 'data_source', 'id' => $source ) );
+	E2E::check( 'an unknown data source is looked up through the page', false !== strpos( E2E::content( $id ), 'v2' ) );
+	E2E::check( 'other pages are not touched', false === strpos( E2E::content( $other ), 'v2' ) );
+	$kid( 'child v2', 0 );
+	$event( 'page.content_updated', 'page', $child['id'], array( 'type' => 'page', 'id' => $id ) );
+	E2E::check( 'a child page is updated', false !== strpos( E2E::content( $child['id'] ), 'child v2' ) );
+	E2E::same( 'and stays below its parent', (string) E2E::post( $id )->ID, get_post_meta( E2E::post( $child['id'] )->ID, '_notion_parent_post_id', true ) );
+	E2E::add( E2E::page( $id, 'Watched', array(), $now ), array( E2E::p( 'v3' ), $child ) );
+	$event( 'block.changed', 'block', E2E::id(), array( 'type' => 'page', 'id' => $id ) );
+	E2E::check( 'an event about a block updates its page', false !== strpos( E2E::content( $id ), 'v3' ) );
+
+	$new = E2E::add( E2E::page( E2E::id(), 'New row', array(), array( 'last_edited_time' => gmdate( 'c' ) ) ), array( E2E::p( 'new' ) ) );
+	E2E::mock( 'stats' );
+	$event( 'data_source.content_updated', 'data_source', $source, array( 'type' => 'database', 'id' => $second ) );
+	E2E::same( 'other databases are ignored', array( null, 0 ), array( E2E::post( $new ), E2E::mock( 'stats' )['total'] ) );
+	$event( 'data_source.content_updated', 'data_source', $source, array( 'type' => 'database', 'id' => E2E::DB ) );
+	E2E::check( 'an event about a database syncs its changes', null !== E2E::post( $new ) );
+	E2E::same( 'unrelated events are ignored', 200, $event( 'comment.created', 'comment', E2E::id() ) );
+	E2E::same( 'nothing is left over', 0, $stored() );
+
+	// An outage: the event waits for a later attempt, but not forever.
+	E2E::mock( 'fault', array( 'match' => 'databases/', 'status' => 401, 'times' => 20 ) );
+	E2E::mock( 'fault', array( 'match' => 'pages/', 'status' => 401, 'times' => 20 ) );
+	$event( 'data_source.content_updated', 'data_source', $source, array( 'type' => 'database', 'id' => E2E::DB ), false );
+	wp_clear_scheduled_hook( 'ntwp_process_webhook_events' );
+	do_action( 'ntwp_process_webhook_events' );
+	E2E::same( 'an event that fails is kept', 1, $stored() );
+	E2E::check( 'and tried again in five minutes', abs( (int) wp_next_scheduled( 'ntwp_process_webhook_events' ) - time() - 300 ) < 5 );
+	$name = $GLOBALS['wpdb']->get_var( "SELECT option_name FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE 'ntwp\_evt\_%'" );
+	update_option( $name, array_merge( get_option( $name ), array( 'received' => time() - 2 * HOUR_IN_SECONDS ) ) );
+	do_action( 'ntwp_process_webhook_events' );
+	E2E::same( 'after an hour it is left to the scheduled sync', 0, $stored() );
+	wp_clear_scheduled_hook( 'ntwp_process_webhook_events' );
+} );
+
 E2E::scenario( 'embedded databases refresh although Notion reports no change', static function (): void {
 	$inline = 'c0000000-0000-4000-8000-00000000000a';
 	$row    = static fn( string $title ): array => array_merge( E2E::page( 'c0000000-0000-4000-8000-0000000000ff', $title ), array( 'parent' => array( 'type' => 'database_id', 'database_id' => $inline ) ) );

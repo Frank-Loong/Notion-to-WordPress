@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Writes one file a day to a folder below the uploads. */
 class Logger {
 	const DEBUG_LEVEL_NONE    = 0;
 	const DEBUG_LEVEL_ERROR   = 1;
@@ -14,221 +15,119 @@ class Logger {
 	const DEBUG_LEVEL_INFO    = 3;
 	const DEBUG_LEVEL_DEBUG   = 4;
 
-	const MAX_LOG_CONTENT_LENGTH   = 10000;
-	const MAX_HTML_CONTENT_LENGTH  = 1000;
-	const MAX_HTML_TRUNCATE_LENGTH = 500;
-	const MAX_ARRAY_CONTENT_LENGTH = 2000;
-	const LOG_READ_CHUNK_SIZE      = 1048576;
-	const MAX_FILE_SIZE            = 5242880;
-	const MAX_FILES                = 10;
+	/** Bytes of one message, of a file before a new one is started, and shown in the settings. */
+	private const MAX_MESSAGE = 10000;
+	private const MAX_FILE    = 5 * MB_IN_BYTES;
+	private const MAX_SHOWN   = MB_IN_BYTES;
+	/** Older files of the same day that are kept. */
+	private const MAX_FILES = 10;
 
-	private static int $debug_level = self::DEBUG_LEVEL_ERROR;
+	private static int $level = self::DEBUG_LEVEL_ERROR;
+	/** @var array<string, int> When each message was written, to leave out repetitions. */
+	private static array $written = array();
 
 	public static function init(): void {
-		self::$debug_level = (int) Settings::get( 'debug_level' );
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG && self::$debug_level < self::DEBUG_LEVEL_ERROR ) {
-			self::$debug_level = self::DEBUG_LEVEL_ERROR;
+		self::$level = (int) Settings::get( 'debug_level' );
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			self::$level = max( self::$level, self::DEBUG_LEVEL_ERROR );
 		}
 	}
 
-	/** @param mixed $data */
-	public static function debug_log( $data, string $prefix = 'Notion Debug', int $level = self::DEBUG_LEVEL_DEBUG ): void {
-		if ( self::$debug_level < $level ) {
-			return;
+	public static function error_log( string $message, string $source = 'Notion Error' ): void {
+		if ( self::write( $message, $source, self::DEBUG_LEVEL_ERROR ) && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			error_log( $source . ': ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions -- Asked for with WP_DEBUG.
 		}
-
-		static $last_messages = array();
-		$message_key          = md5( is_string( $data ) ? $data : (string) wp_json_encode( $data ) );
-		$current_time         = time();
-		if ( isset( $last_messages[ $message_key ] ) && ( $current_time - $last_messages[ $message_key ] ) < 60 ) {
-			return;
-		}
-		$last_messages[ $message_key ] = $current_time;
-
-		$log_content = is_array( $data ) || is_object( $data ) ? (string) wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : (string) $data;
-		if ( strlen( $log_content ) > self::MAX_LOG_CONTENT_LENGTH ) {
-			$log_content = substr( $log_content, 0, self::MAX_LOG_CONTENT_LENGTH ) . '... [日志内容已截断]';
-		}
-
-		$filtered = self::filter_sensitive_content( $log_content, $level );
-		$line     = wp_date( 'Y-m-d H:i:s' ) . ' ' . $prefix . ': ' . $filtered;
-
-		if ( self::DEBUG_LEVEL_ERROR === $level && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( $line ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions -- Asked for with WP_DEBUG.
-		}
-		self::log_to_file( $line );
 	}
 
-	/** @param mixed $data */
-	public static function error_log( $data, string $prefix = 'Notion Error' ): void {
-		self::debug_log( $data, $prefix, self::DEBUG_LEVEL_ERROR );
+	public static function warning_log( string $message, string $source = 'Notion Warning' ): void {
+		self::write( $message, $source, self::DEBUG_LEVEL_WARNING );
 	}
 
-	/** @param mixed $data */
-	public static function info_log( $data, string $prefix = 'Notion Info' ): void {
-		self::debug_log( $data, $prefix, self::DEBUG_LEVEL_INFO );
+	public static function info_log( string $message, string $source = 'Notion Info' ): void {
+		self::write( $message, $source, self::DEBUG_LEVEL_INFO );
 	}
 
-	/** @param mixed $data */
-	public static function warning_log( $data, string $prefix = 'Notion Warning' ): void {
-		self::debug_log( $data, $prefix, self::DEBUG_LEVEL_WARNING );
+	public static function debug_log( string $message, string $source = 'Notion Debug' ): void {
+		self::write( $message, $source, self::DEBUG_LEVEL_DEBUG );
 	}
 
-	private static function filter_sensitive_content( string $content, int $level ): string {
-		if ( $level <= self::DEBUG_LEVEL_ERROR ) {
-			return $content;
+	private static function write( string $message, string $source, int $level ): bool {
+		$key = md5( $message );
+		if ( self::$level < $level || time() - ( self::$written[ $key ] ?? 0 ) < MINUTE_IN_SECONDS ) {
+			return false;
 		}
-		if ( preg_match( '/<[^>]+>/', $content ) && strlen( $content ) > self::MAX_HTML_CONTENT_LENGTH ) {
-			$content = preg_replace( '/<[^>]+>/', '[HTML标签已过滤]', $content ) ?? $content;
-			if ( strlen( $content ) > self::MAX_HTML_TRUNCATE_LENGTH ) {
-				$content = substr( $content, 0, self::MAX_HTML_TRUNCATE_LENGTH ) . '... [HTML内容已过滤]';
+		self::$written[ $key ] = time();
+
+		$folder = self::folder();
+		if ( ! is_dir( $folder ) ) {
+			wp_mkdir_p( $folder );
+			file_put_contents( $folder . '/.htaccess', "Options -Indexes\nRequire all denied" );
+			file_put_contents( $folder . '/index.php', '<?php // Silence is golden.' );
+		}
+		// The suffix keeps the address secret on servers that ignore .htaccess.
+		$file = $folder . '/debug-' . wp_date( 'Y-m-d' ) . '-' . substr( wp_hash( 'ntwp-log' ), 0, 16 );
+		clearstatcache( true, "$file.log" );
+		if ( is_file( "$file.log" ) && (int) filesize( "$file.log" ) > self::MAX_FILE ) {
+			for ( $i = self::MAX_FILES - 1; $i > 0; $i-- ) {
+				if ( is_file( "$file.$i.log" ) ) {
+					rename( "$file.$i.log", $file . '.' . ( $i + 1 ) . '.log' );
+				}
 			}
+			rename( "$file.log", "$file.1.log" );
 		}
-		if ( strpos( $content, 'Array' ) === 0 && strlen( $content ) > self::MAX_ARRAY_CONTENT_LENGTH ) {
-			$content = '[数组内容已过滤，长度: ' . strlen( $content ) . ' 字符]';
-		}
-		return $content;
+		return false !== file_put_contents( "$file.log", wp_date( 'Y-m-d H:i:s' ) . " $source: " . mb_strcut( $message, 0, self::MAX_MESSAGE, 'UTF-8' ) . PHP_EOL, FILE_APPEND | LOCK_EX );
 	}
 
-	private static function log_dir(): string {
-		$upload_dir = wp_upload_dir();
-		return $upload_dir['basedir'] . '/notion-to-wordpress-logs';
+	private static function folder(): string {
+		return wp_upload_dir()['basedir'] . '/notion-to-wordpress-logs';
 	}
 
-	private static function log_to_file( string $message ): void {
-		if ( self::DEBUG_LEVEL_NONE === self::$debug_level ) {
-			return;
-		}
-
-		static $log_dir  = null;
-		static $log_file = null;
-
-		if ( null === $log_dir ) {
-			$log_dir = self::log_dir();
-			if ( ! file_exists( $log_dir ) ) {
-				wp_mkdir_p( $log_dir );
-				file_put_contents( $log_dir . '/.htaccess', "Options -Indexes\nRequire all denied" );
-				file_put_contents( $log_dir . '/index.php', '<?php // Silence is golden.' );
-			}
-		}
-
-		$today = (string) wp_date( 'Y-m-d' );
-		if ( null === $log_file || ! str_contains( $log_file, $today ) ) {
-			// The suffix keeps the address secret on servers that ignore .htaccess.
-			$log_file = $log_dir . '/debug-' . $today . '-' . substr( wp_hash( 'ntwp-log' ), 0, 16 ) . '.log';
-			if ( file_exists( $log_file ) && (int) filesize( $log_file ) > self::MAX_FILE_SIZE ) {
-				self::rotate_log_file( $log_file );
-			}
-		}
-
-		$fp = fopen( $log_file, 'a' );
-		if ( $fp ) {
-			flock( $fp, LOCK_EX );
-			fwrite( $fp, $message . PHP_EOL );
-			flock( $fp, LOCK_UN );
-			fclose( $fp );
-		}
-	}
-
-	private static function rotate_log_file( string $log_file ): void {
-		if ( ! file_exists( $log_file ) ) {
-			return;
-		}
-		$base_name = substr( $log_file, 0, -strlen( '.log' ) );
-		for ( $i = self::MAX_FILES - 1; $i > 0; $i-- ) {
-			$old = $base_name . '.' . $i . '.log';
-			if ( file_exists( $old ) ) {
-				rename( $old, $base_name . '.' . ( $i + 1 ) . '.log' );
-			}
-		}
-		rename( $log_file, $base_name . '.1.log' );
-	}
-
+	/** @return array<int, string> Names, newest first. */
 	public static function get_log_files(): array {
-		$log_dir = self::log_dir();
-		if ( ! is_dir( $log_dir ) ) {
-			return array();
-		}
-		$files = scandir( $log_dir, SCANDIR_SORT_DESCENDING );
-		if ( ! is_array( $files ) ) {
-			return array();
-		}
-		return array_values( array_filter( $files, static fn( string $file ): bool => '.log' === substr( $file, -4 ) ) );
+		$files = is_dir( self::folder() ) ? scandir( self::folder(), SCANDIR_SORT_DESCENDING ) : array();
+		return array_values( array_filter( $files ? $files : array(), static fn( string $file ): bool => str_ends_with( $file, '.log' ) ) );
 	}
 
-	public static function get_log_content( string $filename ): string {
-		if ( strpos( $filename, '..' ) !== false || strpos( $filename, '/' ) !== false || strpos( $filename, '\\' ) !== false ) {
-			return __( '无效的文件名。', 'notion-to-wordpress' );
+	/** The end of a log file, or null when there is no such file. */
+	public static function get_log_content( string $name ): ?string {
+		if ( ! in_array( $name, self::get_log_files(), true ) ) {
+			return null;
 		}
-		$log_file = self::log_dir() . '/' . $filename;
-		if ( file_exists( $log_file ) ) {
-			$size   = (int) filesize( $log_file );
-			$offset = max( 0, $size - self::LOG_READ_CHUNK_SIZE );
-			return (string) file_get_contents( $log_file, false, null, $offset );
-		}
-		return __( '日志文件不存在。', 'notion-to-wordpress' );
+		$file  = self::folder() . '/' . $name;
+		$start = (int) filesize( $file ) - self::MAX_SHOWN;
+		$text  = (string) file_get_contents( $file, false, null, max( 0, $start ) );
+		// Begin with a complete line.
+		return $start > 0 ? substr( $text, (int) strpos( $text, "\n" ) + 1 ) : $text;
 	}
 
 	public static function clear_logs(): bool {
-		$log_dir = self::log_dir();
-		if ( ! is_dir( $log_dir ) ) {
-			return true;
-		}
 		foreach ( self::get_log_files() as $file ) {
-			$file_path = $log_dir . '/' . $file;
-			if ( is_writable( $file_path ) ) {
-				unlink( $file_path );
+			if ( is_writable( self::folder() . '/' . $file ) ) {
+				unlink( self::folder() . '/' . $file );
 			}
 		}
-		return empty( self::get_log_files() );
+		return ! self::get_log_files();
 	}
 
 	public static function delete_log_directory(): void {
 		self::clear_logs();
-		$log_dir = self::log_dir();
 		foreach ( array( '.htaccess', 'index.php' ) as $file ) {
-			if ( file_exists( $log_dir . '/' . $file ) ) {
-				unlink( $log_dir . '/' . $file );
+			if ( file_exists( self::folder() . '/' . $file ) ) {
+				unlink( self::folder() . '/' . $file );
 			}
 		}
-		if ( is_dir( $log_dir ) ) {
-			rmdir( $log_dir );
+		if ( is_dir( self::folder() ) ) {
+			rmdir( self::folder() );
 		}
 	}
 
+	/** Remove files that are older than the settings allow. Runs once a day. */
 	public static function run_log_cleanup(): void {
-		$retention_days = (int) Settings::get( 'log_retention_days' );
-		if ( $retention_days <= 0 ) {
-			self::info_log( __( '日志清理任务跳过：未设置保留期限。', 'notion-to-wordpress' ), 'LogCleanup' );
-			return;
-		}
-		$log_dir = self::log_dir();
-		if ( ! is_dir( $log_dir ) ) {
-			self::info_log( __( '日志清理任务跳过：日志目录不存在。', 'notion-to-wordpress' ), 'LogCleanup' );
-			return;
-		}
-		$files = glob( $log_dir . '/*.log' );
-		if ( empty( $files ) ) {
-			self::info_log( __( '日志清理任务跳过：没有找到日志文件。', 'notion-to-wordpress' ), 'LogCleanup' );
-			return;
-		}
-
-		$cutoff        = time() - ( $retention_days * DAY_IN_SECONDS );
-		$deleted_count = 0;
-		foreach ( $files as $file ) {
-			if ( (int) filemtime( $file ) < $cutoff && unlink( $file ) ) {
-				++$deleted_count;
+		$days = (int) Settings::get( 'log_retention_days' );
+		foreach ( $days > 0 ? self::get_log_files() : array() as $file ) {
+			if ( (int) filemtime( self::folder() . '/' . $file ) < time() - $days * DAY_IN_SECONDS ) {
+				unlink( self::folder() . '/' . $file );
 			}
 		}
-		/* translators: %d: number of files. */
-		self::info_log( sprintf( __( '日志清理任务完成：删除了 %d 个过期日志文件。', 'notion-to-wordpress' ), $deleted_count ), 'LogCleanup' );
-	}
-
-	public static function get_debug_level(): int {
-		return self::$debug_level;
-	}
-
-	public static function set_debug_level( int $level ): void {
-		self::$debug_level = $level;
 	}
 }

@@ -29,7 +29,8 @@ class Metadata_Extractor {
 	public static function extract_page_metadata( array $page, array $field_mapping = array(), array $custom_field_mappings = array(), array $defaults = array() ): array {
 		$properties = $page['properties'] ?? array();
 		$found      = array();
-		foreach ( self::resolve_field_mapping( $field_mapping ) as $field => $names ) {
+		$mapping    = self::resolve_field_mapping( $field_mapping );
+		foreach ( $mapping as $field => $names ) {
 			$found[ $field ] = Property_Formatter::find( $properties, $names );
 		}
 		$text = static fn( string $field ): string => isset( $found[ $field ] ) ? trim( Property_Formatter::to_text( $found[ $field ] ) ) : '';
@@ -42,6 +43,8 @@ class Metadata_Extractor {
 			'date'           => isset( $found['date'] ) ? Property_Formatter::to_iso_date( $found['date'] ) : '',
 			'excerpt'        => $text( 'excerpt' ),
 			'featured_image' => self::first_file_url( $found['featured_image'] ?? null ),
+			// Used without a featured image, unless that field was left blank in the settings.
+			'cover'          => array_filter( $mapping['featured_image'] ) ? self::first_file_url( array( 'files' => array( $page['cover'] ?? array() ) ) ) : '',
 			'categories'     => self::option_names( $found['categories'] ?? null ),
 			'tags'           => self::option_names( $found['tags'] ?? null ),
 		);

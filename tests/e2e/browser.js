@@ -320,6 +320,15 @@ async function settingsPage(browser, urls) {
   await page.reload();
   check('a custom field is removed', (await customFields.count()) === 0);
 
+  await open('advanced');
+  await page.selectOption('#debug_level', '4');
+  await save();
+  await page.click('#ntwp-create-index');
+  await page.waitForSelector('#ntwp-remove-index:not([hidden])');
+  await page.click('#ntwp-remove-index');
+  await page.waitForSelector('#ntwp-create-index:not([hidden])');
+  check('the database index can be created and removed', !(await page.isVisible('#ntwp-remove-index')));
+
   // Start over, the way a new site begins.
   await open('connection');
   await page.click('#ntwp-remove-key');
@@ -349,6 +358,15 @@ async function settingsPage(browser, urls) {
   await synced();
   check('a full sync reports its result', /2/.test(await page.textContent('#ntwp-status-text')), await page.textContent('#ntwp-status-text'));
   check('the history lists it', (await page.locator('#ntwp-history li').count()) >= 2);
+
+  await page.reload();
+  await open('advanced');
+  await page.click('#ntwp-view-log');
+  await page.waitForSelector('#ntwp-log:not([hidden])');
+  check('the log can be read', /^\d{4}-\d\d-\d\d .+/m.test(await page.textContent('#ntwp-log')), await page.textContent('#ntwp-log'));
+  await page.click('#ntwp-clear-logs');
+  await toast(() => answer('#ntwp-dialog-yes'));
+  check('and cleared', !(await page.isVisible('#ntwp-logs')));
 
   await open('sync');
   check('webhook settings appear with the webhook', !(await page.isVisible('#webhook_url')));

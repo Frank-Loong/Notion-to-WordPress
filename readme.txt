@@ -101,6 +101,7 @@ their removal under **Advanced**.
 = 2.0.0-beta.6 =
 * Security: Mermaid and KaTeX were updated, because their previous versions had published vulnerabilities. Link previews no longer reach link-local addresses of your server.
 * Updates: new versions appear under **Dashboard > Updates**, like those of other plugins. This works from this version on, so please install it once by hand.
+* Featured images: the cover of a page is used when it has no featured image. An image chosen in WordPress stays.
 * Content: SVG images are stored on your site after scripts are removed. Native Notion icons, titles of mentioned websites, places, and the card preview of a gallery or board are shown.
 * Inline databases: quick filters of a view no longer make Notion refuse the request.
 * Webhook: events are recognized, no matter whether Notion calls an inline database a database or a block.

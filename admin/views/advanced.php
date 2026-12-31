@@ -85,7 +85,7 @@ $form->select(
 	<div class="ntwp-input-group">
 		<select id="ntwp-log-file">
 			<?php foreach ( $log_files as $file ) : ?>
-				<option value="<?php echo esc_attr( $file ); ?>"><?php echo esc_html( preg_replace( '/^debug-|-[a-f0-9]{16}(?=\.)|\.log$/', '', $file ) ); ?></option>
+				<option value="<?php echo esc_attr( $file ); ?>"><?php echo esc_html( (string) preg_replace( '/^debug-|-[a-f0-9]{16}(?=\.)|\.log$/', '', $file ) ); ?></option>
 			<?php endforeach; ?>
 		</select>
 		<?php
