@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.0.1\n"
+"Project-Id-Version: Foldship 2.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Notion-to-WordPress/"
 "issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -850,6 +850,10 @@ msgstr ""
 msgid "许可证：GPL-3.0-or-later"
 msgstr ""
 
+#: admin/views/help.php
+msgid "Foldship 独立开发，与 Notion 和 WordPress 官方没有关联。"
+msgstr ""
+
 #: admin/views/mapping.php
 msgid "文章"
 msgstr ""
@@ -1380,9 +1384,14 @@ msgstr ""
 msgid "视频播放器"
 msgstr ""
 
-#. translators: PHP date format of a month with its year.
+#: includes/services/Database_Calendar.php
+msgid "Y年n月"
+msgstr ""
+
+#. translators: PHP date format of a month with its year, where there is little space.
 #: includes/services/Database_Calendar.php
 #: includes/services/Database_Groups.php
+msgctxt "short"
 msgid "Y年n月"
 msgstr ""
 

@@ -9,7 +9,7 @@
  * Plugin Name:       Foldship
  * Plugin URI:        https://github.com/Frank-Loong/Notion-to-WordPress
  * Description:       把 Notion 数据库发布为 WordPress 文章，并自动保持更新。
- * Version:           2.0.1
+ * Version:           2.1.0
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Frank-Loong
@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'NOTION_TO_WORDPRESS_FILE', __FILE__ );
-define( 'NOTION_TO_WORDPRESS_VERSION', '2.0.1' );
+define( 'NOTION_TO_WORDPRESS_VERSION', '2.1.0' );
 
 require_once __DIR__ . '/includes/framework/Autoloader.php';
 Autoloader::register( __DIR__ );

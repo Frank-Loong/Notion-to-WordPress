@@ -255,8 +255,8 @@ E2E::scenario( 'every kind of view', static function (): void {
 	E2E::check( 'numbers keep their format', false !== strpos( $panels['table'], '>5,400<' ) && false !== strpos( $panels['table'], '>45%<' ), $panels['table'] );
 	E2E::same( 'a calendar has one table per month', 7, substr_count( $panels['calendar'], '<table' ) );
 	E2E::check( 'an entry of a timeline is as long as its dates', (bool) preg_match( '#left: 0%; ?width: 5\.202%#', $panels['timeline'] ), $panels['timeline'] );
-	E2E::check( 'a chart adds up its values', (bool) preg_match( '#<tr><th[^>]*>February 2026</th>.*?5,400.*?1,800#s', $panels['chart'] ), $panels['chart'] );
-	E2E::check( 'a month without entries is part of the chart', false !== strpos( $panels['chart'], 'May 2026' ), $panels['chart'] );
+	E2E::check( 'a chart adds up its values', (bool) preg_match( '#<tr><th[^>]*>Feb 2026</th>.*?5,400.*?1,800#s', $panels['chart'] ), $panels['chart'] );
+	E2E::check( 'a month without entries is part of the chart', false !== strpos( $panels['chart'], '>May 2026' ), $panels['chart'] );
 	E2E::same( 'a map has a pin for each place', 5, substr_count( $panels['map'], 'notion-map-pin' ) );
 	E2E::check( 'a form is a link, and its answers stay private', false !== strpos( $panels['form'], 'href="https://www.notion.so/form"' ) && false === strpos( $panels['form'], '图表怎么选' ), $panels['form'] );
 	E2E::same( 'a dashboard has all its widgets', 4, substr_count( $panels['dashboard'], '<section class="notion-dashboard-widget' ) );

@@ -1,6 +1,6 @@
 {
     "name": "frank-loong/notion-to-wordpress",
-    "description": "WordPress plugin that publishes Notion databases and pages on a WordPress site.",
+    "description": "Foldship: write in Notion, publish on WordPress.",
     "type": "wordpress-plugin",
     "keywords": [
         "wordpress",

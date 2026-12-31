@@ -218,8 +218,8 @@ class Database_Groups {
 		$formats = array(
 			'day'   => 'Y-m-d',
 			'week'  => 'Y-m-d',
-			/* translators: PHP date format of a month with its year. */
-			'month' => __( 'Y年n月', 'notion-to-wordpress' ),
+			/* translators: PHP date format of a month with its year, where there is little space. */
+			'month' => _x( 'Y年n月', 'short', 'notion-to-wordpress' ),
 			'year'  => 'Y',
 		);
 		$label   = (string) wp_date( $formats[ $unit ], $first->getTimestamp() );

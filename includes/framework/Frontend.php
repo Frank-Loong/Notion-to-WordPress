@@ -74,7 +74,27 @@ class Frontend {
 			};
 			add_filter( 'the_content', $restore, PHP_INT_MAX );
 		}
-		return self::fill_breadcrumbs( $content );
+		return self::fill_breadcrumbs( self::adapt_foreign_images( $content ) );
+	}
+
+	/**
+	 * Many websites refuse to show their images elsewhere, unless the browser keeps the referrer to itself.
+	 * WordPress only delays images whose size it knows.
+	 */
+	private static function adapt_foreign_images( string $content ): string {
+		$own = explode( '/', wp_get_upload_dir()['baseurl'] )[2] ?? '';
+		return preg_replace_callback(
+			'/<img\b[^>]* src="(?:https?:)?\/\/([^\/"]+)[^>]*>/',
+			static function ( array $image ) use ( $own ): string {
+				// Stored images can have an address on a CDN, and OpenStreetMap wants to know who uses its tiles.
+				if ( $own === $image[1] || preg_match( '/ class="[^"]*\b(?:wp-image-|notion-map-tile)/', $image[0] ) ) {
+					return $image[0];
+				}
+				$attributes = ( strpos( $image[0], ' loading=' ) ? '' : ' loading="lazy"' ) . ( strpos( $image[0], ' referrerpolicy=' ) ? '' : ' referrerpolicy="no-referrer"' );
+				return '<img' . $attributes . substr( $image[0], 4 );
+			},
+			$content
+		) ?? $content;
 	}
 
 	/** An automatic excerpt loses all tags, so leave out what makes no sense without them. */

@@ -7,24 +7,10 @@ declare(strict_types=1);
  */
 function e2e_showcase(): array {
 	$file  = static fn( string $name ): array => array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . '/files/' . $name . '?X-Amz-Algorithm=AWS4' ) );
-	$photo = static function ( array $from, array $to ): string {
-		$image = imagecreatetruecolor( 1200, 675 );
-		for ( $y = 0; $y < 675; $y++ ) {
-			$mix = array_map( static fn( int $a, int $b ): int => (int) ( $a + ( $b - $a ) * $y / 675 ), $from, $to );
-			imageline( $image, 0, $y, 1199, $y, (int) imagecolorallocate( $image, ...$mix ) );
-		}
-		ob_start();
-		imagejpeg( $image, null, 80 );
-		return base64_encode( (string) ob_get_clean() );
-	};
-	$jpeg = static fn( string $data ): array => array( 'type' => 'image/jpeg', 'base64' => $data );
 	E2E::mock(
 		'put',
 		array(
-			'files' => array(
-				'dawn.jpg'   => $jpeg( $photo( array( 255, 183, 130 ), array( 92, 80, 150 ) ) ),
-				'sea.jpg'    => $jpeg( $photo( array( 125, 200, 220 ), array( 20, 70, 120 ) ) ),
-				'forest.jpg' => $jpeg( $photo( array( 190, 215, 150 ), array( 30, 90, 70 ) ) ),
+			'files' => e2e_photos() + array(
 				'guide.pdf'  => array( 'type' => 'application/pdf', 'base64' => base64_encode( "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF" ) ),
 			),
 		)
@@ -117,7 +103,7 @@ function e2e_showcase(): array {
 		$text( 'heading_2', '文字' ),
 		E2E::block( 'paragraph', array( 'rich_text' => array( $rich( '在 Notion 中写作，' ), $rich( '粗体', array( 'bold' => true ) ), $rich( '、' ), $rich( '斜体', array( 'italic' => true ) ), $rich( '、' ), $rich( '行内代码', array( 'code' => true ) ), $rich( '、' ), $rich( '链接', array(), 'https://example.com/' ), $rich( '、' ), $rich( '红色文字', array( 'color' => 'red' ) ), $rich( '和' ), $rich( '黄色背景', array( 'color' => 'yellow_background' ) ), $rich( '都会原样发布。行内公式 ' ), array( 'type' => 'equation', 'plain_text' => 'e^{i\\pi}+1=0', 'equation' => array( 'expression' => 'e^{i\\pi}+1=0' ), 'annotations' => array() ), $rich( ' 也一样。' ) ) ) ),
 		$text( 'paragraph', '整段蓝色背景的段落。', array( 'color' => 'blue_background' ) ),
-		$text( 'callout', '标注可以包含图标、颜色和其他内容。', array( 'icon' => array( 'type' => 'emoji', 'emoji' => '💡' ), 'color' => 'gray_background' ), array( $text( 'bulleted_list_item', '第一点' ), $text( 'bulleted_list_item', '第二点', array(), array( $text( 'bulleted_list_item', '嵌套内容' ) ) ) ) ),
+		$text( 'callout', '标注可以包含图标、颜色和其他内容。', array( 'icon' => array( 'type' => 'emoji', 'emoji' => '💡' ), 'color' => 'yellow_background' ), array( $text( 'bulleted_list_item', '第一点' ), $text( 'bulleted_list_item', '第二点', array(), array( $text( 'bulleted_list_item', '嵌套内容' ) ) ) ) ),
 		$text( 'quote', '好的工具让人忘记它的存在。' ),
 		$text( 'to_do', '写好的任务', array( 'checked' => true ) ),
 		$text( 'to_do', '还没完成的任务', array( 'checked' => false ) ),
@@ -271,5 +257,43 @@ function e2e_all_views(): array {
 		$text( 'heading_2', '嵌入的 HTML 和外链图片' ),
 		E2E::block( 'embed', array( 'url' => $file( 'demo.html' )['file']['url'] ) ),
 		E2E::block( 'image', array( 'type' => 'external', 'external' => array( 'url' => E2E::mock_origin() . '/files/forest.jpg' ) ) ),
+	);
+}
+
+/** Three drawn landscapes, so that no picture belongs to somebody else. */
+function e2e_photos(): array {
+	$draw = static function ( array $sky, array $sun, array $hills, bool $boat = false ): array {
+		$width  = 2400;
+		$height = 1350;
+		$image  = imagecreatetruecolor( $width, $height );
+		$color  = static fn( array $rgb ): int => (int) imagecolorallocate( $image, ...$rgb );
+		foreach ( range( 0, $height - 1 ) as $y ) {
+			imageline( $image, 0, $y, $width, $y, $color( array_map( static fn( int $a, int $b ): int => (int) ( $a + ( $b - $a ) * $y / $height ), ...$sky ) ) );
+		}
+		imagefilledellipse( $image, $sun[0], $sun[1], $sun[2], $sun[2], $color( $sun[3] ) );
+		foreach ( $hills as $index => list( $level, $swing, $waves, $rgb ) ) {
+			if ( $boat && count( $hills ) - 1 === $index ) {
+				// The icon of the plugin: a sheet of paper, folded into a boat.
+				$fold = static fn( array $points, array $paper ) => imagefilledpolygon( $image, array_merge( ...array_map( static fn( array $point ): array => array( 760 + $point[0] * 7, 350 + $point[1] * 7 ), $points ) ), $color( $paper ) );
+				$fold( array( array( 64, 26 ), array( 39, 71 ), array( 64, 81 ) ), array( 255, 255, 255 ) );
+				$fold( array( array( 64, 26 ), array( 64, 81 ), array( 89, 71 ) ), array( 255, 217, 207 ) );
+				$fold( array( array( 12, 58 ), array( 64, 78 ), array( 64, 98 ), array( 35, 98 ) ), array( 255, 234, 228 ) );
+				$fold( array( array( 116, 58 ), array( 64, 78 ), array( 64, 98 ), array( 93, 98 ) ), array( 255, 255, 255 ) );
+			}
+			$points = array( 0, $height );
+			foreach ( range( 0, $width, 20 ) as $x ) {
+				array_push( $points, $x, (int) ( $level + $swing * sin( $x / $width * $waves * M_PI + $index * 1.7 ) + $swing / 3 * sin( $x / $width * $waves * 2.6 * M_PI ) ) );
+			}
+			array_push( $points, $width, $height );
+			imagefilledpolygon( $image, $points, $color( $rgb ) );
+		}
+		ob_start();
+		imagejpeg( imagescale( $image, 1200, 675 ), null, 85 );
+		return array( 'type' => 'image/jpeg', 'base64' => base64_encode( (string) ob_get_clean() ) );
+	};
+	return array(
+		'dawn.jpg'   => $draw( array( array( 255, 176, 136 ), array( 255, 232, 200 ) ), array( 1700, 560, 300, array( 255, 246, 226 ) ), array( array( 760, 120, 3, array( 226, 142, 138 ) ), array( 920, 90, 4, array( 168, 98, 126 ) ), array( 1110, 70, 3, array( 96, 62, 104 ) ) ) ),
+		'sea.jpg'    => $draw( array( array( 150, 208, 226 ), array( 232, 244, 240 ) ), array( 560, 330, 220, array( 255, 250, 224 ) ), array( array( 880, 14, 9, array( 96, 172, 200 ) ), array( 1000, 20, 7, array( 46, 128, 170 ) ) ), true ),
+		'forest.jpg' => $draw( array( array( 206, 226, 196 ), array( 246, 244, 220 ) ), array( 1240, 420, 240, array( 255, 250, 230 ) ), array( array( 700, 130, 2, array( 150, 190, 150 ) ), array( 880, 110, 3, array( 88, 146, 118 ) ), array( 1080, 80, 4, array( 38, 92, 82 ) ) ) ),
 	);
 }

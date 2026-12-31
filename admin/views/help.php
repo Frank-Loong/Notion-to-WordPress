@@ -53,4 +53,5 @@ $links     = array(
 		</div>
 	</div>
 	<p class="ntwp-group-text"><?php esc_html_e( '开发时参考了这些开源项目：', 'notion-to-wordpress' ); ?> <?php Form::link( 'NotionNext', 'https://github.com/tangly1024/NotionNext' ); ?>, <?php Form::link( 'Elog', 'https://github.com/LetTTGACO/elog' ); ?>, <?php Form::link( 'notion-content', 'https://github.com/pchang78/notion-content' ); ?>. <?php esc_html_e( '许可证：GPL-3.0-or-later', 'notion-to-wordpress' ); ?></p>
+	<p class="ntwp-group-text"><?php esc_html_e( 'Foldship 独立开发，与 Notion 和 WordPress 官方没有关联。', 'notion-to-wordpress' ); ?></p>
 </section>

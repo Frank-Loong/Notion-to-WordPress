@@ -126,6 +126,7 @@ async function publishedPage(browser, urls) {
         lineBrightness: Math.max(...getComputedStyle(document.querySelector('pre.mermaid .flowchart-link')).stroke.match(/\d+/g)),
         rows: ['.notion-database-table tbody tr', '.notion-gallery-item', '.notion-board-item', '.notion-database-list-items li'].map(count),
         boardColumns: [...document.querySelectorAll('.notion-board-header .notion-tag')].map(node => node.textContent),
+        callout: ['.notion-callout', '.notion-color-blue_background'].map(selector => getComputedStyle(document.querySelector(selector)).backgroundColor.match(/[\d.]+/g).map(Number)),
         hidden: document.body.textContent.includes('HIDDEN_SENTINEL'),
         brokenImages: [...document.images].filter(image => image.src && image.naturalWidth === 0).map(image => image.src),
         expiring: document.documentElement.innerHTML.includes('X-Amz'),
@@ -145,6 +146,7 @@ async function publishedPage(browser, urls) {
     check('hidden properties stay hidden', !seen.hidden);
     check('images are stored locally and load', seen.brokenImages.length === 0 && !seen.expiring, seen.brokenImages.join());
     check('bookmark shows the title of the website', seen.card);
+    check('a callout has the color it has in Notion', seen.callout[0][0] > seen.callout[0][2] && seen.callout[1][0] < seen.callout[1][2], JSON.stringify(seen.callout));
     check('no horizontal scrolling', seen.overflow <= 0, seen.overflow);
     check('blocks are as wide as the text', seen.wider.length === 0, seen.wider.join(' | '));
     check('columns fit the screen', (seen.columnTops[0] === seen.columnTops[1]) === (name !== 'phone'), seen.columnTops.join());

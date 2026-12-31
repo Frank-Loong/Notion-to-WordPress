@@ -1,8 +1,4 @@
-[🏠 Home](../README.md) • **📚 User Guide** • [📊 Project Overview](PROJECT_OVERVIEW.md) • [🧩 Content compatibility](CONTENT_COMPATIBILITY.md) • [🚀 Developer Guide](DEVELOPER_GUIDE.md)
-
-**🌐 Language:** **English** • [中文](Wiki.zh_CN.md)
-
----
+[Foldship](../README.md) · **User guide** · [Supported content](CONTENT_COMPATIBILITY.md) · [How it works](PROJECT_OVERVIEW.md) · [Developer guide](DEVELOPER_GUIDE.md) · [中文](Wiki.zh_CN.md)
 
 # User guide
 
@@ -26,7 +22,7 @@
 | Network | The server can reach `api.notion.com` and the file addresses of Notion (`*.amazonaws.com`) |
 | Notion | You can create an integration and connect it to the database |
 
-Try the first sync on a staging site, and move to the live site once you like the result.
+If your site already has content, try the first sync on a staging site.
 
 ## Getting started
 
@@ -68,14 +64,18 @@ wp plugin install notion-to-wordpress-<version>.zip --activate
 
 ### 5. Connect and sync
 
-1. Open **Notion to WordPress** and paste the key and the link to the database.
+1. Open **Foldship** and paste the key and the link to the database.
 2. Choose **Connect and sync**. If something is wrong, the reason appears below the field.
 
 You can leave the page once the sync has started; it continues in the background. The overview then shows how many pages were added, updated, removed or failed, with the reason for each failure.
 
-<img src="../images/settings-connection.png" alt="Connection" width="720">
+<img src="../images/settings-overview.png" alt="Overview" width="720">
+
+<img src="../images/demo-setup.webp" alt="Recording: connecting a database" width="720">
 
 Add more databases under **Connection**. Each one can have its own post type, and a status for pages without a status property. All databases share the field names.
+
+<img src="../images/settings-connection.png" alt="Key and databases" width="720">
 
 ## Ways to sync
 
@@ -101,11 +101,13 @@ Scheduled tasks in WordPress depend on visits to the site. If your site has few 
 
 The site must be reachable from the internet through HTTPS.
 
-1. Under **Sync**, enable **Receive change notifications from Notion** and **save**.
-2. Copy the address shown there. On the **Webhooks** page of your Notion integration, create a subscription with this address and select the events for pages, databases and data sources.
-3. Notion sends a verification token to your site. In the plugin settings, choose **Refresh**, copy the token and enter it in Notion.
+1. Under **Sync**, switch on **Receive change notifications from Notion**. It works at once, without saving.
+2. Copy the address that appears. On the **Webhooks** page of your Notion integration, create a subscription with it, and select the events for pages, databases and data sources.
+3. Notion sends a verification token right away. It appears in the settings by itself; copy it, and paste it back into Notion.
 
-The address contains a secret, so do not publish it. Once a token is stored, only notifications with a valid signature are accepted. If you create a new subscription in Notion, choose **Receive a new one** first.
+<img src="../images/demo-webhook.webp" alt="Recording: the token appears by itself" width="720">
+
+The line below the token shows whether notifications arrive, and why one was refused. The address contains a secret, so do not publish it. If you create another subscription later, choose **Receive a new one** first.
 
 Keep the scheduled sync enabled as well: notifications can be late or get lost, and the schedule picks up what they missed.
 
@@ -151,10 +153,12 @@ Any Notion property can be saved as a WordPress custom field for your theme or o
 
 - **Formulas and diagrams**: KaTeX, mhchem and Mermaid are part of the plugin and are only loaded on pages that contain formulas or diagrams; Mermaid, which is large, when a diagram comes into view. They can be loaded from a CDN instead.
 - **Code** is highlighted for about 50 languages and has a button to copy it. Other languages are shown as plain text.
-- **Inline databases** appear as a table, gallery, list or board, with the filter, order and visible properties of the Notion view. Under **Content**, you can choose a view or layout for individual databases.
+- **Inline databases** keep the layout, filter, order, groups and visible properties of their first view in Notion. Under **Content**, choose **Show all views** to get tabs for all of them, or pick a view or layout for individual databases.
+- **Maps** load their tiles from OpenStreetMap when a visitor scrolls to them.
 - **Subpages** are published as pages of their own. They keep their hierarchy, and share the visibility and password of their parent.
 - **Links** to synced pages point to your site, and links to a block keep their position. Links to other Notion pages still lead to Notion.
-- **Images and files** are stored in the media library once each, up to 50 MB. Scripts and outside addresses are removed from SVG images. HTML files are not stored, for security reasons. Images of other websites are stored, too, except SVG images, which are often badges that change.
+- **Images and files** uploaded to Notion are stored in the media library once each, up to 50 MB, because Notion's links expire after about an hour. Scripts and outside addresses are removed from SVG images. HTML files are shown in a sandbox and not stored.
+- **Images from other websites** load from their own address. To store them as well, choose **Store images from other websites, too** under **Content**. Featured images are always stored, because WordPress needs a file.
 - **Embeds**: websites that you allow, and those that WordPress supports itself, such as X and Spotify, are shown in place. Other websites appear as a card with title and image.
 - **Format**: HTML or blocks of the block editor. Both look the same to visitors. Texts, lists, quotes, images and dividers become the editor's own blocks, everything else an HTML block.
 - **Modification date**: posts have the date of the last edit in Notion, not that of the sync.
@@ -177,11 +181,12 @@ Look at the reasons in the overview first, then at the log under **Advanced**. *
 | The database is not found | Add the integration to the "Connections" of that database in Notion. Use the link to the original database, not to a page that contains it |
 | Pages end up as drafts | Check the name and value of the status property, see [Field mapping](#field-mapping) |
 | Subpages update slowly | Notion does not report changes of subpages with their database. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly |
-| Images still come from another address | The server could not download the file, its type is not allowed, or it exceeds 50 MB. The log has the reason |
+| An image uploaded to Notion is missing | The server could not download the file, its type is not allowed, or it exceeds 50 MB. The log has the reason, and the next sync tries again |
+| An image from another website is missing | That website may refuse to show its images elsewhere. Store them on your site instead, see [How content is shown](#how-content-is-shown) |
 | A formula or diagram shows its source | This happens when the syntax is not valid. Otherwise look at the browser console, and make sure that your theme calls `wp_footer()` |
 | "Scheduled tasks are late" | See [Scheduled syncs do not run on time](#scheduled-syncs-do-not-run-on-time) |
-| The webhook returns 403 | The signature does not match: choose **Receive a new one** and verify again in Notion. Also check the allowed IP addresses |
-| The webhook returns 404 | It is not enabled or not saved, or the address has changed: copy it again |
+| Notion cannot verify the webhook | The site must be public and use HTTPS. The settings test the address when you switch the webhook on, and tell you if a security plugin, firewall or CDN blocks it |
+| Notifications are refused | The reason is below the token in the settings. After creating a new subscription, choose **Receive a new one** and verify again |
 | Visitors see old content | Clear the cache of your caching plugin or CDN |
 
 Check whether your server can reach Notion:

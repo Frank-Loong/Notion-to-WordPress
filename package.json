@@ -1,7 +1,7 @@
 {
   "name": "notion-to-wordpress",
-  "version": "2.0.1",
-  "description": "WordPress plugin that publishes Notion databases and pages on a WordPress site.",
+  "version": "2.1.0",
+  "description": "Foldship: write in Notion, publish on WordPress.",
   "main": "notion-to-wordpress.php",
   "scripts": {
     "build": "npm run build:assets && node scripts/build.js",

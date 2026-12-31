@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.0.1\n"
+"Project-Id-Version: Foldship 2.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Notion-to-WordPress/"
 "issues\n"
 "POT-Creation-Date: 2025-01-08 17:30+0800\n"
@@ -777,6 +777,10 @@ msgid "默认视图"
 msgstr "默认视图"
 
 #: admin/views/help.php
+msgid "Foldship 独立开发，与 Notion 和 WordPress 官方没有关联。"
+msgstr "Foldship 独立开发，与 Notion 和 WordPress 官方没有关联。"
+
+#: admin/views/help.php
 msgid ""
 "Notion 是唯一的内容来源，下次更新会覆盖正文和已对应的字段。评论，以及没有对应"
 "的字段会保留。"
@@ -1423,9 +1427,14 @@ msgstr "视频播放器"
 msgid "面包屑导航"
 msgstr "面包屑导航"
 
-#. translators: PHP date format of a month with its year.
+#: includes/services/Database_Calendar.php
+msgid "Y年n月"
+msgstr "Y年n月"
+
+#. translators: PHP date format of a month with its year, where there is little space.
 #: includes/services/Database_Calendar.php
 #: includes/services/Database_Groups.php
+msgctxt "short"
 msgid "Y年n月"
 msgstr "Y年n月"
 

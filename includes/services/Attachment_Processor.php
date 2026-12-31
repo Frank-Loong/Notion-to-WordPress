@@ -202,7 +202,7 @@ class Attachment_Processor {
 			'limit_response_size' => $max_size + 1,
 			// Checks every redirect, too. Only the test suite may read files from this machine.
 			'reject_unsafe_urls'  => ! Security::is_integration_test(),
-			'user-agent'          => 'Notion-to-WordPress/' . NOTION_TO_WORDPRESS_VERSION,
+			'user-agent'          => 'Foldship/' . NOTION_TO_WORDPRESS_VERSION,
 			'stream'              => '' !== $path,
 			'filename'            => '' !== $path ? $path : null,
 		);

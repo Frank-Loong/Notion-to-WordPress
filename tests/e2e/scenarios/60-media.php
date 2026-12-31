@@ -63,6 +63,8 @@ E2E::scenario( 'images of other websites stay there', static function (): void {
 	$html = E2E::content( $id );
 	E2E::same( 'only the image from Notion is stored', array( 'mine.png' ), e2e_stored_files() );
 	E2E::same( 'the other one keeps its address', 2, preg_match_all( '#src="[^"]+/files/other\.png"#', $html ) );
+	$shown = apply_filters( 'the_content', $html );
+	E2E::same( 'and is asked for without telling where', array( 2, 2 ), array( substr_count( $shown, 'referrerpolicy="no-referrer"' ), preg_match_all( '#<img[^>]+referrerpolicy="no-referrer"[^>]+/files/other\.png"#', $shown ) ) );
 
 	$with_cover = E2E::add( E2E::page( E2E::id(), 'Cover', array(), array( 'cover' => $external ) ), array( E2E::p( 'text' ) ) );
 	E2E::sync();

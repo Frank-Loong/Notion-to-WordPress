@@ -554,7 +554,7 @@ class Content_Converter {
 			// WordPress adds the dimensions, srcset and lazy loading when it sees the wp-image class.
 			return '<figure class="wp-block-image size-large"><img src="' . esc_url( $source[0] ) . '" alt="' . esc_attr( $alt ) . '" class="wp-image-' . $attachment . '">' . $caption . '</figure>';
 		}
-		return '<figure class="wp-block-image"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', $alt, 'image' ) ) . '" alt="' . esc_attr( $alt ) . '"' . ( $this->gutenberg ? '' : ' loading="lazy" referrerpolicy="no-referrer"' ) . '>' . $caption . '</figure>';
+		return '<figure class="wp-block-image"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', $alt, 'image' ) ) . '" alt="' . esc_attr( $alt ) . '">' . $caption . '</figure>';
 	}
 
 	private function block_video( array $data ): string {

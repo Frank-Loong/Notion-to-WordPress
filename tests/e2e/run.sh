@@ -9,6 +9,7 @@
 #   tests/e2e/run.sh --benchmark          time, requests and memory for a large database
 #   tests/e2e/run.sh --browser [folder]   published page and settings in Chromium,
 #                                         optionally saving screenshots to a folder
+#   tests/e2e/run.sh --demo images        the pictures of the documentation, see demo.js
 #
 # Needs PHP with curl, gd and mysqli, Node.js, and a MySQL or MariaDB server:
 #
@@ -129,6 +130,18 @@ if [ "${1:-}" = '--browser' ]; then
   serve 5
   lane_env 5 node "$root/tests/e2e/browser.js" "${2:-}"
   clean_log 5
+  exit
+fi
+if [ "${1:-}" = '--demo' ]; then
+  languages="$NTWP_TEST_WP_ROOT/wp-content/languages"
+  if [ ! -f "$languages/zh_CN.mo" ]; then
+    release="$(php -r 'require getenv( "NTWP_TEST_WP_ROOT" ) . "/wp-includes/version.php"; echo $wp_version;')"
+    curl -fsSL "https://downloads.wordpress.org/translation/core/$release/zh_CN.zip" -o "$folder/chinese.zip"
+    unzip -qo "$folder/chinese.zip" -d "$languages"
+  fi
+  install 5
+  serve 5
+  lane_env 5 node "$root/tests/e2e/demo.js" "${2:-$root/images}"
   exit
 fi
 if [ "${1:-}" = '--network' ]; then

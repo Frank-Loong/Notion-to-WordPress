@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="Notion to WordPress">
+<ruleset name="Foldship">
     <description>WordPress coding standards for the PHP source.</description>
     <file>notion-to-wordpress.php</file>
     <file>uninstall.php</file>

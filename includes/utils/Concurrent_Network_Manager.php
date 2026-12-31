@@ -142,7 +142,7 @@ class Concurrent_Network_Manager {
 			CURLOPT_MAXREDIRS      => (int) ( $args['redirection'] ?? 3 ),
 			CURLOPT_TIMEOUT        => (int) ( $args['timeout'] ?? 30 ),
 			CURLOPT_CONNECTTIMEOUT => 10,
-			CURLOPT_USERAGENT      => (string) ( $args['user-agent'] ?? 'Notion-to-WordPress' ),
+			CURLOPT_USERAGENT      => (string) ( $args['user-agent'] ?? 'Foldship' ),
 			CURLOPT_SSL_VERIFYPEER => true,
 			CURLOPT_SSL_VERIFYHOST => 2,
 			CURLOPT_ENCODING       => '',

@@ -1,7 +1,7 @@
 # Contributing
 
 The [developer guide](docs/DEVELOPER_GUIDE.md) explains the setup, the checks and the tests in a real WordPress. The
-[project overview](docs/PROJECT_OVERVIEW.md) explains how the code is organized, and what the plugin does not want to be:
+[overview](docs/PROJECT_OVERVIEW.md) explains how the code is organized, and what the plugin does not want to be:
 Notion stays the only source, and a page that cannot be read is never treated as deleted.
 
 - Open an issue before a larger change, so that nobody works in vain.
@@ -9,4 +9,4 @@ Notion stays the only source, and a page that cannot be read is never treated as
 - Texts in the code are Chinese. After changing them, run `bash scripts/i18n.sh`, add the English translation, and run
   it again.
 
-请参阅[开发指南](docs/DEVELOPER_GUIDE-zh_CN.md)和[项目概览](docs/PROJECT_OVERVIEW-zh_CN.md)。
+请参阅[开发者指南](docs/DEVELOPER_GUIDE-zh_CN.md)和[工作原理](docs/PROJECT_OVERVIEW-zh_CN.md)。

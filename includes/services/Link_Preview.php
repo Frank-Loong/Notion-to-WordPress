@@ -131,7 +131,7 @@ class Link_Preview {
 		$html .= '<span class="notion-embed-card-url">' . esc_html( (string) $host ) . '</span></span>';
 		if ( '' !== $preview['image'] ) {
 			$image = Attachment_Processor::resolve_url( $preview['image'], '', '', 'image' );
-			$html .= '<img class="notion-embed-card-cover" src="' . esc_url( $image ) . '" alt="" loading="lazy" referrerpolicy="no-referrer">';
+			$html .= '<img class="notion-embed-card-cover" src="' . esc_url( $image ) . '" alt="" loading="lazy">';
 		}
 		return $html . '</a>' . ( '' !== $caption ? '<div class="notion-caption">' . $caption . '</div>' : '' );
 	}

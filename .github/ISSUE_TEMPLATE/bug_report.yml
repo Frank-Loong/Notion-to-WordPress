@@ -31,5 +31,5 @@ body:
     id: log
     attributes:
       label: Log · 日志
-      description: "“Notion to WordPress → Advanced → Logs”. Choose “Everything” and sync again before copying. Remove page titles you want to keep private. 在“高级 → 日志”中选择“全部”，重新同步后复制；请删除不想公开的页面标题。"
+      description: "“Foldship → Advanced → Logs”. Choose “Everything” and sync again before copying. Remove page titles you want to keep private. 在“高级 → 日志”中选择“全部”，重新同步后复制；请删除不想公开的页面标题。"
       render: text

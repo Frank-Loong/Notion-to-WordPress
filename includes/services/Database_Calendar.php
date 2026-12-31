@@ -146,7 +146,8 @@ class Database_Calendar {
 		$formats = array(
 			'day'   => 'n/j',
 			'week'  => 'n/j',
-			'month' => __( 'Y年n月', 'notion-to-wordpress' ),
+			/* translators: PHP date format of a month with its year, where there is little space. */
+			'month' => _x( 'Y年n月', 'short', 'notion-to-wordpress' ),
 			'year'  => 'Y',
 		);
 		$starts  = array(

@@ -1,18 +1,14 @@
-[🏠 Home](../README.md) • [📚 User Guide](Wiki.md) • **📊 Project Overview** • [🧩 Content compatibility](CONTENT_COMPATIBILITY.md) • [🚀 Developer Guide](DEVELOPER_GUIDE.md)
+[Foldship](../README.md) · [User guide](Wiki.md) · [Supported content](CONTENT_COMPATIBILITY.md) · **How it works** · [Developer guide](DEVELOPER_GUIDE.md) · [中文](PROJECT_OVERVIEW-zh_CN.md)
 
-**🌐 Language:** **English** • [中文](PROJECT_OVERVIEW-zh_CN.md)
+# How it works
 
----
-
-# Project overview
-
-Notion-to-WordPress publishes the pages of Notion databases as WordPress posts and keeps them in sync.
+Foldship publishes the pages of Notion databases as WordPress posts and keeps them in sync.
 
 ## Goals
 
 - Notion is the only source of content. A sync replaces the content that it manages in WordPress.
 - The content is complete and accurate, including formulas, diagrams, inline databases and subpages.
-- Images and files are stored on your own site.
+- Images and files uploaded to Notion are stored on your own site. Images from other websites stay where they are.
 - Syncs run every 10 minutes by default, on demand, or through a webhook.
 - A post is removed only when its source is known to be deleted.
 
@@ -39,7 +35,7 @@ Sync_Manager ── Import_Coordinator ── Integrator → WordPress
  progress)        import)
                 │
        Content_Converter, Database_Renderer, Metadata_Extractor, Attachment_Processor
-                (blocks, inline databases, fields, files)
+                (blocks, inline databases and their views, fields, files)
 ```
 
 | Folder | Content |
@@ -58,15 +54,16 @@ The plugin has no Composer dependencies at runtime and creates no database table
 | --- | --- |
 | `tests/unit` | Conversion, fields, change detection, evidence for deletion, and settings |
 | `tests/e2e/scenarios` | Real WordPress and MySQL with a simulated Notion API: completeness, incremental syncs, deletion, recovery, media, hierarchy, fields, hooks, WP-CLI, upgrades and uninstalling |
-| `tests/e2e/browser.js` | Posts, settings, post list and editor in a browser: formulas, diagrams, the four views, phone width, dark theme, contrast, both languages |
+| `tests/e2e/browser.js` | Posts, settings, post list and editor in a browser: formulas, diagrams, all views, phone width, dark theme, contrast, both languages |
 
 CI runs them on the oldest supported versions (WordPress 6.0, PHP 8.0) and on the latest WordPress.
 
 ## Known limitations
 
-- The automated tests use a simulated Notion API. Sync your own database to a staging site before relying on it.
+- The automated tests use a simulated Notion API. Before a release, and every week if [set up](DEVELOPER_GUIDE.md#weekly-check-with-the-real-notion), a database of the real Notion is synced as well.
 - Notion does not report changes of subpages with their database. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly.
-- Calendar, timeline, chart, form and map views are shown as a table.
+- Forms are filled in on the website of Notion.
+- In a map, places need coordinates, which Notion adds when a place is chosen from its suggestions.
 - Syncs go one way. Changes in WordPress are never written to Notion.
 - In a multisite network, every site has its own settings. There are no settings for the whole network.
 

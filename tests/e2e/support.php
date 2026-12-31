@@ -9,6 +9,8 @@ final class E2E {
 	public static array $scenarios = array();
 	/** @var array<int, array{0:string,1:bool,2:string}> */
 	public static array $current = array();
+	/** @var array<string, string> Texts to replace in everything that Notion says. */
+	public static array $words = array();
 	private static int $sequence = 0;
 
 	public static function scenario( string $name, callable $run ): void {
@@ -30,7 +32,7 @@ final class E2E {
 		$response = file_get_contents(
 			$base . '/__' . $path,
 			false,
-			stream_context_create( array( 'http' => array( 'method' => 'POST', 'header' => 'Content-Type: application/json', 'content' => json_encode( (object) $data ), 'timeout' => 20 ) ) )
+			stream_context_create( array( 'http' => array( 'method' => 'POST', 'header' => 'Content-Type: application/json', 'content' => strtr( (string) json_encode( (object) $data, JSON_UNESCAPED_UNICODE ), self::$words ), 'timeout' => 20 ) ) )
 		);
 		return (array) json_decode( (string) $response, true );
 	}

@@ -1,8 +1,8 @@
-[🏠 主页](../README-zh_CN.md) • [📚 用户指南](Wiki.zh_CN.md) • [📊 项目概览](PROJECT_OVERVIEW-zh_CN.md) • **🚀 开发者指南** • [English](DEVELOPER_GUIDE.md)
+[Foldship](../README-zh_CN.md) · [使用指南](Wiki.zh_CN.md) · [支持的内容](CONTENT_COMPATIBILITY.md) · [工作原理](PROJECT_OVERVIEW-zh_CN.md) · **开发者指南** · [English](DEVELOPER_GUIDE.md)
 
 # 开发者指南
 
-代码结构见[项目概览](PROJECT_OVERVIEW-zh_CN.md#结构)。
+代码结构见[工作原理](PROJECT_OVERVIEW-zh_CN.md#结构)。插件目录、文本域和钩子沿用原来的名字 Notion-to-WordPress，这样已安装的网站才能正常更新。
 
 ## 环境要求
 
@@ -46,6 +46,7 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 | `tests/e2e/run.sh --browser screenshots` | 浏览器检查（需要 Playwright），截图保存到这个已有的目录 |
 | `tests/e2e/run.sh --acf` | 用 WordPress.org 上真实的 Advanced Custom Fields 测试字段 |
 | `tests/e2e/run.sh --live` | 同步真实 Notion 中的一个数据库，见下文 |
+| `tests/e2e/run.sh --demo images` | 重新生成文档中的中英文图片（需要 ffmpeg） |
 | `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | 使用其他版本的 WordPress，默认为最新版本 |
 | `UPDATE_SNAPSHOTS=1 composer test` | 接受转换结果的变化并更新 `tests/snapshots`，请检查差异 |
 
@@ -78,6 +79,7 @@ NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 NTWP_DB_USER=root NTWP_DB_P
 | `notion_to_wordpress_metadata` `( $metadata, $page, $database_id )` | 修改标题、状态、字段等。状态、摘要、密码、特色图片、分类和标签只有列在 `$metadata['managed']` 中才会写入 |
 | `notion_to_wordpress_load_math_assets` `( true )` | 返回 `false` 时不加载 KaTeX 和 Mermaid，例如主题已经提供 |
 | `notion_to_wordpress_highlight_code` `( true )` | 返回 `false` 时代码保持为普通文本，例如由其他插件着色 |
+| `notion_to_wordpress_map_tiles` `( $address )` | 更换地图图片的来源，地址中包含 `{z}`、`{x}` 和 `{y}` |
 | `notion_to_wordpress_use_external_featured_image` `( false )` | 返回 `true` 时，外部网站的特色图片只保存地址（自定义字段 `_notion_featured_image_url`） |
 
 | 动作 | 时机 |
