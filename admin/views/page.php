@@ -47,22 +47,22 @@ $panes = array(
 
 	<form class="ntwp-main" id="ntwp-settings" novalidate>
 		<?php wp_nonce_field( 'notion_to_wordpress_options_update', 'notion_to_wordpress_options_nonce', false ); ?>
-		<header class="ntwp-toolbar">
+		<div class="ntwp-toolbar">
 			<span class="ntwp-toolbar-title" id="ntwp-title" aria-hidden="true"></span>
 			<span class="ntwp-save-status" id="ntwp-save-status" role="status"></span>
 			<button type="submit" class="ntwp-button is-primary" id="ntwp-save" disabled><span><?php esc_html_e( '保存', 'notion-to-wordpress' ); ?></span></button>
-		</header>
+		</div>
 
 		<div class="ntwp-content">
 			<hr class="wp-header-end">
 			<?php foreach ( $panes as $pane => list( $icon, $color, $label, $description ) ) : ?>
 				<div class="ntwp-panel<?php echo 'overview' === $pane ? ' is-active' : ''; ?>" role="tabpanel" tabindex="-1" id="ntwp-panel-<?php echo esc_attr( $pane ); ?>" aria-labelledby="ntwp-tab-<?php echo esc_attr( $pane ); ?>">
-					<header class="ntwp-pane-header">
+					<div class="ntwp-pane-header">
 						<h2><?php echo esc_html( $label ); ?></h2>
 						<?php if ( '' !== $description ) : ?>
 							<p><?php echo esc_html( $description ); ?></p>
 						<?php endif; ?>
-					</header>
+					</div>
 					<?php require __DIR__ . '/' . $pane . '.php'; ?>
 				</div>
 			<?php endforeach; ?>

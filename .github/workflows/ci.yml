@@ -18,7 +18,7 @@ jobs:
       matrix:
         php: ['8.0', '8.3', '8.5']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -37,8 +37,8 @@ jobs:
     name: Node 22
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
@@ -74,24 +74,24 @@ jobs:
       NTWP_WP_VERSION: ${{ matrix.wordpress }}
       NTWP_E2E_DIR: ${{ github.workspace }}/../ntwp-e2e
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
           coverage: none
           extensions: curl, gd, mysqli, posix
           tools: wp-cli
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - run: tests/e2e/run.sh
       - name: Install Chromium
         if: ${{ !cancelled() && matrix.browser }}
-        run: npm install --global playwright && playwright install --with-deps chromium
+        run: npm install --global playwright axe-core && playwright install --with-deps chromium
       - name: Published page and settings in the browser
         if: ${{ !cancelled() && matrix.browser }}
         run: mkdir -p screenshots && NODE_PATH="$(npm root --global)" tests/e2e/run.sh --browser screenshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() && matrix.browser }}
         with:
           name: screenshots

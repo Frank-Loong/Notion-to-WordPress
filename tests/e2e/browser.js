@@ -7,13 +7,14 @@
  *
  * "tests/e2e/run.sh --browser [folder]" prepares all of this.
  *
- * Needs Playwright, the mock server, and an administrator "admin" / "admin"
+ * Needs Playwright, axe-core, the mock server, and an administrator "admin" / "admin"
  * (or NTWP_TEST_USER and NTWP_TEST_PASSWORD).
  */
 'use strict';
 
 const { execFileSync } = require('child_process');
 const path = require('path');
+const axe = require('axe-core');
 const { chromium } = require('playwright');
 
 const shots = process.argv[2];
@@ -42,6 +43,21 @@ async function settle(page) {
     { timeout: 20000 }
   );
   await page.waitForTimeout(200);
+}
+
+/** Violations of WCAG 2.2, levels A and AA, within an element. lowContrast() covers contrast. */
+async function barriers(page, inside) {
+  await page.evaluate(axe.source);
+  const { violations } = await page.evaluate(
+    selector =>
+      window.axe.run(selector, {
+        runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+        rules: { 'color-contrast': { enabled: false } },
+        iframes: false,
+      }),
+    inside
+  );
+  return violations.map(({ id, nodes }) => `${id}: ${nodes[0].html.slice(0, 120)}`);
 }
 
 /** Visible texts whose contrast is below 4.5:1. Runs in the page. */
@@ -143,6 +159,8 @@ async function publishedPage(browser, urls) {
     check('visitors contact no other site', seen.foreign.every(origin => /youtube|gravatar/.test(origin)), seen.foreign.join());
     const unreadable = await page.evaluate(lowContrast, { inside: '[class*=notion-]', except: '.katex, svg, .notion-to-do-list' });
     check('text has enough contrast (4.5:1)', unreadable.length === 0, unreadable.slice(0, 6).join(' | '));
+    const found = await barriers(page, '.entry-content');
+    check('no accessibility barriers', found.length === 0, found.join(' | '));
     check('no script errors', errors.length === 0, errors.join(' | '));
     await screenshot(page, `page-${name}`);
 
@@ -367,6 +385,8 @@ async function settingsPage(browser, urls) {
   const readable = async name => {
     const texts = await page.evaluate(lowContrast, { inside: '#ntwp-app', except: 'svg, :disabled, option, .screen-reader-text' });
     check(`text has enough contrast: ${name}`, texts.length === 0, texts.slice(0, 6).join(' | '));
+    const found = await barriers(page, '#ntwp-app');
+    check(`no accessibility barriers: ${name}`, found.length === 0, found.join(' | '));
   };
   for (const [language, unexpected] of [
     ['en_US', '[\\u4e00-\\u9fff]'],

@@ -138,10 +138,12 @@ body#{$page} {
 
 :where(.ntwp) a {
   color: var(--link);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent);
+  text-underline-offset: 0.2em;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration-color: currentcolor;
   }
 }
 
@@ -488,9 +490,9 @@ body#{$page} {
 a.ntwp-row {
   justify-content: space-between;
   color: inherit;
+  text-decoration: none;
 
   &:hover {
-    text-decoration: none;
     background: var(--fill);
   }
 
@@ -1394,6 +1396,43 @@ details.ntwp-question,
 @media (prefers-reduced-transparency: reduce) {
   .ntwp-toolbar.is-scrolled {
     background: var(--bg);
+  }
+}
+
+// High contrast in Windows replaces all colours, and removes shadows and most backgrounds.
+@media (forced-colors: active) {
+  .ntwp-rows,
+  .ntwp-setup,
+  .ntwp-status,
+  .ntwp-callout,
+  .ntwp-stats > div,
+  .ntwp-segments,
+  .ntwp-button,
+  .ntwp-icon-button {
+    border: 1px solid;
+  }
+
+  // These show their state with the background only.
+  .ntwp-tab[aria-selected="true"],
+  .ntwp-segments :checked + span,
+  .ntwp input.ntwp-switch,
+  .ntwp-range input,
+  .ntwp progress {
+    --accent: Highlight;
+    --track: CanvasText;
+    --fill: CanvasText;
+
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .ntwp-segments :checked + span,
+  .ntwp input.ntwp-switch:checked {
+    background: Highlight;
+  }
+
+  .ntwp input.ntwp-switch::before {
+    background: Canvas;
   }
 }
 

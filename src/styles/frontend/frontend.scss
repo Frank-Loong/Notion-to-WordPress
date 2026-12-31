@@ -127,6 +127,15 @@ span[class*="notion-color-"][class*="_background"] {
     padding-inline-start: 1.8em;
   }
 
+  /* Themes style labels for their forms. */
+  label {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+  }
+
   input {
     position: absolute;
     inset-inline-start: 0.2em;
@@ -700,12 +709,23 @@ pre.mermaid {
 }
 
 @media print {
-  .notion-toggle > * {
+  .notion-toggle > *,
+  .notion-toggle::details-content {
     display: block;
+    content-visibility: visible;
   }
 
   .notion-board-columns,
   .notion-table-wrap {
     overflow: visible;
+  }
+
+  .notion-equation,
+  .notion-embed-card,
+  .notion-gallery-item,
+  .notion-board-item,
+  .notion-table tr,
+  .mermaid {
+    break-inside: avoid;
   }
 }

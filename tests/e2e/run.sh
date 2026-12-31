@@ -3,6 +3,7 @@
 #
 #   tests/e2e/run.sh                      all PHP scenarios, four at a time
 #   tests/e2e/run.sh webhook              scenarios whose name contains "webhook"
+#   tests/e2e/run.sh --network            a network of sites; also part of the first line
 #   tests/e2e/run.sh --benchmark          time, requests and memory for a large database
 #   tests/e2e/run.sh --browser [folder]   published page and settings in Chromium,
 #                                         optionally saving screenshots to a folder
@@ -14,7 +15,7 @@
 #
 # --browser also needs Playwright with Chromium.
 #
-# Only touches that folder and the databases ntwp_e2e_1 to ntwp_e2e_5, which it recreates.
+# Only touches that folder and the databases ntwp_e2e_1 to ntwp_e2e_6, which it recreates.
 set -euo pipefail
 
 export NTWP_DB_HOST="${NTWP_DB_HOST:-127.0.0.1}" NTWP_DB_USER="${NTWP_DB_USER:-root}" NTWP_DB_PASSWORD="${NTWP_DB_PASSWORD:-}"
@@ -40,8 +41,17 @@ define( 'DB_HOST', getenv( 'NTWP_DB_HOST' ) );
 define( 'DB_CHARSET', 'utf8mb4' );
 define( 'DB_COLLATE', '' );
 define( 'UPLOADS', 'wp-content/uploads-' . $lane );
-define( 'WP_HOME', 'http://127.0.0.1:' . ( 8100 + $lane ) );
-define( 'WP_SITEURL', WP_HOME );
+if ( 6 !== $lane ) {
+	define( 'WP_HOME', 'http://127.0.0.1:' . ( 8100 + $lane ) );
+	define( 'WP_SITEURL', WP_HOME );
+} elseif ( ! defined( 'WP_INSTALLING' ) ) { // A network of sites.
+	define( 'MULTISITE', true );
+	define( 'SUBDOMAIN_INSTALL', false );
+	define( 'DOMAIN_CURRENT_SITE', '127.0.0.1' );
+	define( 'PATH_CURRENT_SITE', '/' );
+	define( 'SITE_ID_CURRENT_SITE', 1 );
+	define( 'BLOG_ID_CURRENT_SITE', 1 );
+}
 define( 'NTWP_INTEGRATION_TEST', true );
 define( 'NTWP_NOTION_API_BASE', 'http://127.0.0.1:' . ( 9110 + $lane ) . '/v1/' );
 define( 'WP_DEBUG', true );
@@ -69,7 +79,7 @@ lane_env() { env NTWP_LANE="$1" NTWP_NOTION_API_BASE="http://127.0.0.1:$((9110 +
 # The plugin must not cause any PHP message, on any page.
 clean_log() {
   local messages
-  messages="$(grep -h 'PHP .*notion-to-wordpress' -i "$NTWP_TEST_WP_ROOT/debug-$1.log" | sed 's/^\[[^]]*\] //' | sort | uniq -c || true)"
+  messages="$(grep -h '\] PHP ' "$NTWP_TEST_WP_ROOT/debug-$1.log" | grep -F -e "$root/" -e "$NTWP_TEST_WP_ROOT/wp-content/plugins/" | sed 's/^\[[^]]*\] //' | sort | uniq -c || true)"
   [ -z "$messages" ] || { printf '\n  FAIL PHP messages\n%s\n' "$messages"; return 1; }
 }
 
@@ -87,6 +97,14 @@ install() {
     require getenv( "NTWP_TEST_WP_ROOT" ) . "/wp-load.php";
     require ABSPATH . "wp-admin/includes/upgrade.php";
     wp_install( "Test", "admin", "admin@example.test", true, "", "admin" );
+    if ( 6 === $lane ) {
+      foreach ( $wpdb->tables( "ms_global" ) as $table => $name ) {
+        $wpdb->$table = $name;
+      }
+      install_network();
+      populate_network( 1, "127.0.0.1", "admin@example.test", "Network", "/" );
+      return;
+    }
     update_option( "active_plugins", array( "notion-to-wordpress/notion-to-wordpress.php" ) );
     update_option( "timezone_string", "Asia/Shanghai" );
   '
@@ -109,6 +127,13 @@ if [ "${1:-}" = '--browser' ]; then
   clean_log 5
   exit
 fi
+if [ "${1:-}" = '--network' ]; then
+  install 6
+  serve 6
+  lane_env 6 php "$root/tests/e2e/network.php"
+  clean_log 6
+  exit
+fi
 if [ -n "${1:-}" ]; then
   install 1
   serve 1
@@ -117,20 +142,25 @@ if [ -n "${1:-}" ]; then
   exit
 fi
 
+lanes=(1 2 3 4 6)
 installs=()
-for lane in 1 2 3 4; do
+for lane in "${lanes[@]}"; do
   install "$lane" &
   installs+=($!)
 done
 for run in "${installs[@]}"; do wait "$run"; done
 runs=()
-for lane in 1 2 3 4; do
+for lane in "${lanes[@]}"; do
   serve "$lane"
-  lane_env "$lane" php "$root/tests/e2e/run.php" "--shard=$lane/4" > "$folder/result-$lane.txt" 2>&1 &
+  script=(run.php "--shard=$lane/4")
+  [ "$lane" != 6 ] || script=(network.php)
+  lane_env "$lane" php "$root/tests/e2e/${script[0]}" "${script[@]:1}" > "$folder/result-$lane.txt" 2>&1 &
   runs+=($!)
 done
 status=0
 for run in "${runs[@]}"; do wait "$run" || status=1; done
-cat "$folder"/result-[1-4].txt
-for lane in 1 2 3 4; do clean_log "$lane" || status=1; done
+for lane in "${lanes[@]}"; do
+  cat "$folder/result-$lane.txt"
+  clean_log "$lane" || status=1
+done
 exit $status

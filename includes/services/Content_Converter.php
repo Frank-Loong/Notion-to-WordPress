@@ -284,7 +284,7 @@ class Content_Converter {
 	}
 
 	private function block_to_do( array $data, array $block ): string {
-		return '<li><input type="checkbox"' . ( empty( $data['checked'] ) ? '' : ' checked' ) . ' disabled><span class="notion-to-do-text">' . self::text( $data['rich_text'] ?? array() ) . '</span>' . $this->children( $block, true ) . '</li>';
+		return '<li><label><input type="checkbox"' . ( empty( $data['checked'] ) ? '' : ' checked' ) . ' disabled><span class="notion-to-do-text">' . self::text( $data['rich_text'] ?? array() ) . '</span></label>' . $this->children( $block, true ) . '</li>';
 	}
 
 	private function block_toggle( array $data, array $block ): string {
