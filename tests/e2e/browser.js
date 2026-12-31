@@ -5,6 +5,8 @@
  *   NTWP_TEST_WP_ROOT=/path/to/disposable/wp NTWP_TEST_BASE_URL=http://127.0.0.1:8099 \
  *     node tests/e2e/browser.js [folder for screenshots]
  *
+ * "tests/e2e/run.sh --browser [folder]" prepares all of this.
+ *
  * Needs Playwright, the mock server, and an administrator "admin" / "admin"
  * (or NTWP_TEST_USER and NTWP_TEST_PASSWORD).
  */
@@ -47,11 +49,11 @@ async function settle(page) {
 
 async function publishedPage(browser, urls) {
   for (const [name, options, style] of [
-    ['desktop', { viewport: { width: 1280, height: 900 } }, ''],
+    ['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 }, ''],
     ['phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }, ''],
     [
       'dark',
-      { viewport: { width: 1280, height: 900 } },
+      { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 },
       'body{--wp--preset--color--base:#14161a;--wp--preset--color--contrast:#e8e6e3;--wp--preset--color--contrast-2:#b9b6b0;--wp--preset--color--secondary:#b9b6b0}',
     ],
   ]) {
@@ -132,7 +134,8 @@ async function publishedPage(browser, urls) {
     check('no horizontal scrolling', seen.overflow <= 0, seen.overflow);
     check('blocks are as wide as the text', seen.wider.length === 0, seen.wider.join(' | '));
     check('columns fit the screen', (seen.columnTops[0] === seen.columnTops[1]) === (name !== 'phone'), seen.columnTops.join());
-    check('visitors contact no other site', seen.foreign.every(origin => /youtube/.test(origin)), seen.foreign.join());
+    // Avatars of authors and comments come from WordPress itself.
+    check('visitors contact no other site', seen.foreign.every(origin => /youtube|gravatar/.test(origin)), seen.foreign.join());
     check('text has enough contrast (4.5:1)', seen.unreadable.length === 0, JSON.stringify(seen.unreadable.slice(0, 6)));
     check('no script errors', errors.length === 0, errors.join(' | '));
     await screenshot(page, `page-${name}`);
@@ -156,7 +159,7 @@ async function publishedPage(browser, urls) {
 async function settingsPage(browser, urls) {
   console.log('\nsettings page');
   const origin = new URL(urls.admin).origin;
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
   const page = await context.newPage();
   const errors = [];
@@ -239,6 +242,17 @@ async function settingsPage(browser, urls) {
   await page.click('[data-copy=webhook_url]');
   await toast();
   check('the webhook address is copied', (await page.evaluate(() => navigator.clipboard.readText())) === (await page.inputValue('#webhook_url')));
+  await page.click('#ntwp-save');
+  await toast();
+  await page.request.post(await page.inputValue('#webhook_url'), { data: { verification_token: 'from-notion' } });
+  await page.click('#ntwp-refresh-token');
+  await page.waitForFunction(() => document.getElementById('verification_token').value !== '');
+  check('the verification token arrives', (await page.inputValue('#verification_token')) === 'from-notion');
+  await page.click('#ntwp-reset-token');
+  await page.waitForFunction(() => document.getElementById('verification_token').value === '');
+  await page.reload();
+  check('and can be reset', (await page.inputValue('#verification_token')) === '');
+  await page.click('#ntwp-tab-connection');
   await page.uncheck('#webhook_enabled');
 
   const tabs = ['overview', 'connection', 'mapping', 'content', 'advanced', 'help'];

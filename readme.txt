@@ -3,7 +3,7 @@ Contributors: Frank-Loong
 Donate link: https://github.com/Frank-Loong/Notion-to-WordPress
 Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 2.0.0-beta.4
 License: GPLv3 or later
