@@ -1,0 +1,568 @@
+<?php
+declare(strict_types=1);
+
+namespace NTWP\Services;
+
+use NTWP\Core\Logger;
+use NTWP\Core\Settings;
+use NTWP\Utils\Concurrent_Network_Manager;
+use Throwable;
+use WP_Error;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Notion API client.
+ *
+ * Two guarantees every caller relies on: a request either returns the complete
+ * answer or throws, and responses are never cached between runs, so a sync can
+ * neither store truncated content nor act on stale content.
+ */
+class API {
+
+	private const VERSION              = '2022-06-28';
+	private const DATA_SOURCES_VERSION = '2026-03-11';
+	private const MAX_ATTEMPTS         = 5;
+	private const MAX_RETRY_WAIT       = 60.0;
+
+	/** Blocks whose children belong to another page, or cannot be read at all. */
+	private const LEAF_TYPES = array( 'child_database', 'child_page', 'link_preview', 'unsupported' );
+
+	private string $api_key  = '';
+	private int $concurrency = 5;
+
+	public function __construct( string $api_key ) {
+		if ( '' !== trim( $api_key ) ) {
+			if ( Settings::is_api_key( $api_key ) ) {
+				$this->api_key = $api_key;
+			} else {
+				Logger::warning_log( 'Notion API Key 格式无效，插件以未配置状态启动。', 'API Configuration' );
+			}
+		}
+		$this->concurrency = max( 1, min( 10, (int) Settings::get( 'concurrent_requests' ) ) );
+	}
+
+	public function is_api_key_set(): bool {
+		return '' !== $this->api_key;
+	}
+
+	/**
+	 * API root. Only wp-config.php can change it: the token is sent to this host,
+	 * so it must not be reachable from the database or the settings screen.
+	 */
+	private static function base_url(): string {
+		return defined( 'NTWP_NOTION_API_BASE' ) ? rtrim( (string) NTWP_NOTION_API_BASE, '/' ) . '/' : 'https://api.notion.com/v1/';
+	}
+
+	/**
+	 * @param array<string, mixed> $data
+	 * @return array<string, mixed>
+	 * @throws API_Exception When Notion does not return a successful answer.
+	 */
+	public function send_request( string $endpoint, string $method = 'GET', array $data = array() ): array {
+		return self::unwrap( $this->request_all( array( array( $endpoint, $method, $data ) ) )[0] );
+	}
+
+	/**
+	 * Send several GET requests concurrently.
+	 *
+	 * @param array<int|string, string> $endpoints
+	 * @return array<int|string, array<string, mixed>|API_Exception> One entry per endpoint, same keys.
+	 */
+	public function batch_send_requests( array $endpoints ): array {
+		return $this->request_all( array_map( static fn( string $endpoint ): array => array( $endpoint, 'GET', array() ), $endpoints ) );
+	}
+
+	/**
+	 * Send requests and retry each one that failed for a temporary reason.
+	 *
+	 * All requests this plugin makes are reads (queries use POST), so repeating one is always safe.
+	 *
+	 * @param array<int|string, array{0: string, 1: string, 2: array<string, mixed>, 3?: string}> $requests
+	 * @return array<int|string, array<string, mixed>|API_Exception>
+	 */
+	private function request_all( array $requests ): array {
+		if ( ! $this->is_api_key_set() ) {
+			throw new \InvalidArgumentException( esc_html( __( '尚未配置有效的 Notion API Key。', 'notion-to-wordpress' ) ) );
+		}
+
+		$results = array();
+		for ( $attempt = 1; $requests; ++$attempt ) {
+			$wait = 0.0;
+			foreach ( $this->transmit( $requests ) as $key => $response ) {
+				$result = self::interpret( $response );
+				if ( $result instanceof API_Exception && $result->is_retryable() && $attempt < self::MAX_ATTEMPTS ) {
+					$backoff = 0.5 * 2 ** ( $attempt - 1 ) * ( 1 + wp_rand( 0, 500 ) / 1000 );
+					$wait    = max( $wait, min( self::MAX_RETRY_WAIT, $result->retry_after() ?? $backoff ) );
+					if ( 429 === $result->getCode() ) {
+						$this->concurrency = max( 1, intdiv( $this->concurrency, 2 ) );
+					}
+					continue;
+				}
+				$results[ $key ] = $result;
+				unset( $requests[ $key ] );
+			}
+			if ( $requests ) {
+				Logger::debug_log( sprintf( '%d 个 Notion 请求将在 %.1f 秒后重试（第 %d 次）', count( $requests ), $wait, $attempt ), 'API Retry' );
+				usleep( (int) ( $wait * 1000000 ) );
+			}
+		}
+		return $results;
+	}
+
+	/**
+	 * @param array<int|string, array{0: string, 1: string, 2: array<string, mixed>, 3?: string}> $requests
+	 * @return array<int|string, array<string, mixed>|WP_Error>
+	 */
+	private function transmit( array $requests ): array {
+		$manager = new Concurrent_Network_Manager( $this->concurrency );
+		foreach ( $requests as $key => $request ) {
+			list( $endpoint, $method, $data ) = $request;
+			$default_version                  = preg_match( '#^(views|data_sources)(?:[/?]|$)#', $endpoint ) ? self::DATA_SOURCES_VERSION : self::VERSION;
+			$args                             = array(
+				'method'      => $method,
+				'headers'     => array(
+					'Authorization'  => 'Bearer ' . $this->api_key,
+					'Content-Type'   => 'application/json',
+					'Notion-Version' => $request[3] ?? $default_version,
+				),
+				'timeout'     => 45,
+				'user-agent'  => 'Notion-to-WordPress/' . NOTION_TO_WORDPRESS_VERSION,
+				// The token must never follow a redirect to another host.
+				'redirection' => 0,
+			);
+			if ( 'GET' !== $method ) {
+				$args['body'] = (string) wp_json_encode( (object) $data );
+			}
+			$manager->add_request( $key, self::base_url() . $endpoint, $args );
+		}
+		return $manager->execute();
+	}
+
+	/**
+	 * @param array<string, mixed>|WP_Error $response
+	 * @return array<string, mixed>|API_Exception
+	 */
+	private static function interpret( $response ) {
+		if ( is_wp_error( $response ) ) {
+			return new API_Exception( esc_html__( '无法连接 Notion：', 'notion-to-wordpress' ) . $response->get_error_message() );
+		}
+		$status = (int) wp_remote_retrieve_response_code( $response );
+		$body   = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+		if ( $status >= 200 && $status < 300 && is_array( $body ) ) {
+			return $body;
+		}
+
+		$body        = is_array( $body ) ? $body : array();
+		$retry_after = wp_remote_retrieve_header( $response, 'retry-after' );
+		/* translators: %1$d: HTTP status code, %2$s: error message returned by Notion. */
+		$message = sprintf( __( 'Notion API 错误 (%1$d): %2$s', 'notion-to-wordpress' ), $status, (string) ( $body['message'] ?? __( '响应无法解析', 'notion-to-wordpress' ) ) );
+		return new API_Exception( $message, $status >= 200 && $status < 300 ? 502 : $status, $body, is_numeric( $retry_after ) ? max( 0.0, (float) $retry_after ) : null );
+	}
+
+	/**
+	 * @template T of array
+	 * @param T|Throwable $result
+	 * @return T
+	 */
+	private static function unwrap( $result ): array {
+		if ( $result instanceof Throwable ) {
+			throw $result;
+		}
+		return $result;
+	}
+
+	/**
+	 * Fetch one batch of a database's pages.
+	 *
+	 * The returned position is plain data, so a listing can continue in a later
+	 * request. Rows are ordered by edit time: a page edited while the listing runs
+	 * moves to the end instead of slipping through a page boundary.
+	 *
+	 * @param array<string, mixed>|null $position Position returned by the previous call.
+	 * @param string                    $since    Only pages edited at or after this UTC time.
+	 * @return array{results: array<int, array<string, mixed>>, next: array<string, mixed>|null}
+	 */
+	public function query_database( string $database_id, ?array $position = null, string $since = '' ): array {
+		$position = $position ?? array();
+		$after    = (string) ( $position['since'] ?? $since );
+		$sources  = $position['sources'] ?? array();
+		$data     = array(
+			'page_size' => 100,
+			'sorts'     => array(
+				array(
+					'timestamp' => 'last_edited_time',
+					'direction' => 'ascending',
+				),
+			),
+		);
+		if ( '' !== $after ) {
+			$data['filter'] = array(
+				'timestamp'        => 'last_edited_time',
+				'last_edited_time' => array( 'on_or_after' => $after ),
+			);
+		}
+		if ( isset( $position['cursor'] ) ) {
+			$data['start_cursor'] = $position['cursor'];
+		}
+
+		try {
+			$response = $this->send_request( $sources ? 'data_sources/' . $sources[0] . '/query' : 'databases/' . $database_id . '/query', 'POST', $data );
+		} catch ( API_Exception $error ) {
+			if ( $sources || ! $error->is_multiple_data_sources() ) {
+				throw $error;
+			}
+			return $this->query_database( $database_id, array( 'sources' => $this->get_data_source_ids( $database_id ) ), $since );
+		}
+		if ( ! isset( $response['results'] ) || ! is_array( $response['results'] ) ) {
+			throw new API_Exception( esc_html__( 'Notion 返回的页面列表不完整。', 'notion-to-wordpress' ), 502 );
+		}
+
+		$rows = $response['results'];
+		$last = $rows ? (string) ( end( $rows )['last_edited_time'] ?? '' ) : '';
+		$next = null;
+		if ( ! empty( $response['has_more'] ) ) {
+			$next = array_merge( $position, array( 'cursor' => self::next_cursor( $response, $position['cursor'] ?? null ) ) );
+		} elseif ( 'incomplete' === ( $response['request_status']['type'] ?? '' ) ) {
+			// Notion caps how many rows one query may walk through: continue with a new query from the last row.
+			if ( '' === $last || $last === $after ) {
+				throw new API_Exception( esc_html__( 'Notion 数据库过大，无法完整列出页面。', 'notion-to-wordpress' ), 502 );
+			}
+			$next = array_filter(
+				array(
+					'sources' => $sources,
+					'since'   => $last,
+				)
+			);
+		} elseif ( count( $sources ) > 1 ) {
+			$next = array( 'sources' => array_slice( $sources, 1 ) );
+		}
+		return array(
+			'results' => $rows,
+			'next'    => $next,
+		);
+	}
+
+	/**
+	 * @return array<int, array<string, mixed>> Every page of the database.
+	 */
+	public function get_database_pages( string $database_id ): array {
+		$pages    = array();
+		$position = null;
+		do {
+			$batch    = $this->query_database( $database_id, $position );
+			$position = $batch['next'];
+			foreach ( $batch['results'] as $page ) {
+				$pages[ $page['id'] ?? count( $pages ) ] = $page;
+			}
+		} while ( null !== $position );
+		return array_values( $pages );
+	}
+
+	/** @param array<string, mixed> $response */
+	private static function next_cursor( array $response, ?string $current ): string {
+		$next = (string) ( $response['next_cursor'] ?? '' );
+		if ( '' === $next || $next === $current ) {
+			throw new API_Exception( esc_html__( 'Notion 分页游标缺失或重复，已中止以避免内容不完整。', 'notion-to-wordpress' ), 502 );
+		}
+		return $next;
+	}
+
+	/** @return array<int, string> */
+	private function get_data_source_ids( string $database_id ): array {
+		$database = self::unwrap( $this->request_all( array( array( 'databases/' . $database_id, 'GET', array(), self::DATA_SOURCES_VERSION ) ) )[0] );
+		$ids      = array_values( array_filter( array_column( $database['data_sources'] ?? array(), 'id' ) ) );
+		if ( ! $ids ) {
+			throw new API_Exception( esc_html__( '该 Notion 数据库没有可访问的数据源。', 'notion-to-wordpress' ), 404 );
+		}
+		return $ids;
+	}
+
+	/**
+	 * @return array<string, mixed> Database title and properties.
+	 */
+	public function get_database( string $database_id ): array {
+		try {
+			return $this->send_request( 'databases/' . $database_id );
+		} catch ( API_Exception $error ) {
+			if ( ! $error->is_multiple_data_sources() ) {
+				throw $error;
+			}
+		}
+		$database               = self::unwrap( $this->request_all( array( array( 'databases/' . $database_id, 'GET', array(), self::DATA_SOURCES_VERSION ) ) )[0] );
+		$database['properties'] = array();
+		foreach ( $database['data_sources'] ?? array() as $source ) {
+			$database['properties'] += $this->send_request( 'data_sources/' . $source['id'] )['properties'] ?? array();
+		}
+		return $database;
+	}
+
+	/** @return array<string, mixed> */
+	public function get_page( string $page_id ): array {
+		return $this->send_request( 'pages/' . $page_id );
+	}
+
+	/**
+	 * @param array<int, string> $page_ids
+	 * @return array<int|string, array<string, mixed>|API_Exception> Keyed by page ID.
+	 */
+	public function get_pages( array $page_ids ): array {
+		$endpoints = array();
+		foreach ( $page_ids as $page_id ) {
+			$endpoints[ $page_id ] = 'pages/' . $page_id;
+		}
+		return $this->batch_send_requests( $endpoints );
+	}
+
+	/**
+	 * Every block of a page, nested under `children`.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 * @throws API_Exception When any part of the page cannot be read.
+	 */
+	public function get_page_content( string $page_id ): array {
+		return array_values( self::unwrap( $this->get_page_contents( array( $page_id ) )[ $page_id ] ) );
+	}
+
+	/**
+	 * The blocks of several pages, read level by level for all pages together.
+	 *
+	 * @param array<int, string> $page_ids
+	 * @return array<string, array<int, array<string, mixed>>|API_Exception> Keyed by page ID.
+	 */
+	public function get_page_contents( array $page_ids ): array {
+		$children = array();
+		$contents = array();
+		// Per page: blocks to read next, each with the block that has the content if this one is a copy.
+		$level = array();
+		$seen  = array();
+		foreach ( $page_ids as $page_id ) {
+			$level[ $page_id ] = array( $page_id => $page_id );
+			$seen[ $page_id ]  = array( $page_id => true );
+		}
+		while ( $level ) {
+			$answers = $this->fetch_children( array_keys( array_replace( ...array_values( $level ) ) ) );
+			foreach ( $level as $page_id => $blocks ) {
+				try {
+					$level[ $page_id ] = $this->read_level( $page_id, $blocks, $answers, $children, $seen[ $page_id ] );
+				} catch ( API_Exception $error ) {
+					$contents[ $page_id ] = $error;
+					$level[ $page_id ]    = array();
+				}
+			}
+			$level = array_filter( $level );
+		}
+		foreach ( $page_ids as $page_id ) {
+			$contents[ $page_id ] ??= self::nest_blocks( $page_id, $children );
+		}
+		return $contents;
+	}
+
+	/**
+	 * Store one level of a page and find the blocks of the next one.
+	 *
+	 * @param array<string, string>                                         $level
+	 * @param array<int|string, array<int, array<string, mixed>>|API_Exception> $answers
+	 * @param array<int|string, array<int, array<string, mixed>>>           $children
+	 * @param array<int|string, true>                                       $seen
+	 * @return array<string, string>
+	 * @throws API_Exception When any part of the page cannot be read.
+	 */
+	private function read_level( string $page_id, array $level, array $answers, array &$children, array &$seen ): array {
+		$next = array();
+		foreach ( $level as $block_id => $original ) {
+			$blocks = $answers[ $block_id ];
+			if ( $blocks instanceof API_Exception ) {
+				$blocks = $this->skip_missing_block( $block_id, $page_id, $blocks );
+			}
+			if ( ! $blocks && $original !== $block_id && ! isset( $seen[ $original ] ) ) {
+				// Some copies of a synced block only list their content through the original.
+				$blocks = $this->fetch_children( array( $original ) )[ $original ];
+				$blocks = is_array( $blocks ) ? $blocks : array();
+			}
+			foreach ( $blocks as $block ) {
+				$type = $block['type'] ?? '';
+				if ( empty( $block['has_children'] ) && ! empty( $block[ $type ]['children'] ) && in_array( $type, array( 'meeting_notes', 'transcription' ), true ) ) {
+					// Meeting notes name their sections instead of listing them as children.
+					$sections                 = array_values( array_filter( $block[ $type ]['children'], 'is_string' ) );
+					$children[ $block['id'] ] = array_map(
+						static fn( string $id ): array => array(
+							'id'           => $id,
+							'type'         => 'synced_block',
+							'synced_block' => array(),
+							'has_children' => true,
+						),
+						$sections
+					);
+					$next                    += array_diff_key( array_combine( $sections, $sections ), $seen );
+					$seen                    += array_fill_keys( $sections, true );
+				} elseif ( ! empty( $block['has_children'] ) && ! isset( $seen[ $block['id'] ] ) && ! in_array( $type, self::LEAF_TYPES, true ) ) {
+					$seen[ $block['id'] ] = true;
+					$next[ $block['id'] ] = $block['synced_block']['synced_from']['block_id'] ?? $block['id'];
+				}
+			}
+			$children[ $block_id ] = $blocks;
+		}
+		return $next;
+	}
+
+	/**
+	 * A nested 404 is a block removed meanwhile, or synced from a page that is not shared.
+	 * It may be skipped only while the page itself is still readable.
+	 *
+	 * @return array{}
+	 * @throws API_Exception When the page is incomplete without this block.
+	 */
+	private function skip_missing_block( string $block_id, string $page_id, API_Exception $error ): array {
+		if ( $block_id === $page_id || 404 !== $error->getCode() ) {
+			throw $error;
+		}
+		$this->get_page( $page_id );
+		Logger::warning_log( '嵌套内容不可访问，已跳过：' . $block_id, 'Page Content' );
+		return array();
+	}
+
+	/**
+	 * @param array<int|string, array<int, array<string, mixed>>> $children
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function nest_blocks( string $parent_id, array $children ): array {
+		$blocks = $children[ $parent_id ] ?? array();
+		foreach ( $blocks as $index => $block ) {
+			if ( isset( $children[ $block['id'] ] ) ) {
+				$blocks[ $index ]['children'] = self::nest_blocks( $block['id'], $children );
+			}
+		}
+		return $blocks;
+	}
+
+	/**
+	 * Direct children of several blocks, following pagination to the end.
+	 *
+	 * @param array<int, string> $block_ids
+	 * @return array<int|string, array<int, array<string, mixed>>|API_Exception> Keyed by block ID.
+	 */
+	private function fetch_children( array $block_ids ): array {
+		$blocks  = array_fill_keys( $block_ids, array() );
+		$errors  = array();
+		$cursors = array_fill_keys( $block_ids, null );
+		while ( $cursors ) {
+			$endpoints = array();
+			foreach ( $cursors as $block_id => $cursor ) {
+				$endpoints[ $block_id ] = 'blocks/' . $block_id . '/children?page_size=100' . ( null === $cursor ? '' : '&start_cursor=' . rawurlencode( $cursor ) );
+			}
+			foreach ( $this->batch_send_requests( $endpoints ) as $block_id => $response ) {
+				try {
+					$response = self::unwrap( $response );
+					if ( ! isset( $response['results'] ) || ! is_array( $response['results'] ) ) {
+						throw new API_Exception( esc_html__( 'Notion 返回的块列表不完整。', 'notion-to-wordpress' ), 502 );
+					}
+					$next                = empty( $response['has_more'] ) ? null : self::next_cursor( $response, $cursors[ $block_id ] );
+					$blocks[ $block_id ] = array_merge( $blocks[ $block_id ], $response['results'] );
+				} catch ( API_Exception $error ) {
+					$next                = null;
+					$errors[ $block_id ] = $error;
+				}
+				if ( null === $next ) {
+					unset( $cursors[ $block_id ] );
+				} else {
+					$cursors[ $block_id ] = $next;
+				}
+			}
+		}
+		return array_replace( $blocks, $errors );
+	}
+
+	/**
+	 * Rows of an embedded database exactly as its Notion view shows them.
+	 *
+	 * @return array{view: array<string, mixed>, records: array<int, array<string, mixed>>}|array{}
+	 */
+	public function get_database_view_snapshot( string $database_id ): array {
+		$key     = Database_Config::normalize_hex_id( $database_id );
+		$view_id = Settings::get( 'embedded_database_view_ids' )[ $key ] ?? '';
+		if ( '' === $view_id ) {
+			$views   = $this->send_request( 'views?database_id=' . rawurlencode( $database_id ) );
+			$view_id = $views['results'][0]['id'] ?? '';
+		}
+		if ( '' === $view_id ) {
+			return array();
+		}
+
+		$view = $this->send_request( 'views/' . rawurlencode( $view_id ) );
+		if ( Database_Config::normalize_hex_id( (string) ( $view['parent']['database_id'] ?? '' ) ) !== $key ) {
+			throw new \RuntimeException( esc_html__( '所选视图不属于当前内嵌数据库。', 'notion-to-wordpress' ) );
+		}
+		$source_id = $view['data_source_id'] ?? '';
+		if ( '' === $source_id ) {
+			return array();
+		}
+
+		$data   = array( 'page_size' => 100 );
+		$filter = self::view_filter( $view );
+		if ( $filter ) {
+			$data['filter'] = $filter;
+		}
+		if ( ! empty( $view['sorts'] ) ) {
+			$data['sorts'] = $view['sorts'];
+		}
+
+		$records = array();
+		do {
+			$page    = $this->send_request( 'data_sources/' . rawurlencode( $source_id ) . '/query', 'POST', $data );
+			$records = array_merge( $records, $page['results'] ?? array() );
+			$cursor  = empty( $page['has_more'] ) ? null : self::next_cursor( $page, $data['start_cursor'] ?? null );
+			if ( null !== $cursor ) {
+				$data['start_cursor'] = $cursor;
+			}
+		} while ( null !== $cursor );
+		if ( 'incomplete' === ( $page['request_status']['type'] ?? '' ) ) {
+			Logger::warning_log( sprintf( '内嵌数据库 %s 的记录过多，Notion 只提供了前 %d 条。', $database_id, count( $records ) ), 'Database View' );
+		}
+
+		return array(
+			'view'    => $view,
+			'records' => $records,
+		);
+	}
+
+	/**
+	 * The filter of a view together with its quick filters. Notion accepts "and" and "or" only two levels deep.
+	 *
+	 * @param array<string, mixed> $view
+	 * @return array<string, mixed>
+	 */
+	private static function view_filter( array $view ): array {
+		$filter = $view['filter'] ?? array();
+		$quick  = array();
+		foreach ( $view['quick_filters'] ?? array() as $property => $condition ) {
+			if ( ! empty( $condition ) ) {
+				$quick[] = array_merge( array( 'property' => $property ), $condition );
+			}
+		}
+		if ( $quick && isset( $filter['or'] ) ) {
+			$choices = array();
+			foreach ( $filter['or'] as $choice ) {
+				$choices[] = array( 'and' => array_merge( $choice['and'] ?? array( $choice ), $quick ) );
+			}
+			return array( 'or' => $choices );
+		}
+		$all = array_merge( $filter['and'] ?? ( $filter ? array( $filter ) : array() ), $quick );
+		return count( $all ) > 1 ? array( 'and' => $all ) : ( $all[0] ?? array() );
+	}
+
+	/** @return true|WP_Error */
+	public function test_connection( string $database_id = '' ) {
+		try {
+			$this->send_request( 'users/me' );
+			if ( '' !== $database_id ) {
+				$this->get_database( $database_id );
+			}
+			return true;
+		} catch ( \Exception $error ) {
+			return new WP_Error( 'connection_failed', $error->getMessage() );
+		}
+	}
+}

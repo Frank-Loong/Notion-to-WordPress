@@ -1,124 +1,58 @@
 #!/usr/bin/env node
-
-/**
- * 构建校验工具
- * 
- * 本工具用于校验打包过程是否正确包含/排除文件，
- * 确保生成的 ZIP 包符合 WordPress 插件规范，并符合大小限制。
- * 
- * @author Frank-Loong
- * @version 2.0.0-beta.1
- */
-
+/** Check the archive in build: one version everywhere, the right files, and the same bytes when packed again. */
+const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { glob } = require('glob');
-const chalk = require('chalk');
+const { unzipSync } = require('fflate');
+const { name, pack } = require('./build');
 
-class BuildVerifier {
-    constructor() {
-        this.projectRoot = path.resolve(__dirname, '..');
-        this.buildDir = path.join(this.projectRoot, 'build');
-        
-        // ZIP 包中必须包含的文件
-        this.requiredFiles = [
-            'notion-to-wordpress/notion-to-wordpress.php',
-            'notion-to-wordpress/readme.txt',
-            'notion-to-wordpress/uninstall.php',
-        ];
-        
-        // ZIP 包中禁止包含的文件/目录
-        this.forbiddenPatterns = [
-            'node_modules/',
-            'scripts/',
-            '.git/',
-            'package.json',
-            'package-lock.json',
-            '.gitignore',
-            '.env',
-            '*.log'
-        ];
-    }
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-    async verify() {
-        console.log(chalk.bold('🔍 构建校验工具'));
-        
-        // 查找 ZIP 文件
-        const zipFiles = await glob('*.zip', { cwd: this.buildDir });
-        
-        if (zipFiles.length === 0) {
-            console.log(chalk.red('❌ 构建目录下未找到 ZIP 文件'));
-            return false;
-        }
-        
-        const zipFile = zipFiles[0];
-        console.log(`正在校验: ${chalk.cyan(zipFile)}`);
-        
-        // 获取文件信息
-        const zipPath = path.join(this.buildDir, zipFile);
-        const stats = fs.statSync(zipPath);
-        const sizeInMB = (stats.size / 1024 / 1024).toFixed(2);
-        
-        console.log(`文件大小: ${chalk.yellow(sizeInMB)} MB`);
-        
-        // 基本校验
-        const checks = [
-            {
-                name: '文件存在',
-                test: () => fs.existsSync(zipPath),
-                critical: true
-            },
-            {
-                name: '文件大于 1MB',
-                test: () => stats.size > 1024 * 1024,
-                critical: true
-            },
-            {
-                name: '文件小于 50MB',
-                test: () => stats.size < 50 * 1024 * 1024,
-                critical: false
-            },
-            {
-                name: '符合 WordPress 插件命名规范',
-                test: () => zipFile.match(/^notion-to-wordpress-\d+\.\d+\.\d+.*\.zip$/),
-                critical: false
-            }
-        ];
-        
-        let allCriticalPassed = true;
-        
-        console.log('\n📋 基本校验:');
-        for (const check of checks) {
-            const passed = check.test();
-            const icon = passed ? '✅' : '❌';
-            const color = passed ? chalk.green : chalk.red;
-            
-            console.log(`${icon} ${color(check.name)}`);
-            
-            if (!passed && check.critical) {
-                allCriticalPassed = false;
-            }
-        }
-        
-        if (!allCriticalPassed) {
-            console.log(chalk.red('\n❌ 关键校验未通过!'));
-            return false;
-        }
-        
-        console.log(chalk.green('\n✅ 所有校验通过!'));
-        console.log(`\n📦 包已就绪: ${chalk.green(zipPath)}`);
-        console.log('你可以在 WordPress 后台安装此 ZIP 文件。');
-        
-        return true;
-    }
+try {
+  const { version, archive } = pack();
+  const plugin = read('notion-to-wordpress.php');
+  assert.deepEqual(
+    {
+      'plugin header': plugin.match(/^ \* Version:\s*(.+)$/m)?.[1],
+      'plugin constant': plugin.match(/NOTION_TO_WORDPRESS_VERSION'\s*,\s*'([^']+)'/)?.[1],
+      'package-lock.json': JSON.parse(read('package-lock.json')).version,
+      'readme.txt': read('readme.txt').match(/^Stable tag:\s*(.+)$/m)?.[1],
+    },
+    { 'plugin header': version, 'plugin constant': version, 'package-lock.json': version, 'readme.txt': version },
+    'every file must name the same version'
+  );
+
+  const file = path.join(root, 'build', `${name}-${version}.zip`);
+  assert.ok(fs.existsSync(file), `${file} is missing: run "npm run build" first`);
+  assert.ok(fs.readFileSync(file).equals(archive), 'packing the files again gives another archive');
+
+  const entries = Object.keys(unzipSync(archive));
+  for (const required of [
+    'LICENSE',
+    'notion-to-wordpress.php',
+    'readme.txt',
+    'uninstall.php',
+    'admin/views/page.php',
+    'assets/dist/css/admin.css',
+    'assets/dist/css/frontend.css',
+    'assets/dist/js/admin.js',
+    'assets/dist/js/code.js',
+    'assets/dist/js/katex-mermaid.js',
+    'assets/vendor/katex/LICENSE',
+    'assets/vendor/katex/katex.min.js',
+    'assets/vendor/mermaid/LICENSE',
+    'assets/vendor/mermaid/mermaid.min.js',
+    'assets/vendor/prismjs/LICENSE',
+    'includes/framework/Autoloader.php',
+    'languages/notion-to-wordpress-en_US.mo',
+  ]) {
+    assert.ok(entries.includes(`${name}/${required}`), `${required} is missing in the archive`);
+  }
+  const unexpected = entries.filter(entry => !/\.(php|txt|js|css|woff2|svg|png|jpe?g|webp|pot?|mo)$|\/LICENSE$/.test(entry));
+  assert.deepEqual(unexpected, [], 'the archive must only contain files that WordPress needs');
+  console.log(`Verified ${path.basename(file)}: ${entries.length} files`);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
 }
-
-// CLI 执行入口
-if (require.main === module) {
-    const verifier = new BuildVerifier();
-    verifier.verify().then(success => {
-        process.exit(success ? 0 : 1);
-    });
-}
-
-module.exports = BuildVerifier;

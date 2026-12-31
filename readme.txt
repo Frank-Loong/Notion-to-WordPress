@@ -1,82 +1,158 @@
 === Notion-to-WordPress ===
 Contributors: Frank-Loong
 Donate link: https://github.com/Frank-Loong/Notion-to-WordPress
-Tags: notion, import, sync, api, math, mermaid, cms, webhook, incremental
-Requires at least: 5.0
-Tested up to: 6.5
-Requires PHP: 7.4
-Stable tag: 2.0.0-beta.1
+Tags: notion, sync, import, webhook, math
+Requires at least: 6.0
+Tested up to: 7.2
+Requires PHP: 8.0
+Stable tag: 2.0.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
+Write in Notion, publish with WordPress. Databases, subpages, images and formulas stay in sync automatically.
+
 == Description ==
-Notion-to-WordPress is the most advanced plugin for syncing Notion databases to WordPress.
-Write in Notion, publish on WordPress — zero copy-paste. Features revolutionary smart incremental sync, real-time webhooks, intelligent deletion detection, and enterprise-grade reliability.
+Notion-to-WordPress publishes the pages of your Notion databases as WordPress
+posts and keeps them up to date. Notion is the source of the content: a sync
+replaces the text and the mapped fields of a post, and leaves everything else
+alone.
 
-*🚀 Revolutionary Features (v1.1.0)*
-* **Smart Incremental Sync** – 80%+ performance boost, only syncs changed content
-* **Triple Sync Modes** – Manual control + Scheduled automation + Real-time webhooks
-* **Intelligent Deletion Detection** – Automatically cleans up removed Notion pages
-* **Advanced Webhook Processing** – Event-specific handling with async responses
-* **Enterprise Reliability** – 99.9% uptime with comprehensive error recovery
+Please try your own database on a staging site first, see "Known limitations".
 
-*🎯 Core Features*
-* Lightning-fast import – manual, one-click refresh, Cron, or instant Webhook
-* Visual field mapping – connect Notion properties to categories, tags, custom fields & featured image
-* Pixel-perfect rendering – KaTeX, mhchem, Mermaid, code blocks, tables, embeds
-* Secure by design – nonce & capability checks, CSP, MIME/size validation
-* Multilingual – English & Simplified Chinese ready
-* Clean uninstall – optional wipe of settings, logs & imported posts
+*Keeping in sync*
 
-Need screenshots? See the GitHub README.
+* Every 10 minutes by default, on demand, or right after a change through a Notion webhook
+* Only changed pages are imported; edits made while a sync runs or fails are picked up by the next one
+* A sync works in short steps, continues in the background and survives timeouts
+* Rate limits and temporary errors of Notion are retried
+
+*Content*
+
+* Text, lists, tables, toggles, callouts, columns, bookmarks and embeds, nested to any depth and without a length limit
+* Code with syntax highlighting for about 50 languages, and a button to copy it
+* Formulas and chemistry (KaTeX, mhchem) and Mermaid diagrams, loaded from your own site and only where needed
+* Inline databases as table, gallery, list or board, with the filter and order of the Notion view
+* Subpages as pages of their own, with their hierarchy; links between synced pages lead to your site
+* Images and files are stored in the media library once
+* Stored as HTML, or as blocks that the block editor can edit
+
+*Fields*
+
+* Title, slug, status, date, author, excerpt, categories, tags, featured image, password
+* Custom fields, Advanced Custom Fields, custom taxonomies and custom post types
+* Title, description and keyword of Yoast SEO, Rank Math, SEOPress and The SEO Framework
+* Several databases, each with its own post type
+
+*Control*
+
+* Update single posts from the post list, or keep them when their page is deleted
+* WP-CLI: `wp notion sync`, with `--dry-run` to see what would happen, `wp notion update` and `wp notion status`
+* Site Health tells you when the connection or the schedule has a problem
+
+*Safety*
+
+* A post is removed only when Notion confirms that the page is in its trash. Failed requests and revoked access never remove anything
+* Removed posts go to the WordPress trash or become drafts, and return when the page is restored
+* Webhook notifications are checked by secret address and signature
 
 == Installation ==
-1. Upload the ZIP to `/wp-content/plugins/` or install via **Plugins → Add New**.
-2. Activate **Notion-to-WordPress**.
-3. Open **Notion to WordPress** in the sidebar, paste your **Internal Integration Token** & **Database ID**.
-4. Pick a **Sync schedule** (start with *Manual*) and save.
+1. Upload the ZIP under **Plugins → Add New → Upload Plugin** and activate it.
+2. Create an internal integration at https://www.notion.so/profile/integrations and copy its secret.
+3. In Notion, open the database, choose **··· → Connections** and add the integration.
+4. In WordPress, open **Notion to WordPress**, paste the secret and the link to the database, and choose **Connect and sync**.
 
-== Usage ==
-* **Smart Sync** — intelligent incremental sync, 80%+ faster than traditional methods
-* **Manual Sync** — instant control with real-time progress tracking
-* **Scheduled Sync** — automated background processing with configurable intervals
-* **Webhook Sync** — real-time updates as you type in Notion
-* **Field Mapping** — visual mapping interface for any Notion property to WP fields
-* **Deletion Detection** — automatic cleanup of removed Notion pages
-
-Detailed guides live in the [Wiki](https://github.com/Frank-Loong/Notion-to-WordPress/wiki).
+The complete guide is on GitHub, in English and Chinese:
+https://github.com/Frank-Loong/Notion-to-WordPress/blob/main/docs/Wiki.md
 
 == Frequently Asked Questions ==
-= What's new in v1.1.0? =
-Major performance improvements: 80%+ faster smart incremental sync, intelligent deletion detection, advanced webhook processing, and enterprise-grade reliability with 99.9% uptime.
+= Why does a page not appear? =
+Only pages whose status is "Published", "Public", "Live" or a Chinese
+equivalent become public. All others are saved as drafts. Pages that failed are
+listed in the overview together with the reason.
 
-= How does incremental sync work? =
-The plugin compares Notion's last_edited_time with local sync records, only processing pages that have actually changed. This results in 80%+ performance improvement over traditional full sync methods.
+= What happens to edits I make in WordPress? =
+The next update from Notion replaces the text and all mapped fields. Comments,
+and fields that your database does not have, are kept.
 
-= Is my content safe with deletion detection? =
-Yes! The plugin includes comprehensive safety measures: detailed logging, configurable deletion behavior, WordPress backup integration, and manual override options for edge cases.
+= Can a network problem delete my posts? =
+No. A post is only moved to the trash (or changed to a draft) when Notion
+explicitly reports its page as trashed. An option in the editor protects a post
+even then.
 
-= Math / Mermaid not rendered? =
-Ensure your theme prints `wp_footer()` and doesn't block the assets.
+= Which other services does the plugin use? =
+* **Notion** (https://www.notion.so), the source of your content. The plugin sends your integration secret and the IDs of the pages and databases to read to api.notion.com, and downloads the files your pages use. See the terms (https://notion.notion.site/Terms-and-Privacy-28ffdd083dc3473e9c2da6ec011b58ac) and the privacy policy (https://www.notion.com/trust/privacy-policy) of Notion.
+* **Websites you link to**: for link cards, your server reads the title and image of the linked page.
+* **Embedded websites**: videos and other embeds in your pages are loaded by the browsers of your visitors from their providers, for example YouTube. This applies to websites that WordPress supports itself, and to those that you allow.
+* **A CDN, only if you choose one**: the browsers of your visitors then load the scripts for formulas and diagrams from it, for example from jsDelivr (https://www.jsdelivr.com/terms/terms-of-use). By default they come from your own site.
+* **GitHub** (https://github.com), where new versions are published. WordPress asks api.github.com and raw.githubusercontent.com for them twice a day, without the address of your site. See the privacy statement (https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
-= How to sync part of a database? =
-Use a filtered view in Notion; the plugin respects it.
+The plugin does not collect usage data.
 
 = What happens on uninstall? =
-You can choose to remove all plugin data or keep imported posts.
+Settings and logs are removed. Synced posts and files stay unless you ask for
+their removal under **Advanced**.
 
-== Screenshots ==
-1. Admin – Sync Dashboard
-2. Settings – API & Schedule
-3. Front-end – Rendered Content
-4. Webhook – Setup Screen
+== Known limitations ==
+* The automated tests run against a simulated Notion API. A sync with a real Notion account should be tried on a staging site first.
+* Notion does not report changes of subpages with their database, so the scheduled sync checks them individually, up to 100 per run. A webhook updates them right away.
+* Multisite: each site has its own settings. There are no settings for the whole network.
+* Timeline, calendar, chart, form and map views are shown as a table.
+
+== Changelog ==
+= 2.0.1 =
+* The settings and published pages no longer lose their design after an update. Their styles and small scripts are now part of the page, because the caches of some browsers, servers and CDNs kept answering with the files of an earlier version.
+* Advanced Custom Fields: a backslash in a text, such as `C:\new`, is kept.
+
+= 2.0.0 =
+* The first sync after the update imports every page once more, so that existing posts profit from these changes, too.
+* Code: syntax highlighting for about 50 languages, readable on light and dark themes, and a button to copy it. Only loaded on pages with code.
+* Embeds: websites that WordPress supports, such as X, Spotify, SoundCloud and Reddit, are embedded without an entry in the settings.
+* Block editor format: texts, lists, quotes, images and dividers are now exactly what the editor saves itself, so it no longer reports invalid blocks.
+* Titles and excerpts with "<" are complete.
+* Automatic excerpts begin with the text of the page, not with its table of contents or the source of formulas and diagrams.
+* Posts show the date of the last edit in Notion as their modification date, not the date of the sync.
+* An address on a line of its own in a code block stays code.
+* Lists of posts no longer load the scripts for formulas and diagrams when they only show excerpts.
+
+= 2.0.0-beta.6 =
+* Security: Mermaid and KaTeX were updated, because their previous versions had published vulnerabilities. Link previews no longer reach link-local addresses of your server.
+* Updates: new versions appear under **Dashboard > Updates**, like those of other plugins. This works from this version on, so please install it once by hand.
+* Featured images: the cover of a page is used when it has no featured image. An image chosen in WordPress stays.
+* Content: SVG images are stored on your site after scripts are removed. Native Notion icons, titles of mentioned websites, places, and the card preview of a gallery or board are shown.
+* Inline databases: quick filters of a view no longer make Notion refuse the request.
+* Webhook: events are recognized, no matter whether Notion calls an inline database a database or a block.
+* Speed: Mermaid is only loaded when a diagram comes into view. If a CDN does not answer, the files on your site are used.
+* Accessibility: the published page and the settings are checked automatically against WCAG 2.2 AA, and work with the high-contrast colors of Windows.
+* Tested with PHP 8.5, WordPress 7.2 and networks of sites.
+
+= 2.0.0-beta.5 =
+* New settings app: a sidebar with clear panes, light and dark, for desktop and phone. A new site only asks for a key and a database. Properties of your database are matched while you type, and mistakes are explained where they happen.
+* Fields: slug, author, custom taxonomies, files, Advanced Custom Fields, and SEO data for Yoast SEO, Rank Math, SEOPress and The SEO Framework. On existing sites, slug, author and SEO stay off until you enter a property.
+* Databases: each one can have its own post type, and a status for pages without a status property.
+* Single posts can be updated from the post list, and kept when their page is deleted.
+* WP-CLI commands with a dry run, a history of syncs, a test in Site Health, and hooks for developers.
+* Speed: connections to Notion are reused. A first sync with 300 pages takes less than a third of the time in our benchmark.
+
+= 2.0.0-beta.4 =
+* The first sync after the update imports every page once more, to repair content that earlier versions stored incompletely.
+* Content: complete pages of any length, deeply nested blocks, toggle headings, tables of contents, links between pages, backslashes in formulas, and all property types in inline databases.
+* Sync: retries, resumable steps, no overlapping syncs, correct handling of time zones and of edits made during a sync, databases with several data sources.
+* Fields: password, emptied tags and categories, and custom fields follow Notion. Authors are no longer overwritten.
+* Removal: a webhook moves posts to the trash instead of deleting them permanently.
+* Settings: new settings page. Options that never had an effect were removed. The API key is no longer shown.
+* Front end: nothing is loaded on pages without Notion content. Dark mode and theme colors are respected.
+* Requires WordPress 6.0.
+
+= 2.0.0-beta.3 and earlier =
+See the commit history:
+https://github.com/Frank-Loong/Notion-to-WordPress/commits
+
+== Upgrade Notice ==
+= 2.0.1 =
+Repairs settings that look broken after an update because a cache kept the files of an earlier version.
+
+= 2.0.0 =
+First stable version. The first sync after the update imports every page once more.
 
 == Chinese Readme (中文说明) ==
-完整中文文档请参阅仓库中的 [README-zh_CN.md](https://github.com/Frank-Loong/Notion-to-WordPress/blob/dev/README-zh_CN.md)
-
-== Support & Contribution ==
-Issues, PRs, translations welcome!  
-GitHub: https://github.com/Frank-Loong/Notion-to-WordPress
-
-== License ==
-This plugin is licensed under GPL v3 or later.
+完整中文文档请参阅仓库中的 [README-zh_CN.md](https://github.com/Frank-Loong/Notion-to-WordPress/blob/main/README-zh_CN.md)

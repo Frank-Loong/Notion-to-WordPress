@@ -1,0 +1,146 @@
+<?php
+declare(strict_types=1);
+
+use NTWP\Services\Metadata_Extractor;
+use PHPUnit\Framework\TestCase;
+
+/** Slug, author, SEO and custom fields, and the defaults of a database. */
+final class MetadataExtractorFieldsTest extends TestCase {
+
+	private static function text( string $text ): array {
+		return array(
+			'type'      => 'rich_text',
+			'rich_text' => '' === $text ? array() : array( array( 'plain_text' => $text ) ),
+		);
+	}
+
+	private static function file( string $name, string $url ): array {
+		return array(
+			'type'  => 'files',
+			'files' => array(
+				array(
+					'name' => $name,
+					'type' => 'file',
+					'file' => array( 'url' => $url ),
+				),
+			),
+		);
+	}
+
+	private static function extract( array $properties, array $mapping = array(), array $custom = array(), array $defaults = array() ): array {
+		return Metadata_Extractor::extract_page_metadata(
+			array(
+				'object'     => 'page',
+				'properties' => $properties,
+			),
+			$mapping,
+			$custom,
+			$defaults
+		);
+	}
+
+	public function test_slug_and_seo_are_found_by_their_common_names(): void {
+		$metadata = self::extract(
+			array(
+				'Slug'            => self::text( ' my-page ' ),
+				'SEO Title'       => self::text( 'For search' ),
+				'SEO Description' => self::text( '' ),
+			)
+		);
+		self::assertSame( 'my-page', $metadata['slug'] );
+		self::assertSame(
+			array(
+				'title'       => 'For search',
+				'description' => '',
+			),
+			$metadata['seo'],
+			'An emptied property is reported, a missing one is not.'
+		);
+	}
+
+	public function test_an_empty_slug_is_not_reported(): void {
+		self::assertArrayNotHasKey( 'slug', self::extract( array( 'Slug' => self::text( '' ) ) ) );
+	}
+
+	public function test_a_field_left_blank_is_off(): void {
+		$metadata = self::extract(
+			array(
+				'Slug'      => self::text( 'my-page' ),
+				'SEO Title' => self::text( 'For search' ),
+			),
+			array(
+				'slug'      => '',
+				'seo_title' => '',
+			)
+		);
+		self::assertArrayNotHasKey( 'slug', $metadata );
+		self::assertArrayNotHasKey( 'seo', $metadata );
+	}
+
+	public function test_the_author_is_named_by_email_first(): void {
+		$person = array(
+			'name'   => 'Somebody',
+			'person' => array( 'email' => 'somebody@example.test' ),
+		);
+		$people = array(
+			'type'   => 'people',
+			'people' => array( $person, array( 'name' => 'Second' ) ),
+		);
+		self::assertSame( array( 'somebody@example.test', 'Somebody' ), self::extract( array( 'Author' => $people ) )['author'] );
+		self::assertSame( array( 'Editor' ), self::extract( array( 'Author' => self::text( 'Editor' ) ) )['author'] );
+		$creator = array(
+			'type'       => 'created_by',
+			'created_by' => $person,
+		);
+		self::assertSame( array( 'somebody@example.test', 'Somebody' ), self::extract( array( 'Writer' => $creator ), array( 'author' => 'Writer' ) )['author'] );
+	}
+
+	public function test_the_database_decides_only_without_a_property(): void {
+		$defaults = array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+		);
+		$metadata = self::extract( array(), array(), array(), $defaults );
+		self::assertSame( array( 'page', 'publish' ), array( $metadata['post_type'], $metadata['status'] ) );
+
+		$properties = array(
+			'Type'   => self::text( 'post' ),
+			'Status' => self::text( 'Draft' ),
+		);
+		$metadata   = self::extract( $properties, array(), array(), $defaults );
+		self::assertSame( array( 'post', 'draft' ), array( $metadata['post_type'], $metadata['status'] ) );
+	}
+
+	public function test_custom_fields_are_sorted_by_where_they_are_stored(): void {
+		$field      = static fn( string $property, string $name, string $type ): array => array(
+			'notion_property' => $property,
+			'wp_field'        => $name,
+			'field_type'      => $type,
+		);
+		$properties = array(
+			'Price'  => array(
+				'type'   => 'number',
+				'number' => 12.5,
+			),
+			'Photo'  => self::file( 'photo.png', 'https://files.example/photo.png' ),
+			'Topics' => array(
+				'type'         => 'multi_select',
+				'multi_select' => array( array( 'name' => 'Tea' ), array( 'name' => 'Coffee' ) ),
+			),
+		);
+		$metadata   = self::extract(
+			$properties,
+			array(),
+			array(
+				$field( 'Price', 'price', 'number' ),
+				$field( 'Photo', 'photo', 'file' ),
+				$field( 'Topics', 'topic', 'taxonomy' ),
+				$field( 'Missing', 'missing', 'text' ),
+			)
+		);
+		self::assertSame( array( 'price' ), array_keys( $metadata['custom_fields'] ) );
+		self::assertSame( '12.5', (string) $metadata['custom_fields']['price'] );
+		self::assertSame( array( 'photo' => 'https://files.example/photo.png' ), $metadata['custom_files'] );
+		self::assertSame( array( 'topic' => array( 'Tea', 'Coffee' ) ), $metadata['taxonomies'] );
+	}
+}

@@ -1,0 +1,78 @@
+<?php
+declare(strict_types=1);
+
+namespace NTWP\Framework;
+
+use NTWP\Admin\Post_Screens;
+use NTWP\Admin\Settings_Page;
+use NTWP\Admin\Site_Health;
+use NTWP\Core\Logger;
+use NTWP\Handlers\Integrator;
+use NTWP\Handlers\Webhook;
+use NTWP\Services\Sync_Manager;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Connects the plugin to WordPress. */
+class Main {
+
+	public function run(): void {
+		Installer::maybe_upgrade();
+		Logger::init();
+
+		add_action( 'init', array( I18n::class, 'load' ) );
+		add_action( 'init', array( Installer::class, 'ensure_schedules' ), 20 );
+		add_filter( 'cron_schedules', array( $this, 'add_cron_schedules' ) );
+		add_action( Sync_Manager::CRON_HOOK, static fn() => Sync_Manager::run_in_background() );
+		add_action( Sync_Manager::CONTINUE_HOOK, static fn() => Sync_Manager::run_in_background( false ) );
+		add_action( Webhook::PROCESS_HOOK, array( Webhook::class, 'process_events' ) );
+		add_action( Installer::LOG_CLEANUP_HOOK, array( Logger::class, 'run_log_cleanup' ) );
+		add_action( 'rest_api_init', array( new Webhook(), 'register_routes' ) );
+
+		Integrator::init_featured_image_support();
+		Frontend::register();
+		Site_Health::register();
+		Updater::register();
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			\WP_CLI::add_command( 'notion', Commands::class );
+		}
+		if ( is_admin() ) {
+			( new Settings_Page() )->register();
+			( new Post_Screens() )->register();
+		}
+	}
+
+	/**
+	 * @param array<string, array{interval: int, display: string}> $schedules
+	 * @return array<string, array{interval: int, display: string}>
+	 */
+	public function add_cron_schedules( $schedules ): array {
+		// WordPress may ask before translations can be loaded.
+		$translate = static fn( string $text ): string => did_action( 'init' ) ? __( $text, 'notion-to-wordpress' ) : $text; // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
+		return array_merge(
+			array(
+				'weekly'   => array(
+					'interval' => WEEK_IN_SECONDS,
+					'display'  => $translate( '每周一次' ),
+				),
+				'biweekly' => array(
+					'interval' => 2 * WEEK_IN_SECONDS,
+					'display'  => $translate( '每两周一次' ),
+				),
+				'monthly'  => array(
+					'interval' => 30 * DAY_IN_SECONDS,
+					'display'  => $translate( '每月一次' ),
+				),
+			),
+			(array) $schedules,
+			array(
+				'ntwp_ten_minutes' => array(
+					'interval' => 10 * MINUTE_IN_SECONDS,
+					'display'  => $translate( '每10分钟' ),
+				),
+			)
+		);
+	}
+}

@@ -1,0 +1,194 @@
+<?php
+declare(strict_types=1);
+
+namespace NTWP\Services;
+
+use NTWP\Core\Settings;
+use NTWP\Core\Text_Processor;
+use NTWP\Utils\Helper;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Turns a page's Notion properties into the values WordPress stores. */
+class Metadata_Extractor {
+
+	/**
+	 * Pure function of its arguments: it reads no posts and creates no terms.
+	 *
+	 * `managed` lists the fields that exist in the Notion database. Those follow
+	 * Notion even when emptied there; all others keep their WordPress value.
+	 *
+	 * @param array<string, mixed>              $page
+	 * @param array<string, string>             $field_mapping Names of the properties by field; none uses the common names.
+	 * @param array<int, array<string, string>> $custom_field_mappings
+	 * @param array<string, string>             $defaults      `post_type` and `post_status` of pages without such a property.
+	 * @return array<string, mixed>
+	 */
+	public static function extract_page_metadata( array $page, array $field_mapping = array(), array $custom_field_mappings = array(), array $defaults = array() ): array {
+		$properties = $page['properties'] ?? array();
+		$found      = array();
+		$mapping    = self::resolve_field_mapping( $field_mapping );
+		foreach ( $mapping as $field => $names ) {
+			$found[ $field ] = Property_Formatter::find( $properties, $names );
+		}
+		$text = static fn( string $field ): string => isset( $found[ $field ] ) ? trim( Property_Formatter::to_text( $found[ $field ] ) ) : '';
+
+		$title    = $text( 'title' );
+		$metadata = array(
+			'title'          => '' !== $title ? $title : self::extract_page_title( $page ),
+			'status'         => isset( $found['status'] ) ? Helper::normalize_post_status( $text( 'status' ) ) : ( $defaults['post_status'] ?? 'draft' ),
+			'post_type'      => Helper::normalize_post_type( '' !== $text( 'post_type' ) ? $text( 'post_type' ) : ( $defaults['post_type'] ?? '' ) ),
+			'date'           => isset( $found['date'] ) ? Property_Formatter::to_iso_date( $found['date'] ) : '',
+			'modified'       => (string) ( $page['last_edited_time'] ?? '' ),
+			'excerpt'        => $text( 'excerpt' ),
+			'featured_image' => self::first_file_url( $found['featured_image'] ?? null ),
+			// Used without a featured image, unless that field was left blank in the settings.
+			'cover'          => array_filter( $mapping['featured_image'] ) ? self::first_file_url( array( 'files' => array( $page['cover'] ?? array() ) ) ) : '',
+			'categories'     => self::option_names( $found['categories'] ?? null ),
+			'tags'           => self::option_names( $found['tags'] ?? null ),
+		);
+
+		if ( '' !== $text( 'slug' ) ) {
+			$metadata['slug'] = $text( 'slug' );
+		}
+		if ( isset( $found['author'] ) ) {
+			$metadata['author'] = self::people( $found['author'] );
+		}
+		foreach ( array( 'title', 'description', 'keyword' ) as $field ) {
+			if ( isset( $found[ 'seo_' . $field ] ) ) {
+				$metadata['seo'][ $field ] = $text( 'seo_' . $field );
+			}
+		}
+
+		$password = $text( 'password' );
+		if ( '' !== $password ) {
+			$metadata['password'] = $password;
+			if ( 'draft' === $metadata['status'] ) {
+				$metadata['status'] = 'publish';
+			}
+			$found['status'] = $found['password'];
+		}
+		if ( $custom_field_mappings ) {
+			$metadata += self::extract_custom_fields( $properties, $custom_field_mappings );
+		}
+		$metadata['managed'] = array_keys( array_filter( $found, 'is_array' ) );
+		return $metadata;
+	}
+
+	/**
+	 * Missing entries use the common names; entries left blank by the user stay disabled.
+	 *
+	 * @param array<string, mixed> $field_mapping
+	 * @return array<string, array<int, string>>
+	 */
+	private static function resolve_field_mapping( array $field_mapping ): array {
+		return array_map(
+			static fn( $names ): array => array_map( 'trim', is_array( $names ) ? $names : explode( ',', (string) $names ) ),
+			array_merge( Settings::FIELD_NAMES, array_intersect_key( $field_mapping, Settings::FIELD_NAMES ) )
+		);
+	}
+
+	/**
+	 * Names by which WordPress may know the first person of a property.
+	 *
+	 * @param array<string, mixed> $property
+	 * @return array<int, string>
+	 */
+	private static function people( array $property ): array {
+		$people = $property['people'] ?? array_filter( array( $property['created_by'] ?? $property['last_edited_by'] ?? array() ) );
+		if ( $people ) {
+			return array_values( array_filter( array( $people[0]['person']['email'] ?? '', $people[0]['name'] ?? '' ) ) );
+		}
+		$text = trim( Property_Formatter::to_text( $property ) );
+		return '' === $text ? array() : array( $text );
+	}
+
+	/** @param array<string, mixed>|null $property */
+	private static function first_file_url( ?array $property ): string {
+		if ( null === $property ) {
+			return '';
+		}
+		if ( 'url' === ( $property['type'] ?? '' ) ) {
+			return (string) $property['url'];
+		}
+		$file = $property['files'][0] ?? array();
+		return (string) ( $file['file']['url'] ?? $file['external']['url'] ?? '' );
+	}
+
+	/**
+	 * @param array<string, mixed>|null $property
+	 * @return array<int, string>
+	 */
+	private static function option_names( ?array $property ): array {
+		if ( null === $property ) {
+			return array();
+		}
+		$names = isset( $property['multi_select'] ) ? array_column( $property['multi_select'], 'name' ) : array( Property_Formatter::to_text( $property ) );
+		return array_values( array_filter( array_map( 'trim', $names ), static fn( string $name ): bool => '' !== $name ) );
+	}
+
+	/**
+	 * @param array<string, array<string, mixed>> $properties
+	 * @param array<int, array<string, string>>   $mappings
+	 * @return array{custom_fields: array<string, mixed>, custom_files: array<string, string>, taxonomies: array<string, array<int, string>>} Empty values were cleared in Notion.
+	 */
+	private static function extract_custom_fields( array $properties, array $mappings ): array {
+		$fields     = array();
+		$files      = array();
+		$taxonomies = array();
+		foreach ( $mappings as $mapping ) {
+			$wp_field = $mapping['wp_field'] ?? '';
+			$property = Property_Formatter::find( $properties, array_map( 'trim', explode( ',', (string) ( $mapping['notion_property'] ?? '' ) ) ) );
+			if ( '' === $wp_field || null === $property ) {
+				continue;
+			}
+			switch ( $mapping['field_type'] ?? 'text' ) {
+				case 'taxonomy':
+					$taxonomies[ $wp_field ] = self::option_names( $property );
+					continue 2;
+				case 'file':
+					$files[ $wp_field ] = self::first_file_url( $property );
+					continue 2;
+				case 'number':
+					$value = Property_Formatter::to_number( $property ) ?? '';
+					break;
+				case 'date':
+					$value = Property_Formatter::to_iso_date( $property );
+					break;
+				case 'checkbox':
+					$value = ( $property['checkbox'] ?? $property['formula']['boolean'] ?? false ) ? '1' : '0';
+					break;
+				case 'multi_select':
+					$value = implode( ',', self::option_names( $property ) );
+					break;
+				case 'rich_text':
+					$value = isset( $property['rich_text'] ) ? Text_Processor::extract_rich_text_complete( $property['rich_text'] ) : Property_Formatter::to_text( $property );
+					break;
+				default:
+					$value = Property_Formatter::to_text( $property );
+			}
+			$fields[ $wp_field ] = $value;
+		}
+		return array(
+			'custom_fields' => $fields,
+			'custom_files'  => $files,
+			'taxonomies'    => $taxonomies,
+		);
+	}
+
+	/** @param array<string, mixed> $page */
+	private static function extract_page_title( array $page ): string {
+		foreach ( $page['properties'] ?? array() as $property ) {
+			if ( 'title' === ( $property['type'] ?? '' ) || isset( $property['title'] ) ) {
+				$title = trim( Property_Formatter::to_text( array( 'type' => 'title' ) + $property ) );
+				if ( '' !== $title ) {
+					return $title;
+				}
+			}
+		}
+		/* translators: %s: last characters of the Notion page ID. */
+		return sprintf( __( '无标题 %s', 'notion-to-wordpress' ), substr( Database_Config::normalize_hex_id( (string) ( $page['id'] ?? '' ) ), -8 ) );
+	}
+}

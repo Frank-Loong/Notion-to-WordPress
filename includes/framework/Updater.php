@@ -1,0 +1,120 @@
+<?php
+declare(strict_types=1);
+
+namespace NTWP\Framework;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Offers the releases on GitHub as updates, on the same pages as those from WordPress.org.
+ *
+ * WordPress asks twice a day, because the plugin header has an "Update URI", and installs an
+ * update only when an administrator chooses it or has switched on automatic updates.
+ */
+final class Updater {
+
+	private const REPOSITORY = 'Frank-Loong/Notion-to-WordPress';
+	private const SLUG       = 'notion-to-wordpress';
+
+	public static function register(): void {
+		add_filter( 'update_plugins_github.com', array( self::class, 'find_update' ), 10, 2 );
+		add_filter( 'plugins_api', array( self::class, 'describe' ), 10, 3 );
+	}
+
+	/**
+	 * The newest version, whether or not it is installed already. Beta versions are only offered to
+	 * sites that use one.
+	 *
+	 * @param array<string, mixed>|false $update
+	 * @param array<string, string>      $plugin Plugin header.
+	 * @return array<string, mixed>|false
+	 */
+	public static function find_update( $update, array $plugin ) {
+		if ( 'https://github.com/' . self::REPOSITORY !== ( $plugin['UpdateURI'] ?? '' ) ) {
+			return $update; // Another plugin from GitHub.
+		}
+		$beta   = str_contains( $plugin['Version'], '-' );
+		$newest = null;
+		foreach ( (array) json_decode( self::get( 'https://api.github.com/repos/' . self::REPOSITORY . '/releases?per_page=20' ), true ) as $release ) {
+			$version = ltrim( (string) ( $release['tag_name'] ?? '' ), 'v' );
+			$file    = self::SLUG . "-$version.zip";
+			$package = 'https://github.com/' . self::REPOSITORY . "/releases/download/v$version/$file";
+			if ( ( $beta || empty( $release['prerelease'] ) ) && in_array( $package, array_column( $release['assets'] ?? array(), 'browser_download_url' ), true )
+				&& ( null === $newest || version_compare( $version, $newest['version'], '>' ) ) ) {
+				$newest = array(
+					'slug'    => self::SLUG,
+					'version' => $version,
+					'url'     => (string) $release['html_url'],
+					'package' => $package,
+				);
+			}
+		}
+		return null === $newest ? $update : $newest + self::readme( $newest['version'] );
+	}
+
+	/**
+	 * What "View details" shows in the list of plugins.
+	 *
+	 * @param object|array<string, mixed>|false $result
+	 * @return object|array<string, mixed>|false
+	 */
+	public static function describe( $result, string $action, object $request ) {
+		if ( 'plugin_information' !== $action || self::SLUG !== ( $request->slug ?? '' ) ) {
+			return $result;
+		}
+		$known  = get_site_transient( 'update_plugins' );
+		$plugin = plugin_basename( NOTION_TO_WORDPRESS_FILE );
+		$update = $known->response[ $plugin ] ?? $known->no_update[ $plugin ] ?? null;
+		if ( null === $update ) {
+			return $result;
+		}
+		return (object) array(
+			'name'          => 'Notion to WordPress',
+			'slug'          => self::SLUG,
+			'version'       => $update->new_version,
+			'author'        => '<a href="https://github.com/Frank-Loong">Frank-Loong</a>',
+			'homepage'      => 'https://github.com/' . self::REPOSITORY,
+			'requires'      => $update->requires ?? '',
+			'requires_php'  => $update->requires_php ?? '',
+			'tested'        => $update->tested ?? '',
+			'download_link' => $update->package,
+			'sections'      => array( 'changelog' => $update->changelog ?? '' ),
+		);
+	}
+
+	/**
+	 * What a version needs, and what is new in it.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function readme( string $version ): array {
+		$text  = self::get( 'https://raw.githubusercontent.com/' . self::REPOSITORY . "/v$version/readme.txt" );
+		$facts = array();
+		foreach ( array(
+			'requires'     => 'Requires at least',
+			'requires_php' => 'Requires PHP',
+			'tested'       => 'Tested up to',
+		) as $key => $name ) {
+			$facts[ $key ] = preg_match( "/^$name:\s*([\d.]+)/m", $text, $match ) ? $match[1] : '';
+		}
+		$changes = preg_match( '/^== Changelog ==\R(.*?)(?=^== |\z)/ms', $text, $match ) ? esc_html( trim( $match[1] ) ) : '';
+		$changes = (string) preg_replace( array( '/^= (.+) =$/m', '/^\* (.+)$/m', '/\*\*(.+?)\*\*/' ), array( '<h4>$1</h4>', '<li>$1</li>', '<strong>$1</strong>' ), $changes );
+
+		$facts['changelog'] = wp_kses_post( (string) preg_replace( '#(?:<li>.*</li>\R?)+#', '<ul>$0</ul>', $changes ) );
+		return $facts;
+	}
+
+	/** The site stays unknown to GitHub: WordPress would send its address as the user agent. */
+	private static function get( string $url ): string {
+		$response = wp_remote_get(
+			$url,
+			array(
+				'timeout'    => 8,
+				'user-agent' => 'Notion-to-WordPress',
+			)
+		);
+		return 200 === wp_remote_retrieve_response_code( $response ) ? wp_remote_retrieve_body( $response ) : '';
+	}
+}

@@ -1,0 +1,44 @@
+name: Weekly check
+
+# Notices when a new WordPress or a change of Notion breaks the plugin although its code is the same.
+# GitHub sends an e-mail when it fails, and only runs it on the default branch.
+on:
+  schedule:
+    - cron: '23 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality
+    uses: ./.github/workflows/ci.yml
+
+  notion:
+    name: Real Notion
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      NTWP_DB_PASSWORD: root
+      NOTION_TEST_TOKEN: ${{ secrets.NOTION_TEST_TOKEN }}
+      NOTION_TEST_DATABASE: ${{ secrets.NOTION_TEST_DATABASE }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          extensions: curl, gd, mysqli
+      - name: Sync a database twice
+        if: ${{ env.NOTION_TEST_TOKEN != '' }}
+        run: tests/e2e/run.sh --live
+      - name: No test database
+        if: ${{ env.NOTION_TEST_TOKEN == '' }}
+        run: echo "::warning::Notion was not tested. The secrets NOTION_TEST_TOKEN and NOTION_TEST_DATABASE are missing, see docs/DEVELOPER_GUIDE.md."

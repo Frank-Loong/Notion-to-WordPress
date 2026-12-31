@@ -1,0 +1,85 @@
+export interface AjaxResponse<T> {
+  success: boolean;
+  data: T;
+}
+
+export interface SyncError {
+  page: string;
+  message: string;
+}
+
+export interface SyncJob {
+  status: 'idle' | 'running' | 'completed' | 'cancelled';
+  phase: 'list' | 'import';
+  database: number;
+  databases: number;
+  processed: number;
+  total: number;
+  finished: number;
+  stats: {
+    imported: number;
+    updated: number;
+    deleted: number;
+    failed: number;
+    aborted: number;
+    errors: SyncError[];
+  };
+}
+
+export interface HistoryEntry {
+  time: number;
+  trigger: 'manual' | 'cron' | 'webhook' | 'post' | 'cli';
+  status: 'completed' | 'cancelled';
+  stats: Omit<SyncJob['stats'], 'errors'>;
+}
+
+/** Times are Unix timestamps, 0 for none. */
+export interface PluginState {
+  configured: boolean;
+  /** Last characters of the saved key. */
+  key_hint: string;
+  imported: number;
+  published: number;
+  last_sync: number;
+  next_run: number;
+  schedule_late: boolean;
+  job: SyncJob;
+  history: HistoryEntry[];
+  /** Another process is working on the job. */
+  busy?: boolean;
+}
+
+export interface NotionProperty {
+  name: string;
+  type: string;
+}
+
+export interface NotionDatabase {
+  title: string;
+  properties: NotionProperty[];
+}
+
+export interface NotionToWpConfig {
+  ajax_url: string;
+  nonce: string;
+  locale: string;
+  state: PluginState;
+  i18n: Record<string, string>;
+}
+
+declare global {
+  interface Window {
+    notionToWp: NotionToWpConfig;
+    ntwpCode: { copy: string; copied: string };
+    ntwpRender: {
+      /** Where to find Mermaid: the chosen CDN first, then this site. */
+      mermaid: string[];
+      /** Copies on this site, for what the CDN did not deliver. */
+      katex: string;
+      mhchem: string;
+      styles: string;
+      formulaError: string;
+      diagramError: string;
+    };
+  }
+}

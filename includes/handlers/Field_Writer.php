@@ -1,0 +1,147 @@
+<?php
+declare(strict_types=1);
+
+namespace NTWP\Handlers;
+
+use NTWP\Services\Attachment_Processor;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Stores the Notion properties that are not part of the post itself: terms, custom fields and SEO data. */
+class Field_Writer {
+
+	/** SEO plugins, by a constant each one defines, and where they keep their data. */
+	private const SEO_PLUGINS = array(
+		'WPSEO_VERSION'             => array(
+			'name'        => 'Yoast SEO',
+			'title'       => '_yoast_wpseo_title',
+			'description' => '_yoast_wpseo_metadesc',
+			'keyword'     => '_yoast_wpseo_focuskw',
+		),
+		'RANK_MATH_VERSION'         => array(
+			'name'        => 'Rank Math',
+			'title'       => 'rank_math_title',
+			'description' => 'rank_math_description',
+			'keyword'     => 'rank_math_focus_keyword',
+		),
+		'SEOPRESS_VERSION'          => array(
+			'name'        => 'SEOPress',
+			'title'       => '_seopress_titles_title',
+			'description' => '_seopress_titles_desc',
+			'keyword'     => '_seopress_analysis_target_kw',
+		),
+		'THE_SEO_FRAMEWORK_VERSION' => array(
+			'name'        => 'The SEO Framework',
+			'title'       => '_genesis_title',
+			'description' => '_genesis_description',
+		),
+	);
+
+	/** @param array<string, mixed> $metadata See Metadata_Extractor. */
+	public static function write( int $post_id, array $metadata ): void {
+		self::write_terms( $post_id, $metadata );
+		foreach ( $metadata['custom_fields'] ?? array() as $name => $value ) {
+			self::write_field( $post_id, (string) $name, $value );
+		}
+		foreach ( $metadata['custom_files'] ?? array() as $name => $url ) {
+			self::write_field( $post_id, (string) $name, self::stored_file( $url, (string) ( $metadata['title'] ?? '' ) ) );
+		}
+		$keys = self::seo_plugin();
+		foreach ( $metadata['seo'] ?? array() as $field => $value ) {
+			if ( isset( $keys[ $field ] ) ) {
+				self::write_meta( $post_id, $keys[ $field ], $value );
+			}
+		}
+	}
+
+	/** @return array<string, string> Name and meta keys of the active SEO plugin, or nothing. */
+	public static function seo_plugin(): array {
+		foreach ( self::SEO_PLUGINS as $constant => $plugin ) {
+			if ( defined( $constant ) ) {
+				return $plugin;
+			}
+		}
+		return array();
+	}
+
+	/** @param array<string, mixed> $metadata */
+	private static function write_terms( int $post_id, array $metadata ): void {
+		$post_type = (string) get_post_type( $post_id );
+		$managed   = $metadata['managed'] ?? array( 'categories', 'tags' );
+		if ( in_array( 'categories', $managed, true ) && is_object_in_taxonomy( $post_type, 'category' ) ) {
+			wp_set_post_categories( $post_id, array_filter( array_map( array( self::class, 'category_id' ), $metadata['categories'] ?? array() ) ) );
+		}
+		if ( in_array( 'tags', $managed, true ) && is_object_in_taxonomy( $post_type, 'post_tag' ) ) {
+			wp_set_post_tags( $post_id, $metadata['tags'] ?? array() );
+		}
+		foreach ( $metadata['taxonomies'] ?? array() as $taxonomy => $names ) {
+			if ( is_object_in_taxonomy( $post_type, (string) $taxonomy ) ) {
+				wp_set_object_terms( $post_id, $names, (string) $taxonomy );
+			}
+		}
+	}
+
+	private static function category_id( string $name ): int {
+		$term = term_exists( $name, 'category' );
+		if ( ! $term ) {
+			$term = wp_insert_term( wp_slash( $name ), 'category' );
+		}
+		return is_array( $term ) ? (int) $term['term_id'] : 0;
+	}
+
+	/** @return int|string Attachment ID, or the address of a file that stays on another site. */
+	private static function stored_file( string $url, string $title ) {
+		if ( '' === $url ) {
+			return '';
+		}
+		$is_image      = 0 === strpos( (string) wp_check_filetype( (string) wp_parse_url( $url, PHP_URL_PATH ) )['type'], 'image/' );
+		$attachment_id = Attachment_Processor::resolve_attachment( $url, '', $title, $is_image ? 'image' : 'file' );
+		return $attachment_id > 0 ? $attachment_id : ( Attachment_Processor::is_notion_temp_url( $url ) ? '' : esc_url_raw( $url ) );
+	}
+
+	/** @param mixed $value */
+	private static function write_field( int $post_id, string $name, $value ): void {
+		$field = self::acf_field( $post_id, $name );
+		if ( null === $field ) {
+			self::write_meta( $post_id, $name, $value );
+			return;
+		}
+		if ( 'date_picker' === $field['type'] || 'date_time_picker' === $field['type'] ) {
+			$time  = '' === $value ? false : date_create_immutable( (string) $value, wp_timezone() );
+			$value = $time ? $time->setTimezone( wp_timezone() )->format( 'date_picker' === $field['type'] ? 'Ymd' : 'Y-m-d H:i:s' ) : '';
+		} elseif ( 'checkbox' === $field['type'] || ! empty( $field['multiple'] ) ) {
+			$value = '' === $value ? array() : explode( ',', (string) $value );
+		}
+		update_field( $field['key'], wp_slash( $value ), $post_id );
+	}
+
+	/**
+	 * Fields made with Advanced Custom Fields expect a format of their own for some types.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function acf_field( int $post_id, string $name ): ?array {
+		if ( ! function_exists( 'acf_get_field_groups' ) || ! function_exists( 'acf_get_fields' ) || ! function_exists( 'update_field' ) ) {
+			return null;
+		}
+		foreach ( acf_get_field_groups( array( 'post_id' => $post_id ) ) as $group ) {
+			foreach ( acf_get_fields( $group ) as $field ) {
+				if ( $name === $field['name'] ) {
+					return $field;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** @param mixed $value An empty string removes the field. */
+	private static function write_meta( int $post_id, string $name, $value ): void {
+		if ( '' === $value ) {
+			delete_post_meta( $post_id, $name );
+		} else {
+			update_post_meta( $post_id, $name, wp_slash( $value ) );
+		}
+	}
+}

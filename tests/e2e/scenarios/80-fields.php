@@ -1,0 +1,266 @@
+<?php
+declare(strict_types=1);
+
+use NTWP\Admin\Site_Health;
+use NTWP\Framework\Installer;
+use NTWP\Handlers\Field_Writer;
+use NTWP\Services\Sync_Manager;
+
+/** Text property. */
+function e2e_text( string $text ): array {
+	return array( 'type' => 'rich_text', 'rich_text' => '' === $text ? array() : E2E::rich( $text ) );
+}
+
+E2E::scenario( 'every database has its own type and status', static function (): void {
+	$pages = 'd0000000-0000-4000-8000-000000000002';
+	E2E::mock( 'put', array( 'databases' => array( E2E::database( E2E::DB ), E2E::database( $pages ) ) ) );
+	E2E::set_option( 'databases', array( array( 'id' => E2E::DB, 'post_status' => 'publish' ), array( 'id' => $pages, 'post_type' => 'page' ) ) );
+	$bare = static fn( string $title, string $database ): array => E2E::page( E2E::id(), $title, array(), array( 'parent' => array( 'type' => 'database_id', 'database_id' => $database ), 'properties' => array( 'Title' => array( 'id' => 'title', 'type' => 'title', 'title' => E2E::rich( $title ) ) ) ) );
+	$post = E2E::add( $bare( 'A post', E2E::DB ) );
+	$page = E2E::add( $bare( 'A page', $pages ) );
+	$own  = $bare( 'Decides for itself', $pages );
+	$own['properties'] += array( 'Type' => E2E::select( 'Post' ), 'Status' => E2E::select( 'Private' ) );
+	E2E::add( $own );
+	E2E::sync();
+	$seen = static fn( string $id ): array => array( E2E::post( $id )->post_type, E2E::post( $id )->post_status );
+	E2E::same( 'first database', array( 'post', 'publish' ), $seen( $post ) );
+	E2E::same( 'second database', array( 'page', 'draft' ), $seen( $page ) );
+	E2E::same( 'properties of the page come first', array( 'post', 'private' ), $seen( $own['id'] ) );
+} );
+
+E2E::scenario( 'slug and author follow Notion', static function (): void {
+	$writer = username_exists( 'writer' ) ? get_user_by( 'login', 'writer' )->ID : wp_insert_user( array( 'user_login' => 'writer', 'user_pass' => 'x', 'user_email' => 'writer@example.test', 'display_name' => '小王', 'role' => 'author' ) );
+	$author = static fn( string $name, string $email = '' ): array => array( 'Author' => array( 'type' => 'people', 'people' => array( array_filter( array( 'object' => 'user', 'name' => $name, 'person' => array_filter( array( 'email' => $email ) ) ) ) ) ) );
+	$now    = array( 'last_edited_time' => gmdate( 'c' ) );
+	$email  = E2E::add( E2E::page( E2E::id(), 'By email', $author( 'Somebody', 'writer@example.test' ) + array( 'Slug' => e2e_text( 'my-own-address' ) ) ) );
+	$name   = E2E::add( E2E::page( E2E::id(), 'By name', $author( '小王' ) ) );
+	$other  = E2E::add( E2E::page( E2E::id(), 'By a stranger', $author( 'Nobody here' ) ) );
+	E2E::sync();
+	E2E::same( 'slug', 'my-own-address', E2E::post( $email )->post_name );
+	E2E::same( 'author by email address', $writer, (int) E2E::post( $email )->post_author );
+	E2E::same( 'author by name', $writer, (int) E2E::post( $name )->post_author );
+	E2E::same( 'unknown people do not change the author', 1, (int) E2E::post( $other )->post_author );
+
+	E2E::add( E2E::page( $email, 'By email', array( 'Slug' => e2e_text( 'Another Address' ) ), $now ) );
+	E2E::sync();
+	E2E::same( 'a new slug arrives', 'another-address', E2E::post( $email )->post_name );
+	E2E::add( E2E::page( $email, 'By email', array( 'Slug' => e2e_text( '' ) ), $now ), array( E2E::p( 'x' ) ) );
+	E2E::sync();
+	E2E::same( 'an emptied slug keeps the address, so links stay valid', 'another-address', E2E::post( $email )->post_name );
+} );
+
+E2E::scenario( 'files, taxonomies and SEO data are stored where WordPress looks for them', static function (): void {
+	E2E::mock( 'put', array( 'files' => array( 'photo.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 120 ) ), 'terms.pdf' => array( 'type' => 'application/pdf', 'base64' => base64_encode( "%PDF-1.4\n%%EOF" ) ) ) ) );
+	$file = static fn( string $name ): array => array( 'type' => 'files', 'files' => array( array( 'type' => 'file', 'name' => $name, 'file' => array( 'url' => E2E::mock_origin() . "/files/$name?X-Amz-Algorithm=AWS4" ) ) ) );
+	register_taxonomy( 'topic', 'post' );
+	$properties = array(
+		'Photo'  => $file( 'photo.png' ),
+		'Terms'  => $file( 'terms.pdf' ),
+		'Topics' => E2E::multi( 'Tea', 'Coffee' ),
+		'Price'  => array( 'type' => 'number', 'number' => 12.5 ),
+	);
+	$id = E2E::add( E2E::page( E2E::id(), 'Shop', $properties ) );
+	$field = static fn( string $property, string $name, string $type ): array => array( 'notion_property' => $property, 'wp_field' => $name, 'field_type' => $type );
+	E2E::set_option( 'custom_field_mappings', array( $field( 'Photo', 'photo', 'file' ), $field( 'Terms', 'terms', 'file' ), $field( 'Topics', 'topic', 'taxonomy' ), $field( 'Price', 'price', 'number' ) ) );
+	E2E::sync_with( 'add_action( "init", static function () { register_taxonomy( "topic", "post" ); } );' );
+	$post = E2E::post( $id )->ID;
+	E2E::check( 'an image becomes an attachment', wp_attachment_is_image( (int) get_post_meta( $post, 'photo', true ) ), get_post_meta( $post, 'photo', true ) );
+	E2E::same( 'so does a document', 'application/pdf', get_post_mime_type( (int) get_post_meta( $post, 'terms', true ) ) );
+	E2E::same( 'number', '12.5', get_post_meta( $post, 'price', true ) );
+	E2E::same( 'terms of a custom taxonomy', array( 'Coffee', 'Tea' ), wp_get_object_terms( $post, 'topic', array( 'fields' => 'names' ) ) );
+
+	E2E::same( 'without an SEO plugin nothing is stored', array(), Field_Writer::seo_plugin() );
+	define( 'SEOPRESS_VERSION', '1' );
+	Field_Writer::write( $post, array( 'managed' => array(), 'seo' => array( 'title' => 'Buy "tea"', 'description' => 'Best \o/ tea', 'keyword' => 'tea' ) ) );
+	E2E::same( 'SEO title', 'Buy "tea"', get_post_meta( $post, '_seopress_titles_title', true ) );
+	E2E::same( 'SEO description', 'Best \o/ tea', get_post_meta( $post, '_seopress_titles_desc', true ) );
+	Field_Writer::write( $post, array( 'managed' => array(), 'seo' => array( 'title' => '' ) ) );
+	E2E::same( 'an emptied one is removed', false, metadata_exists( 'post', $post, '_seopress_titles_title' ) );
+} );
+
+E2E::scenario( 'fields of Advanced Custom Fields get the format they expect', static function (): void {
+	// Stand-ins with the signatures of ACF. The plugin itself cannot be installed here.
+	$GLOBALS['e2e_acf'] = array();
+	if ( ! function_exists( 'update_field' ) ) {
+		function acf_get_field_groups( array $filter = array() ): array {
+			return array( array( 'key' => 'group_1' ) );
+		}
+		function acf_get_fields( array $group ): array {
+			$field = static fn( string $name, string $type, int $multiple = 0 ): array => array( 'key' => "field_$name", 'name' => $name, 'type' => $type, 'multiple' => $multiple );
+			return array( $field( 'day', 'date_picker' ), $field( 'start', 'date_time_picker' ), $field( 'colors', 'checkbox' ), $field( 'sizes', 'select', 1 ), $field( 'note', 'text' ) );
+		}
+		function update_field( string $key, $value, int $post_id ): bool {
+			$GLOBALS['e2e_acf'][ $key ] = $value;
+			return true;
+		}
+	}
+	$post = wp_insert_post( array( 'post_title' => 'ACF', 'post_status' => 'publish' ) );
+	Field_Writer::write(
+		$post,
+		array(
+			'managed'       => array(),
+			'custom_fields' => array( 'day' => '2026-01-05', 'start' => '2026-01-05T20:00:00.000Z', 'colors' => 'red,blue', 'sizes' => '', 'note' => 'text', 'plain' => 'outside of ACF' ),
+		)
+	);
+	E2E::same(
+		'values by field key, times in the timezone of the site',
+		array( 'field_day' => '20260105', 'field_start' => '2026-01-06 04:00:00', 'field_colors' => array( 'red', 'blue' ), 'field_sizes' => array(), 'field_note' => 'text' ),
+		$GLOBALS['e2e_acf']
+	);
+	E2E::same( 'other fields are ordinary custom fields', 'outside of ACF', get_post_meta( $post, 'plain', true ) );
+} );
+
+E2E::scenario( 'single posts can be updated and protected', static function (): void {
+	$id     = E2E::add( E2E::page( E2E::id(), 'Single' ), array( E2E::p( 'v1' ) ) );
+	$second = E2E::add( E2E::page( E2E::id(), 'Second' ), array( E2E::p( 'v1' ) ) );
+	E2E::sync();
+	$post = E2E::post( $id )->ID;
+	// Same edit time: only a forced update picks this up.
+	E2E::add( E2E::page( $id, 'Single' ), array( E2E::p( 'v2' ) ) );
+	E2E::add( E2E::page( $second, 'Second' ), array( E2E::p( 'v2' ) ) );
+	$stats = Sync_Manager::sync_posts( array( $post ) );
+	E2E::same( 'one post updated', 1, $stats['updated'] ?? $stats );
+	E2E::check( 'with the current text', false !== strpos( E2E::content( $id ), 'v2' ) );
+	E2E::check( 'and only this one', false === strpos( E2E::content( $second ), 'v2' ) );
+	E2E::check( 'posts from elsewhere are refused', is_wp_error( Sync_Manager::sync_posts( array( wp_insert_post( array( 'post_title' => 'Own' ) ) ) ) ) );
+
+	update_post_meta( $post, '_notion_protect_from_deletion', 'yes' );
+	foreach ( array( $id => 'Single', $second => 'Second' ) as $page => $title ) {
+		E2E::add( E2E::page( $page, $title, array(), array( 'archived' => true, 'in_trash' => true, 'last_edited_time' => gmdate( 'c' ) ) ) );
+	}
+	E2E::sync();
+	E2E::same( 'a protected post stays when its page is deleted', array( 'publish', 'trash' ), array( get_post_status( $post ), E2E::post( $second )->post_status ) );
+} );
+
+E2E::scenario( 'other plugins can take part', static function (): void {
+	$id   = E2E::add( E2E::page( E2E::id(), 'Hooks' ), array( E2E::p( 'text' ) ) );
+	$code = <<<'PHP'
+add_filter( 'notion_to_wordpress_content', static fn( $content, $page, $blocks ) => $content . '<p>' . count( $blocks ) . ' block, added by a filter</p>', 10, 3 );
+add_filter( 'notion_to_wordpress_metadata', static fn( $metadata, $page, $database ) => array( 'excerpt' => 'From ' . $database, 'managed' => array_merge( $metadata['managed'], array( 'excerpt' ) ) ) + $metadata, 10, 3 );
+add_action( 'notion_to_wordpress_page_imported', static fn( $post_id, $page, $metadata, $is_new ) => add_post_meta( $post_id, 'seen', ( $is_new ? 'new ' : 'known ' ) . $metadata['title'] ), 10, 4 );
+add_action( 'notion_to_wordpress_page_removed', static fn( $post_id, $page_id ) => add_post_meta( $post_id, 'seen', 'removed' ), 10, 2 );
+add_action( 'notion_to_wordpress_sync_finished', static fn( $stats, $status, $trigger ) => update_option( 'ntwp_e2e_finished', "$status $trigger {$stats['imported']}" ), 10, 3 );
+PHP;
+	E2E::sync_with( $code );
+	$post = E2E::post( $id );
+	E2E::check( 'content', false !== strpos( $post->post_content, '1 block, added by a filter' ), $post->post_content );
+	E2E::same( 'metadata', 'From ' . E2E::DB, $post->post_excerpt );
+	E2E::same( 'end of the sync', 'completed cron 1', get_option( 'ntwp_e2e_finished' ) );
+	E2E::sync_with( $code );
+	E2E::same( 'filters do not cause new imports', array( 'new Hooks' ), get_post_meta( $post->ID, 'seen' ) );
+	E2E::add( E2E::page( $id, 'Hooks', array(), array( 'archived' => true, 'in_trash' => true, 'last_edited_time' => gmdate( 'c' ) ) ) );
+	E2E::sync_with( $code );
+	E2E::same( 'every step is announced', array( 'new Hooks', 'removed' ), get_post_meta( $post->ID, 'seen' ) );
+} );
+
+E2E::scenario( 'the history and Site Health tell how it went', static function (): void {
+	E2E::same( 'nothing yet', array(), Sync_Manager::history() );
+	E2E::add( E2E::page( E2E::id(), 'One' ) );
+	E2E::sync();
+	E2E::sync();
+	$history = Sync_Manager::history();
+	E2E::same( 'scheduled syncs without changes are not listed', array( array( 'cron', 'completed', 1 ) ), array_map( static fn( array $entry ): array => array( $entry['trigger'], $entry['status'], $entry['stats']['imported'] ), $history ) );
+	E2E::check( 'but count as the last sync', Sync_Manager::last_success() >= $history[0]['time'] );
+	E2E::same( 'Site Health: fine', 'good', Site_Health::test()['status'] );
+	E2E::same( 'the test is listed', true, isset( Site_Health::add_test( array() )['direct']['notion_to_wordpress'] ) );
+
+	$broken = E2E::add( E2E::page( E2E::id(), 'Broken' ), array( E2E::p( 'x' ) ) );
+	E2E::mock( 'fault', array( 'match' => $broken . '/children', 'status' => 400, 'times' => 20 ) );
+	E2E::sync();
+	$report = Site_Health::test();
+	E2E::same( 'Site Health: a page failed', 'recommended', $report['status'] );
+	E2E::same( 'the history says so, too', 1, Sync_Manager::history()[0]['stats']['failed'] );
+	E2E::check( 'no key in the debug information', false === strpos( (string) json_encode( Site_Health::add_debug_information( array() ) ), 'kkkk' ) );
+} );
+
+E2E::scenario( 'settings of version 2.0.0-beta.4 are taken over', static function (): void {
+	$second = 'd0000000-0000-4000-8000-000000000002';
+	$old    = get_option( 'notion_to_wordpress_options' );
+	unset( $old['databases'] );
+	$old += array(
+		'notion_database_id' => E2E::DB,
+		'notion_databases'   => array( array( 'id' => E2E::DB, 'name' => 'Blog' ), array( 'id' => $second, 'name' => 'Pages' ) ),
+		'field_mapping'      => array( 'title' => 'Name', 'status' => 'Status' ),
+		'field_template'     => 'custom',
+	);
+	update_option( 'notion_to_wordpress_options', $old );
+	update_option( 'ntwp_schema', 1 );
+	Installer::maybe_upgrade();
+	$new = get_option( 'notion_to_wordpress_options' );
+	E2E::same( 'both databases, each once', array( str_replace( '-', '', E2E::DB ), str_replace( '-', '', $second ) ), array_map( static fn( array $database ): string => str_replace( '-', '', $database['id'] ), $new['databases'] ?? array() ) );
+	E2E::same( 'names are kept', array( 'Blog', 'Pages' ), array_column( $new['databases'] ?? array(), 'name' ) );
+	E2E::same( 'so are the fields', 'Name', $new['field_mapping']['title'] );
+	E2E::same( 'fields that are new stay off', '', $new['field_mapping']['slug'] ?? null );
+	E2E::check( 'the old entries are gone', ! isset( $new['notion_database_id'] ) && ! isset( $new['notion_databases'] ) );
+} );
+
+E2E::scenario( 'WP-CLI', static function (): void {
+	$wp = trim( (string) ( getenv( 'NTWP_WP_CLI' ) ?: shell_exec( 'command -v wp' ) ) );
+	if ( '' === $wp ) {
+		E2E::check( 'skipped: "wp" is not installed', true );
+		return;
+	}
+	$run = static function ( string $command ) use ( $wp ): string {
+		$output = (string) shell_exec( escapeshellarg( $wp ) . ' --allow-root --path=' . escapeshellarg( rtrim( ABSPATH, '/' ) ) . " notion $command 2>&1" );
+		wp_cache_flush();
+		return $output;
+	};
+	$id = E2E::add( E2E::page( E2E::id(), 'From the shell' ), array( E2E::p( 'v1' ) ) );
+	$output = $run( 'status' );
+	E2E::check( 'status shows access', (bool) preg_match( '/' . str_replace( '-', '-?', E2E::DB ) . '.*ok/', $output ), $output );
+	$output = $run( 'sync --dry-run' );
+	E2E::check( 'a dry run lists the page', (bool) preg_match( '/create.*From the shell/', $output ), $output );
+	E2E::same( 'and changes nothing', 0, E2E::post_count() );
+	$output = $run( 'sync' );
+	E2E::check( 'sync', false !== strpos( $output, 'Success: 1 imported, 0 updated, 0 removed.' ), $output );
+	E2E::add( E2E::page( $id, 'From the shell' ), array( E2E::p( 'v2' ) ) );
+	$output = $run( 'update ' . E2E::post( $id )->ID );
+	E2E::check( 'update', false !== strpos( $output, 'Success: 0 imported, 1 updated, 0 removed.' ) && false !== strpos( E2E::content( $id ), 'v2' ), $output );
+	E2E::mock( 'fault', array( 'match' => 'databases/', 'status' => 401, 'times' => 20 ) );
+	$output = $run( 'sync' );
+	E2E::check( 'problems are reported', false !== strpos( $output, 'Error:' ), $output );
+} );
+
+E2E::scenario( 'custom fields have the chosen format', static function (): void {
+	$fields = array( 'When' => 'date', 'Edited' => 'date', 'Done' => 'checkbox', 'Open' => 'checkbox', 'Tags' => 'multi_select', 'Text' => 'rich_text', 'Site' => 'text', 'Total' => 'number', 'People' => 'text', 'Docs' => 'text' );
+	E2E::set_option( 'custom_field_mappings', array_map( static fn( string $name, string $type ): array => array( 'notion_property' => $name, 'wp_field' => strtolower( $name ), 'field_type' => $type ), array_keys( $fields ), $fields ) );
+	$id = E2E::add(
+		E2E::page(
+			E2E::id(),
+			'Fields',
+			array(
+				'When'   => array( 'type' => 'formula', 'formula' => array( 'type' => 'date', 'date' => array( 'start' => '2026-03-04' ) ) ),
+				'Edited' => array( 'type' => 'last_edited_time', 'last_edited_time' => '2026-02-03T04:05:00.000Z' ),
+				'Done'   => array( 'type' => 'formula', 'formula' => array( 'type' => 'boolean', 'boolean' => true ) ),
+				'Open'   => array( 'type' => 'checkbox', 'checkbox' => false ),
+				'Tags'   => E2E::multi( 'red', 'blue' ),
+				'Text'   => array( 'type' => 'rich_text', 'rich_text' => E2E::rich( 'bold "text"', array( 'bold' => true ) ) ),
+				'Site'   => array( 'type' => 'url', 'url' => 'https://example.com/?a=1&b=2' ),
+				'Total'  => array( 'type' => 'rollup', 'rollup' => array( 'type' => 'number', 'number' => 2.5 ) ),
+				'People' => array( 'type' => 'people', 'people' => array( array( 'name' => 'Ada' ), array( 'name' => 'Bob' ) ) ),
+				'Docs'   => array( 'type' => 'files', 'files' => array( array( 'name' => 'a.pdf' ), array( 'name' => 'b.pdf' ) ) ),
+			)
+		),
+		array( E2E::p( 'x' ) )
+	);
+	E2E::sync();
+	$post  = E2E::post( $id )->ID;
+	$value = static fn( string $field ) => get_post_meta( $post, $field, true );
+	E2E::same( 'dates', array( '2026-03-04', '2026-02-03T04:05:00.000Z' ), array( $value( 'when' ), $value( 'edited' ) ) );
+	E2E::same( 'checkboxes', array( '1', '0' ), array( $value( 'done' ), $value( 'open' ) ) );
+	E2E::same( 'several options', 'red,blue', $value( 'tags' ) );
+	E2E::check( 'text with its formatting', (bool) preg_match( '#^<strong>bold (?:"|&quot;)text(?:"|&quot;)</strong>$#', $value( 'text' ) ), $value( 'text' ) );
+	E2E::same( 'addresses', 'https://example.com/?a=1&b=2', $value( 'site' ) );
+	E2E::same( 'numbers of a rollup', '2.5', $value( 'total' ) );
+	E2E::same( 'people and files', array( 'Ada, Bob', 'a.pdf, b.pdf' ), array( $value( 'people' ), $value( 'docs' ) ) );
+} );
+
+E2E::scenario( 'a featured image can stay on its own website', static function (): void {
+	$id = E2E::add( E2E::page( E2E::id(), 'Cover', array(), array( 'cover' => array( 'type' => 'external', 'external' => array( 'url' => 'https://img.example/cover.png' ) ) ) ), array( E2E::p( 'x' ) ) );
+	E2E::sync_with( "add_filter( 'notion_to_wordpress_use_external_featured_image', '__return_true' );" );
+	$post = E2E::post( $id )->ID;
+	E2E::same( 'nothing is downloaded', 0, count( get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any' ) ) ) );
+	E2E::check( 'themes find an image', has_post_thumbnail( $post ) );
+	$html = get_the_post_thumbnail( $post, 'large', array( 'class' => 'x', 'sizes' => '100vw' ) );
+	E2E::check( 'and show it', (bool) preg_match( '#^<img [^>]*src="https://img\.example/cover\.png"[^>]*alt="Cover"#', $html ) && false !== strpos( $html, 'sizes="100vw"' ), $html );
+} );

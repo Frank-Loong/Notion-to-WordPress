@@ -1,0 +1,780 @@
+/*
+ * Imported Notion content.
+ *
+ * Fonts, text colour and headings come from the theme. Lines and surfaces are
+ * tints of the text colour, so the content fits light and dark themes alike.
+ * Themes can adjust the custom properties.
+ */
+
+:root {
+  /* currentcolor is resolved where a property is used. */
+  --notion-line: color-mix(in srgb, currentcolor 16%, transparent);
+  --notion-surface: color-mix(in srgb, currentcolor 5%, transparent);
+  --notion-muted: color-mix(in srgb, currentcolor 78%, transparent);
+  --notion-radius: 8px;
+  --notion-scroll-offset: 96px;
+}
+
+.notion-block {
+  /* Padding must not make coloured blocks wider than the text around them. */
+  box-sizing: border-box;
+  scroll-margin-top: var(--notion-scroll-offset);
+  overflow-wrap: break-word;
+
+  &:target {
+    border-radius: 4px;
+    animation: notion-target 2.4s ease-out;
+  }
+}
+
+@keyframes notion-target {
+  0%,
+  40% {
+    background-color: rgb(255 212 0 / 30%);
+    box-shadow: 0 0 0 6px rgb(255 212 0 / 30%);
+  }
+}
+
+/* ---------- Colours ---------- */
+
+$colors: (
+  "gray": #8a8782,
+  "brown": #a27763,
+  "orange": #d9730d,
+  "yellow": #cb912f,
+  "green": #448361,
+  "teal": #2f8a84,
+  "blue": #337ea9,
+  "purple": #9065b0,
+  "pink": #c14c8a,
+  "red": #d44c47,
+);
+
+@each $name, $color in $colors {
+  .notion-color-#{$name} {
+    /* Mixing with the text colour keeps the contrast on light and dark pages. */
+    color: color-mix(in srgb, #{$color} 78%, currentcolor);
+  }
+
+  .notion-color-#{$name}_background {
+    background-color: color-mix(in srgb, #{$color} 18%, transparent);
+  }
+
+  .notion-tag-#{$name} {
+    --tag: #{$color};
+  }
+}
+
+span[class*="notion-color-"][class*="_background"] {
+  padding: 0.1em 0.25em;
+  border-radius: 3px;
+  box-decoration-break: clone;
+}
+
+.notion-block[class*="_background"]:not(.notion-callout) {
+  padding: 0.4em 0.7em;
+  border-radius: 4px;
+}
+
+/* ---------- Text ---------- */
+
+/* Themes set the space between paragraphs, but not around these. */
+.notion-table-of-contents,
+.notion-callout,
+.notion-code,
+.notion-quote,
+.notion-column-list,
+.notion-tabs,
+.notion-bookmark,
+.notion-link-preview,
+.notion-embed,
+.notion-video,
+.notion-audio,
+.notion-file,
+.notion-pdf,
+.notion-table-wrap,
+.notion-database,
+.mermaid {
+  margin-block: 1.5em;
+}
+
+.notion-indent {
+  padding-inline-start: 1.6em;
+}
+
+.notion-caption,
+.notion-image figcaption {
+  margin-top: 0.5em;
+  color: var(--notion-muted);
+  font-size: 0.875em;
+}
+
+.notion-emoji {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0;
+  object-fit: contain;
+  vertical-align: -0.2em;
+}
+
+.notion-to-do-list {
+  padding-inline-start: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    padding-inline-start: 1.8em;
+  }
+
+  /* Themes style labels for their forms. */
+  label {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+  }
+
+  input {
+    position: absolute;
+    inset-inline-start: 0.2em;
+    top: 0.45em;
+    margin: 0;
+    accent-color: currentcolor;
+  }
+
+  input:checked + .notion-to-do-text {
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
+}
+
+.notion-toggle {
+  > summary {
+    cursor: pointer;
+
+    > :is(h1, h2, h3, h4, h5, h6) {
+      display: inline;
+    }
+  }
+
+  > :not(summary) {
+    margin-inline-start: 1.2em;
+  }
+}
+
+.notion-callout {
+  display: flex;
+  gap: 0.75em;
+  padding: 1em 1.15em;
+  border-radius: var(--notion-radius);
+  background-color: var(--notion-surface);
+
+  &-icon {
+    flex: none;
+    line-height: inherit;
+  }
+
+  &-content {
+    flex: 1;
+    min-width: 0;
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.notion-quote {
+  margin-inline: 0;
+  padding-inline: 1.1em 0;
+  border: 0;
+  border-inline-start: 3px solid;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.notion-block code:not(pre > code) {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background-color: var(--notion-surface);
+  font-size: 0.9em;
+}
+
+.notion-code {
+  padding: 1em 1.2em;
+  border: 0;
+  border-radius: var(--notion-radius);
+  background-color: var(--notion-surface);
+  font-size: 0.9em;
+  line-height: 1.6;
+  tab-size: 2;
+  overflow-x: auto;
+
+  code {
+    white-space: inherit;
+  }
+}
+
+.notion-code-frame {
+  position: relative;
+}
+
+.notion-code-copy {
+  position: absolute;
+  inset: 0.6em 0.6em auto auto;
+  padding: 0.35em 0.8em;
+  border: 0;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+  backdrop-filter: blur(12px);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125em;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  @media (hover: hover) {
+    &:not(:focus-visible) {
+      opacity: 0;
+    }
+
+    .notion-code-frame:hover & {
+      opacity: 1;
+    }
+  }
+}
+
+/* Stronger than the colours of Notion, because half of each is the colour of the text. */
+$tokens: (
+  #8a8782: comment prolog doctype cdata,
+  #f02840: keyword important atrule tag deleted,
+  #009a4e: string char attr-value inserted url,
+  #0a7ff0: function class-name selector title,
+  #a04ff0: number boolean constant symbol regex,
+  #c26a00: property attr-name builtin variable parameter,
+);
+
+@each $color, $types in $tokens {
+  @each $type in $types {
+    .notion-code .token.#{$type} {
+      /* Unlike "color", this leaves currentcolor alone, so tokens inside tokens are not mixed twice. */
+      -webkit-text-fill-color: color-mix(in srgb, #{$color} 50%, currentcolor);
+    }
+  }
+}
+
+/* ---------- Layout ---------- */
+
+.notion-column-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5em 2em;
+}
+
+.notion-column {
+  /* The converter sets flex-grow to the width in Notion. Columns move below
+     each other as soon as they would become too narrow. */
+  flex: 1 1 0;
+  min-width: min(14em, 100%);
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.notion-tabs {
+  border: 1px solid var(--notion-line);
+  border-radius: var(--notion-radius);
+}
+
+.notion-tab {
+  padding: 1em 1.2em;
+
+  + .notion-tab {
+    border-top: 1px solid var(--notion-line);
+  }
+}
+
+.notion-tab-title,
+.notion-template-label {
+  font-weight: 600;
+}
+
+.notion-meeting-notes,
+.notion-template {
+  padding: 1em 1.2em;
+  border: 1px solid var(--notion-line);
+  border-radius: var(--notion-radius);
+}
+
+.notion-unsupported {
+  display: none;
+}
+
+/* ---------- Navigation ---------- */
+
+.notion-table-of-contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notion-table-of-contents li {
+  margin: 0.35em 0;
+}
+
+.notion-table-of-contents a,
+.notion-breadcrumb a,
+.notion-parent-page a {
+  color: var(--notion-muted);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+@for $level from 2 through 6 {
+  .notion-toc-level-#{$level} {
+    padding-inline-start: #{($level - 1) * 1.2}em;
+  }
+}
+
+.notion-breadcrumb,
+.notion-parent-page {
+  font-size: 0.9em;
+}
+
+.notion-breadcrumb-separator {
+  margin: 0 0.5em;
+  opacity: 0.5;
+}
+
+.notion-parent-page a::before {
+  content: "← ";
+}
+
+.notion-child-page a,
+.notion-link-to-page a {
+  font-weight: 600;
+
+  &::before {
+    display: inline-block;
+    margin-inline-end: 0.4em;
+    font-weight: 400;
+    content: "↳";
+  }
+}
+
+/* ---------- Cards and media ---------- */
+
+.notion-embed-card {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--notion-line);
+  border-radius: var(--notion-radius);
+  transition: background-color 0.15s;
+
+  // Themes style links in the content with more specific selectors.
+  &:any-link:any-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--notion-surface);
+  }
+
+  &-body {
+    display: grid;
+    flex: 1;
+    gap: 0.3em;
+    align-content: center;
+    min-width: 0;
+    padding: 0.9em 1.1em;
+    line-height: 1.45;
+
+    strong,
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &-description {
+    display: -webkit-box;
+    color: var(--notion-muted);
+    font-size: 0.875em;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  &-url {
+    color: var(--notion-muted);
+    font-size: 0.8em;
+    white-space: nowrap;
+  }
+
+  &-cover {
+    flex: none;
+    width: 30%;
+    max-width: 220px;
+    min-height: 100%;
+    margin: 0;
+    object-fit: cover;
+  }
+}
+
+.notion-image img,
+.notion-video video {
+  max-width: 100%;
+  height: auto;
+}
+
+.notion-video video,
+.notion-player,
+.notion-embed iframe,
+.notion-pdf-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: var(--notion-radius);
+}
+
+.notion-player {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.notion-audio audio {
+  display: block;
+  width: 100%;
+}
+
+.notion-pdf-frame {
+  height: min(80vh, 720px);
+  border: 1px solid var(--notion-line);
+}
+
+.notion-pdf-fallback {
+  margin-top: 0.5em;
+}
+
+.notion-file a {
+  display: inline-flex;
+  gap: 0.5em;
+  max-width: 100%;
+  padding: 0.6em 1em;
+  border: 1px solid var(--notion-line);
+  border-radius: var(--notion-radius);
+  color: inherit;
+  text-decoration: none;
+
+  &::before {
+    content: "↓";
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--notion-surface);
+  }
+}
+
+.notion-file-name {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Tables and databases ---------- */
+
+.notion-table-wrap {
+  overflow-x: auto;
+}
+
+.notion-table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  font-size: 0.9375em;
+
+  th,
+  td {
+    min-width: 6em;
+    padding: 0.6em 0.8em;
+    border: 0;
+    border-bottom: 1px solid var(--notion-line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: 600;
+  }
+
+  thead th {
+    background-color: var(--notion-surface);
+  }
+
+  &-title-cell {
+    min-width: 12em;
+    font-weight: 500;
+  }
+}
+
+.notion-database {
+  /* Follow the space the content really has, not the size of the window. */
+  container-type: inline-size;
+
+  &-title {
+    margin: 0 0 0.75em;
+  }
+
+  &-empty p {
+    color: var(--notion-muted);
+  }
+
+  &-list-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      margin: 0;
+      padding: 0.6em 0.2em;
+      border-bottom: 1px solid var(--notion-line);
+    }
+  }
+}
+
+.notion-icon {
+  margin-inline-end: 0.35em;
+}
+
+.notion-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 1em;
+}
+
+.notion-gallery-item,
+.notion-board-item {
+  overflow: hidden;
+  border: 1px solid var(--notion-line);
+  border-radius: var(--notion-radius);
+}
+
+.notion-gallery-cover img,
+.notion-board-cover img {
+  display: block;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.notion-gallery-content {
+  padding: 0.8em 1em;
+}
+
+.notion-gallery-title,
+.notion-board-title {
+  font-weight: 600;
+  line-height: 1.4;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+}
+
+.notion-board-columns {
+  display: flex;
+  gap: 1em;
+  padding-bottom: 0.5em;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.notion-board-column {
+  flex: 1 0 min(80%, 230px);
+  padding: 0.8em;
+  border-radius: var(--notion-radius);
+  background-color: var(--notion-surface);
+  scroll-snap-align: start;
+}
+
+.notion-board-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin-bottom: 0.7em;
+
+  h5 {
+    margin: 0;
+    font-size: 0.95em;
+  }
+}
+
+.notion-board-count {
+  color: var(--notion-muted);
+  font-size: 0.85em;
+}
+
+.notion-board-items {
+  display: grid;
+  gap: 0.6em;
+}
+
+.notion-board-item {
+  > .notion-board-title,
+  > .notion-card-properties {
+    margin: 0.7em 0.9em;
+  }
+}
+
+.notion-card-properties {
+  display: grid;
+  gap: 0.35em;
+  margin-top: 0.6em;
+  font-size: 0.875em;
+}
+
+.notion-property-name {
+  margin-inline-end: 0.3em;
+  color: var(--notion-muted);
+}
+
+.notion-tag {
+  display: inline-block;
+  margin: 0 0.3em 0.2em 0;
+  padding: 0.05em 0.55em;
+  border-radius: 4px;
+  background-color: color-mix(
+    in srgb,
+    var(--tag, currentcolor) 18%,
+    transparent
+  );
+  font-size: 0.9em;
+  line-height: 1.6;
+  white-space: nowrap;
+
+  &-status {
+    border-radius: 999px;
+  }
+}
+
+/* ---------- Formulas and diagrams ---------- */
+
+.notion-equation-block {
+  padding: 0.25em 0;
+  overflow: auto hidden;
+  text-align: center;
+
+  .katex-display {
+    margin: 0.5em 0;
+  }
+}
+
+.katex-error,
+.mermaid-error {
+  color: inherit;
+  white-space: pre-wrap;
+}
+
+pre.mermaid {
+  padding: 1em;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: center;
+  overflow-x: auto;
+
+  /* The source is replaced by the diagram; until then, avoid a flash of code. */
+  &:not(.mermaid-rendered, .mermaid-error) {
+    color: var(--notion-muted);
+  }
+
+  /* Themes style every "svg", mostly with icons in mind. Mermaid limits the width of each diagram itself. */
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  &.mermaid-error {
+    text-align: start;
+
+    > * {
+      display: block;
+    }
+  }
+}
+
+@container (max-width: 480px) {
+  .notion-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .notion-embed-card-cover {
+    width: 34%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notion-block:target {
+    outline: 2px solid;
+    outline-offset: 4px;
+    animation: none;
+  }
+}
+
+@media print {
+  .notion-toggle > *,
+  .notion-toggle::details-content {
+    display: block;
+    content-visibility: visible;
+  }
+
+  .notion-board-columns,
+  .notion-table-wrap {
+    overflow: visible;
+  }
+
+  .notion-equation,
+  .notion-embed-card,
+  .notion-gallery-item,
+  .notion-board-item,
+  .notion-table tr,
+  .mermaid {
+    break-inside: avoid;
+  }
+}

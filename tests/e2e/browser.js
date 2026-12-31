@@ -1,0 +1,549 @@
+#!/usr/bin/env node
+/**
+ * Browser checks: the published page and the settings page, as people see them.
+ *
+ *   NTWP_TEST_WP_ROOT=/path/to/disposable/wp NTWP_TEST_BASE_URL=http://127.0.0.1:8099 \
+ *     node tests/e2e/browser.js [folder for screenshots]
+ *
+ * "tests/e2e/run.sh --browser [folder]" prepares all of this.
+ *
+ * Needs Playwright, axe-core, the mock server, and an administrator "admin" / "admin"
+ * (or NTWP_TEST_USER and NTWP_TEST_PASSWORD).
+ */
+'use strict';
+
+const { execFileSync } = require('child_process');
+const path = require('path');
+const axe = require('axe-core');
+const { chromium } = require('playwright');
+
+const shots = process.argv[2];
+let total = 0;
+let failed = 0;
+const report = (name, ok, detail = '') => {
+  total += 1;
+  if (!ok) failed += 1;
+  console.log(`  ${ok ? 'PASS' : 'FAIL'} ${name}${ok || detail === '' ? '' : `  → ${detail}`}`);
+};
+const screenshot = (page, name) =>
+  shots && page.screenshot({ path: path.join(shots, `${name}.png`), fullPage: true });
+
+/** Scroll through the page, and wait until formulas, diagrams and images are there. */
+async function settle(page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 600) {
+      window.scrollTo(0, y);
+      await new Promise(resolve => setTimeout(resolve, 40));
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForFunction(
+    () => [...document.querySelectorAll('.notion-equation, pre.mermaid')].every(node => node.dataset.rendered),
+    null,
+    { timeout: 20000 }
+  );
+  await page.waitForTimeout(200);
+}
+
+/** Violations of WCAG 2.2, levels A and AA, within an element. lowContrast() covers contrast. */
+async function barriers(page, inside) {
+  await page.evaluate(axe.source);
+  const { violations } = await page.evaluate(
+    selector =>
+      window.axe.run(selector, {
+        runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+        rules: { 'color-contrast': { enabled: false } },
+        iframes: false,
+      }),
+    inside
+  );
+  return violations.map(({ id, nodes }) => `${id}: ${nodes[0].html.slice(0, 120)}`);
+}
+
+/** Visible texts whose contrast is below 4.5:1. Runs in the page. */
+function lowContrast({ inside, except }) {
+  const contrast = element => {
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const paint = color => {
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+    };
+    const luminance = () =>
+      [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+        .map(value => value / 255)
+        .map(value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+    const layers = [];
+    for (let node = element; node; node = node.parentElement) layers.unshift(getComputedStyle(node).backgroundColor);
+    paint('#fff');
+    layers.forEach(paint);
+    const background = luminance();
+    paint(getComputedStyle(element).webkitTextFillColor);
+    const text = luminance();
+    return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
+  };
+  return [...document.querySelectorAll(`:is(${inside}), :is(${inside}) *`)]
+    .filter(
+      node =>
+        !node.closest(except) &&
+        node.offsetParent &&
+        [...node.childNodes].some(child => child.nodeType === 3 && child.textContent.trim())
+    )
+    .map(node => [contrast(node), node.textContent.trim().slice(0, 20), node.className])
+    .filter(([ratio]) => ratio < 4.5)
+    .map(([ratio, ...text]) => [ratio.toFixed(2), ...text].join(' '));
+}
+
+async function publishedPage(browser, urls) {
+  const variants = [
+    ['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 }, ''],
+    ['phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }, ''],
+    [
+      'dark',
+      { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 },
+      'body{--wp--preset--color--base:#14161a;--wp--preset--color--contrast:#e8e6e3;--wp--preset--color--contrast-2:#b9b6b0;--wp--preset--color--secondary:#b9b6b0}',
+    ],
+  ];
+  const visit = async ([name, options, style]) => {
+    const check = (label, ...result) => report(`${name}: ${label}`, ...result);
+    const page = await browser.newPage(options);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    // The video player is the only thing from another site.
+    await page.route(/youtube/, route =>
+      route.fulfill({ contentType: 'text/html', body: '<body style="background:#222">' })
+    );
+    if (style) {
+      await page.route(urls.page, async route => {
+        const original = await route.fetch();
+        const body = (await original.text()).replace('</head>', `<style>${style}</style></head>`);
+        await route.fulfill({ response: original, body });
+      });
+    }
+    const response = await page.goto(urls.page, { waitUntil: 'load' });
+    check('page opens', response.status() === 200, response.status());
+    await settle(page);
+    const seen = await page.evaluate(() => {
+      const count = selector => document.querySelectorAll(selector).length;
+      return {
+        dark: /^rgb\(2\d\d/.test(getComputedStyle(document.body).color),
+        wider: [...document.querySelectorAll('.entry-content > .notion-block')].filter(node => Math.abs(node.getBoundingClientRect().width - document.querySelector('p.notion-block').getBoundingClientRect().width) > 1).map(node => node.className),
+        formulas: count('.notion-equation .katex'),
+        formulaErrors: count('.katex-error'),
+        diagrams: count('pre.mermaid svg'),
+        code: ['.notion-code .token', '.notion-code-copy', 'pre.mermaid + .notion-code-copy'].map(count),
+        lineBrightness: Math.max(...getComputedStyle(document.querySelector('pre.mermaid .flowchart-link')).stroke.match(/\d+/g)),
+        rows: ['.notion-database-table tbody tr', '.notion-gallery-item', '.notion-board-item', '.notion-database-list-items li'].map(count),
+        boardColumns: [...document.querySelectorAll('.notion-board-header h5')].map(node => node.textContent),
+        hidden: document.body.textContent.includes('HIDDEN_SENTINEL'),
+        brokenImages: [...document.images].filter(image => image.src && image.naturalWidth === 0).map(image => image.src),
+        expiring: document.documentElement.innerHTML.includes('X-Amz'),
+        card: document.querySelector('.notion-bookmark')?.textContent.includes('网页卡片标题'),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        columnTops: [...document.querySelectorAll('.notion-column')].map(node => Math.round(node.getBoundingClientRect().top)),
+        foreign: [...new Set(performance.getEntriesByType('resource').map(entry => new URL(entry.name).origin))].filter(origin => origin !== location.origin),
+      };
+    });
+    check('the theme is applied', seen.dark === (name === 'dark'), seen.dark);
+    check('formulas are drawn', seen.formulas === 4 && seen.formulaErrors === 0, JSON.stringify([seen.formulas, seen.formulaErrors]));
+    check('source code is highlighted and has a copy button', seen.code[0] > 20 && seen.code[1] === 2 && seen.code[2] === 0, JSON.stringify(seen.code));
+    check('diagram is drawn', seen.diagrams === 1, seen.diagrams);
+    check('diagram lines stand out from the page', seen.lineBrightness > 128 === (name === 'dark'), seen.lineBrightness);
+    check('four database views show every row', seen.rows.every(rows => rows === 4), JSON.stringify(seen.rows));
+    check('board is grouped by status', seen.boardColumns.join() === '进行中,已完成', seen.boardColumns.join());
+    check('hidden properties stay hidden', !seen.hidden);
+    check('images are stored locally and load', seen.brokenImages.length === 0 && !seen.expiring, seen.brokenImages.join());
+    check('bookmark shows the title of the website', seen.card);
+    check('no horizontal scrolling', seen.overflow <= 0, seen.overflow);
+    check('blocks are as wide as the text', seen.wider.length === 0, seen.wider.join(' | '));
+    check('columns fit the screen', (seen.columnTops[0] === seen.columnTops[1]) === (name !== 'phone'), seen.columnTops.join());
+    // Avatars of authors and comments come from WordPress itself.
+    check('visitors contact no other site', seen.foreign.every(origin => /youtube|gravatar/.test(origin)), seen.foreign.join());
+    const unreadable = await page.evaluate(lowContrast, { inside: '[class*=notion-]', except: '.katex, svg, .notion-to-do-list' });
+    check('text has enough contrast (4.5:1)', unreadable.length === 0, unreadable.slice(0, 6).join(' | '));
+    const found = await barriers(page, '.entry-content');
+    check('no accessibility barriers', found.length === 0, found.join(' | '));
+    check('no script errors', errors.length === 0, errors.join(' | '));
+    await screenshot(page, `page-${name}`);
+
+    if (name === 'desktop') {
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(urls.page).origin });
+      await page.hover('.notion-code-frame');
+      await page.click('.notion-code-copy');
+      await page.waitForTimeout(100);
+      const copied = await page.evaluate(async () => [await navigator.clipboard.readText(), document.querySelector('.notion-code-copy').textContent]);
+      check('source code can be copied', copied[0].startsWith('function greet(name) {\n  return `你好') && copied[1] === 'Copied', copied.join(' | '));
+      await page.click('.notion-table-of-contents a >> text=数据库视图');
+      const top = await page.evaluate(() => document.querySelector(':target')?.getBoundingClientRect().top);
+      check('table of contents leads to the heading', top >= 0 && top < 300, top);
+      await page.click('.notion-child-page a');
+      await page.waitForLoadState();
+      check('child page opens on this site', page.url().startsWith(new URL(urls.page).origin) && (await page.textContent('body')).includes('子页面独立发布'), page.url());
+      await screenshot(page, 'page-child');
+      await page.click('.notion-breadcrumb a >> text=我的知识库');
+      await page.waitForLoadState();
+      check('breadcrumb leads back', (await page.title()).includes('我的知识库'), await page.title());
+    }
+    await page.close();
+  };
+  console.log('\npublished page');
+  await Promise.all(variants.map(visit));
+}
+
+/** A CDN that does not answer, a diagram far down the page, and mistakes in formulas and diagrams. */
+async function brokenPage(browser, urls) {
+  console.log('\nmissing libraries and mistakes');
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route(/youtube/, route => route.fulfill({ contentType: 'text/html', body: '' }));
+  await page.route(/cdn\.test/, route => route.abort());
+  await page.route(urls.page, async route => {
+    const original = await route.fetch();
+    const body = (await original.text())
+      .replace(/(?:src|href)=(["'])[^"']*\/assets\/vendor\/([^"'?]+)[^"']*\1/g, 'src="https://cdn.test/$2" href="https://cdn.test/$2"')
+      .replace(/"mermaid":\[/, '$&"https://cdn.test/mermaid.js",')
+      .replace(/<pre[^>]*mermaid/, '<div class="notion-equation notion-equation-block" data-expression="\\bad{x}"></div><div style="height:300vh"></div><pre class="mermaid" data-original-code="graph LR\n  A[[ -->"></pre>$&');
+    await route.fulfill({ response: original, body });
+  });
+  await page.goto(urls.page, { waitUntil: 'load' });
+  const early = await page.evaluate(() => performance.getEntriesByType('resource').some(entry => /\/mermaid[^/]*\.js/.test(entry.name)));
+  report('Mermaid is not loaded before its diagram comes close', !early);
+  await settle(page);
+  const seen = await page.evaluate(() => {
+    const text = selector => [...document.querySelectorAll(selector)].map(node => node.textContent);
+    return {
+      failed: performance.getEntriesByType('resource').filter(entry => entry.name.includes('cdn.test')).length,
+      formulas: text('.notion-equation .katex').length,
+      styled: getComputedStyle(document.querySelector('.katex-mathml')).position === 'absolute',
+      mistakes: text('.katex-error'),
+      explained: document.querySelector('.katex-error')?.title,
+      diagrams: text('pre.mermaid > svg').length,
+      diagram: text('.mermaid-error').join(),
+      leftovers: document.querySelectorAll('body > [id*="ntwp-diagram"], [aria-roledescription=error]').length,
+    };
+  });
+  report('formulas are drawn without the CDN', seen.failed > 0 && seen.formulas === 4 && seen.styled, JSON.stringify(seen));
+  report('diagrams, too', seen.diagrams === 1, seen.diagrams);
+  report('a wrong formula shows its source', seen.mistakes.join() === '\\bad{x}' && seen.explained !== '', JSON.stringify(seen.mistakes));
+  report('a wrong diagram shows its source and the reason', seen.diagram.includes('A[[ -->') && /error/i.test(seen.diagram), seen.diagram);
+  report('and leaves nothing else in the page', seen.leftovers === 0, seen.leftovers);
+  report('no script errors', errors.length === 0, errors.join(' | '));
+  await screenshot(page, 'page-broken');
+  await page.close();
+}
+
+/** Content in the block format must be exactly what the editor itself would save. */
+async function blockEditor(browser, urls) {
+  const context = await browser.newContext();
+  await context.route(/gravatar/, route => route.abort());
+  const page = await context.newPage();
+  await signIn(page, new URL(urls.blocks).origin);
+  await page.goto(urls.blocks);
+  await page.waitForFunction(() => window.wp?.data?.select('core/block-editor')?.getBlockCount() > 0, null, { timeout: 60000 });
+  const { used, invalid } = await page.evaluate(() => {
+    const blocks = [];
+    const collect = list => list.forEach(block => { blocks.push(block); collect(block.innerBlocks); });
+    collect(window.wp.data.select('core/block-editor').getBlocks());
+    return {
+      used: [...new Set(blocks.map(block => block.name.replace('core/', '')))].sort().join(),
+      invalid: blocks.filter(block => !block.isValid).map(block => `${block.name}: ${block.originalContent} ≠ ${window.wp.blocks.getSaveContent(block.name, block.attributes, block.innerBlocks)}`),
+    };
+  });
+  console.log('\nblock editor');
+  report('texts, lists, quotes and images become blocks', used === 'heading,html,image,list,list-item,paragraph,quote,separator', used);
+  report('the editor accepts every block', invalid.length === 0, invalid.join(' | '));
+  await context.close();
+}
+
+async function signIn(page, origin) {
+  await page.goto(`${origin}/wp-login.php`);
+  // The login page moves the focus by itself after a moment.
+  await page.waitForTimeout(300);
+  await page.fill('#user_login', process.env.NTWP_TEST_USER || 'admin');
+  await page.fill('#user_pass', process.env.NTWP_TEST_PASSWORD || 'admin');
+  await Promise.all([page.waitForNavigation(), page.click('#wp-submit')]);
+}
+
+async function settingsPage(browser, urls) {
+  const check = report;
+  console.log('\nsettings page');
+  const origin = new URL(urls.admin).origin;
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light' });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+  // Avatars in the admin bar.
+  await context.route(/gravatar/, route => route.abort());
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('dialog', dialog => dialog.accept());
+  // Caches that ignore "?ver=" would answer with files of another version.
+  const files = [];
+  page.on('request', request => /notion-to-wordpress\/.+\.(css|js)/.test(request.url()) && files.push(request.url()));
+  await signIn(page, origin);
+  await page.goto(urls.admin);
+  check('styles and scripts are part of the page', files.length === 0, files.join(' '));
+
+  const open = tab => page.click(`#ntwp-tab-${tab}`);
+  /** Do something, and return the message it leads to. */
+  const toast = async action => {
+    await page.evaluate(() => document.getElementById('ntwp-toast')?.remove());
+    await action();
+    await page.waitForSelector('#ntwp-toast.is-visible');
+    return page.textContent('#ntwp-toast');
+  };
+  const save = () => toast(() => page.click('#ntwp-save'));
+  const answer = async button => {
+    await page.waitForSelector('#ntwp-dialog[open]');
+    await page.click(button);
+  };
+  const invalid = selector => page.getAttribute(selector, 'aria-invalid').then(value => value === 'true');
+  const focused = selector => page.evaluate(wanted => document.activeElement.matches(wanted), selector);
+  const synced = () => page.waitForSelector('#ntwp-status[data-result=completed]', { timeout: 60000 });
+  const saveIsOff = () => page.isDisabled('#ntwp-save');
+
+  await open('overview');
+  await page.keyboard.press('ArrowDown');
+  check('arrow keys switch panes', (await page.isVisible('#ntwp-panel-connection')) && !(await page.isVisible('#ntwp-panel-overview')));
+  await page.reload();
+  check('the pane is kept after a reload', await page.isVisible('#ntwp-panel-connection'));
+  check('the API key is not in the page', !(await page.content()).includes('k'.repeat(20)));
+
+  await page.waitForSelector('[data-row][data-result=ok]');
+  const database = '#databases_0_id';
+  const id = await page.inputValue(database);
+  await page.click('.ntwp-database summary');
+  check('saving waits for a change', await saveIsOff());
+  await page.fill(database, 'nonsense');
+  await page.waitForTimeout(50);
+  check('unsaved changes are announced', (await page.textContent('#ntwp-save-status')) !== '' && !(await saveIsOff()));
+  await page.press(database, 'Tab');
+  await page.waitForSelector('[data-row][data-result=error]');
+  check('a wrong database is reported while typing', await invalid(database));
+  await page.click('.ntwp-database summary');
+  await toast(() => page.keyboard.press('Control+s'));
+  check('a wrong database is not saved', (await invalid(database)) && (await focused(database)));
+  await page.fill(database, id);
+  check('undoing a change clears the notice', (await page.textContent('#ntwp-save-status')) === '' && (await saveIsOff()));
+
+  await open('content');
+  await page.check('#enable_cdn');
+  await page.selectOption('#cdn_provider', 'custom');
+  await page.fill('#custom_cdn_url', 'ftp://x');
+  await open('advanced');
+  await save();
+  check('an error leads to its field in another pane', await focused('#custom_cdn_url'));
+  await page.uncheck('#enable_cdn');
+
+  await open('mapping');
+  await page.waitForSelector('.ntwp-match.is-matched');
+  const match = field => page.textContent(`.ntwp-mapping:has(#mapping_${field}) [data-match]`);
+  check('the property used for a field is shown', (await match('categories')) === 'Category', await match('categories'));
+  await page.fill('#mapping_categories', 'Reading Time');
+  check('and follows the entered name', (await match('categories')) === 'Reading time', await match('categories'));
+  await page.fill('#mapping_categories', 'Nothing');
+  check('a missing property is pointed out', !(await page.locator('.ntwp-mapping:has(#mapping_categories) .is-matched').count()));
+  await page.click('#ntwp-reset-mapping');
+  check('the default names can be restored', (await match('categories')) === 'Category' && (await page.inputValue('#mapping_categories')).startsWith('Categories'));
+  await page.click('#ntwp-custom-fields-add');
+  await page.keyboard.type('来源');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('source_url');
+  await save();
+  await page.reload();
+  const customFields = page.locator('#ntwp-custom-fields [data-row]');
+  check('a custom field is saved', (await customFields.count()) === 1 && (await customFields.locator('input').first().inputValue()) === '来源');
+  await customFields.locator('[data-remove]').click();
+  await save();
+  await page.reload();
+  check('a custom field is removed', (await customFields.count()) === 0);
+
+  await open('advanced');
+  await page.selectOption('#debug_level', '4');
+  await save();
+  await page.click('#ntwp-create-index');
+  await page.waitForSelector('#ntwp-remove-index:not([hidden])');
+  await page.click('#ntwp-remove-index');
+  await page.waitForSelector('#ntwp-create-index:not([hidden])');
+  check('the database index can be created and removed', !(await page.isVisible('#ntwp-remove-index')));
+
+  // Start over, the way a new site begins.
+  await open('connection');
+  await page.click('#ntwp-remove-key');
+  await page.click('.ntwp-database summary');
+  await page.click('.ntwp-database [data-remove]');
+  await save();
+  await open('overview');
+  check('a site without a connection shows the first steps', (await page.isVisible('#ntwp-setup')) && !(await page.isVisible('#ntwp-status')));
+  await page.waitForTimeout(300);
+  await screenshot(page, 'settings-setup');
+  await page.fill('#ntwp-setup-key', `ntn_${'k'.repeat(40)}`);
+  await page.fill('#ntwp-setup-database', 'https://www.notion.so/0123456789abcdef0123456789abcdef');
+  await toast(() => page.click('#ntwp-setup-start'));
+  check('a database without access is explained', (await focused('#ntwp-setup-database')) && (await invalid('#ntwp-setup-database')));
+  await page.fill('#ntwp-setup-database', id);
+  await page.keyboard.press('Enter');
+  await synced();
+  check('key and database are enough to start', !(await page.isVisible('#ntwp-setup')), await page.textContent('#ntwp-status-title'));
+  check('nothing is left to save', await saveIsOff());
+
+  await page.click('#ntwp-sync-full');
+  await answer('#ntwp-dialog button:not([value=yes])');
+  check('a full sync can be declined', !(await page.isVisible('#ntwp-progress')));
+  await page.click('#ntwp-sync-full');
+  await answer('#ntwp-dialog-yes');
+  await page.waitForSelector('#ntwp-progress:not([hidden])');
+  await synced();
+  check('a full sync reports its result', /2/.test(await page.textContent('#ntwp-status-text')), await page.textContent('#ntwp-status-text'));
+  check('the history lists it', (await page.locator('#ntwp-history li').count()) >= 2);
+
+  await page.reload();
+  await open('advanced');
+  await page.click('#ntwp-view-log');
+  await page.waitForSelector('#ntwp-log:not([hidden])');
+  check('the log can be read', /^\d{4}-\d\d-\d\d .+/m.test(await page.textContent('#ntwp-log')), await page.textContent('#ntwp-log'));
+  await page.click('#ntwp-clear-logs');
+  await toast(() => answer('#ntwp-dialog-yes'));
+  check('and cleared', !(await page.isVisible('#ntwp-logs')));
+
+  await open('sync');
+  check('webhook settings appear with the webhook', !(await page.isVisible('#webhook_url')));
+  await page.check('#webhook_enabled');
+  await toast(() => page.click('[data-copy=webhook_url]'));
+  check('the webhook address is copied', (await page.evaluate(() => navigator.clipboard.readText())) === (await page.inputValue('#webhook_url')));
+  await save();
+  await page.request.post(await page.inputValue('#webhook_url'), { data: { verification_token: 'from-notion' } });
+  await page.click('#ntwp-refresh-token');
+  await page.waitForFunction(() => document.getElementById('verification_token').value !== '');
+  check('the verification token arrives', (await page.inputValue('#verification_token')) === 'from-notion');
+  await page.click('#ntwp-reset-token');
+  await answer('#ntwp-dialog-yes');
+  await page.waitForFunction(() => document.getElementById('verification_token').value === '');
+  await page.reload();
+  check('and can be reset', (await page.inputValue('#verification_token')) === '');
+  await open('sync');
+  await page.uncheck('#webhook_enabled');
+  await save();
+
+  const panes = ['overview', 'connection', 'sync', 'mapping', 'content', 'advanced', 'help'];
+  const show = async pane => {
+    await open(pane);
+    await page.evaluate(() => document.activeElement.blur());
+    // Texts that come from Notion, and the animation of the pane.
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(300);
+  };
+  const setLanguage = async language => {
+    await open('advanced');
+    await page.selectOption('#plugin_language', language);
+    await Promise.all([page.waitForNavigation(), page.click('#ntwp-save')]);
+  };
+  const readable = async name => {
+    const texts = await page.evaluate(lowContrast, { inside: '#ntwp-app', except: 'svg, :disabled, option, .screen-reader-text' });
+    check(`text has enough contrast: ${name}`, texts.length === 0, texts.slice(0, 6).join(' | '));
+    const found = await barriers(page, '#ntwp-app');
+    check(`no accessibility barriers: ${name}`, found.length === 0, found.join(' | '));
+  };
+  for (const [language, unexpected] of [
+    ['en_US', '[\\u4e00-\\u9fff]'],
+    ['zh_CN', '^(?!.*[\\u4e00-\\u9fff])[A-Za-z ]{12,}$'],
+  ]) {
+    await setLanguage(language);
+    const left = await page.evaluate(pattern => {
+      const app = document.getElementById('ntwp-app').cloneNode(true);
+      app.querySelectorAll('input, textarea, pre, code, h1, .ntwp-author, .ntwp-brand, a, [data-database-title], #ntwp-log-file, #plugin_language').forEach(node => node.remove());
+      const lines = `${app.innerText}\n${JSON.stringify(window.notionToWp.i18n)}`.replace(/“[^”]*”/g, '').split('\n').map(line => line.trim());
+      return [...new Set(lines.filter(line => new RegExp(pattern).test(line)))];
+    }, unexpected);
+    check(`the interface is complete in ${language}`, left.length === 0, `${left.length}: ${left.slice(0, 4).join(' / ')}`);
+    for (const pane of panes) {
+      await show(pane);
+      if (language === 'en_US') await readable(`light, ${pane}`);
+      await screenshot(page, `settings-${language}-${pane}`);
+    }
+  }
+  await page.emulateMedia({ colorScheme: 'dark' });
+  for (const pane of panes) {
+    await show(pane);
+    await readable(`dark, ${pane}`);
+    await screenshot(page, `settings-dark-${pane}`);
+  }
+  await page.emulateMedia({ colorScheme: 'light' });
+  await setLanguage('auto');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const pane of panes) {
+    await show(pane);
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    check(`fits a phone: ${pane}`, width <= 390, width);
+    await screenshot(page, `settings-phone-${pane}`);
+  }
+  check('no script errors', errors.length === 0, errors.join(' | '));
+  const session = await context.storageState();
+  await context.close();
+  return session;
+}
+
+async function postScreens(browser, urls, storageState) {
+  console.log('\npost list and editor');
+  const check = report;
+  const origin = new URL(urls.admin).origin;
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, storageState });
+  await context.route(/gravatar/, route => route.abort());
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  const notice = () => page.textContent('.notice-success');
+
+  await page.goto(`${origin}/wp-admin/edit.php`);
+  const row = page.locator('#the-list tr', { hasText: '我的知识库' });
+  check('the list links to Notion', /^https:\/\/www\.notion\.so\/[0-9a-f]{32}$/.test(await row.locator('.ntwp_open a').getAttribute('href')));
+  await row.hover();
+  await Promise.all([page.waitForNavigation(), row.locator('.ntwp_sync a').click()]);
+  check('a post can be updated from the list', /: \d/.test(await notice()), await notice());
+  await page.reload();
+  check('the message is shown once', (await page.locator('.notice-success').count()) === 0);
+  await page.check('#cb-select-all-1');
+  await page.selectOption('#bulk-action-selector-top', 'ntwp_sync_posts');
+  await Promise.all([page.waitForNavigation(), page.click('#doaction')]);
+  check('several at once, too', /: \d/.test(await notice()), await notice());
+  await screenshot(page, 'post-list');
+
+  const keep = 'input[name=_notion_protect_from_deletion]';
+  const id = new URL(urls.page).searchParams.get('p');
+  const editor = `${origin}/wp-admin/post.php?post=${id}&action=edit`;
+  const saved = page.waitForResponse(response => /meta-box-loader/.test(response.url()), { timeout: 30000 });
+  await page.goto(editor);
+  await page.waitForSelector('.editor-header, .edit-post-header');
+  await page.evaluate(() => window.wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+  await page.waitForSelector(keep, { state: 'attached' });
+  await page.evaluate(name => document.querySelector(name).click(), keep);
+  await screenshot(page, 'post-editor');
+  await page.evaluate(() => {
+    window.wp.data.dispatch('core/editor').editPost({ meta: {} });
+    return window.wp.data.dispatch('core/editor').savePost();
+  });
+  await saved;
+  await page.goto(editor);
+  await page.waitForSelector(keep, { state: 'attached' });
+  check('the editor can protect a post', await page.isChecked(keep));
+  await context.close();
+}
+
+(async () => {
+  const output = execFileSync('php', [path.join(__dirname, 'run.php'), '--showcase'], { encoding: 'utf8' });
+  const urls = JSON.parse(output.trim().split('\n').pop());
+  const browser = await chromium.launch();
+  try {
+    await publishedPage(browser, urls);
+    await Promise.all([brokenPage(browser, urls), blockEditor(browser, urls)]);
+    await postScreens(browser, urls, await settingsPage(browser, urls));
+  } finally {
+    await browser.close();
+  }
+  console.log(`\n${total} checks, ${failed} failed`);
+  process.exitCode = failed > 0 ? 1 : 0;
+})().catch(error => {
+  console.error(error.stack);
+  process.exit(1);
+});

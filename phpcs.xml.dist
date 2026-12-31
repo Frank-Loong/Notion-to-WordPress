@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<ruleset name="Notion to WordPress">
+    <description>WordPress coding standards for the PHP source.</description>
+    <file>notion-to-wordpress.php</file>
+    <file>uninstall.php</file>
+    <file>includes</file>
+    <file>admin</file>
+    <arg name="basepath" value="."/>
+    <arg name="parallel" value="4"/>
+    <arg name="colors"/>
+    <ini name="memory_limit" value="512M"/>
+    <config name="minimum_wp_version" value="6.0"/>
+
+    <rule ref="WordPress-Extra">
+        <!-- Classes are loaded by their namespace (PSR-4), so files are named like them. -->
+        <exclude name="WordPress.Files.FileName"/>
+    </rule>
+    <!-- Requests that run side by side and a log with a lock need PHP's own functions. -->
+    <rule ref="WordPress.WP.AlternativeFunctions">
+        <exclude-pattern>includes/utils/Concurrent_Network_Manager.php</exclude-pattern>
+        <exclude-pattern>includes/core/Logger.php</exclude-pattern>
+    </rule>
+</ruleset>

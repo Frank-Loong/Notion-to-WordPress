@@ -1,0 +1,89 @@
+{
+    "name": "frank-loong/notion-to-wordpress",
+    "description": "WordPress plugin that publishes Notion databases and pages on a WordPress site.",
+    "type": "wordpress-plugin",
+    "keywords": [
+        "wordpress",
+        "plugin",
+        "notion",
+        "sync",
+        "api",
+        "cms",
+        "webhook",
+        "incremental",
+        "math",
+        "mermaid",
+        "katex",
+        "markdown"
+    ],
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Frank-Loong",
+            "homepage": "https://github.com/Frank-Loong",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://github.com/Frank-Loong/Notion-to-WordPress",
+    "support": {
+        "issues": "https://github.com/Frank-Loong/Notion-to-WordPress/issues",
+        "source": "https://github.com/Frank-Loong/Notion-to-WordPress"
+    },
+    "require": {
+        "php": ">=8.0"
+    },
+    "require-dev": {
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "doctrine/instantiator": "^1.5",
+        "php-stubs/acf-pro-stubs": "^6.8",
+        "php-stubs/wordpress-stubs": "^6.7",
+        "php-stubs/wp-cli-stubs": "^3.0",
+        "phpstan/phpstan": "^2.2",
+        "phpunit/phpunit": "^9.5",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "wp-coding-standards/wpcs": "^3.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "NTWP\\Admin\\": "admin/",
+            "NTWP\\Core\\": "includes/core/",
+            "NTWP\\Utils\\": "includes/utils/",
+            "NTWP\\Framework\\": "includes/framework/",
+            "NTWP\\Services\\": "includes/services/",
+            "NTWP\\Handlers\\": "includes/handlers/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:e2e": "bash tests/e2e/run.sh",
+        "test:e2e:browser": "bash tests/e2e/run.sh --browser",
+        "cs-check": "phpcs --standard=phpcs.xml.dist",
+        "cs-fix": "phpcbf --standard=phpcs.xml.dist",
+        "analyze": "phpstan analyse --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
+        "post-install-cmd": [
+            "@php -r \"if (!file_exists('vendor/autoload.php')) { echo 'Autoloader not found. Please run composer install.'; exit(1); }\""
+        ],
+        "post-update-cmd": [
+            "@php -r \"echo 'Composer dependencies updated successfully.\\n';\""
+        ]
+    },
+    "config": {
+		"platform": {
+			"php": "8.0.30"
+		},
+        "optimize-autoloader": true,
+        "classmap-authoritative": false,
+        "apcu-autoloader": false,
+        "sort-packages": true,
+        "allow-plugins": {
+            "composer/installers": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "extra": {
+        "installer-name": "notion-to-wordpress",
+        "wordpress-install-dir": "wp-content/plugins/notion-to-wordpress"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
