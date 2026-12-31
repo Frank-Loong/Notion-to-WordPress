@@ -47,6 +47,7 @@ E2E::scenario( 'database tables show every property type', static function (): v
 		'Doc'     => array( 'files', array( array( 'name' => 'spec.pdf', 'type' => 'external', 'external' => array( 'url' => 'https://f.example/spec.pdf' ) ) ), 'spec.pdf' ),
 		'Ticket'  => array( 'unique_id', array( 'prefix' => 'T', 'number' => 12 ), 'T-12' ),
 		'Range'   => array( 'date', array( 'start' => '2026-01-01', 'end' => '2026-01-09' ), '2026-01-09' ),
+		'Where'   => array( 'place', array( 'lat' => 1.5, 'lon' => 2.5, 'name' => null, 'address' => '1 Main Street' ), '1 Main Street' ),
 		'Created' => array( 'created_time', '2026-02-03T04:05:00.000Z', '2026' ),
 	);
 	$props = array();
@@ -67,6 +68,38 @@ E2E::scenario( 'database tables show every property type', static function (): v
 	foreach ( $values as $name => list( $type, , $expected ) ) {
 		E2E::check( $type, (bool) preg_match( '#<td[^>]*>(?:(?!</td>).)*' . preg_quote( $expected, '#' ) . '#su', $html ) );
 	}
+} );
+
+E2E::scenario( 'an embedded database looks like its view in Notion', static function (): void {
+	$inline = 'c0000000-0000-4000-8000-000000000010';
+	$source = 'e0000000-0000-4000-8000-000000000010';
+	$image  = imagecreatetruecolor( 60, 40 );
+	ob_start();
+	imagepng( $image );
+	E2E::mock( 'put', array( 'files' => array( 'shot.png' => array( 'type' => 'image/png', 'base64' => base64_encode( (string) ob_get_clean() ) ) ) ) );
+	$file   = static fn( string $name ): array => array( 'name' => $name, 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . '/files/' . $name . '?X-Amz-Algorithm=AWS4' ) );
+	$row    = E2E::page( E2E::id(), 'Row', array( 'Shots' => array( 'type' => 'files', 'files' => array( $file( 'plan.pdf' ), $file( 'shot.png' ) ) ), 'Shown' => array( 'type' => 'rich_text', 'rich_text' => E2E::rich( 'SHOWN' ) ), 'Hidden' => array( 'type' => 'rich_text', 'rich_text' => E2E::rich( 'HIDDEN' ) ) ) );
+	$block  = E2E::block( 'child_database', array( 'title' => 'Inline' ) );
+	$is     = static fn( string $name ): array => array( 'property' => $name, 'checkbox' => array( 'equals' => true ) );
+	$schema = array( 'Title' => array( 'id' => 'title', 'type' => 'title' ), 'Shots' => array( 'id' => '%3Ashot', 'type' => 'files' ), 'Shown' => array( 'id' => 'a%7Cb', 'type' => 'rich_text' ), 'Hidden' => array( 'id' => 'h', 'type' => 'rich_text' ) );
+	$view   = array(
+		'id'             => E2E::id(),
+		'type'           => 'gallery',
+		'parent'         => array( 'type' => 'database_id', 'database_id' => $inline ),
+		'data_source_id' => $source,
+		'filter'         => array( 'or' => array( $is( 'A' ), array( 'and' => array( $is( 'B' ), $is( 'C' ) ) ) ) ),
+		'quick_filters'  => array( 'D' => array( 'checkbox' => array( 'equals' => true ) ) ),
+		'configuration'  => array( 'type' => 'gallery', 'cover' => array( 'type' => 'property', 'property_id' => ':shot' ), 'properties' => array( array( 'property_id' => 'a|b' ), array( 'property_id' => 'h', 'visible' => false ) ) ),
+	);
+	$block['id']   = $inline;
+	$row['parent'] = array( 'type' => 'data_source_id', 'data_source_id' => $source, 'database_id' => $inline );
+	E2E::mock( 'put', array( 'databases' => array( E2E::database( $inline, $schema ) ), 'pages' => array( $row ), 'views' => array( $view ) ) );
+	$id = E2E::add( E2E::page( E2E::id(), 'Gallery' ), array( $block ) );
+	E2E::sync();
+	$html = E2E::content( $id );
+	E2E::check( 'the view is read with its filters', false !== strpos( $html, 'notion-database-gallery' ), $html );
+	E2E::check( 'its properties are shown, others are not', false !== strpos( $html, 'SHOWN' ) && false === strpos( $html, 'HIDDEN' ), $html );
+	E2E::check( 'cards show the first image of the chosen property', (bool) preg_match( '#notion-gallery-cover"><img src="[^"?]*/uploads[^"?]*/shot[^"?]*\.png"#', $html ), $html );
 } );
 
 E2E::scenario( 'child pages follow their parent', static function (): void {
@@ -101,5 +134,5 @@ E2E::scenario( 'visitors only download what a page needs', static function (): v
 	$html = $get( E2E::post( $id )->ID );
 	E2E::check( 'text page: no KaTeX, no Mermaid', false === strpos( $html, 'katex' ) && false === strpos( $html, 'mermaid' ) );
 	$html = $get( E2E::post( $math )->ID );
-	E2E::check( 'math page: KaTeX without Mermaid', false !== strpos( $html, 'katex.min.js' ) && false === strpos( $html, 'mermaid.min.js' ) );
+	E2E::check( 'math page: KaTeX without Mermaid', false !== strpos( $html, 'katex.min.js' ) && ! preg_match( '#<script[^>]*mermaid\.min\.js#', $html ) );
 } );

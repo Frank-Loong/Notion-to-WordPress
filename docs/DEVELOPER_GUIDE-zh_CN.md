@@ -72,6 +72,13 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 
 源代码在 `src`，编译结果在 `assets/dist`。编译结果也会提交到仓库，所以修改 `src` 后，请先运行 `npm run build` 再提交。
 
+`assets/vendor` 中的 KaTeX 和 Mermaid 由同一条命令从 npm 复制，`npm audit` 会报告其中已知的问题。更新时安装确切的版本，
+并在 `includes/framework/Frontend.php` 中填写同样的版本号，供使用 CDN 的网站加载：
+
+```bash
+npm install --save-dev --save-exact katex@<version>
+```
+
 ## 翻译
 
 代码中的文字是中文。修改后运行下面的脚本，翻译 `languages/notion-to-wordpress-en_US.po` 中新增的条目，然后再运行一次：

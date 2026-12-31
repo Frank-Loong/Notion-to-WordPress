@@ -45,6 +45,23 @@ foreach (['wp_remote_get', 'wp_safe_remote_get', 'wp_remote_request'] as $networ
     }
 }
 
+if (!function_exists('wp_http_validate_url')) {
+    // Host names that only exist in tests must not be looked up.
+    function wp_http_validate_url($url) {
+        return preg_match('/(?:^|\\.)(?:example|test)(?:\\.\\w+)?$/', (string) parse_url((string) $url, PHP_URL_HOST)) ? false : $url;
+    }
+}
+
+/**
+ * Call a private method of an object, or a static one of a class.
+ *
+ * @param object|class-string $target
+ */
+function ntwp_call($target, string $method, ...$arguments) {
+    $call = static fn() => is_object($target) ? $target->$method(...$arguments) : $target::$method(...$arguments);
+    return Closure::bind($call, null, is_object($target) ? get_class($target) : $target)();
+}
+
 // 全局 post meta 存储（模拟数据库）
 $GLOBALS['__wp_post_meta'] = [];
 $GLOBALS['__wp_options'] = [];

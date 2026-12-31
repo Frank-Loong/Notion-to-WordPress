@@ -500,15 +500,10 @@ class API {
 			return array();
 		}
 
-		$data    = array( 'page_size' => 100 );
-		$filters = empty( $view['filter'] ) ? array() : array( $view['filter'] );
-		foreach ( $view['quick_filters'] ?? array() as $property => $condition ) {
-			if ( ! empty( $condition ) ) {
-				$filters[] = array_merge( array( 'property' => $property ), $condition );
-			}
-		}
-		if ( $filters ) {
-			$data['filter'] = count( $filters ) > 1 ? array( 'and' => $filters ) : $filters[0];
+		$data   = array( 'page_size' => 100 );
+		$filter = self::view_filter( $view );
+		if ( $filter ) {
+			$data['filter'] = $filter;
 		}
 		if ( ! empty( $view['sorts'] ) ) {
 			$data['sorts'] = $view['sorts'];
@@ -523,11 +518,39 @@ class API {
 				$data['start_cursor'] = $cursor;
 			}
 		} while ( null !== $cursor );
+		if ( 'incomplete' === ( $page['request_status']['type'] ?? '' ) ) {
+			Logger::warning_log( sprintf( '内嵌数据库 %s 的记录过多，Notion 只提供了前 %d 条。', $database_id, count( $records ) ), 'Database View' );
+		}
 
 		return array(
 			'view'    => $view,
 			'records' => $records,
 		);
+	}
+
+	/**
+	 * The filter of a view together with its quick filters. Notion accepts "and" and "or" only two levels deep.
+	 *
+	 * @param array<string, mixed> $view
+	 * @return array<string, mixed>
+	 */
+	private static function view_filter( array $view ): array {
+		$filter = $view['filter'] ?? array();
+		$quick  = array();
+		foreach ( $view['quick_filters'] ?? array() as $property => $condition ) {
+			if ( ! empty( $condition ) ) {
+				$quick[] = array_merge( array( 'property' => $property ), $condition );
+			}
+		}
+		if ( $quick && isset( $filter['or'] ) ) {
+			$choices = array();
+			foreach ( $filter['or'] as $choice ) {
+				$choices[] = array( 'and' => array_merge( $choice['and'] ?? array( $choice ), $quick ) );
+			}
+			return array( 'or' => $choices );
+		}
+		$all = array_merge( $filter['and'] ?? ( $filter ? array( $filter ) : array() ), $quick );
+		return count( $all ) > 1 ? array( 'and' => $all ) : ( $all[0] ?? array() );
 	}
 
 	/** @return true|WP_Error */

@@ -82,31 +82,36 @@ class Database_Renderer {
 			return '<div class="notion-database notion-database-empty">' . $heading . '<p>' . esc_html__( '暂无数据', 'notion-to-wordpress' ) . '</p></div>';
 		}
 
-		$source_view = $info['notion_view'] ?? array();
-		$all         = $info['properties'] ?? array();
-		$visible     = $all;
-		$columns     = $source_view['configuration']['properties'] ?? null;
+		$config  = $info['notion_view']['configuration'] ?? array();
+		$all     = $info['properties'] ?? array();
+		$visible = $all;
+		$columns = $config['properties'] ?? null;
 		if ( is_array( $columns ) ) {
 			$visible = array();
 			foreach ( $columns as $column ) {
-				foreach ( $all as $name => $property ) {
-					if ( ! empty( $column['visible'] ) && ( $property['id'] ?? '' ) === ( $column['property_id'] ?? '' ) ) {
-						$visible[ $name ] = $property;
-					}
+				$name = self::property_name( $all, (string) ( $column['property_id'] ?? '' ) );
+				if ( '' !== $name && ( $column['visible'] ?? true ) ) {
+					$visible[ $name ] = $all[ $name ];
 				}
 			}
 		}
 
-		$view = self::choose_view( (string) ( $database_data['view_type'] ?? $info['view_type'] ?? '' ), $info, $title );
-		self::prefetch_media( $records, $visible, $view );
+		$view   = self::choose_view( (string) ( $database_data['view_type'] ?? $info['view_type'] ?? '' ), $info, $title );
+		$covers = array();
+		if ( 'gallery' === $view || 'board' === $view ) {
+			$cover  = $config['cover'] ?? array();
+			$type   = $cover['type'] ?? '';
+			$covers = self::covers( $records, 'property' === $type ? self::property_name( $all, (string) ( $cover['property_id'] ?? '' ) ) : null );
+		}
+		self::prefetch_media( $records, $visible, $covers );
 		$links = self::local_links( $records );
 		switch ( $view ) {
 			case 'gallery':
 				// Without a view, Notion does not say which properties a card shows: two keep it readable.
-				$content = self::gallery( $records, $links, $visible, is_array( $columns ) ? PHP_INT_MAX : 2 );
+				$content = self::gallery( $records, $links, $covers, $visible, is_array( $columns ) ? PHP_INT_MAX : 2 );
 				break;
 			case 'board':
-				$content = self::board( $records, $links, self::group_records( $records, $all, $source_view['configuration']['group_by'] ?? array() ), is_array( $columns ) ? $visible : array() );
+				$content = self::board( $links, $covers, self::group_records( $records, $all, $config['group_by'] ?? array() ), is_array( $columns ) ? $visible : array() );
 				break;
 			case 'list':
 				$content = self::listing( $records, $links );
@@ -115,6 +120,20 @@ class Database_Renderer {
 				$content = self::table( $records, $links, $visible );
 		}
 		return '<div class="notion-database notion-database-' . $view . '">' . $heading . $content . '</div>';
+	}
+
+	/**
+	 * Views write the IDs of properties sometimes encoded, sometimes not.
+	 *
+	 * @param array<string, array<string, mixed>> $properties
+	 */
+	private static function property_name( array $properties, string $id ): string {
+		foreach ( $properties as $name => $property ) {
+			if ( '' !== $id && rawurldecode( (string) ( $property['id'] ?? '' ) ) === rawurldecode( $id ) ) {
+				return (string) $name;
+			}
+		}
+		return '';
 	}
 
 	/** @param array<string, mixed> $info */
@@ -138,23 +157,46 @@ class Database_Renderer {
 	}
 
 	/**
+	 * Addresses of the images on the cards, by row.
+	 *
+	 * @param array<int, array<string, mixed>> $records
+	 * @param string|null                      $property Property with the images, or null for the covers of the pages.
+	 * @return array<string, string>
+	 */
+	private static function covers( array $records, ?string $property ): array {
+		$covers = array();
+		foreach ( $records as $record ) {
+			$files = null === $property ? array( $record['cover'] ?? array() ) : array_filter(
+				$record['properties'][ $property ]['files'] ?? array(),
+				static fn( array $file ): bool => str_starts_with( (string) wp_check_filetype( (string) ( $file['name'] ?? '' ) )['type'], 'image/' )
+			);
+			$file  = $files ? reset( $files ) : array();
+			$url   = $file['external']['url'] ?? $file['file']['url'] ?? '';
+			if ( '' !== $url ) {
+				$covers[ $record['id'] ?? '' ] = $url;
+			}
+		}
+		return $covers;
+	}
+
+	/**
 	 * Load covers and attached files together instead of one per row.
 	 *
 	 * @param array<int, array<string, mixed>>    $records
 	 * @param array<string, array<string, mixed>> $visible
+	 * @param array<string, string>               $covers
 	 */
-	private static function prefetch_media( array $records, array $visible, string $view ): void {
+	private static function prefetch_media( array $records, array $visible, array $covers ): void {
 		$files = array();
+		foreach ( $covers as $url ) {
+			$files[] = array(
+				'url'  => $url,
+				'name' => '',
+				'alt'  => '',
+				'kind' => 'image',
+			);
+		}
 		foreach ( $records as $record ) {
-			$cover = self::cover_source( $record );
-			if ( '' !== $cover && in_array( $view, array( 'gallery', 'board' ), true ) ) {
-				$files[] = array(
-					'url'  => $cover,
-					'name' => '',
-					'alt'  => '',
-					'kind' => 'image',
-				);
-			}
 			foreach ( array_intersect_key( $record['properties'] ?? array(), $visible ) as $property ) {
 				foreach ( $property['files'] ?? array() as $file ) {
 					if ( isset( $file['file']['url'] ) ) {
@@ -239,12 +281,13 @@ class Database_Renderer {
 	/**
 	 * @param array<int, array<string, mixed>>    $records
 	 * @param array<string, string>               $links
+	 * @param array<string, string>               $covers
 	 * @param array<string, array<string, mixed>> $properties
 	 */
-	private static function gallery( array $records, array $links, array $properties, int $limit ): string {
+	private static function gallery( array $records, array $links, array $covers, array $properties, int $limit ): string {
 		$html = '<div class="notion-gallery-grid">';
 		foreach ( $records as $record ) {
-			$html .= '<div class="notion-gallery-item">' . self::cover( $record, 'notion-gallery-cover' )
+			$html .= '<div class="notion-gallery-item">' . self::cover( $record, $covers, 'notion-gallery-cover' )
 				. '<div class="notion-gallery-content"><div class="notion-gallery-title">' . self::record_title( $record, $links ) . '</div>'
 				. self::card_properties( $record, $properties, $limit ) . '</div></div>';
 		}
@@ -252,17 +295,17 @@ class Database_Renderer {
 	}
 
 	/**
-	 * @param array<int, array<string, mixed>>                $records
 	 * @param array<string, string>                           $links
+	 * @param array<string, string>                           $covers
 	 * @param array<string, array<int, array<string, mixed>>> $groups
 	 * @param array<string, array<string, mixed>>             $properties
 	 */
-	private static function board( array $records, array $links, array $groups, array $properties ): string {
+	private static function board( array $links, array $covers, array $groups, array $properties ): string {
 		$html = '<div class="notion-board-columns">';
 		foreach ( $groups as $label => $items ) {
 			$html .= '<div class="notion-board-column"><div class="notion-board-header"><h5>' . esc_html( (string) $label ) . '</h5><span class="notion-board-count">' . count( $items ) . '</span></div><div class="notion-board-items">';
 			foreach ( $items as $record ) {
-				$html .= '<div class="notion-board-item">' . self::cover( $record, 'notion-board-cover' ) . '<div class="notion-board-title">' . self::record_title( $record, $links ) . '</div>'
+				$html .= '<div class="notion-board-item">' . self::cover( $record, $covers, 'notion-board-cover' ) . '<div class="notion-board-title">' . self::record_title( $record, $links ) . '</div>'
 					. self::card_properties( $record, $properties, PHP_INT_MAX ) . '</div>';
 			}
 			$html .= '</div></div>';
@@ -320,14 +363,12 @@ class Database_Renderer {
 		return $html . ( '' === $url ? esc_html( $title ) : '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $title ) . '</a>' );
 	}
 
-	/** @param array<string, mixed> $record */
-	private static function cover_source( array $record ): string {
-		return (string) ( $record['cover']['external']['url'] ?? $record['cover']['file']['url'] ?? '' );
-	}
-
-	/** @param array<string, mixed> $record */
-	private static function cover( array $record, string $class_name ): string {
-		$url = self::cover_source( $record );
+	/**
+	 * @param array<string, mixed>  $record
+	 * @param array<string, string> $covers
+	 */
+	private static function cover( array $record, array $covers, string $class_name ): string {
+		$url = $covers[ $record['id'] ?? '' ] ?? '';
 		return '' === $url ? '' : '<div class="' . $class_name . '"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', '', 'image' ) ) . '" alt="" loading="lazy"></div>';
 	}
 
@@ -340,11 +381,10 @@ class Database_Renderer {
 	private static function group_records( array $records, array $schema, array $config ): array {
 		$groups        = array();
 		$option_groups = array();
-		$group_by      = '';
-		foreach ( $schema as $name => $property ) {
-			$is_configured = ! empty( $config['property_id'] ) && ( $property['id'] ?? '' ) === $config['property_id'];
-			$is_status     = empty( $config['property_id'] ) && '' === $group_by && ( 'status' === ( $property['type'] ?? '' ) || ( 'select' === ( $property['type'] ?? '' ) && preg_match( '/状态|status|state/iu', (string) $name ) ) );
-			if ( $is_configured || $is_status ) {
+		$group_by      = self::property_name( $schema, (string) ( $config['property_id'] ?? '' ) );
+		foreach ( empty( $config['property_id'] ) ? $schema : array() as $name => $property ) {
+			$type = $property['type'] ?? '';
+			if ( '' === $group_by && ( 'status' === $type || ( 'select' === $type && preg_match( '/状态|status|state/iu', (string) $name ) ) ) ) {
 				$group_by = (string) $name;
 			}
 		}

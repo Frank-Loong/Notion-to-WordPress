@@ -21,7 +21,7 @@ block editor.
 | Columns / 分栏 | Columns, below one another on narrow screens | |
 | Table of contents / 目录 | Links to the headings of the page | |
 | Breadcrumb / 面包屑 | Links to the parent pages on your site | |
-| Image / 图片 | Media library, with responsive sizes | The caption becomes the alternative text / 说明文字同时用作替代文本 |
+| Image / 图片 | Media library, with responsive sizes | The caption becomes the alternative text; scripts are removed from SVG images / 说明文字同时用作替代文本；SVG 会先去掉脚本 |
 | Video, audio, file, PDF / 视频、音频、文件、PDF | Player, download link or viewer | Uploads are stored in the media library / 上传的文件保存到媒体库 |
 | Embed / 嵌入 | Embedded website, or a link card | Depends on the list of allowed websites, and on whether the website permits it / 取决于允许列表，以及该网站是否允许嵌入 |
 | Bookmark, link preview / 书签、链接预览 | Card with title, description and image | |
@@ -37,6 +37,8 @@ block editor.
 - The filter, order, visible properties and grouping come from the view in Notion. By default this is the first view;
   the settings can name another one for each database.
   筛选、排序、可见属性和分组来自 Notion 的视图，默认使用第一个视图，也可以在设置中为单个数据库指定。
+- Cards show the cover of the page, or the first image of the property that the view uses for its card preview.
+  卡片显示页面封面，或视图中“卡片预览”所选属性的第一张图片。
 - Table, gallery, list and board are supported. Other views, such as calendar, timeline, chart, form and map, are shown
   as a table.
   支持表格、画廊、列表和看板。日历、时间线、图表、表单和地图等其他视图显示为表格。

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace NTWP\Services;
 
+use NTWP\Core\Security;
 use NTWP\Utils\Concurrent_Network_Manager;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -24,7 +25,7 @@ class Link_Preview {
 	public static function prefetch( array $urls, int $concurrency ): void {
 		$targets = array();
 		foreach ( array_unique( $urls ) as $url ) {
-			if ( ! is_array( get_transient( self::cache_key( $url ) ) ) ) {
+			if ( null === self::cached( $url ) ) {
 				$targets[ $url ] = $url;
 			}
 		}
@@ -33,8 +34,17 @@ class Link_Preview {
 			$manager = new Concurrent_Network_Manager( $concurrency );
 			foreach ( $targets as $url => $target ) {
 				// Checked again after every redirect: a public page must not lead the server to an internal one.
-				if ( wp_http_validate_url( $target ) ) {
-					$manager->add_request( $url, $target, self::request_args( 0 ) );
+				if ( Security::is_public_url( $target ) ) {
+					$manager->add_request(
+						$url,
+						$target,
+						array(
+							'timeout'             => self::TIMEOUT,
+							'redirection'         => 0,
+							'limit_response_size' => self::MAX_SIZE,
+							'headers'             => array( 'Accept' => 'text/html' ),
+						)
+					);
 				}
 			}
 			$requested = $targets;
@@ -50,39 +60,25 @@ class Link_Preview {
 			}
 		}
 		foreach ( $bodies as $url => $body ) {
-			self::remember( (string) $url, $body );
+			$preview = self::parse( $body, (string) $url );
+			set_transient( self::cache_key( (string) $url ), $preview, '' === $preview['title'] ? HOUR_IN_SECONDS : WEEK_IN_SECONDS );
 		}
 	}
 
 	/** @return array<string, string> Title, description and image. */
 	public static function get( string $url ): array {
-		$cached = get_transient( self::cache_key( $url ) );
-		if ( is_array( $cached ) && isset( $cached['description'] ) ) {
-			return $cached;
-		}
-		$response = wp_safe_remote_get( $url, self::request_args( self::MAX_REDIRECTS ) );
-		return self::remember( $url, ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) ? wp_remote_retrieve_body( $response ) : '' );
+		self::prefetch( array( $url ), 1 );
+		return self::cached( $url ) ?? self::parse( '', $url );
 	}
 
-	/** @return array<string, mixed> */
-	private static function request_args( int $redirection ): array {
-		return array(
-			'timeout'             => self::TIMEOUT,
-			'redirection'         => $redirection,
-			'limit_response_size' => self::MAX_SIZE,
-			'headers'             => array( 'Accept' => 'text/html' ),
-		);
+	/** @return array<string, string>|null */
+	private static function cached( string $url ): ?array {
+		$cached = get_transient( self::cache_key( $url ) );
+		return is_array( $cached ) && isset( $cached['description'] ) ? $cached : null;
 	}
 
 	private static function cache_key( string $url ): string {
 		return 'ntwp_link_' . md5( $url );
-	}
-
-	/** @return array{title: string, description: string, image: string} */
-	private static function remember( string $url, string $html ): array {
-		$preview = self::parse( $html, $url );
-		set_transient( self::cache_key( $url ), $preview, '' === $preview['title'] ? HOUR_IN_SECONDS : WEEK_IN_SECONDS );
-		return $preview;
 	}
 
 	/** @return array{title: string, description: string, image: string} */

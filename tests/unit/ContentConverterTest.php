@@ -205,4 +205,28 @@ class ContentConverterTest extends \PHPUnit\Framework\TestCase {
 		$this->assertStringNotContainsString( '<iframe', $html );
 		$this->assertStringNotContainsString( 'youtube.com/embed/', $html );
 	}
+
+	/** @return array<int, array<string, mixed>> */
+	private function tab( array $icon ): array {
+		$paragraph = array( 'id' => 't1', 'type' => 'paragraph', 'paragraph' => array( 'rich_text' => $this->rich_text( 'First tab' ), 'icon' => $icon ) );
+		return array( array( 'id' => 't', 'type' => 'tab', 'tab' => array(), 'children' => array( $paragraph ) ) );
+	}
+
+	public function test_icons_of_every_kind_are_shown(): void {
+		$title = '<div class="notion-tab-title"><span class="notion-icon">%s</span>First tab</div>';
+		foreach ( array(
+			'📚' => array( 'type' => 'emoji', 'emoji' => '📚' ),
+			'<img class="notion-emoji" src="https://www.notion.so/icons/thought-dialogue_blue.svg" alt="">' => array( 'type' => 'icon', 'icon' => array( 'name' => 'thought-dialogue', 'color' => 'blue' ) ),
+			'<img class="notion-emoji" src="https://icons.example/a.png" alt="">' => array( 'type' => 'external', 'external' => array( 'url' => 'https://icons.example/a.png' ) ),
+		) as $html => $icon ) {
+			$this->assertStringContainsString( sprintf( $title, $html ), $this->convert( $this->tab( $icon ), 'classic' ) );
+		}
+	}
+
+	public function test_a_mentioned_website_shows_its_title(): void {
+		$mention = array( 'type' => 'mention', 'plain_text' => 'https://site.example/a', 'href' => null, 'annotations' => array(), 'mention' => array( 'type' => 'link_mention', 'link_mention' => array( 'href' => 'https://site.example/a', 'title' => 'A <site>' ) ) );
+		$html    = $this->convert( array( array( 'id' => 'p', 'type' => 'paragraph', 'paragraph' => array( 'rich_text' => array( $mention ) ) ) ), 'classic' );
+
+		$this->assertStringContainsString( '<a href="https://site.example/a" target="_blank" rel="noopener noreferrer">A &lt;site&gt;</a>', $html );
+	}
 }

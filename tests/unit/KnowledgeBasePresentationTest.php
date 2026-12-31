@@ -46,12 +46,10 @@ final class KnowledgeBasePresentationTest extends PHPUnit\Framework\TestCase {
     }
 
     public function test_embed_metadata_prefers_open_graph_and_rejects_non_http_image(): void {
-        $method = new ReflectionMethod(Link_Preview::class, 'parse');
-        $method->setAccessible(true);
-        $metadata = $method->invoke(null, '<title>Fallback</title><meta property="og:title" content="知识库 &amp; Notes"><meta property="og:image" content="javascript:alert(1)">', 'https://example.org');
+        $metadata = ntwp_call(Link_Preview::class, 'parse', '<title>Fallback</title><meta property="og:title" content="知识库 &amp; Notes"><meta property="og:image" content="javascript:alert(1)">', 'https://example.org');
         $this->assertSame('知识库 & Notes', $metadata['title']);
         $this->assertSame('', $metadata['image']);
-        $metadata = $method->invoke(null, '<meta property="og:image" content="https://example.org/cover.png">', 'https://example.org');
+        $metadata = ntwp_call(Link_Preview::class, 'parse', '<meta property="og:image" content="https://example.org/cover.png">', 'https://example.org');
         $this->assertSame('https://example.org/cover.png', $metadata['image']);
     }
 

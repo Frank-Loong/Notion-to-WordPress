@@ -4,7 +4,9 @@ declare(strict_types=1);
 namespace NTWP\Services;
 
 use NTWP\Core\Logger;
+use NTWP\Core\Security;
 use NTWP\Utils\Concurrent_Network_Manager;
+use NTWP\Utils\Svg_Cleaner;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -19,7 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Attachment_Processor {
 
 	public const MAX_ATTACHMENT_SIZE = 50 * 1024 * 1024;
+	private const MAX_SVG_SIZE       = 5 * 1024 * 1024;
 	private const REQUEST_TIMEOUT    = 60;
+
+	/** Address of the icons that Notion offers for pages and callouts. */
+	public const ICONS = 'https://www.notion.so/icons/';
 
 	/** Beginning of the MIME types each kind of block may contain. */
 	private const KINDS = array(
@@ -30,7 +36,7 @@ class Attachment_Processor {
 		'file'  => '',
 	);
 
-	/** Never stored, even if the site allows uploading them: they run in the site's origin. */
+	/** Never stored, even if the site allows uploading them: they run in the site's origin. SVG images are cleaned instead. */
 	private const ACTIVE_CONTENT = array( 'text/html', 'image/svg+xml', 'application/javascript', 'text/javascript', 'application/x-shockwave-flash', 'application/x-msdownload', 'application/java' );
 
 	/** @var array<string, int> Attachment IDs by file hash; 0 marks a failed download. */
@@ -57,7 +63,7 @@ class Attachment_Processor {
 		$pending = array();
 		foreach ( $files as $file ) {
 			$hash = self::hash( $file['url'], $file['kind'] );
-			if ( ! isset( $pending[ $hash ] ) && ! isset( self::$attachments[ $hash ] ) && 0 === self::find( $file['url'], $file['kind'] ) && self::is_safe_download_url( $file['url'] ) ) {
+			if ( ! isset( $pending[ $hash ] ) && ! isset( self::$attachments[ $hash ] ) && self::is_storable( $file['url'], $file['kind'] ) && 0 === self::find( $file['url'], $file['kind'] ) && self::is_safe_download_url( $file['url'] ) ) {
 				$pending[ $hash ] = $file;
 			}
 		}
@@ -93,7 +99,7 @@ class Attachment_Processor {
 
 	/** Attachment ID of a file, downloading it when necessary; 0 when it stays external. */
 	public static function resolve_attachment( string $url, string $name, string $alt, string $kind ): int {
-		if ( '' === $url || ! isset( self::KINDS[ $kind ] ) || ( 'image' !== $kind && ! self::is_notion_temp_url( $url ) ) ) {
+		if ( ! isset( self::KINDS[ $kind ] ) || ! self::is_storable( $url, $kind ) ) {
 			return 0;
 		}
 		$hash = self::hash( $url, $kind );
@@ -114,36 +120,22 @@ class Attachment_Processor {
 		return self::remember( $hash, $url, self::store( $response, $path, $url, $name, $alt, $kind ) );
 	}
 
+	/** Whether Notion hosts the file, so that its address expires. */
 	public static function is_notion_temp_url( string $url ): bool {
-		if ( self::is_integration_test() && false !== strpos( $url, 'X-Amz-Algorithm' ) ) {
+		if ( Security::is_integration_test() && false !== strpos( $url, 'X-Amz-Algorithm' ) ) {
 			return true;
 		}
-		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		return str_ends_with( $host, '.notion-static.com' )
-			|| str_ends_with( $host, '.notionusercontent.com' )
-			|| ( str_ends_with( $host, '.amazonaws.com' ) && false !== strpos( $host, 'prod-files-secure' ) );
+		return 1 === preg_match( '#^https://(?:[\w.-]+\.(?:notion-static|notionusercontent)\.com|file\.notion\.(?:so|com)|prod-files-secure\.s3[\w.-]*\.amazonaws\.com|s3[\w.-]*\.amazonaws\.com/secure\.notion-static\.com)/#i', $url );
 	}
 
-	/** Only public HTTPS addresses, so a page can never make the server read internal services. */
+	/** Everything Notion hosts, and images from elsewhere. SVG images of other websites are mostly badges, which change. */
+	private static function is_storable( string $url, string $kind ): bool {
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		return self::is_notion_temp_url( $url ) || str_starts_with( $url, self::ICONS ) || ( '' !== $url && 'image' === $kind && 'svg' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) );
+	}
+
 	public static function is_safe_download_url( string $url ): bool {
-		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
-		$host   = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		if ( self::is_integration_test() && ( 'localhost' === $host || str_starts_with( $host, '127.' ) ) ) {
-			return in_array( $scheme, array( 'http', 'https' ), true );
-		}
-		if ( 'https' !== $scheme || '' === $host || 'localhost' === $host || str_ends_with( $host, '.localhost' ) ) {
-			return false;
-		}
-		if ( function_exists( 'wp_http_validate_url' ) && false === wp_http_validate_url( $url ) ) {
-			return false;
-		}
-		$addresses = filter_var( trim( $host, '[]' ), FILTER_VALIDATE_IP ) ? array( trim( $host, '[]' ) ) : gethostbynamel( $host );
-		foreach ( $addresses ? $addresses : array( '' ) as $address ) {
-			if ( false === filter_var( $address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
-				return false;
-			}
-		}
-		return true;
+		return ( Security::is_integration_test() || str_starts_with( strtolower( $url ), 'https:' ) ) && Security::is_public_url( $url );
 	}
 
 	/** Notion signs links anew each time; everything before the query identifies the file. */
@@ -184,7 +176,7 @@ class Attachment_Processor {
 			'redirection'         => 3,
 			'limit_response_size' => self::MAX_ATTACHMENT_SIZE + 1,
 			// Checks every redirect, too. Only the test suite may read files from this machine.
-			'reject_unsafe_urls'  => ! self::is_integration_test(),
+			'reject_unsafe_urls'  => ! Security::is_integration_test(),
 			'user-agent'          => 'Notion-to-WordPress/' . NOTION_TO_WORDPRESS_VERSION,
 			'stream'              => true,
 			'filename'            => $path,
@@ -215,6 +207,20 @@ class Attachment_Processor {
 			if ( ( '' === $content_type || 'application/octet-stream' === $content_type ) && 'image' === $kind ) {
 				$content_type = (string) wp_get_image_mime( $path );
 			}
+			if ( ( 'image' === $kind || 'file' === $kind ) && ( 'image/svg+xml' === $content_type || str_ends_with( strtolower( self::stable_url( $url ) ), '.svg' ) ) ) {
+				// phpcs:disable WordPress.WP.AlternativeFunctions -- A temporary file on this machine.
+				$svg = $size <= self::MAX_SVG_SIZE ? Svg_Cleaner::clean( (string) file_get_contents( $path ) ) : '';
+				if ( '' === $svg || false === file_put_contents( $path, $svg ) ) {
+					Logger::warning_log( sprintf( 'SVG 图片无效或过大: %s', self::stable_url( $url ) ), 'Media' );
+					return 0;
+				}
+				// phpcs:enable
+				$size  = strlen( $svg );
+				$mimes = array( 'svg' => 'image/svg+xml' );
+			}
+			// WordPress refuses SVG images because it does not clean them.
+			$allow  = static fn( array $allowed ): array => $allowed + $mimes;
+			add_filter( 'upload_mimes', $allow );
 			$file   = array(
 				'name'     => self::build_filename( $name, $url, $content_type, $mimes ),
 				'tmp_name' => $path,
@@ -228,6 +234,7 @@ class Attachment_Processor {
 					'mimes'     => $mimes,
 				)
 			);
+			remove_filter( 'upload_mimes', $allow );
 			if ( isset( $upload['error'] ) ) {
 				Logger::warning_log( sprintf( '文件未能保存到媒体库: %s (%s)', self::stable_url( $url ), $upload['error'] ), 'Media' );
 				return 0;
@@ -283,9 +290,5 @@ class Attachment_Processor {
 			$extension = explode( '|', (string) array_search( $content_type, $mimes, true ) )[0];
 		}
 		return ( '' !== $stem ? $stem : 'notion-' . substr( md5( $url ), 0, 12 ) ) . ( '' !== $extension ? '.' . $extension : '' );
-	}
-
-	private static function is_integration_test(): bool {
-		return defined( 'NTWP_INTEGRATION_TEST' ) && NTWP_INTEGRATION_TEST;
 	}
 }

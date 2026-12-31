@@ -74,6 +74,8 @@ class Property_Formatter {
 				return implode( ', ', array_filter( array_map( static fn( array $item ): string => Text_Processor::get_linked_title( (string) ( $item['id'] ?? '' ) ), $value ) ) );
 			case 'unique_id':
 				return ( empty( $value['prefix'] ) ? '' : $value['prefix'] . '-' ) . ( $value['number'] ?? '' );
+			case 'place':
+				return (string) ( $value['name'] ?? $value['address'] ?? '' );
 			case 'verification':
 				return 'verified' === ( $value['state'] ?? '' ) ? '✓' : '';
 			case 'formula':

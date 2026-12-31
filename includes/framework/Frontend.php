@@ -18,22 +18,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Frontend {
 
-	private const KATEX_VERSION   = '0.16.22';
-	private const MERMAID_VERSION = '11.8.0';
+	/** The files in assets/vendor, copied by scripts/vendor.js. */
+	private const VERSIONS = array(
+		'katex'   => '0.19.1',
+		'mermaid' => '11.17.2',
+	);
 
 	private const CDN_URLS = array(
-		'jsdelivr' => array(
-			'katex'   => 'https://cdn.jsdelivr.net/npm/katex@' . self::KATEX_VERSION . '/dist/',
-			'mermaid' => 'https://cdn.jsdelivr.net/npm/mermaid@' . self::MERMAID_VERSION . '/dist/',
-		),
-		'unpkg'    => array(
-			'katex'   => 'https://unpkg.com/katex@' . self::KATEX_VERSION . '/dist/',
-			'mermaid' => 'https://unpkg.com/mermaid@' . self::MERMAID_VERSION . '/dist/',
-		),
-		'cdnjs'    => array(
-			'katex'   => 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/' . self::KATEX_VERSION . '/',
-			'mermaid' => 'https://cdnjs.cloudflare.com/ajax/libs/mermaid/' . self::MERMAID_VERSION . '/',
-		),
+		'jsdelivr' => 'https://cdn.jsdelivr.net/npm/%s@%s/dist/',
+		'unpkg'    => 'https://unpkg.com/%s@%s/dist/',
+		'cdnjs'    => 'https://cdnjs.cloudflare.com/ajax/libs/%s/%s/',
 	);
 
 	public static function register(): void {
@@ -92,61 +86,51 @@ class Frontend {
 		if ( ! apply_filters( 'notion_to_wordpress_load_math_assets', true ) ) {
 			return;
 		}
-		$libraries = array();
-		if ( false !== strpos( $content, 'notion-equation' ) ) {
-			wp_enqueue_style( 'ntwp-katex', self::library_url( 'katex', 'katex.min.css' ), array(), self::KATEX_VERSION );
-			self::register_library( 'ntwp-katex', 'katex', 'katex.min.js', array(), self::KATEX_VERSION );
-			$libraries[] = 'ntwp-katex';
+		$formulas = false !== strpos( $content, 'notion-equation' );
+		if ( $formulas ) {
+			wp_enqueue_style( 'ntwp-katex', self::library_url( 'katex', 'katex.min.css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Its address names its version.
+			self::enqueue_script( 'ntwp-katex', self::library_url( 'katex', 'katex.min.js' ) );
 			if ( preg_match( '/\\\\(?:ce|pu)\b/', $content ) ) {
-				self::register_library( 'ntwp-mhchem', 'katex', 'contrib/mhchem.min.js', array( 'ntwp-katex' ), self::KATEX_VERSION );
-				$libraries[] = 'ntwp-mhchem';
+				self::enqueue_script( 'ntwp-mhchem', self::library_url( 'katex', 'contrib/mhchem.min.js' ), array( 'ntwp-katex' ) );
 			}
 		}
-		if ( preg_match( '/<pre[^>]* class="[^"]*\bmermaid\b/', $content ) ) {
-			self::register_library( 'ntwp-mermaid', 'mermaid', 'mermaid.min.js', array(), self::MERMAID_VERSION );
-			$libraries[] = 'ntwp-mermaid';
-		}
-		if ( $libraries ) {
-			array_map( 'wp_enqueue_script', $libraries );
-			wp_enqueue_script(
+		if ( ( $formulas || preg_match( '/<pre[^>]* class="[^"]*\bmermaid\b/', $content ) ) && ! wp_script_is( 'ntwp-render' ) ) {
+			$script = 'assets/dist/js/katex-mermaid.js';
+			self::enqueue_script( 'ntwp-render', add_query_arg( 'ver', Helper::asset_version( $script, $version ), Helper::plugin_url( $script ) ) );
+			wp_localize_script(
 				'ntwp-render',
-				Helper::plugin_url( 'assets/dist/js/katex-mermaid.js' ),
-				array(),
-				Helper::asset_version( 'assets/dist/js/katex-mermaid.js', $version ),
+				'ntwpRender',
 				array(
-					'strategy'  => 'defer',
-					'in_footer' => true,
+					'mermaid'      => array_values( array_unique( array( self::library_url( 'mermaid', 'mermaid.min.js' ), self::local_url( 'mermaid', 'mermaid.min.js' ) ) ) ),
+					'katex'        => self::local_url( 'katex', 'katex.min.js' ),
+					'mhchem'       => self::local_url( 'katex', 'mhchem.min.js' ),
+					'styles'       => self::local_url( 'katex', 'katex.min.css' ),
+					'formulaError' => __( '公式暂时无法渲染，已保留原始表达式', 'notion-to-wordpress' ),
+					'diagramError' => __( '图表渲染错误', 'notion-to-wordpress' ),
 				)
 			);
 		}
 	}
 
 	/** @param array<int, string> $dependencies */
-	private static function register_library( string $handle, string $library, string $file, array $dependencies, string $version ): void {
-		$url = self::library_url( $library, $file );
-		if ( wp_script_is( $handle, 'registered' ) || ! wp_register_script(
+	private static function enqueue_script( string $handle, string $url, array $dependencies = array() ): void {
+		wp_enqueue_script(
 			$handle,
 			$url,
 			$dependencies,
-			$version,
+			null, // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Every address names its version.
 			array(
 				'strategy'  => 'defer',
 				'in_footer' => true,
 			)
-		) ) {
-			return;
-		}
-		$local = self::local_url( $library, $file );
-		if ( $url !== $local ) {
-			// When the CDN is blocked, the renderer loads the copy that ships with the plugin.
-			wp_localize_script( $handle, str_replace( '-', '_', $handle ) . '_fallback', array( 'url' => $local ) );
-		}
+		);
 	}
 
 	private static function local_url( string $library, string $file ): string {
-		return Helper::plugin_url( 'assets/vendor/' . $library . '/' . basename( $file ) );
+		return add_query_arg( 'ver', self::VERSIONS[ $library ], Helper::plugin_url( 'assets/vendor/' . $library . '/' . basename( $file ) ) );
 	}
 
+	/** Address on the chosen CDN, or on this site when none is used. */
 	private static function library_url( string $library, string $file ): string {
 		$settings = Settings::all();
 		if ( ! $settings['enable_cdn'] ) {
@@ -154,11 +138,13 @@ class Frontend {
 		}
 		$provider = (string) $settings['cdn_provider'];
 		$custom   = untrailingslashit( (string) $settings['custom_cdn_url'] );
+		$base     = self::CDN_URLS[ $provider ] ?? self::CDN_URLS['jsdelivr'];
 		if ( 'custom' === $provider && '' !== $custom ) {
 			// Mirrors of jsDelivr use the same paths.
-			return str_replace( 'https://cdn.jsdelivr.net', $custom, self::CDN_URLS['jsdelivr'][ $library ] ) . $file;
+			$base = str_replace( 'https://cdn.jsdelivr.net', $custom, $base );
 		}
-		return ( self::CDN_URLS[ $provider ] ?? self::CDN_URLS['jsdelivr'] )[ $library ] . $file;
+		$name = 'cdnjs' === $provider && 'katex' === $library ? 'KaTeX' : $library;
+		return sprintf( $base, $name, self::VERSIONS[ $library ] ) . $file;
 	}
 
 	/** Breadcrumb blocks show the parent pages as they are now, not as they were when imported. */

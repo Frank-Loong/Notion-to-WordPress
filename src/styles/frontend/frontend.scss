@@ -660,10 +660,23 @@ pre.mermaid {
   &:not(.mermaid-rendered, .mermaid-error) {
     color: var(--notion-muted);
   }
-}
 
-.mermaid-error-box {
-  text-align: start;
+  /* Themes style every "svg", mostly with icons in mind. Mermaid limits the width of each diagram itself. */
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  &.mermaid-error {
+    text-align: start;
+
+    > * {
+      display: block;
+    }
+  }
 }
 
 @container (max-width: 480px) {

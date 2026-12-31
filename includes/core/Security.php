@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Decides which HTML from Notion may reach the site. */
+/** Decides which HTML from Notion may reach the site, and which addresses the server may load. */
 class Security {
 
 	const DEFAULT_IFRAME_WHITELIST = array(
@@ -133,5 +133,32 @@ class Security {
 		$host          = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 		$site_host     = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 		return '' !== $host && ( $host === $site_host || in_array( $host, $allowed_hosts, true ) );
+	}
+
+	/** Whether an address leads to the internet. A page must never make the server read this machine or its network. */
+	public static function is_public_url( string $url ): bool {
+		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+		$host   = strtolower( trim( (string) wp_parse_url( $url, PHP_URL_HOST ), '[]' ) );
+		if ( '' === $host || ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
+			return false;
+		}
+		if ( self::is_integration_test() && '127.0.0.1' === $host ) {
+			return true;
+		}
+		if ( 'localhost' === $host || str_ends_with( $host, '.localhost' ) || false === wp_http_validate_url( $url ) ) {
+			return false;
+		}
+		$addresses = filter_var( $host, FILTER_VALIDATE_IP ) ? array( $host ) : gethostbynamel( $host );
+		foreach ( $addresses ? $addresses : array( '' ) as $address ) {
+			if ( false === filter_var( $address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Only the test suite may read files from this machine. */
+	public static function is_integration_test(): bool {
+		return defined( 'NTWP_INTEGRATION_TEST' ) && NTWP_INTEGRATION_TEST;
 	}
 }

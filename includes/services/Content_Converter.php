@@ -375,7 +375,9 @@ class Content_Converter {
 		// Each child paragraph is one tab: its text is the title, its children are the content.
 		$html = '';
 		foreach ( $block['children'] ?? array() as $tab ) {
-			$html .= '<section class="notion-tab"><div class="notion-tab-title">' . self::text( $tab[ $tab['type'] ]['rich_text'] ?? array() ) . '</div>' . $this->children( $tab ) . '</section>';
+			$data  = $tab[ $tab['type'] ];
+			$icon  = self::icon( $data['icon'] ?? null );
+			$html .= '<section class="notion-tab"><div class="notion-tab-title">' . ( '' === $icon ? '' : '<span class="notion-icon">' . $icon . '</span>' ) . self::text( $data['rich_text'] ?? array() ) . '</div>' . $this->children( $tab ) . '</section>';
 		}
 		return '' === $html ? '' : '<div class="notion-tabs">' . $html . '</div>';
 	}
@@ -469,6 +471,9 @@ class Content_Converter {
 			return esc_html( $icon['emoji'] );
 		}
 		$url = $icon['external']['url'] ?? $icon['file']['url'] ?? $icon['custom_emoji']['url'] ?? '';
+		if ( isset( $icon['icon']['name'] ) ) {
+			$url = Attachment_Processor::ICONS . rawurlencode( $icon['icon']['name'] . '_' . ( $icon['icon']['color'] ?? 'gray' ) ) . '.svg';
+		}
 		return '' === $url ? '' : '<img class="notion-emoji" src="' . esc_url( Attachment_Processor::resolve_url( $url, '', '', 'image' ) ) . '" alt="">';
 	}
 
@@ -485,7 +490,7 @@ class Content_Converter {
 			$image = '<img src="' . esc_url( $source[0] ) . '" alt="' . esc_attr( $alt ) . '" class="wp-image-' . $attachment . '"' . ( $source[1] > 1 ? ' width="' . (int) $source[1] . '" height="' . (int) $source[2] . '"' : '' ) . '>';
 			return '<figure class="wp-block-image size-large">' . $image . self::caption( $data, 'figcaption' ) . '</figure>';
 		}
-		return '<figure class="wp-block-image"><img src="' . esc_url( $url ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy">' . self::caption( $data, 'figcaption' ) . '</figure>';
+		return '<figure class="wp-block-image"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', $alt, 'image' ) ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy">' . self::caption( $data, 'figcaption' ) . '</figure>';
 	}
 
 	private function block_video( array $data ): string {
@@ -585,6 +590,9 @@ class Content_Converter {
 		$cached = get_transient( $key );
 		if ( false !== $cached ) {
 			return 'allowed' === $cached;
+		}
+		if ( ! Security::is_public_url( $url ) ) {
+			return false;
 		}
 		$response = wp_safe_remote_head(
 			$url,

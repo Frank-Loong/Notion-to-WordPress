@@ -27,16 +27,8 @@ const report = (name, ok, detail = '') => {
 const screenshot = (page, name) =>
   shots && page.screenshot({ path: path.join(shots, `${name}.png`), fullPage: true });
 
-/** Wait until formulas and diagrams are drawn, and images below the fold are loaded. */
+/** Scroll through the page, and wait until formulas, diagrams and images are there. */
 async function settle(page) {
-  await page.waitForFunction(
-    () =>
-      [...document.querySelectorAll('.notion-equation, pre.mermaid')].every(
-        node => node.dataset.rendered === 'true'
-      ),
-    null,
-    { timeout: 20000 }
-  );
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
       window.scrollTo(0, y);
@@ -44,6 +36,11 @@ async function settle(page) {
     }
     window.scrollTo(0, 0);
   });
+  await page.waitForFunction(
+    () => [...document.querySelectorAll('.notion-equation, pre.mermaid')].every(node => node.dataset.rendered),
+    null,
+    { timeout: 20000 }
+  );
   await page.waitForTimeout(200);
 }
 
@@ -165,6 +162,49 @@ async function publishedPage(browser, urls) {
   };
   console.log('\npublished page');
   await Promise.all(variants.map(visit));
+}
+
+/** A CDN that does not answer, a diagram far down the page, and mistakes in formulas and diagrams. */
+async function brokenPage(browser, urls) {
+  console.log('\nmissing libraries and mistakes');
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route(/youtube/, route => route.fulfill({ contentType: 'text/html', body: '' }));
+  await page.route(/cdn\.test/, route => route.abort());
+  await page.route(urls.page, async route => {
+    const original = await route.fetch();
+    const body = (await original.text())
+      .replace(/(?:src|href)=(["'])[^"']*\/assets\/vendor\/([^"'?]+)[^"']*\1/g, 'src="https://cdn.test/$2" href="https://cdn.test/$2"')
+      .replace(/"mermaid":\[/, '$&"https://cdn.test/mermaid.js",')
+      .replace(/<pre[^>]*mermaid/, '<div class="notion-equation notion-equation-block" data-expression="\\bad{x}"></div><div style="height:300vh"></div><pre class="mermaid" data-original-code="graph LR\n  A[[ -->"></pre>$&');
+    await route.fulfill({ response: original, body });
+  });
+  await page.goto(urls.page, { waitUntil: 'load' });
+  const early = await page.evaluate(() => performance.getEntriesByType('resource').some(entry => /\/mermaid[^/]*\.js/.test(entry.name)));
+  report('Mermaid is not loaded before its diagram comes close', !early);
+  await settle(page);
+  const seen = await page.evaluate(() => {
+    const text = selector => [...document.querySelectorAll(selector)].map(node => node.textContent);
+    return {
+      failed: performance.getEntriesByType('resource').filter(entry => entry.name.includes('cdn.test')).length,
+      formulas: text('.notion-equation .katex').length,
+      styled: getComputedStyle(document.querySelector('.katex-mathml')).position === 'absolute',
+      mistakes: text('.katex-error'),
+      explained: document.querySelector('.katex-error')?.title,
+      diagrams: text('pre.mermaid > svg').length,
+      diagram: text('.mermaid-error').join(),
+      leftovers: document.querySelectorAll('body > [id*="ntwp-diagram"], [aria-roledescription=error]').length,
+    };
+  });
+  report('formulas are drawn without the CDN', seen.failed > 0 && seen.formulas === 4 && seen.styled, JSON.stringify(seen));
+  report('diagrams, too', seen.diagrams === 1, seen.diagrams);
+  report('a wrong formula shows its source', seen.mistakes.join() === '\\bad{x}' && seen.explained !== '', JSON.stringify(seen.mistakes));
+  report('a wrong diagram shows its source and the reason', seen.diagram.includes('A[[ -->') && /error/i.test(seen.diagram), seen.diagram);
+  report('and leaves nothing else in the page', seen.leftovers === 0, seen.leftovers);
+  report('no script errors', errors.length === 0, errors.join(' | '));
+  await screenshot(page, 'page-broken');
+  await page.close();
 }
 
 async function settingsPage(browser, urls) {
@@ -419,6 +459,7 @@ async function postScreens(browser, urls, storageState) {
   const browser = await chromium.launch();
   try {
     await publishedPage(browser, urls);
+    await brokenPage(browser, urls);
     await postScreens(browser, urls, await settingsPage(browser, urls));
   } finally {
     await browser.close();

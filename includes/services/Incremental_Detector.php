@@ -19,7 +19,7 @@ class Incremental_Detector {
 	public const META_FINGERPRINT = '_notion_sync_fingerprint';
 
 	/** Increase when the generated HTML changes, so existing posts are refreshed once. */
-	private const RENDER_VERSION = 1;
+	private const RENDER_VERSION = 2;
 
 	/** Notion rounds edit times down to the minute; the rest allows for clock differences. */
 	private const SETTLE_SECONDS = 120;
@@ -34,7 +34,7 @@ class Incremental_Detector {
 			$metadata,
 			static function ( &$value ): void {
 				// Notion signs file links anew in every response; the path identifies the file.
-				if ( is_string( $value ) && false !== strpos( $value, 'X-Amz-' ) ) {
+				if ( is_string( $value ) && Attachment_Processor::is_notion_temp_url( $value ) ) {
 					$value = strtok( $value, '?' );
 				}
 			}

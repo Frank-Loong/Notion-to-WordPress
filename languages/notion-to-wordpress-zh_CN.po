@@ -1277,6 +1277,14 @@ msgstr "无法识别内嵌数据库的链接。"
 msgid "请填写以 https:// 开头的自定义 CDN 地址。"
 msgstr "请填写以 https:// 开头的自定义 CDN 地址。"
 
+#: includes/framework/Frontend.php
+msgid "公式暂时无法渲染，已保留原始表达式"
+msgstr "公式暂时无法渲染，已保留原始表达式"
+
+#: includes/framework/Frontend.php
+msgid "图表渲染错误"
+msgstr "图表渲染错误"
+
 #: includes/handlers/Import_Coordinator.php
 msgid ""
 "处理该页面时进程多次中断（内存或执行时间不足），已跳过。再次编辑该页面或执行"

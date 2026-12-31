@@ -40,12 +40,14 @@ class Text_Processor {
 		foreach ( $rich_text as $part ) {
 			$annotations = $part['annotations'] ?? array();
 			$emoji       = $part['mention']['custom_emoji'] ?? array();
+			$website     = $part['mention']['link_mention'] ?? array();
 			if ( 'equation' === ( $part['type'] ?? '' ) ) {
 				$content = self::process_math_expression( (string) ( $part['equation']['expression'] ?? '' ), 'inline' );
 			} elseif ( ! empty( $emoji['url'] ) ) {
 				$content = '<img class="notion-emoji" src="' . esc_url( Attachment_Processor::resolve_url( $emoji['url'], '', (string) ( $emoji['name'] ?? '' ), 'image' ) ) . '" alt="' . esc_attr( (string) ( $emoji['name'] ?? '' ) ) . '">';
 			} else {
-				$content = esc_html( (string) ( $part['plain_text'] ?? '' ) );
+				// The text of a mentioned website is its address; its title says more.
+				$content = esc_html( (string) ( $website['title'] ?? $part['plain_text'] ?? '' ) );
 				if ( ! empty( $annotations['code'] ) ) {
 					// Code is shown, not run: keep WordPress from expanding shortcodes in it.
 					$content = str_replace( '[', '&#91;', $content );
@@ -65,7 +67,8 @@ class Text_Processor {
 			if ( 'default' !== $color ) {
 				$content = '<span class="' . esc_attr( 'notion-color-' . $color ) . '">' . $content . '</span>';
 			}
-			$html .= empty( $part['href'] ) ? $content : self::link( (string) $part['href'], $content );
+			$href  = (string) ( $part['href'] ?? $website['href'] ?? '' );
+			$html .= '' === $href ? $content : self::link( $href, $content );
 		}
 		return $html;
 	}

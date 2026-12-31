@@ -81,8 +81,15 @@ declare global {
       initialize: (config: Record<string, unknown>) => void;
       render: (id: string, diagram: string) => Promise<{ svg: string }>;
     };
-    ntwp_katex_fallback?: { url: string };
-    ntwp_mhchem_fallback?: { url: string };
-    ntwp_mermaid_fallback?: { url: string };
+    ntwpRender: {
+      /** Where to find Mermaid: the chosen CDN first, then this site. */
+      mermaid: string[];
+      /** Copies on this site, for what the CDN did not deliver. */
+      katex: string;
+      mhchem: string;
+      styles: string;
+      formulaError: string;
+      diagramError: string;
+    };
   }
 }

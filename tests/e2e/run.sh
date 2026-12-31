@@ -66,7 +66,15 @@ trap stop EXIT
 
 lane_env() { env NTWP_LANE="$1" NTWP_NOTION_API_BASE="http://127.0.0.1:$((9110 + $1))/v1/" NTWP_TEST_BASE_URL="http://127.0.0.1:$((8100 + $1))" "${@:2}"; }
 
+# The plugin must not cause any PHP message, on any page.
+clean_log() {
+  local messages
+  messages="$(grep -h 'PHP .*notion-to-wordpress' -i "$NTWP_TEST_WP_ROOT/debug-$1.log" | sed 's/^\[[^]]*\] //' | sort | uniq -c || true)"
+  [ -z "$messages" ] || { printf '\n  FAIL PHP messages\n%s\n' "$messages"; return 1; }
+}
+
 install() {
+  : > "$NTWP_TEST_WP_ROOT/debug-$1.log"
   rm -rf "$NTWP_TEST_WP_ROOT/wp-content/uploads-$1"
   lane_env "$1" php -r '
     mysqli_report( MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT );
@@ -98,12 +106,14 @@ if [ "${1:-}" = '--browser' ]; then
   install 5
   serve 5
   lane_env 5 node "$root/tests/e2e/browser.js" "${2:-}"
+  clean_log 5
   exit
 fi
 if [ -n "${1:-}" ]; then
   install 1
   serve 1
   lane_env 1 php "$root/tests/e2e/run.php" "$1"
+  clean_log 1
   exit
 fi
 
@@ -122,4 +132,5 @@ done
 status=0
 for run in "${runs[@]}"; do wait "$run" || status=1; done
 cat "$folder"/result-[1-4].txt
+for lane in 1 2 3 4; do clean_log "$lane" || status=1; done
 exit $status

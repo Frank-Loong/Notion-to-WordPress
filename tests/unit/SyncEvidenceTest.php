@@ -9,10 +9,7 @@ use PHPUnit\Framework\TestCase;
 final class SyncEvidenceTest extends TestCase {
 	/** @dataProvider pages */
 	public function test_only_an_explicit_flag_proves_a_deletion( array $page, bool $deleted ): void {
-		$method = new ReflectionMethod( Import_Coordinator::class, 'is_trashed' );
-		$method->setAccessible( true );
-
-		$this->assertSame( $deleted, $method->invoke( null, $page ) );
+		$this->assertSame( $deleted, ntwp_call( Import_Coordinator::class, 'is_trashed', $page ) );
 	}
 
 	/** @return array<string, array{0: array<string, mixed>, 1: bool}> */

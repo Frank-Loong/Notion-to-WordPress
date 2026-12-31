@@ -314,9 +314,10 @@ class Webhook {
 			$candidates[] = $parent['database_id'] ?? '';
 			$candidates[] = $parent['data_source_id'] ?? '';
 		}
-		foreach ( array( $payload['entity'] ?? array(), $payload['event']['entity'] ?? array() ) as $entity ) {
-			if ( in_array( $entity['type'] ?? '', array( 'database', 'data_source' ), true ) ) {
-				$candidates[] = $entity['id'] ?? '';
+		foreach ( array( $payload, $payload['event'] ?? array() ) as $event ) {
+			// Notion also calls an embedded database a block.
+			if ( in_array( $event['entity']['type'] ?? '', array( 'database', 'data_source' ), true ) || 'database_updated' === $this->classify_event( (string) ( $event['type'] ?? '' ) ) ) {
+				$candidates[] = $event['entity']['id'] ?? '';
 			}
 		}
 		foreach ( array( $payload, $payload['data'] ?? array(), $payload['event'] ?? array(), $payload['event']['data'] ?? array() ) as $source ) {

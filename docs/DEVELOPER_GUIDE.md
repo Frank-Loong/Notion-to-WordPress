@@ -76,6 +76,13 @@ for outages work.
 The sources are in `src`, the compiled files in `assets/dist`. The latter are committed, so run `npm run build` before you
 commit a change in `src`.
 
+KaTeX and Mermaid in `assets/vendor` are copied from npm by the same command, so `npm audit` reports known problems in
+them. To update one, install the exact version and enter it in `includes/framework/Frontend.php`, for sites that use a CDN:
+
+```bash
+npm install --save-dev --save-exact katex@<version>
+```
+
 ## Translations
 
 The texts in the code are Chinese. After changing one, run the script, translate the new entries in

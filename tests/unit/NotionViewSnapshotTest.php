@@ -53,4 +53,22 @@ final class NotionViewSnapshotTest extends PHPUnit\Framework\TestCase {
         $this->expectException(RuntimeException::class);
         $api->get_database_view_snapshot('db');
     }
+
+    /** @dataProvider viewFilters */
+    public function test_quick_filters_stay_within_two_levels(?array $filter, ?array $quick, array $expected): void {
+        $this->assertSame($expected, ntwp_call(API::class, 'view_filter', ['filter' => $filter, 'quick_filters' => $quick]));
+    }
+
+    public function viewFilters(): array {
+        [$a, $b, $c] = array_map(static fn(string $name): array => ['property' => $name, 'checkbox' => ['equals' => true]], ['A', 'B', 'C']);
+        $quick = ['C' => ['checkbox' => ['equals' => true]], 'D' => null];
+        return [
+            'nothing' => [null, null, []],
+            'only the view' => [['or' => [$a, $b]], [], ['or' => [$a, $b]]],
+            'only a quick filter' => [null, $quick, $c],
+            'one condition' => [$a, $quick, ['and' => [$a, $c]]],
+            'and' => [['and' => [$a, ['or' => [$a, $b]]]], $quick, ['and' => [$a, ['or' => [$a, $b]], $c]]],
+            'or' => [['or' => [$a, ['and' => [$a, $b]]]], $quick, ['or' => [['and' => [$a, $c]], ['and' => [$a, $b, $c]]]]],
+        ];
+    }
 }

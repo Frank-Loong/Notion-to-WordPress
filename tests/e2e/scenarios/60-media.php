@@ -72,6 +72,24 @@ E2E::scenario( 'dangerous files are not stored', static function (): void {
 	E2E::same( 'nothing stored', 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" ) );
 } );
 
+E2E::scenario( 'SVG images are stored without scripts', static function (): void {
+	$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" onload="alert(1)"><script>alert(1)</script><path d="M0 0h9v9z"/></svg>';
+	E2E::mock( 'put', array( 'files' => array( 'plan.svg' => array( 'type' => 'image/svg+xml', 'base64' => base64_encode( $svg ) ), 'raw' => array( 'type' => 'image/svg+xml', 'base64' => base64_encode( $svg ) ), 'fake.svg' => array( 'type' => 'image/svg+xml', 'base64' => base64_encode( '<script>alert(1)</script>' ) ) ) ) );
+	$file = static fn( string $name ): array => array( 'type' => 'file', 'name' => $name, 'file' => array( 'url' => E2E::mock_origin() . '/files/' . $name . '?X-Amz-Algorithm=AWS4' ) );
+	$id   = E2E::add( E2E::page( E2E::id(), 'Drawing' ), array( E2E::block( 'image', $file( 'plan.svg' ) ), E2E::block( 'image', $file( 'raw' ) ), E2E::block( 'file', $file( 'plan.svg' ) ), E2E::block( 'image', $file( 'fake.svg' ) ) ) );
+	E2E::sync();
+	$html = E2E::content( $id );
+	E2E::same( 'three files are stored', 3, preg_match_all( '#(?:src|href)="[^"?]*/uploads[^"?]*/([^"/]+\.svg)"#', $html ) );
+	E2E::same( 'a file that is no image is not', 1, preg_match_all( '#/files/fake\.svg#', $html ) );
+	$stored = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => 'image/svg+xml', 'numberposts' => -1 ) );
+	E2E::same( 'as images', 3, count( $stored ) );
+	foreach ( $stored as $attachment ) {
+		$content = (string) file_get_contents( (string) get_attached_file( $attachment->ID ) );
+		E2E::check( 'without scripts', false !== strpos( $content, '<path d="M0 0h9v9z"/>' ) && false === strpos( $content, 'alert' ), $content );
+	}
+	E2E::check( 'other uploads are still checked by WordPress', ! in_array( 'image/svg+xml', get_allowed_mime_types(), true ) );
+} );
+
 E2E::scenario( 'an image that cannot be stored stays visible', static function (): void {
 	$png = e2e_png( 30 );
 	E2E::mock( 'put', array( 'files' => array(

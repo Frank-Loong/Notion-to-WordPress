@@ -4,7 +4,7 @@
   "description": "WordPress plugin that publishes Notion databases and pages on a WordPress site.",
   "main": "notion-to-wordpress.php",
   "scripts": {
-    "build": "npm run build:webpack && node scripts/build.js",
+    "build": "node scripts/vendor.js && npm run build:webpack && node scripts/build.js",
     "build:clean": "node -e \"const fs=require('fs'); if(fs.existsSync('build')) fs.rmSync('build', {recursive:true}); console.log('Build directory cleaned')\"",
     "build:reproducible": "node scripts/verify-reproducible-build.js",
     "build:verify": "node scripts/verify-build.js",
@@ -82,6 +82,8 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "js-yaml": "^4.1.0",
+    "katex": "0.19.1",
+    "mermaid": "11.17.2",
     "mini-css-extract-plugin": "^2.7.6",
     "postcss": "^8.4.31",
     "postcss-loader": "^7.3.3",

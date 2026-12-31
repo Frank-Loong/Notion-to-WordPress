@@ -4,7 +4,8 @@
  *
  * It enforces the behaviours that have caused real data loss: 100-item pages,
  * minute-precision `last_edited_time`, 404 for revoked pages, 429 with
- * Retry-After, and the multi-data-source error on old API versions.
+ * Retry-After, the multi-data-source error on old API versions, and filters
+ * nested too deeply.
  *
  * Test control (never part of the Notion API):
  *   POST /__reset              forget everything
@@ -74,7 +75,16 @@ function matches(page, filter) {
   return true;
 }
 
+/** Levels of "and" and "or" in a filter. */
+const depth = filter => {
+  const parts = filter && (filter.and || filter.or);
+  return parts ? 1 + Math.max(0, ...parts.map(depth)) : 0;
+};
+
 function query(sourceKey, body, field) {
+  if (depth(body.filter) > 2) {
+    return error(400, 'validation_error', 'Compound filters can only be nested up to two levels deep.');
+  }
   const pages = Object.values(db.pages).filter(
     page =>
       !page.in_trash &&

@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.0', '8.3']
+        php: ['8.0', '8.3', '8.5']
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -47,6 +47,8 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run check
       - run: npm run build
+      - name: The committed files belong to these sources
+        run: test -z "$(git status --porcelain)" || { git status --short; exit 1; }
       - run: npm run build:reproducible
       - run: npm run build:verify
 
@@ -59,7 +61,7 @@ jobs:
         include:
           # The oldest supported combination, and the current one.
           - { wordpress: '6.0', php: '8.0' }
-          - { wordpress: 'latest', php: '8.3', browser: true }
+          - { wordpress: 'latest', php: '8.5', browser: true }
     services:
       mysql:
         image: mysql:8.0
