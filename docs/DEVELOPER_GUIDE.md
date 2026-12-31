@@ -60,6 +60,7 @@ for outages work.
 | `notion_to_wordpress_content` `( $content, $page, $blocks )` | Change the HTML or blocks of a page before they are saved |
 | `notion_to_wordpress_metadata` `( $metadata, $page, $database_id )` | Change title, status, fields and so on. Status, excerpt, password, featured image, categories and tags are only stored if `$metadata['managed']` names them |
 | `notion_to_wordpress_load_math_assets` `( true )` | Return `false` to not load KaTeX and Mermaid, for example because your theme provides them |
+| `notion_to_wordpress_highlight_code` `( true )` | Return `false` to leave source code as plain text, for example because another plugin highlights it |
 | `notion_to_wordpress_use_external_featured_image` `( false )` | Return `true` to only store the address of featured images on other websites (custom field `_notion_featured_image_url`) |
 
 | Action | When |
@@ -82,6 +83,8 @@ them. To update one, install the exact version and enter it in `includes/framewo
 ```bash
 npm install --save-dev --save-exact katex@<version>
 ```
+
+`src/frontend/components/languages.ts` lists the languages that Prism highlights.
 
 ## Translations
 

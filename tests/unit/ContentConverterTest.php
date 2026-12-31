@@ -181,8 +181,9 @@ class ContentConverterTest extends \PHPUnit\Framework\TestCase {
 
 		$html = $this->convert( $blocks, 'classic' );
 
-		$this->assertStringContainsString( '<video controls>', $html );
-		$this->assertStringNotContainsString( 'youtube.com/embed/', $html );
+		$this->assertStringContainsString( 'notion-embed-card', $html );
+		$this->assertStringContainsString( 'href="https://youtube.com.attacker.example/watch?v=dQw4w9WgXcQ"', $html );
+		$this->assertStringNotContainsString( '<iframe', $html );
 	}
 
 	public function test_embed_platform_detection_does_not_trust_suffix_confusion(): void {

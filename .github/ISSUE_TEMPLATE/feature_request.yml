@@ -1,0 +1,15 @@
+name: Feature request · 功能建议
+description: Something is missing. 缺少某项功能。
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to achieve? · 你想实现什么？
+      description: Describe the task rather than the button. 请描述要完成的事情，而不只是按钮。
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today? · 目前如何处理？

@@ -37,7 +37,7 @@ class Integrator {
 		$managed = static fn( string $field ): bool => isset( $metadata['managed'] ) ? in_array( $field, $metadata['managed'], true ) : isset( $metadata[ $field ] );
 
 		$data   = array(
-			'post_title'   => wp_strip_all_tags( (string) ( $metadata['title'] ?? '' ) ),
+			'post_title'   => self::as_html( (string) ( $metadata['title'] ?? '' ) ),
 			'post_content' => $content,
 		);
 		$author = self::find_author( $metadata['author'] ?? array() );
@@ -56,7 +56,7 @@ class Integrator {
 			$data['post_status'] = $previous;
 		}
 		if ( $managed( 'excerpt' ) ) {
-			$data['post_excerpt'] = wp_strip_all_tags( (string) $metadata['excerpt'] );
+			$data['post_excerpt'] = self::as_html( (string) $metadata['excerpt'] );
 		}
 		if ( $managed( 'password' ) ) {
 			$data['post_password'] = (string) ( $metadata['password'] ?? '' );
@@ -93,9 +93,21 @@ class Integrator {
 		if ( $kses_active ) {
 			kses_remove_filters();
 		}
+		$modified = self::post_dates( (string) ( $metadata['modified'] ?? '' ) );
+		$set_date = static function ( array $row, array $post ) use ( $modified ): array {
+			// WordPress never has a post modified before its publication.
+			if ( $modified && isset( $post['meta_input']['_notion_page_id'] ) ) {
+				$row['post_modified']     = max( $row['post_date'], $modified['post_date'] );
+				$row['post_modified_gmt'] = max( $row['post_date_gmt'], $modified['post_date_gmt'] );
+			}
+			return $row;
+		};
+		// Readers and search engines see the last edit in Notion, not the time of the sync.
+		add_filter( 'wp_insert_post_data', $set_date, 10, 2 );
 		try {
 			$post_id = $existing ? wp_update_post( wp_slash( $data ), true ) : wp_insert_post( wp_slash( $data ), true );
 		} finally {
+			remove_filter( 'wp_insert_post_data', $set_date );
 			if ( $kses_active ) {
 				kses_init_filters();
 			}
@@ -104,6 +116,11 @@ class Integrator {
 			Logger::error_log( '文章保存失败: ' . $post_id->get_error_message(), 'WordPress Integration' );
 		}
 		return $post_id;
+	}
+
+	/** Notion properties are plain text, WordPress fields are HTML: "a<b" must not start a tag. */
+	private static function as_html( string $text ): string {
+		return str_replace( '<', '&lt;', $text );
 	}
 
 	/** @param array<string, mixed> $data */
@@ -122,7 +139,7 @@ class Integrator {
 	/**
 	 * Dates without a time mean midnight in the site's timezone; times are converted to it.
 	 *
-	 * @return array{post_date?: string, post_date_gmt?: string}
+	 * @return array{post_date: string, post_date_gmt: string}|array{}
 	 */
 	private static function post_dates( string $iso ): array {
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $iso ) ) {
@@ -151,7 +168,7 @@ class Integrator {
 	public static function apply_featured_image( int $post_id, array $metadata ): void {
 		$url = (string) ( $metadata['featured_image'] ?? '' );
 		if ( '' !== $url ) {
-			self::set_featured_image( $post_id, $url );
+			self::set_featured_image( $post_id, $url, (string) ( $metadata['title'] ?? '' ) );
 			delete_post_meta( $post_id, '_notion_cover_id' );
 			return;
 		}
@@ -166,7 +183,7 @@ class Integrator {
 		}
 		$cover = (string) ( $metadata['cover'] ?? '' );
 		if ( '' !== $cover ) {
-			self::set_featured_image( $post_id, $cover );
+			self::set_featured_image( $post_id, $cover, (string) ( $metadata['title'] ?? '' ) );
 			update_post_meta( $post_id, '_notion_cover_id', (int) get_post_thumbnail_id( $post_id ) );
 			return;
 		}
@@ -177,14 +194,14 @@ class Integrator {
 		}
 	}
 
-	private static function set_featured_image( int $post_id, string $image_url ): void {
+	private static function set_featured_image( int $post_id, string $image_url, string $title ): void {
 		$is_expiring = Attachment_Processor::is_notion_temp_url( $image_url );
 		if ( ! $is_expiring && apply_filters( 'notion_to_wordpress_use_external_featured_image', false ) ) {
 			update_post_meta( $post_id, '_notion_featured_image_url', esc_url_raw( $image_url ) );
 			return;
 		}
 
-		$attachment_id = Attachment_Processor::resolve_attachment( $image_url, get_the_title( $post_id ), '', 'image' );
+		$attachment_id = Attachment_Processor::resolve_attachment( $image_url, $title, '', 'image' );
 		if ( $attachment_id > 0 ) {
 			if ( (int) get_post_thumbnail_id( $post_id ) !== $attachment_id ) {
 				set_post_thumbnail( $post_id, $attachment_id );

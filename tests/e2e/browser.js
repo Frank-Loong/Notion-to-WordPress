@@ -78,7 +78,7 @@ function lowContrast({ inside, except }) {
     paint('#fff');
     layers.forEach(paint);
     const background = luminance();
-    paint(getComputedStyle(element).color);
+    paint(getComputedStyle(element).webkitTextFillColor);
     const text = luminance();
     return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
   };
@@ -131,6 +131,7 @@ async function publishedPage(browser, urls) {
         formulas: count('.notion-equation .katex'),
         formulaErrors: count('.katex-error'),
         diagrams: count('pre.mermaid svg'),
+        code: ['.notion-code .token', '.notion-code-copy', 'pre.mermaid + .notion-code-copy'].map(count),
         lineBrightness: Math.max(...getComputedStyle(document.querySelector('pre.mermaid .flowchart-link')).stroke.match(/\d+/g)),
         rows: ['.notion-database-table tbody tr', '.notion-gallery-item', '.notion-board-item', '.notion-database-list-items li'].map(count),
         boardColumns: [...document.querySelectorAll('.notion-board-header h5')].map(node => node.textContent),
@@ -145,6 +146,7 @@ async function publishedPage(browser, urls) {
     });
     check('the theme is applied', seen.dark === (name === 'dark'), seen.dark);
     check('formulas are drawn', seen.formulas === 4 && seen.formulaErrors === 0, JSON.stringify([seen.formulas, seen.formulaErrors]));
+    check('source code is highlighted and has a copy button', seen.code[0] > 20 && seen.code[1] === 2 && seen.code[2] === 0, JSON.stringify(seen.code));
     check('diagram is drawn', seen.diagrams === 1, seen.diagrams);
     check('diagram lines stand out from the page', seen.lineBrightness > 128 === (name === 'dark'), seen.lineBrightness);
     check('four database views show every row', seen.rows.every(rows => rows === 4), JSON.stringify(seen.rows));
@@ -165,6 +167,12 @@ async function publishedPage(browser, urls) {
     await screenshot(page, `page-${name}`);
 
     if (name === 'desktop') {
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(urls.page).origin });
+      await page.hover('.notion-code-frame');
+      await page.click('.notion-code-copy');
+      await page.waitForTimeout(100);
+      const copied = await page.evaluate(async () => [await navigator.clipboard.readText(), document.querySelector('.notion-code-copy').textContent]);
+      check('source code can be copied', copied[0].startsWith('function greet(name) {\n  return `你好') && copied[1] === 'Copied', copied.join(' | '));
       await page.click('.notion-table-of-contents a >> text=数据库视图');
       const top = await page.evaluate(() => document.querySelector(':target')?.getBoundingClientRect().top);
       check('table of contents leads to the heading', top >= 0 && top < 300, top);
@@ -225,6 +233,38 @@ async function brokenPage(browser, urls) {
   await page.close();
 }
 
+/** Content in the block format must be exactly what the editor itself would save. */
+async function blockEditor(browser, urls) {
+  const context = await browser.newContext();
+  await context.route(/gravatar/, route => route.abort());
+  const page = await context.newPage();
+  await signIn(page, new URL(urls.blocks).origin);
+  await page.goto(urls.blocks);
+  await page.waitForFunction(() => window.wp?.data?.select('core/block-editor')?.getBlockCount() > 0, null, { timeout: 60000 });
+  const { used, invalid } = await page.evaluate(() => {
+    const blocks = [];
+    const collect = list => list.forEach(block => { blocks.push(block); collect(block.innerBlocks); });
+    collect(window.wp.data.select('core/block-editor').getBlocks());
+    return {
+      used: [...new Set(blocks.map(block => block.name.replace('core/', '')))].sort().join(),
+      invalid: blocks.filter(block => !block.isValid).map(block => `${block.name}: ${block.originalContent} ≠ ${window.wp.blocks.getSaveContent(block.name, block.attributes, block.innerBlocks)}`),
+    };
+  });
+  console.log('\nblock editor');
+  report('texts, lists, quotes and images become blocks', used === 'heading,html,image,list,list-item,paragraph,quote,separator', used);
+  report('the editor accepts every block', invalid.length === 0, invalid.join(' | '));
+  await context.close();
+}
+
+async function signIn(page, origin) {
+  await page.goto(`${origin}/wp-login.php`);
+  // The login page moves the focus by itself after a moment.
+  await page.waitForTimeout(300);
+  await page.fill('#user_login', process.env.NTWP_TEST_USER || 'admin');
+  await page.fill('#user_pass', process.env.NTWP_TEST_PASSWORD || 'admin');
+  await Promise.all([page.waitForNavigation(), page.click('#wp-submit')]);
+}
+
 async function settingsPage(browser, urls) {
   const check = report;
   console.log('\nsettings page');
@@ -238,12 +278,7 @@ async function settingsPage(browser, urls) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('dialog', dialog => dialog.accept());
-  await page.goto(`${origin}/wp-login.php`);
-  // The login page moves the focus by itself after a moment.
-  await page.waitForTimeout(300);
-  await page.fill('#user_login', process.env.NTWP_TEST_USER || 'admin');
-  await page.fill('#user_pass', process.env.NTWP_TEST_PASSWORD || 'admin');
-  await Promise.all([page.waitForNavigation(), page.click('#wp-submit')]);
+  await signIn(page, origin);
   await page.goto(urls.admin);
 
   const open = tab => page.click(`#ntwp-tab-${tab}`);
@@ -497,7 +532,7 @@ async function postScreens(browser, urls, storageState) {
   const browser = await chromium.launch();
   try {
     await publishedPage(browser, urls);
-    await brokenPage(browser, urls);
+    await Promise.all([brokenPage(browser, urls), blockEditor(browser, urls)]);
     await postScreens(browser, urls, await settingsPage(browser, urls));
   } finally {
     await browser.close();

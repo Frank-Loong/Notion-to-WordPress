@@ -6,7 +6,7 @@
 
 # Project overview
 
-Notion-to-WordPress publishes the pages of Notion databases as WordPress posts and keeps them in sync. It is a beta release.
+Notion-to-WordPress publishes the pages of Notion databases as WordPress posts and keeps them in sync.
 
 ## Goals
 

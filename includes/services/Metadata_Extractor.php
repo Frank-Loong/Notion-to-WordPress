@@ -41,6 +41,7 @@ class Metadata_Extractor {
 			'status'         => isset( $found['status'] ) ? Helper::normalize_post_status( $text( 'status' ) ) : ( $defaults['post_status'] ?? 'draft' ),
 			'post_type'      => Helper::normalize_post_type( '' !== $text( 'post_type' ) ? $text( 'post_type' ) : ( $defaults['post_type'] ?? '' ) ),
 			'date'           => isset( $found['date'] ) ? Property_Formatter::to_iso_date( $found['date'] ) : '',
+			'modified'       => (string) ( $page['last_edited_time'] ?? '' ),
 			'excerpt'        => $text( 'excerpt' ),
 			'featured_image' => self::first_file_url( $found['featured_image'] ?? null ),
 			// Used without a featured image, unless that field was left blank in the settings.

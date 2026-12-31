@@ -100,6 +100,35 @@ if (!class_exists('WP_Error')) {
     }
 }
 
+if (!class_exists('WP_Block_Type_Registry')) {
+    class WP_Block_Type_Registry {
+        public static function get_instance(): self {
+            return new self();
+        }
+
+        public function get_registered($name) {
+            return null;
+        }
+    }
+}
+
+if (!function_exists('wp_oembed_get')) {
+    function wp_oembed_get($url, $args = '') {
+        return false;
+    }
+}
+
+if (!function_exists('wp_check_filetype')) {
+    function wp_check_filetype($filename, $mimes = null): array {
+        $extension = strtolower(pathinfo((string) $filename, PATHINFO_EXTENSION));
+        return ['ext' => $extension, 'type' => $mimes[$extension] ?? false];
+    }
+
+    function wp_get_mime_types(): array {
+        return ['mp4' => 'video/mp4'];
+    }
+}
+
 if (!function_exists('sanitize_textarea_field')) {
     function sanitize_textarea_field($text): string {
         return trim(strip_tags((string) $text));

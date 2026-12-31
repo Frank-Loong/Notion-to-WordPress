@@ -150,12 +150,14 @@ Any Notion property can be saved as a WordPress custom field for your theme or o
 [Content compatibility](CONTENT_COMPATIBILITY.md) lists how each kind of Notion block is converted.
 
 - **Formulas and diagrams**: KaTeX, mhchem and Mermaid are part of the plugin and are only loaded on pages that contain formulas or diagrams; Mermaid, which is large, when a diagram comes into view. They can be loaded from a CDN instead.
+- **Code** is highlighted for about 50 languages and has a button to copy it. Other languages are shown as plain text.
 - **Inline databases** appear as a table, gallery, list or board, with the filter, order and visible properties of the Notion view. Under **Content**, you can choose a view or layout for individual databases.
 - **Subpages** are published as pages of their own. They keep their hierarchy, and share the visibility and password of their parent.
 - **Links** to synced pages point to your site, and links to a block keep their position. Links to other Notion pages still lead to Notion.
 - **Images and files** are stored in the media library once each, up to 50 MB. Scripts and outside addresses are removed from SVG images. HTML files are not stored, for security reasons. Images of other websites are stored, too, except SVG images, which are often badges that change.
-- **Embeds** of allowed websites are shown in place. Other websites appear as a card with title and image.
-- **Format**: HTML or blocks of the block editor. Both look the same to visitors.
+- **Embeds**: websites that you allow, and those that WordPress supports itself, such as X and Spotify, are shown in place. Other websites appear as a card with title and image.
+- **Format**: HTML or blocks of the block editor. Both look the same to visitors. Texts, lists, quotes, images and dividers become the editor's own blocks, everything else an HTML block.
+- **Modification date**: posts have the date of the last edit in Notion, not that of the sync.
 
 ## Deleting and restoring
 

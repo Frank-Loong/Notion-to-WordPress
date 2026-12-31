@@ -419,7 +419,8 @@ class Import_Coordinator {
 		 */
 		$content = (string) apply_filters( 'notion_to_wordpress_content', $this->render( $page['id'], $blocks ), $page, $blocks );
 		if ( false === strpos( $content, 'notion-breadcrumb' ) && $parent_id > 0 && 'publish' === get_post_status( $parent_id ) ) {
-			$content = '<nav class="notion-parent-page"><a href="' . esc_url( (string) get_permalink( $parent_id ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $parent_id ) ) ) . '</a></nav>' . $content;
+			$link    = '<nav class="notion-parent-page"><a href="' . esc_url( (string) get_permalink( $parent_id ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $parent_id ) ) ) . '</a></nav>';
+			$content = ( 'gutenberg' === Settings::get( 'output_format' ) ? "<!-- wp:html -->\n{$link}\n<!-- /wp:html -->" : $link ) . $content;
 		}
 
 		// A page moved here from another database keeps its post.

@@ -58,6 +58,7 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 | `notion_to_wordpress_content` `( $content, $page, $blocks )` | 在保存之前修改页面的 HTML 或区块 |
 | `notion_to_wordpress_metadata` `( $metadata, $page, $database_id )` | 修改标题、状态、字段等。状态、摘要、密码、特色图片、分类和标签只有列在 `$metadata['managed']` 中才会写入 |
 | `notion_to_wordpress_load_math_assets` `( true )` | 返回 `false` 时不加载 KaTeX 和 Mermaid，例如主题已经提供 |
+| `notion_to_wordpress_highlight_code` `( true )` | 返回 `false` 时代码保持为普通文本，例如由其他插件着色 |
 | `notion_to_wordpress_use_external_featured_image` `( false )` | 返回 `true` 时，外部网站的特色图片只保存地址（自定义字段 `_notion_featured_image_url`） |
 
 | 动作 | 时机 |
@@ -78,6 +79,8 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 ```bash
 npm install --save-dev --save-exact katex@<version>
 ```
+
+`src/frontend/components/languages.ts` 列出了 Prism 会着色的语言。
 
 ## 翻译
 

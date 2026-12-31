@@ -92,8 +92,8 @@ final class ContentConverterSnapshotTest extends TestCase {
 
 		$this->assertStringContainsString( '<!-- wp:paragraph -->', $html );
 		$this->assertStringContainsString( '<!-- wp:heading {"level":2} -->', $html );
-		$this->assertMatchesRegularExpression( '/<ul><!-- wp:list-item -->\s*<li id="notion-block-block-bullet-1"/', $html );
-		$this->assertMatchesRegularExpression( '/<ol><!-- wp:list-item -->\s*<li id="notion-block-block-numbered"/', $html );
+		$this->assertMatchesRegularExpression( '/<ul><!-- wp:list-item -->\s*<li class="notion-block notion-bulleted_list_item"/', $html );
+		$this->assertMatchesRegularExpression( '/<ol><!-- wp:list-item -->\s*<li class="notion-block notion-numbered_list_item"/', $html );
 		$this->assertStringNotContainsString( '<ul><div', $html );
 		$this->assertStringNotContainsString( '<ol><div', $html );
 		$this->assertStringContainsString( '<!-- wp:separator -->', $html );
@@ -101,14 +101,16 @@ final class ContentConverterSnapshotTest extends TestCase {
 	}
 
 	public function test_empty_and_unknown_blocks_degrade_without_throwing(): void {
-		$this->assertSame( '<!-- 无效的块数据 -->', Content_Converter::convert_block_to_html( array(), $this->api ) );
+		$this->assertSame( '', Content_Converter::convert_blocks_to_html( array(), $this->api ) );
 		$this->assertSame(
 			'<!-- 未支持的块类型: future_block -->',
-			Content_Converter::convert_block_to_html(
+			Content_Converter::convert_blocks_to_html(
 				array(
-					'id'           => 'unknown',
-					'type'         => 'future_block',
-					'has_children' => false,
+					array(
+						'id'           => 'unknown',
+						'type'         => 'future_block',
+						'has_children' => false,
+					),
 				),
 				$this->api
 			)

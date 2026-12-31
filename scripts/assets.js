@@ -10,7 +10,6 @@ const sass = require('sass');
 
 const root = path.resolve(__dirname, '..');
 const watch = process.argv.includes('--watch');
-const MAX_SIZE = 60 * 1024;
 
 const scss = {
   name: 'scss',
@@ -42,20 +41,27 @@ const options = {
   plugins: [scss],
 };
 
-async function main() {
+// The files of Prism's languages expect a global variable.
+const code = {
+  ...options,
+  entryPoints: { 'js/code': 'src/frontend/components/CodeBlocks.ts' },
+  inject: ['src/frontend/components/prism.ts'],
+};
+
+async function main(build, maxSize) {
   if (watch) {
-    await (await esbuild.context(options)).watch();
+    await (await esbuild.context(build)).watch();
     return;
   }
-  const { outputs } = (await esbuild.build(options)).metafile;
+  const { outputs } = (await esbuild.build(build)).metafile;
   for (const [file, { bytes }] of Object.entries(outputs)) {
-    if (bytes > MAX_SIZE) {
-      throw new Error(`${file} has ${bytes} bytes, more than ${MAX_SIZE}.`);
+    if (bytes > maxSize) {
+      throw new Error(`${file} has ${bytes} bytes, more than ${maxSize}.`);
     }
   }
 }
 
-main().catch(error => {
+Promise.all([main(options, 60 * 1024), main(code, 110 * 1024)]).catch(error => {
   console.error(error.message);
   process.exitCode = 1;
 });

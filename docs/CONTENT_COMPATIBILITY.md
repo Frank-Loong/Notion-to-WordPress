@@ -1,9 +1,10 @@
 # Content compatibility / 内容兼容性
 
 How each kind of Notion block appears in WordPress. The same content can be stored as HTML or as blocks of the
-block editor.
+block editor. Paragraphs, headings, lists, quotes, images and dividers then become the editor's own blocks, and everything
+else an HTML block.
 
-各类 Notion 区块在 WordPress 中的呈现方式。同样的内容可以保存为 HTML，也可以保存为区块编辑器的区块。
+各类 Notion 区块在 WordPress 中的呈现方式。同样的内容可以保存为 HTML，也可以保存为区块编辑器的区块：段落、标题、列表、引用、图片和分割线会成为编辑器自己的区块，其他内容为 HTML 区块。
 
 ## Blocks / 区块
 
@@ -15,7 +16,7 @@ block editor.
 | To-do / 待办 | Read-only checkbox | |
 | Toggle, toggle heading / 折叠列表、折叠标题 | `<details>`, works without JavaScript | |
 | Callout / 标注 | Box with icon, color and nested blocks | |
-| Code / 代码 | `<pre><code class="language-…">` | No syntax highlighting; themes and plugins can add it through the class / 不含语法高亮，可由主题或插件通过类名添加 |
+| Code / 代码 | `<pre><code class="language-…">` | Highlighted for about 50 languages, with a button to copy it / 约 50 种语言按语法着色，带复制按钮 |
 | Code in the language Mermaid / Mermaid 代码块 | Diagram | The source is shown if it contains an error / 语法有误时显示源代码 |
 | Equation, inline equation / 公式、行内公式 | KaTeX, with `\ce` and `\pu` for chemistry | The source is shown if it contains an error / 语法有误时显示原文 |
 | Simple table / 简单表格 | Table with header row and column | |
@@ -24,7 +25,7 @@ block editor.
 | Breadcrumb / 面包屑 | Links to the parent pages on your site | |
 | Image / 图片 | Media library, with responsive sizes | The caption becomes the alternative text; scripts are removed from SVG images / 说明文字同时用作替代文本；SVG 会先去掉脚本 |
 | Video, audio, file, PDF / 视频、音频、文件、PDF | Player, download link or viewer | Uploads are stored in the media library / 上传的文件保存到媒体库 |
-| Embed / 嵌入 | Embedded website, or a link card | Depends on the list of allowed websites, and on whether the website permits it / 取决于允许列表，以及该网站是否允许嵌入 |
+| Embed / 嵌入 | Embedded website, or a link card | Websites that WordPress supports, and those in the list of allowed websites if they permit it / WordPress 支持的网站，以及允许列表中允许嵌入的网站 |
 | Bookmark, link preview / 书签、链接预览 | Card with title, description and image | |
 | Inline database / 内嵌数据库 | Table, gallery, list or board | See below / 见下文 |
 | Subpage / 子页面 | Link to the page on your site | Published as a page of its own / 作为独立页面发布 |
@@ -61,4 +62,4 @@ use `2026-03-11`. New block types are handled defensively, so an unknown type ne
 - `tests/unit/ContentConverterSnapshotTest.php`: the complete output for `tests/fixtures/notion/core-content-blocks.json`
 - `tests/unit/CurrentContentCompatibilityTest.php`: newer block types
 - `tests/e2e/scenarios/40-rendering.php`, `60-media.php` and `70-wordpress.php`: the result after WordPress has saved it
-- `tests/e2e/browser.js`: the page in a browser, on a desktop and a phone, in light and dark colors
+- `tests/e2e/browser.js`: the page in a browser, on a desktop and a phone, in light and dark colors, and every native block in the block editor

@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Notion to WordPress 2.0.0-beta.6\n"
+"Project-Id-Version: Notion to WordPress 2.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Notion-to-WordPress/"
 "issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -239,7 +239,7 @@ msgstr ""
 msgid "请先保存设置，再开始同步。"
 msgstr ""
 
-#: admin/Settings_Page.php
+#: admin/Settings_Page.php includes/framework/Frontend.php
 msgid "已复制"
 msgstr ""
 
@@ -671,7 +671,7 @@ msgid "区块"
 msgstr ""
 
 #: admin/views/content.php
-msgid "前台显示相同。区块格式可以在区块编辑器中查看。"
+msgid "前台显示相同。区块格式可以在区块编辑器中逐块查看和调整。"
 msgstr ""
 
 #: admin/views/content.php
@@ -679,7 +679,9 @@ msgid "允许嵌入的网站"
 msgstr ""
 
 #: admin/views/content.php
-msgid "用英文逗号分隔。其他网站显示为链接卡片。填写 * 允许所有网站（不推荐）。"
+msgid ""
+"用英文逗号分隔。WordPress 本身支持的网站（如 X、Spotify）不必填写，其他网站显"
+"示为链接卡片。填写 * 允许所有网站（不推荐）。"
 msgstr ""
 
 #: admin/views/content.php
@@ -1179,7 +1181,7 @@ msgstr ""
 msgid "接收地址"
 msgstr ""
 
-#: admin/views/sync.php
+#: admin/views/sync.php includes/framework/Frontend.php
 msgid "复制"
 msgstr ""
 

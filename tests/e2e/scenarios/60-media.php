@@ -39,9 +39,9 @@ E2E::scenario( 'files hosted by Notion are stored locally, once', static functio
 	E2E::same( '7 images shown', 7, preg_match_all( '/<img [^>]*wp-image-\d+/', $html ) );
 	E2E::same( '7 files stored', 7, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" ) );
 	E2E::check( 'featured image set', has_post_thumbnail( E2E::post( $id )->ID ) );
-	E2E::check( 'size prevents layout shift', (bool) preg_match( '/<img (?=[^>]*width="600")[^>]*height="400"/', $html ), $html );
+	E2E::check( 'size prevents layout shift', (bool) preg_match( '/<img (?=[^>]*width="600")[^>]*height="400"/', E2E::rendered( $id ) ), E2E::rendered( $id ) );
 	E2E::check( 'WordPress adds responsive sizes', false !== strpos( E2E::rendered( $id ), 'srcset=' ), E2E::rendered( $id ) );
-	E2E::check( 'caption shown', false !== strpos( $html, '<figcaption>A caption</figcaption>' ), $html );
+	E2E::check( 'caption shown', false !== strpos( $html, '>A caption</figcaption>' ), $html );
 
 	foreach ( $blocks as $index => $block ) {
 		$type                               = $block['type'];
@@ -105,7 +105,7 @@ E2E::scenario( 'an image that cannot be stored stays visible', static function (
 	$html = E2E::content( $id );
 	E2E::same( 'only the good image is stored', array( 'good.png' ), e2e_stored_files() );
 	foreach ( $names as $name ) {
-		E2E::check( "$name keeps its caption", false !== strpos( $html, "<figcaption>About $name</figcaption>" ), $html );
+		E2E::check( "$name keeps its caption", false !== strpos( $html, ">About $name</figcaption>" ), $html );
 	}
 	foreach ( array_slice( $names, 1 ) as $name ) {
 		E2E::check( "$name links to the original", false !== strpos( $html, '/files/' . $name ), $html );
@@ -165,7 +165,7 @@ E2E::scenario( 'fifty images arrive in one go', static function (): void {
 	E2E::mock( 'put', array( 'files' => $files ) );
 	$id = E2E::add( E2E::page( E2E::id(), 'Fifty' ), $blocks );
 	E2E::sync();
-	preg_match_all( '#wp-image-(\d+)[^>]*>\s*(?:</a>)?\s*<figcaption>Number (\d+)\.#', E2E::content( $id ), $found );
+	preg_match_all( '#wp-image-(\d+)[^>]*>\s*(?:</a>)?\s*<figcaption[^>]*>Number (\d+)\.#', E2E::content( $id ), $found );
 	E2E::same( 'in order, each with its caption', range( 1, 50 ), array_map( 'intval', $found[2] ) );
 	E2E::same( '50 different files', 50, count( array_unique( $found[1] ) ) );
 } );

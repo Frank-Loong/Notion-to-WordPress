@@ -13,6 +13,8 @@ const files = {
   // Every supported browser reads WOFF2, the first format in the styles.
   katex: ['LICENSE', 'dist/katex.min.css', 'dist/katex.min.js', 'dist/contrib/mhchem.min.js', 'dist/fonts/*.woff2'],
   mermaid: ['LICENSE', 'dist/mermaid.min.js'],
+  // Its code is part of assets/dist/js/code.js.
+  prismjs: ['LICENSE'],
 };
 const frontend = fs.readFileSync(path.join(root, 'includes/framework/Frontend.php'), 'utf8');
 const copied = new Set();
@@ -20,7 +22,7 @@ const copied = new Set();
 for (const [library, patterns] of Object.entries(files)) {
   const source = path.join(root, 'node_modules', library);
   const { version } = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), 'utf8'));
-  if (!new RegExp(`'${library}'\\s*=> '${version}'`).test(frontend)) {
+  if (library !== 'prismjs' && !new RegExp(`'${library}'\\s*=> '${version}'`).test(frontend)) {
     throw new Error(`Frontend.php must name ${library} ${version}: a CDN serves the version named there.`);
   }
   for (const file of fs.globSync(patterns, { cwd: source })) {

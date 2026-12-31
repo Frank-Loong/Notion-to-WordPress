@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability · 报告安全漏洞
+    url: https://github.com/Frank-Loong/Notion-to-WordPress/security/policy
+    about: Please do not describe vulnerabilities in a public issue. 请不要在公开 issue 中描述安全漏洞。
+  - name: Guide · 使用说明
+    url: https://github.com/Frank-Loong/Notion-to-WordPress/blob/main/docs/Wiki.md
+    about: Setup, field names and troubleshooting. 配置、字段名称和故障排查。

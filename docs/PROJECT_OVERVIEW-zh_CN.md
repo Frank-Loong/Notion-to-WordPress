@@ -6,7 +6,7 @@
 
 # 项目概览
 
-Notion-to-WordPress 把 Notion 数据库中的页面发布为 WordPress 文章，并保持同步。当前为 Beta 版本。
+Notion-to-WordPress 把 Notion 数据库中的页面发布为 WordPress 文章，并保持同步。
 
 ## 目标
 

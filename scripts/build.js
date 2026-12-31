@@ -11,7 +11,7 @@ const { zipSync } = require('fflate');
 
 const root = path.resolve(__dirname, '..');
 const name = 'notion-to-wordpress';
-const contents = ['notion-to-wordpress.php', 'readme.txt', 'uninstall.php', 'admin', 'assets', 'includes', 'languages'];
+const contents = ['LICENSE', 'notion-to-wordpress.php', 'readme.txt', 'uninstall.php', 'admin', 'assets', 'includes', 'languages'];
 
 const read = file => fs.readFileSync(path.join(root, file));
 

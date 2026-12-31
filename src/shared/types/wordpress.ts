@@ -70,6 +70,7 @@ export interface NotionToWpConfig {
 declare global {
   interface Window {
     notionToWp: NotionToWpConfig;
+    ntwpCode: { copy: string; copied: string };
     ntwpRender: {
       /** Where to find Mermaid: the chosen CDN first, then this site. */
       mermaid: string[];

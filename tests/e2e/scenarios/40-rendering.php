@@ -35,6 +35,40 @@ E2E::scenario( 'blocks keep all of their content', static function (): void {
 	E2E::check( 'caption markup not shown as text', false === strpos( $html, '&lt;strong&gt;' ) );
 } );
 
+E2E::scenario( 'text arrives as it was written', static function (): void {
+	$title = 'If a<b & c <canvas>';
+	$id    = E2E::add(
+		E2E::page( E2E::id(), $title, array( 'Summary' => array( 'type' => 'rich_text', 'rich_text' => E2E::rich( 'Uses <video> & co.' ) ) ) ),
+		array( E2E::block( 'code', array( 'language' => 'shell', 'rich_text' => E2E::rich( "https://www.youtube.com/watch?v=dQw4w9WgXcQ\n[gallery]" ) ) ) )
+	);
+	$link  = E2E::add( E2E::page( E2E::id(), 'Link' ), array( E2E::block( 'link_to_page', array( 'type' => 'page_id', 'page_id' => $id ) ) ) );
+	E2E::sync();
+	E2E::sync();
+	$plain = static fn( string $html ): string => html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5 );
+	$post  = E2E::post( $id );
+	E2E::same( 'title', $title, $plain( $post->post_title ) );
+	E2E::same( 'excerpt', 'Uses <video> & co.', $plain( $post->post_excerpt ) );
+	E2E::check( 'title in a link', false !== strpos( $plain( E2E::rendered( $link ) ), $title ), E2E::content( $link ) );
+	E2E::same( 'code with an address and a shortcode', "https://www.youtube.com/watch?v=dQw4w9WgXcQ\n[gallery]", trim( $plain( E2E::rendered( $id ) ) ) );
+} );
+
+E2E::scenario( 'an automatic excerpt is made of sentences', static function (): void {
+	$id = E2E::add(
+		E2E::page( E2E::id(), 'Excerpt' ),
+		array(
+			E2E::block( 'table_of_contents', array() ),
+			E2E::block( 'equation', array( 'expression' => 'x^2' ) ),
+			E2E::block( 'code', array( 'language' => 'mermaid', 'rich_text' => E2E::rich( 'graph LR' ) ) ),
+			E2E::block( 'table', array(), array( E2E::block( 'table_row', array( 'cells' => array( E2E::rich( 'cell' ) ) ) ) ) ),
+			E2E::block( 'heading_2', array( 'rich_text' => E2E::rich( 'Heading' ) ) ),
+			E2E::p( 'First sentence.' ),
+		)
+	);
+	E2E::sync();
+	E2E::same( 'only text', 'Heading First sentence.', preg_replace( '/\s+/', ' ', trim( get_the_excerpt( E2E::post( $id ) ) ) ) );
+	E2E::check( 'the page itself is complete', false !== strpos( E2E::rendered( $id ), 'graph LR' ) );
+} );
+
 E2E::scenario( 'database tables show every property type', static function (): void {
 	$inline = 'c0000000-0000-4000-8000-000000000009';
 	$schema = array();
@@ -128,15 +162,18 @@ E2E::scenario( 'visitors only download what a page needs', static function (): v
 	$id    = E2E::id();
 	$math  = E2E::id();
 	E2E::add( E2E::page( $id, 'Text only' ), array( E2E::p( 'just text' ) ) );
-	E2E::add( E2E::page( $math, 'Math' ), array( E2E::block( 'equation', array( 'expression' => 'x^2' ) ) ) );
+	E2E::add( E2E::page( $math, 'Math' ), array( E2E::block( 'equation', array( 'expression' => 'x^2' ) ), E2E::block( 'code', array( 'language' => 'css', 'rich_text' => E2E::rich( 'a { }' ) ) ) ) );
 	E2E::sync();
 	$get = static fn( int $post ): string => (string) file_get_contents( $base . '/?p=' . $post );
 	$own = static fn( string $html ): int => preg_match_all( '#(?:src|href)=["\'][^"\']*plugins/notion-to-wordpress/#', $html );
 	E2E::same( 'non-Notion page: 0 plugin files', 0, $own( $get( $plain ) ) );
 	$html = $get( E2E::post( $id )->ID );
-	E2E::check( 'text page: no KaTeX, no Mermaid', false === strpos( $html, 'katex' ) && false === strpos( $html, 'mermaid' ) );
+	E2E::same( 'text page: only the styles', 1, $own( $html ) );
 	$html = $get( E2E::post( $math )->ID );
 	E2E::check( 'math page: KaTeX without Mermaid', false !== strpos( $html, 'katex.min.js' ) && ! preg_match( '#<script[^>]*mermaid\.min\.js#', $html ) );
+	E2E::check( 'code page: highlighting', (bool) preg_match( '#<script[^>]*/js/code\.js#', $html ) );
+	$html = (string) file_get_contents( $base . '/?s=t' );
+	E2E::check( 'list with excerpts: no scripts', 1 === $own( $html ) && false !== strpos( $html, 'Math' ), implode( ' ', preg_match_all( '#plugins/notion-to-wordpress/[^"\']*#', $html, $found ) ? $found[0] : array() ) );
 } );
 
 E2E::scenario( 'boards, relations and content without access', static function (): void {

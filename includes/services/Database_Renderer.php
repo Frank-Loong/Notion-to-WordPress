@@ -30,12 +30,7 @@ class Database_Renderer {
 		if ( empty( $info['title'] ) && '' !== $title ) {
 			$info['title'] = array( array( 'plain_text' => $title ) );
 		}
-		return self::render_database(
-			array(
-				'database_info' => $info,
-				'records'       => $records,
-			)
-		);
+		return self::render_records( $info, $records );
 	}
 
 	/**
@@ -59,23 +54,10 @@ class Database_Renderer {
 	}
 
 	/**
-	 * @param array<string, mixed>             $database_info
+	 * @param array<string, mixed>             $info    Title, properties and view of the database.
 	 * @param array<int, array<string, mixed>> $records
 	 */
-	public static function render_database_preview_records_with_data( string $database_id, array $database_info, array $records ): string {
-		$database_info['id'] = $database_id;
-		return self::render_database(
-			array(
-				'database_info' => $database_info,
-				'records'       => $records,
-			)
-		);
-	}
-
-	/** @param array<string, mixed> $database_data */
-	public static function render_database( array $database_data ): string {
-		$info    = $database_data['database_info'] ?? array();
-		$records = $database_data['records'] ?? array();
+	public static function render_records( array $info, array $records ): string {
 		$title   = Text_Processor::get_text_from_rich_text( $info['title'] ?? array() );
 		$heading = '' === $title ? '' : '<h4 class="notion-database-title">' . esc_html( $title ) . '</h4>';
 		if ( ! $records ) {
@@ -96,7 +78,7 @@ class Database_Renderer {
 			}
 		}
 
-		$view   = self::choose_view( (string) ( $database_data['view_type'] ?? $info['view_type'] ?? '' ), $info, $title );
+		$view   = self::choose_view( $info, $title );
 		$covers = array();
 		if ( 'gallery' === $view || 'board' === $view ) {
 			$cover  = $config['cover'] ?? array();
@@ -137,9 +119,9 @@ class Database_Renderer {
 	}
 
 	/** @param array<string, mixed> $info */
-	private static function choose_view( string $requested, array $info, string $title ): string {
+	private static function choose_view( array $info, string $title ): string {
 		$configured = Settings::get( 'embedded_database_views' )[ Database_Config::normalize_hex_id( (string) ( $info['id'] ?? '' ) ) ] ?? Settings::get( 'embedded_database_view' );
-		foreach ( array( $requested, $configured, $info['notion_view']['type'] ?? '' ) as $view ) {
+		foreach ( array( $configured, $info['notion_view']['type'] ?? '' ) as $view ) {
 			if ( in_array( $view, Settings::DATABASE_VIEWS, true ) ) {
 				return $view;
 			}

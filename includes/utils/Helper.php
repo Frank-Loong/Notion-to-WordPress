@@ -3,10 +3,13 @@ declare(strict_types=1);
 
 namespace NTWP\Utils;
 
+use NTWP\Core\Logger;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Paths of the plugin, and the words people use in Notion for WordPress's statuses and types. */
 class Helper {
 
 	public static function plugin_path( string $path = '' ): string {
@@ -51,45 +54,25 @@ class Helper {
 	}
 
 	/**
-	 * 把 Notion 的文章类型属性值归一化为 WordPress post_type key。
+	 * Key of the post type that people name in Notion, for example "Page" or "页面".
 	 *
-	 * Notion 的 select 值是展示文案（首字母常大写、中英混用），而 WordPress 的
-	 * post_type 是区分大小写的注册键：写入 'Post' 会让文章在后台不可见、不可编辑。
-	 * 因此这里统一转小写、映射常见别名、剔除非法字符；空值或未注册的 post_type
-	 * 回落到 'post'，避免静默写入一条“坏数据”。
+	 * WordPress stores any key, but hides posts whose type does not exist, so those become normal posts.
 	 */
 	public static function normalize_post_type( string $notion_post_type ): string {
-		$key = strtolower( trim( $notion_post_type ) );
-		if ( '' === $key ) {
-			return 'post';
-		}
-
+		$key     = strtolower( trim( $notion_post_type ) );
 		$aliases = array(
 			'文章'    => 'post',
 			'帖子'    => 'post',
 			'博客'    => 'post',
-			'post'  => 'post',
 			'posts' => 'post',
 			'页面'    => 'page',
-			'page'  => 'page',
 			'pages' => 'page',
 		);
-		$key     = $aliases[ $key ] ?? $key;
-
-		// 与 WordPress sanitize_key() 的字符集保持一致，但不依赖该函数，便于纯逻辑单测。
-		$key = preg_replace( '/[^a-z0-9_\-]/', '', $key ) ?? '';
-		if ( '' === $key ) {
-			return 'post';
+		$key     = sanitize_key( $aliases[ $key ] ?? $key );
+		if ( '' !== $key && ! post_type_exists( $key ) ) {
+			Logger::warning_log( sprintf( '未注册的 WordPress 文章类型 "%s"，已回落到 post', $key ), 'Metadata Extraction' );
+			$key = '';
 		}
-
-		if ( function_exists( 'post_type_exists' ) && ! post_type_exists( $key ) ) {
-			\NTWP\Core\Logger::warning_log(
-				sprintf( '未注册的 WordPress 文章类型 "%s"，已回落到 post', $key ),
-				'Metadata Extraction'
-			);
-			return 'post';
-		}
-
-		return $key;
+		return '' === $key ? 'post' : $key;
 	}
 }

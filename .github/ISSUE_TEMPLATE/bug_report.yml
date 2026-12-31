@@ -1,0 +1,35 @@
+name: Bug report · 问题报告
+description: Something does not work as described. 功能与说明不符。
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect? · 发生了什么，期望是什么？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · 重现步骤
+      description: For content, name the kind of Notion block or property. 如果与内容有关，请写明 Notion 的块或属性类型。
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment · 环境
+      description: "“Tools → Site Health → Info → Copy” contains all of this. “工具 → 站点健康 → 信息 → 复制”包含全部内容。"
+      placeholder: |
+        Plugin · 插件版本:
+        WordPress:
+        PHP:
+        Theme and SEO, cache or ACF plugins · 主题和 SEO、缓存、ACF 插件:
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log · 日志
+      description: "“Notion to WordPress → Advanced → Logs”. Choose “Everything” and sync again before copying. Remove page titles you want to keep private. 在“高级 → 日志”中选择“全部”，重新同步后复制；请删除不想公开的页面标题。"
+      render: text

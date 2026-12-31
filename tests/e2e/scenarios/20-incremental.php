@@ -29,17 +29,22 @@ E2E::scenario( 'two edits within the same minute are both picked up', static fun
 E2E::scenario( 'an idle sync is cheap and changes nothing', static function (): void {
 	$ids = array();
 	for ( $i = 0; $i < 120; $i++ ) {
-		$ids[] = E2E::add( E2E::page( E2E::id(), "Page $i" ), array( E2E::p( "body $i" ) ) );
+		$ids[] = E2E::add( E2E::page( E2E::id(), "Page $i", array( 'Date' => array( 'type' => 'date', 'date' => array( 'start' => '2026-01-05' ) ) ) ), array( E2E::p( "body $i" ) ) );
 	}
 	E2E::sync();
 	global $wpdb;
 	E2E::same( '120 posts created', 120, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_notion_page_id'" ) );
+	// The date of a post comes from Notion, so mark the posts to notice when they are saved again.
+	$wpdb->query( "UPDATE {$wpdb->posts} SET post_modified_gmt = '2020-02-02 02:02:02' WHERE post_title <> 'Page 0'" );
 	$before = $wpdb->get_var( "SELECT MD5(GROUP_CONCAT(CONCAT(ID, post_modified_gmt, MD5(post_content)) ORDER BY ID)) FROM {$wpdb->posts}" );
 	E2E::mock( 'stats' );
 	E2E::sync();
 	$stats = E2E::mock( 'stats' );
 	E2E::same( 'posts untouched', $before, $wpdb->get_var( "SELECT MD5(GROUP_CONCAT(CONCAT(ID, post_modified_gmt, MD5(post_content)) ORDER BY ID)) FROM {$wpdb->posts}" ) );
 	E2E::check( 'at most 2 API requests for 120 pages', $stats['total'] <= 2, $stats );
+	$post = E2E::post( $ids[0] );
+	E2E::check( 'a post has the date of its last edit in Notion', abs( strtotime( $post->post_modified_gmt . ' UTC' ) - time() + 7200 ) < 120, $post->post_modified_gmt );
+	E2E::same( 'in both timezones', $post->post_modified, get_date_from_gmt( $post->post_modified_gmt ) );
 } );
 
 E2E::scenario( 'a failed listing is not mistaken for "no changes"', static function (): void {

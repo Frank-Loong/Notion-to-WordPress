@@ -46,7 +46,7 @@ class Field_Writer {
 			self::write_field( $post_id, (string) $name, $value );
 		}
 		foreach ( $metadata['custom_files'] ?? array() as $name => $url ) {
-			self::write_field( $post_id, (string) $name, self::stored_file( $url, $post_id ) );
+			self::write_field( $post_id, (string) $name, self::stored_file( $url, (string) ( $metadata['title'] ?? '' ) ) );
 		}
 		$keys = self::seo_plugin();
 		foreach ( $metadata['seo'] ?? array() as $field => $value ) {
@@ -92,12 +92,12 @@ class Field_Writer {
 	}
 
 	/** @return int|string Attachment ID, or the address of a file that stays on another site. */
-	private static function stored_file( string $url, int $post_id ) {
+	private static function stored_file( string $url, string $title ) {
 		if ( '' === $url ) {
 			return '';
 		}
 		$is_image      = 0 === strpos( (string) wp_check_filetype( (string) wp_parse_url( $url, PHP_URL_PATH ) )['type'], 'image/' );
-		$attachment_id = Attachment_Processor::resolve_attachment( $url, '', get_the_title( $post_id ), $is_image ? 'image' : 'file' );
+		$attachment_id = Attachment_Processor::resolve_attachment( $url, '', $title, $is_image ? 'image' : 'file' );
 		return $attachment_id > 0 ? $attachment_id : ( Attachment_Processor::is_notion_temp_url( $url ) ? '' : esc_url_raw( $url ) );
 	}
 

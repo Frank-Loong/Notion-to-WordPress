@@ -21,7 +21,7 @@ Write in Notion, publish with WordPress. Databases, subpages, images and formula
 
 <p align="center">
   <img src="images/published-page.webp" alt="A published page" width="90%"><br/>
-  <em>The result in WordPress: callouts, to-dos, formulas, chemistry, diagrams, and gallery and board views</em>
+  <em>The result in WordPress: callouts, to-dos, code, formulas, chemistry, diagrams, and gallery and board views</em>
 </p>
 
 <details>
@@ -38,12 +38,13 @@ Write in Notion, publish with WordPress. Databases, subpages, images and formula
 - Works in short steps in the background and continues after a timeout or crash. Copes with rate limits and temporary errors of Notion
 
 **Complete content**
-- Lists, tables, toggles, callouts, columns, code, embeds and more, at any length and depth
+- Lists, tables, toggles, callouts, columns, embeds and more, at any length and depth
+- Code with syntax highlighting for about 50 languages, and a button to copy it
 - KaTeX formulas, mhchem chemistry and Mermaid diagrams, loaded from your own site and only on pages that need them
 - Inline databases as table, gallery, list or board, with the filter and order of the Notion view
 - Subpages are published with their hierarchy, and links between synced pages lead to your site
 - Images and files are stored in the media library, once each
-- Stored as HTML or as blocks of the block editor
+- Stored as HTML, or as blocks that the block editor can edit
 
 **Never deletes by mistake**
 - A post is moved to the WordPress trash only when Notion explicitly reports that its page is in the trash. Network errors and revoked access do not affect it
@@ -71,14 +72,15 @@ Requires WordPress 6.0 and PHP 8.0 or later.
 
 The [📚 User Guide](docs/Wiki.md) has step-by-step instructions, database templates, the webhook setup and troubleshooting.
 
-> **This is a beta release.** The automated tests run on real WordPress and MySQL, but against a simulated Notion API. Before using it on a live site, sync your own database to a staging site once, and keep backups.
+> **Before the first sync on a live site**, sync your own database to a staging site once, and keep backups. The automated tests run on real WordPress and MySQL, but against a simulated Notion API.
 
 ## Contributing ⭐
 If this project helps you, please smash that **Star**! PRs, issues, translations and ideas are warmly welcome.
 
-* [🚀 Developer Guide](./docs/DEVELOPER_GUIDE.md) - Complete development and contributing guide
+* [Contributing](CONTRIBUTING.md) and the [🚀 Developer Guide](./docs/DEVELOPER_GUIDE.md)
 * [Open an Issue](https://github.com/Frank-Loong/Notion-to-WordPress/issues)
 * [Feature Requests](https://github.com/Frank-Loong/Notion-to-WordPress/discussions)
+* [Report a vulnerability](SECURITY.md)
 
 ## Acknowledgments
 

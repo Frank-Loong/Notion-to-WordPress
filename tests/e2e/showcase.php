@@ -76,6 +76,38 @@ function e2e_showcase(): array {
 		return $block;
 	};
 
+	// Everything that the block editor can edit natively, kept as a post that later syncs do not change.
+	$editable = array(
+		$text( 'heading_1', 'One' ),
+		$text( 'heading_2', 'Two', array( 'color' => 'blue' ) ),
+		$text( 'heading_4', 'Four' ),
+		$text( 'paragraph', "Text <b> & \"more\"\nsecond line [gallery]" ),
+		$text( 'paragraph', '' ),
+		E2E::block( 'paragraph', array( 'rich_text' => array( $rich( 'bold', array( 'bold' => true ) ), $rich( 'link', array(), 'https://example.com/?a=1&b=2' ), $rich( 'red', array( 'color' => 'red' ) ), array( 'type' => 'equation', 'plain_text' => 'a<b', 'equation' => array( 'expression' => 'a<b' ), 'annotations' => array() ) ) ) ),
+		$text( 'paragraph', 'parent', array(), array( E2E::p( 'indented' ) ) ),
+		$text( 'bulleted_list_item', 'a', array(), array( $text( 'bulleted_list_item', 'a1' ), $text( 'numbered_list_item', 'a2' ) ) ),
+		$text( 'bulleted_list_item', 'b', array(), array( E2E::p( 'text in a list' ), $text( 'code', 'x', array( 'language' => 'bash' ) ) ) ),
+		$text( 'numbered_list_item', 'three', array( 'list_start_index' => 3, 'list_format' => 'letters' ) ),
+		$text( 'numbered_list_item', 'four' ),
+		$text( 'to_do', 'done', array( 'checked' => true ) ),
+		$text( 'to_do', 'open' ),
+		$text( 'quote', 'plain' ),
+		$text( 'quote', 'with more', array( 'color' => 'blue_background' ), array( E2E::p( 'inside' ), $text( 'bulleted_list_item', 'item' ), $text( 'quote', 'deeper' ) ) ),
+		E2E::block( 'divider', array() ),
+		E2E::block( 'image', array_merge( $file( 'sea.jpg' ), array( 'caption' => E2E::rich( 'The <sea>' ) ) ) ),
+		E2E::block( 'image', array( 'type' => 'external', 'external' => array( 'url' => E2E::mock_origin() . '/files/forest.jpg' ) ) ),
+		E2E::block( 'synced_block', array( 'synced_from' => null ), array( $text( 'heading_3', 'synced' ), $text( 'quote', 'quote' ) ) ),
+		$text( 'toggle', 'more', array(), array( E2E::p( 'hidden' ), $text( 'bulleted_list_item', 'item' ) ) ),
+		$text( 'code', "a < b\n[gallery]", array( 'language' => 'c++' ) ),
+	);
+	$id       = E2E::id();
+	E2E::set_option( 'output_format', 'gutenberg' );
+	E2E::add( E2E::page( $id, 'Blocks' ), $editable );
+	E2E::sync();
+	$copy = wp_insert_post( wp_slash( array( 'post_title' => 'Blocks', 'post_content' => E2E::content( $id ) ) ) );
+	E2E::set_option( 'output_format', 'classic' );
+	E2E::add( E2E::page( $id, 'Blocks', array(), array( 'in_trash' => true ) ) );
+
 	$child  = E2E::block( 'child_page', array( 'title' => '子页面：参考资料' ) );
 	$parent = E2E::id();
 	E2E::add( array( 'id' => $child['id'], 'parent' => array( 'type' => 'page_id', 'page_id' => $parent ), 'created_time' => '2026-01-05T08:00:00.000Z', 'last_edited_time' => gmdate( 'c', time() - 7200 ), 'url' => 'https://www.notion.so/' . str_replace( '-', '', $child['id'] ), 'properties' => array( 'title' => array( 'type' => 'title', 'title' => array( $rich( '子页面：参考资料' ) ) ) ) ), array( E2E::block( 'breadcrumb', array() ), E2E::p( '子页面独立发布，并保留返回上级的链接。' ) ) );
@@ -92,6 +124,7 @@ function e2e_showcase(): array {
 		$text( 'toggle', '点开查看更多', array(), array( E2E::p( '折叠块里的内容。' ) ) ),
 		$text( 'heading_2', '代码、公式和图表' ),
 		$text( 'code', "function greet(name) {\n  return `你好，\${name}`;\n}", array( 'language' => 'javascript' ) ),
+		$text( 'code', "<!-- comment -->\n<a href=\"/\" title=\"A &amp; B\">text</a>\n<style>@media print { p { margin: 0 !important } }</style>\n<?php echo \"{\$name}\"; ?>", array( 'language' => 'php', 'caption' => E2E::rich( '带说明的代码' ) ) ),
 		E2E::block( 'equation', array( 'expression' => '\\begin{aligned}\\int_0^1 x^2\\,dx&=\\frac{1}{3}\\\\\\sum_{n=1}^{\\infty}\\frac{1}{n^2}&=\\frac{\\pi^2}{6}\\end{aligned}' ) ),
 		E2E::block( 'equation', array( 'expression' => '\\ce{2H2 + O2 -> 2H2O}' ) ),
 		E2E::block( 'equation', array( 'expression' => '\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}' ) ),
@@ -114,6 +147,11 @@ function e2e_showcase(): array {
 	E2E::mock( 'put', array( 'databases' => array( E2E::database( E2E::DB, $schema, array( 'title' => array( $rich( '我的博客' ) ) ) ) ) ) );
 	E2E::add( E2E::page( $parent, '我的知识库：内容示例', array( 'Tags' => E2E::multi( '示例' ) ) ), $blocks );
 	E2E::sync();
-	$post = E2E::post( $parent );
-	return array( 'page' => add_query_arg( 'p', $post->ID, (string) getenv( 'NTWP_TEST_BASE_URL' ) . '/' ), 'child' => add_query_arg( 'p', E2E::post( $child['id'] )->ID, (string) getenv( 'NTWP_TEST_BASE_URL' ) . '/' ), 'admin' => (string) getenv( 'NTWP_TEST_BASE_URL' ) . '/wp-admin/admin.php?page=notion-to-wordpress' );
+	$site = (string) getenv( 'NTWP_TEST_BASE_URL' );
+	return array(
+		'page'   => add_query_arg( 'p', E2E::post( $parent )->ID, $site . '/' ),
+		'child'  => add_query_arg( 'p', E2E::post( $child['id'] )->ID, $site . '/' ),
+		'blocks' => $site . '/wp-admin/post.php?action=edit&post=' . $copy,
+		'admin'  => $site . '/wp-admin/admin.php?page=notion-to-wordpress',
+	);
 }

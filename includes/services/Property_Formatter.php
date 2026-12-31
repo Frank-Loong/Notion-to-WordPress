@@ -117,8 +117,9 @@ class Property_Formatter {
 					? '<span class="notion-checkbox-checked">✓</span>'
 					: '<span class="notion-checkbox-unchecked">☐</span>';
 			case 'url':
-				$label = preg_replace( '#^https?://(www\.)?#', '', rtrim( (string) $value, '/' ) );
-				return '<a href="' . esc_url( (string) $value ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( mb_strimwidth( (string) $label, 0, 48, '…' ) ) . '</a>';
+				$label = (string) preg_replace( '#^https?://(www\.)?#', '', rtrim( (string) $value, '/' ) );
+				$label = mb_strlen( $label ) > 48 ? mb_substr( $label, 0, 47 ) . '…' : $label;
+				return '<a href="' . esc_url( (string) $value ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $label ) . '</a>';
 			case 'email':
 				return '<a href="' . esc_url( 'mailto:' . $value ) . '">' . esc_html( (string) $value ) . '</a>';
 			case 'phone_number':

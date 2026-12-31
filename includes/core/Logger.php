@@ -15,7 +15,7 @@ class Logger {
 	const DEBUG_LEVEL_INFO    = 3;
 	const DEBUG_LEVEL_DEBUG   = 4;
 
-	/** Bytes of one message, of a file before a new one is started, and shown in the settings. */
+	/** Characters of one message; bytes of a file before a new one is started, and shown in the settings. */
 	private const MAX_MESSAGE = 10000;
 	private const MAX_FILE    = 5 * MB_IN_BYTES;
 	private const MAX_SHOWN   = MB_IN_BYTES;
@@ -75,7 +75,7 @@ class Logger {
 			}
 			rename( "$file.log", "$file.1.log" );
 		}
-		return false !== file_put_contents( "$file.log", wp_date( 'Y-m-d H:i:s' ) . " $source: " . mb_strcut( $message, 0, self::MAX_MESSAGE, 'UTF-8' ) . PHP_EOL, FILE_APPEND | LOCK_EX );
+		return false !== file_put_contents( "$file.log", wp_date( 'Y-m-d H:i:s' ) . " $source: " . mb_substr( $message, 0, self::MAX_MESSAGE ) . PHP_EOL, FILE_APPEND | LOCK_EX );
 	}
 
 	private static function folder(): string {

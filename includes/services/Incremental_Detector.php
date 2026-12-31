@@ -19,7 +19,7 @@ class Incremental_Detector {
 	public const META_FINGERPRINT = '_notion_sync_fingerprint';
 
 	/** Increase when the generated HTML changes, so existing posts are refreshed once. */
-	private const RENDER_VERSION = 2;
+	private const RENDER_VERSION = 3;
 
 	/** Notion rounds edit times down to the minute; the rest allows for clock differences. */
 	private const SETTLE_SECONDS = 120;

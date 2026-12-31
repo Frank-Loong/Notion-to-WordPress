@@ -127,10 +127,10 @@ class Text_Processor {
 		return '' === $page_id && '' === $block_id ? null : array( $page_id, $block_id );
 	}
 
-	/** Title of an imported page, or an empty string. */
+	/** Title of an imported page as plain text, or an empty string. */
 	public static function get_linked_title( string $page_id ): string {
 		$post_id = Integrator::get_post_by_notion_id( $page_id );
-		return $post_id > 0 ? wp_strip_all_tags( get_the_title( $post_id ) ) : '';
+		return $post_id > 0 ? html_entity_decode( wp_strip_all_tags( get_the_title( $post_id ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
 	}
 
 	public static function process_math_expression( string $expression, string $type = 'inline' ): string {

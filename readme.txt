@@ -5,7 +5,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.0.0-beta.6
+Stable tag: 2.0.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -17,7 +17,7 @@ posts and keeps them up to date. Notion is the source of the content: a sync
 replaces the text and the mapped fields of a post, and leaves everything else
 alone.
 
-**This is a beta release.** Please read "Known limitations" first.
+Please try your own database on a staging site first, see "Known limitations".
 
 *Keeping in sync*
 
@@ -28,12 +28,13 @@ alone.
 
 *Content*
 
-* Text, lists, tables, toggles, callouts, columns, code, bookmarks and embeds, nested to any depth and without a length limit
+* Text, lists, tables, toggles, callouts, columns, bookmarks and embeds, nested to any depth and without a length limit
+* Code with syntax highlighting for about 50 languages, and a button to copy it
 * Formulas and chemistry (KaTeX, mhchem) and Mermaid diagrams, loaded from your own site and only where needed
 * Inline databases as table, gallery, list or board, with the filter and order of the Notion view
 * Subpages as pages of their own, with their hierarchy; links between synced pages lead to your site
 * Images and files are stored in the media library once
-* Stored as HTML or as block editor blocks
+* Stored as HTML, or as blocks that the block editor can edit
 
 *Fields*
 
@@ -81,7 +82,7 @@ even then.
 = Which other services does the plugin use? =
 * **Notion** (https://www.notion.so), the source of your content. The plugin sends your integration secret and the IDs of the pages and databases to read to api.notion.com, and downloads the files your pages use. See the terms (https://notion.notion.site/Terms-and-Privacy-28ffdd083dc3473e9c2da6ec011b58ac) and the privacy policy (https://www.notion.com/trust/privacy-policy) of Notion.
 * **Websites you link to**: for link cards, your server reads the title and image of the linked page.
-* **Embedded websites**: videos and other embeds in your pages are loaded by the browsers of your visitors from their providers, for example YouTube. You decide which websites may be embedded.
+* **Embedded websites**: videos and other embeds in your pages are loaded by the browsers of your visitors from their providers, for example YouTube. This applies to websites that WordPress supports itself, and to those that you allow.
 * **A CDN, only if you choose one**: the browsers of your visitors then load the scripts for formulas and diagrams from it, for example from jsDelivr (https://www.jsdelivr.com/terms/terms-of-use). By default they come from your own site.
 * **GitHub** (https://github.com), where new versions are published. WordPress asks api.github.com and raw.githubusercontent.com for them twice a day, without the address of your site. See the privacy statement (https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
@@ -98,6 +99,17 @@ their removal under **Advanced**.
 * Timeline, calendar, chart, form and map views are shown as a table.
 
 == Changelog ==
+= 2.0.0 =
+* The first sync after the update imports every page once more, so that existing posts profit from these changes, too.
+* Code: syntax highlighting for about 50 languages, readable on light and dark themes, and a button to copy it. Only loaded on pages with code.
+* Embeds: websites that WordPress supports, such as X, Spotify, SoundCloud and Reddit, are embedded without an entry in the settings.
+* Block editor format: texts, lists, quotes, images and dividers are now exactly what the editor saves itself, so it no longer reports invalid blocks.
+* Titles and excerpts with "<" are complete.
+* Automatic excerpts begin with the text of the page, not with its table of contents or the source of formulas and diagrams.
+* Posts show the date of the last edit in Notion as their modification date, not the date of the sync.
+* An address on a line of its own in a code block stays code.
+* Lists of posts no longer load the scripts for formulas and diagrams when they only show excerpts.
+
 = 2.0.0-beta.6 =
 * Security: Mermaid and KaTeX were updated, because their previous versions had published vulnerabilities. Link previews no longer reach link-local addresses of your server.
 * Updates: new versions appear under **Dashboard > Updates**, like those of other plugins. This works from this version on, so please install it once by hand.
@@ -130,6 +142,10 @@ their removal under **Advanced**.
 = 2.0.0-beta.3 and earlier =
 See the commit history:
 https://github.com/Frank-Loong/Notion-to-WordPress/commits
+
+== Upgrade Notice ==
+= 2.0.0 =
+First stable version. The first sync after the update imports every page once more.
 
 == Chinese Readme (中文说明) ==
 完整中文文档请参阅仓库中的 [README-zh_CN.md](https://github.com/Frank-Loong/Notion-to-WordPress/blob/main/README-zh_CN.md)

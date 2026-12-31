@@ -31,9 +31,9 @@ $form->segments(
 		'classic'   => 'HTML',
 		'gutenberg' => __( '区块', 'notion-to-wordpress' ),
 	),
-	__( '前台显示相同。区块格式可以在区块编辑器中查看。', 'notion-to-wordpress' )
+	__( '前台显示相同。区块格式可以在区块编辑器中逐块查看和调整。', 'notion-to-wordpress' )
 );
-$form->open_row( __( '允许嵌入的网站', 'notion-to-wordpress' ), 'iframe_whitelist', __( '用英文逗号分隔。其他网站显示为链接卡片。填写 * 允许所有网站（不推荐）。', 'notion-to-wordpress' ), true );
+$form->open_row( __( '允许嵌入的网站', 'notion-to-wordpress' ), 'iframe_whitelist', __( '用英文逗号分隔。WordPress 本身支持的网站（如 X、Spotify）不必填写，其他网站显示为链接卡片。填写 * 允许所有网站（不推荐）。', 'notion-to-wordpress' ), true );
 ?>
 <textarea id="iframe_whitelist" name="iframe_whitelist" rows="3" spellcheck="false"><?php echo esc_textarea( (string) $settings['iframe_whitelist'] ); ?></textarea>
 <?php

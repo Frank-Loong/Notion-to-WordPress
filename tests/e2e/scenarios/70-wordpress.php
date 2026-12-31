@@ -107,6 +107,24 @@ E2E::scenario( 'websites that refuse to be embedded become cards', static functi
 	}
 } );
 
+E2E::scenario( 'websites that WordPress knows are embedded by WordPress', static function (): void {
+	$known  = 'https://open.spotify.com/track/1?a=1&b=2';
+	$answer = "static fn( \$html, \$url ) => '$known' === \$url ? '<blockquote>from Spotify</blockquote>' : \$html";
+	foreach ( array( 'classic', 'gutenberg' ) as $format ) {
+		E2E::set_option( 'output_format', $format );
+		$id = E2E::add( E2E::page( E2E::id(), $format ), array( E2E::block( 'embed', array( 'url' => $known, 'caption' => E2E::rich( 'Caption' ) ) ), E2E::block( 'video', array( 'type' => 'external', 'external' => array( 'url' => $known ) ) ), E2E::block( 'embed', array( 'url' => 'https://unknown.example/' ) ) ) );
+		E2E::sync_with( "add_filter( 'pre_oembed_result', $answer, 10, 2 );" );
+		$html = E2E::content( $id );
+		E2E::check( "$format: only the address is stored", 2 === substr_count( $html, esc_html( $known ) ) && false === strpos( $html, 'from Spotify' ), $html );
+		E2E::same( "$format: others are cards", 1, substr_count( $html, 'notion-embed-card ' ) );
+		$embed = static fn( $html, $url ) => $known === $url ? '<blockquote>from Spotify</blockquote>' : $html;
+		add_filter( 'pre_oembed_result', $embed, 10, 2 );
+		$html = E2E::rendered( $id );
+		remove_filter( 'pre_oembed_result', $embed );
+		E2E::same( "$format: visitors see the embedded website", 2, preg_match_all( '#<div [^>]*class="notion-embed[^>]*>\s*(?:<p>)?<blockquote>from Spotify</blockquote>#', $html ) );
+	}
+} );
+
 E2E::scenario( 'the schedule follows the settings', static function (): void {
 	delete_option( 'notion_to_wordpress_options' );
 	Installer::deactivate();
@@ -211,11 +229,14 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 		E2E::check( 'its details list the changes', ! is_wp_error( $details ) && false !== strpos( $details->sections['changelog'], '<h4>9.0.0</h4>' ) && 3 === substr_count( $details->sections['changelog'], '<li>' ) && false !== strpos( $details->sections['changelog'], '<strong>Faster</strong> &lt;b&gt;' ), $details );
 		E2E::same( 'GitHub does not learn the address of the site', array( 'Notion-to-WordPress' ), array_values( array_unique( $agents ) ) );
 
-		$releases = array( $release( NOTION_TO_WORDPRESS_VERSION, true, $asset( NOTION_TO_WORDPRESS_VERSION ) ), $release( '1.0.0', false, $asset( '1.0.0' ) ) );
+		$releases = array( $release( NOTION_TO_WORDPRESS_VERSION, str_contains( NOTION_TO_WORDPRESS_VERSION, '-' ), $asset( NOTION_TO_WORDPRESS_VERSION ) ), $release( '1.0.0', false, $asset( '1.0.0' ) ) );
 		list( $new, $same ) = $look();
 		E2E::same( 'nothing is offered when this is the newest', array( null, NOTION_TO_WORDPRESS_VERSION ), array( $new, $same->new_version ?? null ) );
 		$offer = static fn( string $installed ): ?string => apply_filters( 'update_plugins_github.com', false, array( 'UpdateURI' => 'https://github.com/Frank-Loong/Notion-to-WordPress', 'Version' => $installed ), $file, array() )['version'] ?? null;
-		E2E::same( 'beta versions are only for sites that use one', array( '1.0.0', NOTION_TO_WORDPRESS_VERSION ), array( $offer( '0.9.0' ), $offer( '0.9.0-beta.1' ) ) );
+		$releases = array( $release( '9.0.0-beta.1', true, $asset( '9.0.0-beta.1' ) ), $release( '8.0.0', false, $asset( '8.0.0' ) ) );
+		E2E::same( 'beta versions are only for sites that use one', array( '8.0.0', '9.0.0-beta.1' ), array( $offer( '7.0.0' ), $offer( '7.0.0-beta.1' ) ) );
+		$releases = array( $release( '9.0.0', false, $asset( '9.0.0' ) ), $release( '9.0.0-beta.1', true, $asset( '9.0.0-beta.1' ) ) );
+		E2E::same( 'a beta version is followed by the stable one', '9.0.0', $offer( '9.0.0-beta.1' ) );
 		E2E::same( 'other plugins from GitHub are left alone', 'theirs', apply_filters( 'update_plugins_github.com', 'theirs', array( 'UpdateURI' => 'https://github.com/someone/else', 'Version' => '1' ), 'x/x.php', array() ) );
 		$releases = null;
 		E2E::same( 'nothing happens when GitHub does not answer', array( null, null ), $look() );
@@ -233,11 +254,11 @@ E2E::scenario( 'logs stay readable, small and private', static function (): void
 	Logger::info_log( 'kept', 'Test' );
 	Logger::info_log( 'kept', 'Test' );
 	Logger::debug_log( 'too detailed', 'Test' );
-	Logger::info_log( str_repeat( '长', 9000 ), 'Test' );
+	Logger::info_log( str_repeat( '长', 11000 ), 'Test' );
 	$name = Logger::get_log_files()[0] ?? '';
 	$text = (string) Logger::get_log_content( $name );
 	E2E::check( 'messages of the chosen level, once', 1 === substr_count( $text, 'Test: kept' ) && false === strpos( $text, 'too detailed' ), $text );
-	E2E::check( 'long messages are cut without breaking a character', strlen( $text ) < 11000 && mb_check_encoding( $text, 'UTF-8' ), strlen( $text ) );
+	E2E::check( 'long messages are cut without breaking a character', 10001 > substr_count( $text, '长' ) && mb_check_encoding( $text, 'UTF-8' ), substr_count( $text, '长' ) );
 	E2E::check( 'names cannot be guessed, and the folder is closed', (bool) preg_match( '/^debug-[\d-]{10}-[0-9a-f]{16}\.log$/', $name ) && is_file( $folder . '.htaccess' ) && is_file( $folder . 'index.php' ), $name );
 	E2E::same( 'other files cannot be read', null, Logger::get_log_content( '../../../wp-config.php' ) );
 

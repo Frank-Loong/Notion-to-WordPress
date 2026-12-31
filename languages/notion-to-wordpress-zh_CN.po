@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Notion to WordPress 2.0.0-beta.6\n"
+"Project-Id-Version: Notion to WordPress 2.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Notion-to-WordPress/"
 "issues\n"
 "POT-Creation-Date: 2025-01-08 17:30+0800\n"
@@ -287,7 +287,7 @@ msgstr "已停止"
 msgid "已关闭"
 msgstr "已关闭"
 
-#: admin/Settings_Page.php
+#: admin/Settings_Page.php includes/framework/Frontend.php
 msgid "已复制"
 msgstr "已复制"
 
@@ -707,8 +707,8 @@ msgid "内嵌数据库"
 msgstr "内嵌数据库"
 
 #: admin/views/content.php
-msgid "前台显示相同。区块格式可以在区块编辑器中查看。"
-msgstr "前台显示相同。区块格式可以在区块编辑器中查看。"
+msgid "前台显示相同。区块格式可以在区块编辑器中逐块查看和调整。"
+msgstr "前台显示相同。区块格式可以在区块编辑器中逐块查看和调整。"
 
 #: admin/views/content.php
 msgid "区块"
@@ -727,9 +727,12 @@ msgid "正文"
 msgstr "正文"
 
 #: admin/views/content.php
-msgid "用英文逗号分隔。其他网站显示为链接卡片。填写 * 允许所有网站（不推荐）。"
+msgid ""
+"用英文逗号分隔。WordPress 本身支持的网站（如 X、Spotify）不必填写，其他网站显"
+"示为链接卡片。填写 * 允许所有网站（不推荐）。"
 msgstr ""
-"用英文逗号分隔。其他网站显示为链接卡片。填写 * 允许所有网站（不推荐）。"
+"用英文逗号分隔。WordPress 本身支持的网站（如 X、Spotify）不必填写，其他网站显"
+"示为链接卡片。填写 * 允许所有网站（不推荐）。"
 
 #: admin/views/content.php
 msgid "粘贴某个视图的链接，会使用该视图的筛选、排序和属性。"
@@ -1167,7 +1170,7 @@ msgstr "同步删除"
 msgid "处理方式"
 msgstr "处理方式"
 
-#: admin/views/sync.php
+#: admin/views/sync.php includes/framework/Frontend.php
 msgid "复制"
 msgstr "复制"
 

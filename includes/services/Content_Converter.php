@@ -52,11 +52,6 @@ class Content_Converter {
 		return $converter->render_blocks( $blocks );
 	}
 
-	/** @param array<string, mixed> $block */
-	public static function convert_block_to_html( array $block, API $notion_api ): string {
-		return empty( $block['type'] ) ? '<!-- 无效的块数据 -->' : ( new self( $notion_api, false ) )->render_block( $block );
-	}
-
 	/**
 	 * Images, files and linked websites of a page, so they can be loaded together.
 	 *
@@ -134,19 +129,21 @@ class Content_Converter {
 	/** @param array<string, mixed> $data */
 	private function open_list( string $type, array $data ): string {
 		$attributes = 'to_do' === $type ? ' class="notion-to-do-list"' : '';
-		$settings   = '';
+		$settings   = array();
 		if ( 'numbered_list_item' === $type ) {
-			$settings = ' {"ordered":true}';
+			$settings = array( 'ordered' => true );
 			$start    = (int) ( $data['list_start_index'] ?? 1 );
 			$format   = self::LIST_FORMATS[ $data['list_format'] ?? '' ] ?? '';
 			if ( 1 !== $start ) {
-				$attributes .= ' start="' . $start . '"';
+				$attributes       .= ' start="' . $start . '"';
+				$settings['start'] = $start;
 			}
 			if ( '' !== $format ) {
-				$attributes .= ' type="' . $format . '"';
+				$attributes      .= ' type="' . $format . '"';
+				$settings['type'] = $format;
 			}
 		}
-		return ( $this->gutenberg ? '<!-- wp:list' . $settings . ' -->' : '' ) . '<' . self::LISTS[ $type ] . $attributes . '>';
+		return ( $this->gutenberg ? self::block_comment( 'list', $settings ) : '' ) . '<' . self::LISTS[ $type ] . $attributes . '>';
 	}
 
 	private function close_list( string $type ): string {
@@ -181,7 +178,7 @@ class Content_Converter {
 		return $this->add_block_markup( self::add_attributes( $html, 'notion-block-' . $block['id'], $classes ), $type, $block );
 	}
 
-	/** Add the anchor and classes to the outermost tag, after any block editor comment. */
+	/** Add the anchor and classes to the outermost tag. */
 	private static function add_attributes( string $html, string $id, string $classes ): string {
 		return preg_replace_callback(
 			'/^<([a-z][a-z0-9]*)((?:\s[^>]*)?)>/',
@@ -194,26 +191,46 @@ class Content_Converter {
 		) ?? $html;
 	}
 
-	/** @param array<string, mixed> $block */
+	/**
+	 * Name the editor's block for this content. It must be exactly what the editor itself would save;
+	 * everything it has no equal for is an HTML block.
+	 *
+	 * @param array<string, mixed> $block
+	 */
 	private function add_block_markup( string $html, string $type, array $block ): string {
 		if ( ! $this->gutenberg ) {
 			return $html;
 		}
 		$name     = 'html';
-		$settings = '';
+		$settings = array();
 		if ( preg_match( '/^heading_(\d)$/', $type, $match ) && empty( $block['children'] ) ) {
 			$name     = 'heading';
-			$settings = ' {"level":' . $match[1] . '}';
+			$settings = array( 'level' => (int) $match[1] );
 		} elseif ( isset( self::LISTS[ $type ] ) ) {
 			$name = 'list-item';
+			$item = \WP_Block_Type_Registry::get_instance()->get_registered( 'core/list-item' );
+			if ( null === $item || ! block_has_support( $item, array( 'anchor' ) ) ) {
+				$html = (string) preg_replace( '/^<li id="[^"]*"/', '<li', $html );
+			}
 		} elseif ( 'divider' === $type ) {
 			$name = 'separator';
-		} elseif ( in_array( $type, array( 'paragraph', 'quote' ), true ) && empty( $block['children'] ) ) {
+		} elseif ( 'quote' === $type || ( 'paragraph' === $type && empty( $block['children'] ) ) ) {
 			$name = $type;
 		} elseif ( 'image' === $type ) {
 			$name = 'image';
+			if ( preg_match( '/ class="wp-image-(\d+)"/', $html, $match ) ) {
+				$settings = array(
+					'id'       => (int) $match[1],
+					'sizeSlug' => 'large',
+				);
+			}
 		}
-		return "<!-- wp:{$name}{$settings} -->\n{$html}\n<!-- /wp:{$name} -->";
+		return self::block_comment( $name, $settings ) . "\n{$html}\n<!-- /wp:{$name} -->";
+	}
+
+	/** @param array<string, mixed> $settings */
+	private static function block_comment( string $name, array $settings = array() ): string {
+		return "<!-- wp:{$name} " . ( $settings ? wp_json_encode( $settings ) . ' ' : '' ) . '-->';
 	}
 
 	/**
@@ -241,9 +258,9 @@ class Content_Converter {
 	}
 
 	/** @param array<string, mixed> $data */
-	private static function caption( array $data, string $tag = 'div' ): string {
+	private static function caption( array $data ): string {
 		$caption = self::text( $data['caption'] ?? array() );
-		return '' === $caption ? '' : "<{$tag}" . ( 'div' === $tag ? ' class="notion-caption"' : '' ) . ">{$caption}</{$tag}>";
+		return '' === $caption ? '' : '<div class="notion-caption">' . $caption . '</div>';
 	}
 
 	// ==================== Text ====================
@@ -292,7 +309,9 @@ class Content_Converter {
 	}
 
 	private function block_quote( array $data, array $block ): string {
-		return '<blockquote><p>' . self::text( $data['rich_text'] ?? array() ) . '</p>' . $this->children( $block ) . '</blockquote>';
+		$text = '<p>' . self::text( $data['rich_text'] ?? array() ) . '</p>';
+		return ( $this->gutenberg ? '<blockquote class="wp-block-quote">' . self::block_comment( 'paragraph' ) . $text . '<!-- /wp:paragraph -->' : '<blockquote>' . $text )
+			. $this->children( $block, true ) . '</blockquote>';
 	}
 
 	private function block_callout( array $data, array $block ): string {
@@ -310,8 +329,9 @@ class Content_Converter {
 			$code = str_replace( array( '–>', '—>' ), '-->', trim( $code ) );
 			return '<pre class="mermaid" data-original-code="' . esc_attr( $code ) . '">' . esc_html( $code ) . '</pre>' . self::caption( $data );
 		}
-		// Code is shown, not run: keep WordPress from expanding shortcodes in it.
+		// Code is shown, not run: keep WordPress from expanding shortcodes, and videos on a line of their own.
 		$code = str_replace( '[', '&#91;', esc_html( $code ) );
+		$code = preg_replace( '~^(\s*https?:)//(?=\S+\s*$)~im', '$1&#47;&#47;', $code ) ?? $code;
 		return '<pre><code class="language-' . esc_attr( str_replace( array( ' ', '#', '+' ), array( '-', 'sharp', 'p' ), $language ) ) . '">' . $code . '</code></pre>' . self::caption( $data );
 	}
 
@@ -320,7 +340,7 @@ class Content_Converter {
 	}
 
 	private function block_divider(): string {
-		return '<hr>';
+		return $this->gutenberg ? '<hr class="wp-block-separator has-alpha-channel-opacity">' : '<hr>';
 	}
 
 	// ==================== Layout ====================
@@ -485,12 +505,13 @@ class Content_Converter {
 		$alt        = Text_Processor::get_text_from_rich_text( $data['caption'] ?? array() );
 		$attachment = Attachment_Processor::resolve_attachment( $url, '', $alt, 'image' );
 		$source     = $attachment > 0 ? wp_get_attachment_image_src( $attachment, 'large' ) : false;
+		$caption    = self::text( $data['caption'] ?? array() );
+		$caption    = '' === $caption ? '' : '<figcaption class="wp-element-caption">' . $caption . '</figcaption>';
 		if ( $source ) {
-			// WordPress adds srcset and decides about lazy loading when it sees the wp-image class.
-			$image = '<img src="' . esc_url( $source[0] ) . '" alt="' . esc_attr( $alt ) . '" class="wp-image-' . $attachment . '"' . ( $source[1] > 1 ? ' width="' . (int) $source[1] . '" height="' . (int) $source[2] . '"' : '' ) . '>';
-			return '<figure class="wp-block-image size-large">' . $image . self::caption( $data, 'figcaption' ) . '</figure>';
+			// WordPress adds the dimensions, srcset and lazy loading when it sees the wp-image class.
+			return '<figure class="wp-block-image size-large"><img src="' . esc_url( $source[0] ) . '" alt="' . esc_attr( $alt ) . '" class="wp-image-' . $attachment . '">' . $caption . '</figure>';
 		}
-		return '<figure class="wp-block-image"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', $alt, 'image' ) ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy">' . self::caption( $data, 'figcaption' ) . '</figure>';
+		return '<figure class="wp-block-image"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', $alt, 'image' ) ) . '" alt="' . esc_attr( $alt ) . '"' . ( $this->gutenberg ? '' : ' loading="lazy"' ) . '>' . $caption . '</figure>';
 	}
 
 	private function block_video( array $data ): string {
@@ -500,6 +521,10 @@ class Content_Converter {
 		}
 		$player = self::video_player( $url );
 		if ( '' === $player ) {
+			$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+			if ( ! $hosted && ! str_starts_with( (string) wp_check_filetype( $path, wp_get_mime_types() )['type'], 'video/' ) ) {
+				return $this->block_embed( array( 'url' => $url ) + $data ); // The page of a video, not a file.
+			}
 			$url    = $hosted ? Attachment_Processor::resolve_url( $url, '', '', 'video' ) : $url;
 			$player = '<video controls><source src="' . esc_url( $url ) . '">' . esc_html__( '您的浏览器不支持视频播放。', 'notion-to-wordpress' ) . '</video>';
 		}
@@ -557,6 +582,10 @@ class Content_Converter {
 		$content = self::video_player( $url );
 		if ( '' === $content && Security::is_iframe_url_allowed( $url ) && self::allows_framing( $url ) ) {
 			$content = '<iframe src="' . esc_url( $url ) . '" title="' . esc_attr( (string) wp_parse_url( $url, PHP_URL_HOST ) ) . '" width="100%" height="500" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+		}
+		if ( '' === $content && false !== wp_oembed_get( $url, array( 'discover' => false ) ) ) {
+			// A website that WordPress knows. When it shows the page, it replaces an address on a line of its own.
+			$content = "\n" . esc_html( $url ) . "\n";
 		}
 		return '<div class="notion-embed">' . ( '' === $content ? Link_Preview::render( $url ) : $content ) . self::caption( $data ) . '</div>';
 	}

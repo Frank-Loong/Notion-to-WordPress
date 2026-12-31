@@ -76,16 +76,21 @@ export async function save(): Promise<void> {
   const languageChanged =
     !language.selectedOptions[0].defaultSelected &&
     Array.from(language.options).some(option => option.defaultSelected);
+  const sent = snapshot();
   try {
     const state = await post<PluginState>('save_settings', new FormData(form));
-    keyInput().value = '';
-    clearKey().checked = false;
-    saved = snapshot();
+    // What was entered in the meantime is still to be saved.
+    const unchanged = snapshot() === sent;
+    if (unchanged) {
+      keyInput().value = '';
+      clearKey().checked = false;
+      saved = snapshot();
+    }
     renderKey(state.key_hint);
     render(state);
     toast(t('saved'), 'success');
     // The page is written in the language of the plugin.
-    if (languageChanged) window.location.reload();
+    if (languageChanged && unchanged) window.location.reload();
   } catch (error) {
     if (error instanceof RequestError && error.field) showInvalid(error.field);
     throw error;

@@ -24,22 +24,15 @@ final class KnowledgeBasePresentationTest extends PHPUnit\Framework\TestCase {
 
     public function test_configured_list_overrides_legacy_gallery_title_and_keeps_all_entries(): void {
         $GLOBALS['__wp_options']['notion_to_wordpress_options'] = ['embedded_database_view' => 'list'];
-        $html = Database_Renderer::render_database_preview_records_with_data(
-            'database-1', ['title' => [['plain_text' => 'Gallery notes']], 'properties' => []], $this->records()
-        );
+        $html = Database_Renderer::render_records(['title' => [['plain_text' => 'Gallery notes']], 'properties' => []], $this->records());
         $this->assertStringContainsString('notion-database-list', $html);
         $this->assertSame(1, substr_count($html, '<h4'));
         $this->assertSame(9, substr_count($html, '<li>'));
         $this->assertStringContainsString('https://notion.so/record-9', $html);
     }
 
-    public function test_explicit_view_overrides_global_setting_and_titles_are_escaped(): void {
-        $GLOBALS['__wp_options']['notion_to_wordpress_options'] = ['embedded_database_view' => 'list'];
-        $html = Database_Renderer::render_database([
-            'view_type' => 'table',
-            'database_info' => ['title' => [['plain_text' => '<script>bad</script>']], 'properties' => []],
-            'records' => $this->records(),
-        ]);
+    public function test_titles_are_escaped(): void {
+        $html = Database_Renderer::render_records(['title' => [['plain_text' => '<script>bad</script>']], 'properties' => []], $this->records());
         $this->assertStringContainsString('notion-database-table', $html);
         $this->assertStringNotContainsString('<script>', $html);
         $this->assertSame(9, substr_count($html, 'notion-table-title-cell'));
@@ -77,29 +70,24 @@ final class KnowledgeBasePresentationTest extends PHPUnit\Framework\TestCase {
             'embedded_database_view' => 'gallery',
             'embedded_database_views' => [$id => 'list'],
         ];
-        $html = Database_Renderer::render_database_preview_records_with_data(
-            '12345678-1234-1234-1234-1234567890AB', ['properties' => []], $this->records()
-        );
+        $html = Database_Renderer::render_records(['id' => '12345678-1234-1234-1234-1234567890AB', 'properties' => []], $this->records());
         $this->assertStringContainsString('notion-database-list', $html);
         $this->assertStringNotContainsString('notion-database-gallery', $html);
     }
 
     public function test_board_uses_configured_group_property_even_when_hidden_on_cards(): void {
         $GLOBALS['__wp_options'] = [];
-        $html = Database_Renderer::render_database([
-            'database_info' => [
-                'properties' => ['Priority' => ['id' => 'priority', 'type' => 'select', 'select' => ['options' => [['name' => 'High'], ['name' => 'Low']]]]],
-                'notion_view' => ['type' => 'board', 'configuration' => [
-                    'properties' => [],
-                    'group_by' => ['type' => 'select', 'property_id' => 'priority', 'sort' => ['type' => 'ascending'], 'hide_empty_groups' => true],
-                ]],
-            ],
-            'records' => [['properties' => [
-                'Name' => ['type' => 'title', 'title' => [['plain_text' => 'Priority card']]],
-                'Status' => ['type' => 'status', 'status' => ['name' => 'Wrong grouping']],
-                'Priority' => ['type' => 'select', 'select' => ['name' => 'High']],
-            ]]],
-        ]);
+        $html = Database_Renderer::render_records([
+            'properties' => ['Priority' => ['id' => 'priority', 'type' => 'select', 'select' => ['options' => [['name' => 'High'], ['name' => 'Low']]]]],
+            'notion_view' => ['type' => 'board', 'configuration' => [
+                'properties' => [],
+                'group_by' => ['type' => 'select', 'property_id' => 'priority', 'sort' => ['type' => 'ascending'], 'hide_empty_groups' => true],
+            ]],
+        ], [['properties' => [
+            'Name' => ['type' => 'title', 'title' => [['plain_text' => 'Priority card']]],
+            'Status' => ['type' => 'status', 'status' => ['name' => 'Wrong grouping']],
+            'Priority' => ['type' => 'select', 'select' => ['name' => 'High']],
+        ]]]);
         $this->assertStringContainsString('<h5>High</h5>', $html);
         $this->assertStringNotContainsString('Wrong grouping', $html);
         $this->assertStringNotContainsString('<h5>Low</h5>', $html);
@@ -107,17 +95,14 @@ final class KnowledgeBasePresentationTest extends PHPUnit\Framework\TestCase {
 
     public function test_gallery_does_not_leak_hidden_properties(): void {
         $GLOBALS['__wp_options'] = [];
-        $html = Database_Renderer::render_database([
-            'database_info' => [
-                'properties' => ['Visible' => ['id' => 'v', 'type' => 'rich_text'], 'Hidden' => ['id' => 'h', 'type' => 'rich_text']],
-                'notion_view' => ['type' => 'gallery', 'configuration' => ['properties' => [['property_id' => 'v', 'visible' => true], ['property_id' => 'h', 'visible' => false]]]],
-            ],
-            'records' => [['properties' => [
-                'Name' => ['type' => 'title', 'title' => [['plain_text' => 'Card']]],
-                'Visible' => ['type' => 'rich_text', 'rich_text' => [['plain_text' => 'Shown text']]],
-                'Hidden' => ['type' => 'rich_text', 'rich_text' => [['plain_text' => 'Hidden text']]],
-            ]]],
-        ]);
+        $html = Database_Renderer::render_records([
+            'properties' => ['Visible' => ['id' => 'v', 'type' => 'rich_text'], 'Hidden' => ['id' => 'h', 'type' => 'rich_text']],
+            'notion_view' => ['type' => 'gallery', 'configuration' => ['properties' => [['property_id' => 'v', 'visible' => true], ['property_id' => 'h', 'visible' => false]]]],
+        ], [['properties' => [
+            'Name' => ['type' => 'title', 'title' => [['plain_text' => 'Card']]],
+            'Visible' => ['type' => 'rich_text', 'rich_text' => [['plain_text' => 'Shown text']]],
+            'Hidden' => ['type' => 'rich_text', 'rich_text' => [['plain_text' => 'Hidden text']]],
+        ]]]);
         $this->assertStringContainsString('Shown text', $html);
         $this->assertStringNotContainsString('Hidden text', $html);
     }

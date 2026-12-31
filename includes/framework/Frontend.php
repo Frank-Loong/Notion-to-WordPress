@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Shows imported content to visitors.
  *
  * Every file is loaded only where the content needs it: styles for imported
- * pages, KaTeX for formulas, Mermaid for diagrams.
+ * pages, KaTeX for formulas, Mermaid for diagrams, Prism for source code.
  */
 class Frontend {
 
@@ -39,8 +39,14 @@ class Frontend {
 	public static function enqueue_for_main_query(): void {
 		global $wp_query;
 		foreach ( $wp_query->posts ?? array() as $post ) {
-			if ( $post instanceof \WP_Post ) {
+			if ( ! $post instanceof \WP_Post || ! self::is_notion_content( $post->post_content ) ) {
+				continue;
+			}
+			if ( is_singular() ) {
 				self::enqueue_for_content( $post->post_content );
+			} else {
+				// Most lists only show excerpts. Scripts follow if this one shows more, see prepare_content().
+				self::enqueue_style( 'ntwp-content', self::asset_url( 'css/frontend.css' ) );
 			}
 		}
 	}
@@ -50,6 +56,9 @@ class Frontend {
 		$content = (string) $content;
 		if ( ! self::is_notion_content( $content ) ) {
 			return $content;
+		}
+		if ( doing_filter( 'get_the_excerpt' ) ) {
+			return self::readable_text( $content );
 		}
 		self::enqueue_for_content( $content );
 
@@ -67,16 +76,34 @@ class Frontend {
 		return self::fill_breadcrumbs( $content );
 	}
 
+	/** An automatic excerpt loses all tags, so leave out what makes no sense without them. */
+	private static function readable_text( string $content ): string {
+		return preg_replace( '#<(nav|pre|table)\b.*?</\1>|<div\b[^>]*\bnotion-equation-block\b[^>]*>[^<]*</div>#s', '', $content ) ?? $content;
+	}
+
 	private static function is_notion_content( string $content ): bool {
 		return false !== strpos( $content, 'id="notion-block-' ) || false !== strpos( $content, 'class="notion-' );
 	}
 
 	private static function enqueue_for_content( string $content ): void {
-		if ( ! self::is_notion_content( $content ) ) {
-			return;
+		self::enqueue_style( 'ntwp-content', self::asset_url( 'css/frontend.css' ) );
+
+		/**
+		 * Return false to leave source code as plain text, for example because another plugin highlights it.
+		 *
+		 * @param bool $highlight
+		 */
+		if ( false !== strpos( $content, '<code class="language-' ) && ! wp_script_is( 'ntwp-code' ) && apply_filters( 'notion_to_wordpress_highlight_code', true ) ) {
+			self::enqueue_script( 'ntwp-code', self::asset_url( 'js/code.js' ) );
+			wp_localize_script(
+				'ntwp-code',
+				'ntwpCode',
+				array(
+					'copy'   => __( '复制', 'notion-to-wordpress' ),
+					'copied' => __( '已复制', 'notion-to-wordpress' ),
+				)
+			);
 		}
-		$version = NOTION_TO_WORDPRESS_VERSION;
-		wp_enqueue_style( 'ntwp-content', Helper::plugin_url( 'assets/dist/css/frontend.css' ), array(), Helper::asset_version( 'assets/dist/css/frontend.css', $version ) );
 
 		/**
 		 * Return false to leave formulas and diagrams as text, for example because the theme renders them.
@@ -88,15 +115,14 @@ class Frontend {
 		}
 		$formulas = false !== strpos( $content, 'notion-equation' );
 		if ( $formulas ) {
-			wp_enqueue_style( 'ntwp-katex', self::library_url( 'katex', 'katex.min.css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Its address names its version.
+			self::enqueue_style( 'ntwp-katex', self::library_url( 'katex', 'katex.min.css' ) );
 			self::enqueue_script( 'ntwp-katex', self::library_url( 'katex', 'katex.min.js' ) );
 			if ( preg_match( '/\\\\(?:ce|pu)\b/', $content ) ) {
 				self::enqueue_script( 'ntwp-mhchem', self::library_url( 'katex', 'contrib/mhchem.min.js' ), array( 'ntwp-katex' ) );
 			}
 		}
 		if ( ( $formulas || preg_match( '/<pre[^>]* class="[^"]*\bmermaid\b/', $content ) ) && ! wp_script_is( 'ntwp-render' ) ) {
-			$script = 'assets/dist/js/katex-mermaid.js';
-			self::enqueue_script( 'ntwp-render', add_query_arg( 'ver', Helper::asset_version( $script, $version ), Helper::plugin_url( $script ) ) );
+			self::enqueue_script( 'ntwp-render', self::asset_url( 'js/katex-mermaid.js' ) );
 			wp_localize_script(
 				'ntwp-render',
 				'ntwpRender',
@@ -112,6 +138,10 @@ class Frontend {
 		}
 	}
 
+	private static function enqueue_style( string $handle, string $url ): void {
+		wp_enqueue_style( $handle, $url, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Every address names its version.
+	}
+
 	/** @param array<int, string> $dependencies */
 	private static function enqueue_script( string $handle, string $url, array $dependencies = array() ): void {
 		wp_enqueue_script(
@@ -124,6 +154,11 @@ class Frontend {
 				'in_footer' => true,
 			)
 		);
+	}
+
+	private static function asset_url( string $file ): string {
+		$file = 'assets/dist/' . $file;
+		return add_query_arg( 'ver', Helper::asset_version( $file, NOTION_TO_WORDPRESS_VERSION ), Helper::plugin_url( $file ) );
 	}
 
 	private static function local_url( string $library, string $file ): string {

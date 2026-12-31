@@ -1,3 +1,5 @@
+@use "sass:map";
+
 /*
  * Imported Notion content.
  *
@@ -224,6 +226,58 @@ span[class*="notion-color-"][class*="_background"] {
 
   code {
     white-space: inherit;
+  }
+}
+
+.notion-code-frame {
+  position: relative;
+}
+
+.notion-code-copy {
+  position: absolute;
+  inset: 0.6em 0.6em auto auto;
+  padding: 0.35em 0.8em;
+  border: 0;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+  backdrop-filter: blur(12px);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125em;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  @media (hover: hover) {
+    &:not(:focus-visible) {
+      opacity: 0;
+    }
+
+    .notion-code-frame:hover & {
+      opacity: 1;
+    }
+  }
+}
+
+$tokens: (
+  "gray": comment prolog doctype cdata,
+  "red": keyword important atrule tag deleted,
+  "green": string char attr-value inserted url,
+  "blue": function class-name selector title,
+  "purple": number boolean constant symbol regex,
+  "brown": property attr-name builtin variable parameter,
+);
+
+@each $name, $types in $tokens {
+  @each $type in $types {
+    .notion-code .token.#{$type} {
+      /* Unlike "color", this leaves currentcolor alone, so tokens inside tokens are not mixed twice. */
+      -webkit-text-fill-color: color-mix(
+        in srgb,
+        #{map.get($colors, $name)} 72%,
+        currentcolor
+      );
+    }
   }
 }
 

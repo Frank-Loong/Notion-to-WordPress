@@ -38,12 +38,13 @@
 - 分成短步骤在后台运行，超时或中断后从断点继续；自动应对 Notion 的限流和临时故障
 
 **内容完整**
-- 列表、表格、折叠、标注、分栏、代码、嵌入等区块，不限长度和嵌套层数
+- 列表、表格、折叠、标注、分栏、嵌入等区块，不限长度和嵌套层数
+- 代码按语法着色（约 50 种语言），并可一键复制
 - KaTeX 公式、mhchem 化学式和 Mermaid 图表，从本站加载，并且只在需要的页面加载
 - 内嵌数据库显示为表格、画廊、列表或看板，沿用 Notion 视图的筛选和排序
 - 子页面独立发布并保留层级，已同步页面之间的链接自动改为本站链接
 - 图片和附件保存在媒体库中，每个文件只保存一次
-- 可以保存为 HTML，也可以保存为区块编辑器的区块
+- 可以保存为 HTML，也可以保存为区块编辑器能够编辑的区块
 
 **不会误删**
 - 只有 Notion 明确返回“页面已在回收站”时，文章才移入 WordPress 回收站；网络故障或取消授权不会影响文章
@@ -71,14 +72,15 @@
 
 [📚 用户指南](docs/Wiki.zh_CN.md)包含图文步骤、数据库模板、Webhook 设置和问题排查。
 
-> **当前为 Beta 版本。** 自动化测试在真实的 WordPress 和 MySQL 上运行，但 Notion 一侧使用模拟的 API。用于正式站点之前，请先在测试站点上用自己的数据库同步一次，并保留备份。
+> **在正式站点上首次同步之前**，请先在测试站点上用自己的数据库同步一次，并保留备份。自动化测试在真实的 WordPress 和 MySQL 上运行，但 Notion 一侧使用模拟的 API。
 
 ## 贡献 ⭐
 如果这个项目帮助到了你，请 **点个 ⭐Star 支持一下**！同时欢迎 PR、Issue、翻译与任何形式的贡献。
 
-* [🚀 开发者指南](./docs/DEVELOPER_GUIDE-zh_CN.md) - 完整的开发和贡献指南
+* [参与贡献](CONTRIBUTING.md)和[🚀 开发者指南](./docs/DEVELOPER_GUIDE-zh_CN.md)
 * [提交 Issue](https://github.com/Frank-Loong/Notion-to-WordPress/issues)
 * [功能请求](https://github.com/Frank-Loong/Notion-to-WordPress/discussions)
+* [报告安全漏洞](SECURITY.md)
 
 ## 致谢与参考
 

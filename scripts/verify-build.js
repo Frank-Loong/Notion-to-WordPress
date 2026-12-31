@@ -29,6 +29,7 @@ try {
 
   const entries = Object.keys(unzipSync(archive));
   for (const required of [
+    'LICENSE',
     'notion-to-wordpress.php',
     'readme.txt',
     'uninstall.php',
@@ -36,11 +37,13 @@ try {
     'assets/dist/css/admin.css',
     'assets/dist/css/frontend.css',
     'assets/dist/js/admin.js',
+    'assets/dist/js/code.js',
     'assets/dist/js/katex-mermaid.js',
     'assets/vendor/katex/LICENSE',
     'assets/vendor/katex/katex.min.js',
     'assets/vendor/mermaid/LICENSE',
     'assets/vendor/mermaid/mermaid.min.js',
+    'assets/vendor/prismjs/LICENSE',
     'includes/framework/Autoloader.php',
     'languages/notion-to-wordpress-en_US.mo',
   ]) {
