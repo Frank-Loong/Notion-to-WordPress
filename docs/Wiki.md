@@ -141,6 +141,8 @@ Keep the scheduled sync enabled as well: notifications can be late or get lost, 
 
 **What the status means** under **Fields** changes these values, for example to `Done`. The page shows which of them your database has. With **All other pages** set to **Do not import**, unfinished pages stay in Notion: they need no requests, and their images are not stored. If such a page has a post already, it becomes a draft.
 
+<img src="../images/settings-fields.png" alt="Fields: the values that publish a page" width="720">
+
 **Who wins?** Notion is the only source of content. The text, and every mapped field that exists in the database, always match Notion; clearing one there clears it in WordPress. Fields that the database does not have, comments, and data of other plugins are left alone. An emptied slug is an exception: the address stays, so that links keep working.
 
 ### Custom fields
