@@ -49,3 +49,47 @@ jobs:
       - run: npm run build
       - run: npm run build:reproducible
       - run: npm run build:verify
+
+  wordpress:
+    name: WordPress ${{ matrix.wordpress }}, PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported combination, and the current one.
+          - { wordpress: '6.0', php: '8.0' }
+          - { wordpress: 'latest', php: '8.3', browser: true }
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      NTWP_DB_PASSWORD: root
+      NTWP_WP_VERSION: ${{ matrix.wordpress }}
+      NTWP_E2E_DIR: ${{ github.workspace }}/../ntwp-e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          extensions: curl, gd, mysqli, posix
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: tests/e2e/run.sh
+      - name: Install Chromium
+        if: matrix.browser
+        run: npm install --global playwright && playwright install --with-deps chromium
+      - name: Published page and settings in the browser
+        if: matrix.browser
+        run: mkdir -p screenshots && NODE_PATH="$(npm root --global)" tests/e2e/run.sh --browser screenshots
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.browser
+        with:
+          name: screenshots
+          path: screenshots

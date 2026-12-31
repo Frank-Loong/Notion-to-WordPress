@@ -1,0 +1,169 @@
+<?php
+declare(strict_types=1);
+
+/** A small, unique PNG. */
+function e2e_png( int $seed ): string {
+	$image = imagecreatetruecolor( 600, 400 );
+	imagefill( $image, 0, 0, (int) imagecolorallocate( $image, $seed % 255, 90, 160 ) );
+	ob_start();
+	imagepng( $image );
+	return base64_encode( (string) ob_get_clean() );
+}
+
+/** @return array<int, string> Names of the files in the media library, without the numbers WordPress adds. */
+function e2e_stored_files(): array {
+	global $wpdb;
+	$names = $wpdb->get_col( "SELECT SUBSTRING_INDEX(meta_value, '/', -1) FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file'" );
+	$names = array_map( static fn( string $name ): string => (string) preg_replace( '/^(good|clip|guide|manual|notes|song)-\d+\./', '$1.', $name ), $names );
+	sort( $names );
+	return $names;
+}
+
+E2E::scenario( 'files hosted by Notion are stored locally, once', static function (): void {
+	$signed = static fn( string $name, string $signature ): string => E2E::mock_origin() . '/files/' . $name . '?X-Amz-Algorithm=AWS4&X-Amz-Signature=' . $signature;
+	$image  = static fn( string $name, string $signature ): array => E2E::block( 'image', array( 'type' => 'file', 'file' => array( 'url' => $signed( $name, $signature ) ), 'caption' => E2E::rich( 'A caption' ) ) );
+	$files  = array( 'report.pdf' => array( 'type' => 'application/pdf', 'base64' => base64_encode( "%PDF-1.4\n%%EOF" ) ) );
+	for ( $i = 0; $i < 6; $i++ ) {
+		$files[ "photo-$i.png" ] = array( 'type' => 'image/png', 'base64' => e2e_png( $i * 40 ) );
+	}
+	E2E::mock( 'put', array( 'files' => $files ) );
+	$blocks = array( $image( 'photo-0.png', 'again' ), E2E::block( 'pdf', array( 'type' => 'file', 'file' => array( 'url' => $signed( 'report.pdf', 'a' ) ) ) ) );
+	for ( $i = 0; $i < 6; $i++ ) {
+		$blocks[] = $image( "photo-$i.png", "first-$i" );
+	}
+	$id = E2E::add( E2E::page( E2E::id(), 'Gallery', array( 'Featured Image' => array( 'type' => 'files', 'files' => array( array( 'type' => 'file', 'name' => 'cover', 'file' => array( 'url' => $signed( 'photo-1.png', 'cover' ) ) ) ) ) ) ), $blocks );
+	E2E::sync();
+	global $wpdb;
+	$html = E2E::content( $id );
+	E2E::same( 'no expiring address left', 0, preg_match_all( '/X-Amz/', $html ) );
+	E2E::same( '7 images shown', 7, preg_match_all( '/<img [^>]*wp-image-\d+/', $html ) );
+	E2E::same( '7 files stored', 7, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" ) );
+	E2E::check( 'featured image set', has_post_thumbnail( E2E::post( $id )->ID ) );
+	E2E::check( 'size prevents layout shift', (bool) preg_match( '/<img [^>]*width="600" height="400"/', $html ), $html );
+	E2E::check( 'WordPress adds responsive sizes', false !== strpos( E2E::rendered( $id ), 'srcset=' ), E2E::rendered( $id ) );
+	E2E::check( 'caption shown', false !== strpos( $html, '<figcaption>A caption</figcaption>' ), $html );
+
+	foreach ( $blocks as $index => $block ) {
+		$type                               = $block['type'];
+		$blocks[ $index ][ $type ]['file']['url'] = preg_replace( '/Signature=.*/', "Signature=new-$index", $block[ $type ]['file']['url'] );
+	}
+	E2E::add( E2E::page( $id, 'Gallery', array(), array( 'last_edited_time' => gmdate( 'c' ) ) ), $blocks );
+	E2E::sync();
+	E2E::same( 'new signatures do not store files again', 7, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" ) );
+} );
+
+E2E::scenario( 'a failed download is tried again', static function (): void {
+	$url = E2E::mock_origin() . '/files/late.png?X-Amz-Algorithm=AWS4&X-Amz-Signature=a';
+	$id  = E2E::add( E2E::page( E2E::id(), 'Late image' ), array( E2E::p( 'text' ), E2E::block( 'image', array( 'type' => 'file', 'file' => array( 'url' => $url ) ) ) ) );
+	E2E::sync();
+	E2E::check( 'text is published anyway', false !== strpos( E2E::content( $id ), 'text' ) );
+	E2E::mock( 'put', array( 'files' => array( 'late.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 7 ) ) ) ) );
+	E2E::sync();
+	E2E::check( 'image arrives with the next sync', (bool) preg_match( '/wp-image-\d+/', E2E::content( $id ) ), E2E::content( $id ) );
+} );
+
+E2E::scenario( 'dangerous files are not stored', static function (): void {
+	E2E::mock( 'put', array( 'files' => array( 'evil.png' => array( 'type' => 'image/png', 'base64' => base64_encode( '<script>alert(1)</script>' ) ), 'shell.php' => array( 'type' => 'application/pdf', 'base64' => base64_encode( '<?php echo 1;' ) ) ) ) );
+	$url = static fn( string $name ): array => array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . '/files/' . $name . '?X-Amz-Algorithm=AWS4' ) );
+	$id  = E2E::add( E2E::page( E2E::id(), 'Evil' ), array( E2E::block( 'image', $url( 'evil.png' ) ), E2E::block( 'file', array_merge( $url( 'shell.php' ), array( 'name' => 'shell.php' ) ) ) ) );
+	E2E::sync();
+	global $wpdb;
+	E2E::check( 'page exists', null !== E2E::post( $id ) );
+	E2E::same( 'nothing stored', 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" ) );
+} );
+
+E2E::scenario( 'an image that cannot be stored stays visible', static function (): void {
+	$png = e2e_png( 30 );
+	E2E::mock( 'put', array( 'files' => array(
+		'good.png'  => array( 'type' => 'image/png', 'base64' => $png ),
+		'page.html' => array( 'type' => 'text/html', 'base64' => base64_encode( '<p>no image</p>' ) ),
+		'huge.png'  => array( 'type' => 'image/png', 'base64' => $png, 'padding' => 50 * 1024 * 1024 ),
+	) ) );
+	$image = static fn( string $name ): array => E2E::block( 'image', array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . '/files/' . $name . '?X-Amz-Algorithm=AWS4' ), 'caption' => E2E::rich( 'About ' . $name ) ) );
+	$names = array( 'good.png', 'missing.png', 'page.html', 'huge.png' );
+	$id    = E2E::add( E2E::page( E2E::id(), 'Images' ), array_map( $image, $names ) );
+	E2E::sync();
+	global $wpdb;
+	$html = E2E::content( $id );
+	E2E::same( 'only the good image is stored', array( 'good.png' ), e2e_stored_files() );
+	foreach ( $names as $name ) {
+		E2E::check( "$name keeps its caption", false !== strpos( $html, "<figcaption>About $name</figcaption>" ), $html );
+	}
+	foreach ( array_slice( $names, 1 ) as $name ) {
+		E2E::check( "$name links to the original", false !== strpos( $html, '/files/' . $name ), $html );
+	}
+} );
+
+E2E::scenario( 'documents, sound and video are shared between pages and never deleted', static function (): void {
+	$files = array(
+		'file'  => array( 'notes.txt', 'text/plain', 'plain notes' ),
+		'pdf'   => array( 'guide.pdf', 'application/pdf', "%PDF-1.4\n%%EOF" ),
+		'audio' => array( 'song.mp3', 'audio/mpeg', "ID3\x03\x00\x00\x00\x00\x00\x00" . str_repeat( "\xFF\xFB\x90\x00", 200 ) ),
+		'video' => array( 'clip.mp4', 'video/mp4', "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" . str_repeat( "\x00", 64 ) ),
+	);
+	$put   = static function ( string $name, string $type, string $data ): void {
+		E2E::mock( 'put', array( 'files' => array( $name => array( 'type' => $type, 'base64' => base64_encode( $data ) ) ) ) );
+	};
+	$block = static fn( string $kind, string $name ): array => E2E::block( $kind, array( 'type' => 'file', 'name' => $name, 'file' => array( 'url' => E2E::mock_origin() . "/files/$name?X-Amz-Algorithm=AWS4&X-Amz-Signature=" . wp_rand() ), 'caption' => E2E::rich( "About the $kind" ) ) );
+	$pages = array( E2E::id(), E2E::id() );
+	$save  = static function ( callable $blocks, int $age ) use ( $pages ): void {
+		foreach ( $pages as $id ) {
+			E2E::add( E2E::page( $id, 'Files', array(), array( 'last_edited_time' => gmdate( 'c', time() - $age ) ) ), $blocks() );
+		}
+		E2E::sync();
+	};
+
+	foreach ( $files as list( $name, $type, $data ) ) {
+		$put( $name, $type, $data );
+	}
+	$all = static fn(): array => array_map( static fn( string $kind ): array => $block( $kind, $files[ $kind ][0] ), array_keys( $files ) );
+	$save( $all, 7200 );
+	$names = array( 'clip.mp4', 'guide.pdf', 'notes.txt', 'song.mp3' );
+	E2E::same( 'each file is stored once for both pages', $names, e2e_stored_files() );
+	foreach ( $pages as $index => $id ) {
+		$html = E2E::content( $id );
+		E2E::check( "page $index uses local files", false === strpos( $html, 'X-Amz' ) && 4 <= substr_count( $html, '/wp-content/uploads' ), $html );
+		E2E::same( "page $index keeps all captions", 4, substr_count( $html, 'About the ' ) );
+	}
+
+	$put( 'manual.pdf', 'application/pdf', "%PDF-1.4\n% second\n%%EOF" );
+	$save( static fn(): array => array( $block( 'pdf', 'manual.pdf' ) ), 3600 );
+	E2E::check( 'a replaced file appears', false !== strpos( E2E::content( $pages[0] ), 'manual.pdf' ) );
+	$save( static fn(): array => array( E2E::p( 'no files' ) ), 0 );
+	E2E::same( 'files no longer used stay in the library', array( 'clip.mp4', 'guide.pdf', 'manual.pdf', 'notes.txt', 'song.mp3' ), e2e_stored_files() );
+} );
+
+E2E::scenario( 'fifty images arrive in one go', static function (): void {
+	$files  = array();
+	$blocks = array();
+	for ( $i = 1; $i <= 50; $i++ ) {
+		$image = imagecreatetruecolor( 40, 30 );
+		imagefill( $image, 0, 0, (int) imagecolorallocate( $image, $i, 2 * $i, 3 * $i ) );
+		ob_start();
+		imagepng( $image );
+		$files[ "n$i.png" ] = array( 'type' => 'image/png', 'base64' => base64_encode( (string) ob_get_clean() ) );
+		$blocks[]           = E2E::block( 'image', array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . "/files/n$i.png?X-Amz-Algorithm=AWS4" ), 'caption' => E2E::rich( "Number $i." ) ) );
+	}
+	E2E::mock( 'put', array( 'files' => $files ) );
+	$id = E2E::add( E2E::page( E2E::id(), 'Fifty' ), $blocks );
+	E2E::sync();
+	preg_match_all( '#wp-image-(\d+)[^>]*>\s*(?:</a>)?\s*<figcaption>Number (\d+)\.#', E2E::content( $id ), $found );
+	E2E::same( 'in order, each with its caption', range( 1, 50 ), array_map( 'intval', $found[2] ) );
+	E2E::same( '50 different files', 50, count( array_unique( $found[1] ) ) );
+} );
+
+E2E::scenario( 'a cover from another website is stored locally', static function (): void {
+	E2E::mock( 'put', array( 'files' => array( 'cover.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 60 ) ) ) ) );
+	$cover = static fn( ?string $url ): array => array( 'Featured Image' => array( 'type' => 'files', 'files' => null === $url ? array() : array( array( 'type' => 'external', 'name' => 'cover', 'external' => array( 'url' => $url ) ) ) ) );
+	$url   = E2E::mock_origin() . '/files/cover.png?size=large';
+	$id    = E2E::add( E2E::page( E2E::id(), 'Covered', $cover( $url ) ), array( E2E::p( 'x' ) ) );
+	E2E::sync();
+	$thumbnail = (int) get_post_thumbnail_id( E2E::post( $id )->ID );
+	E2E::check( 'the file is local', $thumbnail > 0 && is_file( (string) get_attached_file( $thumbnail ) ) );
+	E2E::add( E2E::page( $id, 'Covered', $cover( $url ), array( 'last_edited_time' => gmdate( 'c', time() - 3600 ) ) ), array( E2E::p( 'y' ) ) );
+	E2E::sync();
+	E2E::same( 'and used again', $thumbnail, (int) get_post_thumbnail_id( E2E::post( $id )->ID ) );
+	E2E::add( E2E::page( $id, 'Covered', $cover( null ), array( 'last_edited_time' => gmdate( 'c' ) ) ), array( E2E::p( 'z' ) ) );
+	E2E::sync();
+	E2E::check( 'removing it in Notion removes it here', ! has_post_thumbnail( E2E::post( $id )->ID ) );
+} );

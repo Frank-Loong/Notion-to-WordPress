@@ -1,6 +1,6 @@
 {
     "name": "frank-loong/notion-to-wordpress",
-    "description": "The most advanced WordPress plugin for syncing Notion databases to WordPress. Features smart incremental sync, real-time webhooks, intelligent deletion detection, and enterprise-grade reliability.",
+    "description": "WordPress plugin that publishes Notion databases and pages on a WordPress site.",
     "type": "wordpress-plugin",
     "keywords": [
         "wordpress",
@@ -54,30 +54,11 @@
     },
     "scripts": {
         "test": "phpunit",
-        "test:integration": "php tests/integration/wordpress-runtime.php smoke",
-        "test:integration:incremental": "php tests/integration/wordpress-runtime.php incremental",
-        "test:integration:lifecycle": "php tests/integration/wordpress-runtime.php lifecycle",
-        "test:integration:content": "php tests/integration/wordpress-runtime.php content-fixture",
-        "test:integration:media": "php tests/integration/wordpress-runtime.php media-fixture",
-        "test:integration:media-concurrency": "php tests/integration/wordpress-runtime.php media-concurrency",
-        "test:integration:attachments": "php tests/integration/wordpress-runtime.php attachment-fixture",
-        "test:integration:failure": "php tests/integration/wordpress-runtime.php failure-guard",
+        "test:e2e": "bash tests/e2e/run.sh",
+        "test:e2e:browser": "bash tests/e2e/run.sh --browser",
         "cs-check": "phpcs --standard=phpcs.xml.dist",
-        "cs-fix": "phpcbf --standard=WordPress includes/ admin/",
-        "analyze:core": "phpstan analyse includes/core --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
-        "analyze:framework": "phpstan analyse includes/framework --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
-        "analyze:handlers": "phpstan analyse includes/handlers --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
-        "analyze:services": "phpstan analyse includes/services --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
-        "analyze:utils": "phpstan analyse includes/utils --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
-        "analyze:admin": "phpstan analyse admin --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
-        "analyze": [
-            "@analyze:core",
-            "@analyze:framework",
-            "@analyze:handlers",
-            "@analyze:services",
-            "@analyze:utils",
-            "@analyze:admin"
-        ],
+        "cs-fix": "phpcbf --standard=phpcs.xml.dist",
+        "analyze": "phpstan analyse --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
         "post-install-cmd": [
             "@php -r \"if (!file_exists('vendor/autoload.php')) { echo 'Autoloader not found. Please run composer install.'; exit(1); }\""
         ],

@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# End-to-end checks on disposable WordPress sites, with a stand-in for the Notion API.
+#
+#   tests/e2e/run.sh                      all PHP scenarios, four at a time
+#   tests/e2e/run.sh webhook              scenarios whose name contains "webhook"
+#   tests/e2e/run.sh --browser [folder]   published page and settings in Chromium,
+#                                         optionally saving screenshots to a folder
+#
+# Needs PHP with curl, gd and mysqli, Node.js, and a MySQL or MariaDB server:
+#
+#   NTWP_DB_HOST (127.0.0.1)  NTWP_DB_USER (root)  NTWP_DB_PASSWORD (empty)
+#   NTWP_WP_VERSION (latest)  NTWP_E2E_DIR (<temporary folder>/ntwp-e2e)
+#
+# --browser also needs Playwright with Chromium.
+#
+# Only touches that folder and the databases ntwp_e2e_1 to ntwp_e2e_5, which it recreates.
+set -euo pipefail
+
+export NTWP_DB_HOST="${NTWP_DB_HOST:-127.0.0.1}" NTWP_DB_USER="${NTWP_DB_USER:-root}" NTWP_DB_PASSWORD="${NTWP_DB_PASSWORD:-}"
+version="${NTWP_WP_VERSION:-latest}"
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+folder="${NTWP_E2E_DIR:-${TMPDIR:-/tmp}/ntwp-e2e}"
+export NTWP_TEST_WP_ROOT="$folder/wordpress-$version"
+
+if [ ! -f "$NTWP_TEST_WP_ROOT/wp-load.php" ]; then
+  mkdir -p "$NTWP_TEST_WP_ROOT"
+  [ "$version" = latest ] && archive=latest || archive="wordpress-$version"
+  curl -fsSL "https://wordpress.org/$archive.tar.gz" | tar -xz --strip-components=1 -C "$NTWP_TEST_WP_ROOT"
+fi
+ln -sfn "$root" "$NTWP_TEST_WP_ROOT/wp-content/plugins/notion-to-wordpress"
+cat > "$NTWP_TEST_WP_ROOT/wp-config.php" <<'PHP'
+<?php
+// Every lane has its own database, uploads folder, web port and Notion stand-in.
+$lane = (int) getenv( 'NTWP_LANE' );
+define( 'DB_NAME', 'ntwp_e2e_' . $lane );
+define( 'DB_USER', getenv( 'NTWP_DB_USER' ) );
+define( 'DB_PASSWORD', getenv( 'NTWP_DB_PASSWORD' ) );
+define( 'DB_HOST', getenv( 'NTWP_DB_HOST' ) );
+define( 'DB_CHARSET', 'utf8mb4' );
+define( 'DB_COLLATE', '' );
+define( 'UPLOADS', 'wp-content/uploads-' . $lane );
+define( 'WP_HOME', 'http://127.0.0.1:' . ( 8100 + $lane ) );
+define( 'WP_SITEURL', WP_HOME );
+define( 'NTWP_INTEGRATION_TEST', true );
+define( 'NTWP_NOTION_API_BASE', 'http://127.0.0.1:' . ( 9110 + $lane ) . '/v1/' );
+define( 'WP_DEBUG', true );
+define( 'WP_DEBUG_DISPLAY', false );
+define( 'WP_DEBUG_LOG', __DIR__ . '/debug-' . $lane . '.log' );
+define( 'DISABLE_WP_CRON', true );
+define( 'AUTOMATIC_UPDATER_DISABLED', true );
+define( 'WP_HTTP_BLOCK_EXTERNAL', true );
+define( 'WP_ACCESSIBLE_HOSTS', '127.0.0.1,localhost' );
+$table_prefix = 'wp_';
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', __DIR__ . '/' );
+}
+require_once ABSPATH . 'wp-settings.php';
+PHP
+
+# Every server gets its own process group, because PHP's workers outlive their parent.
+set -m
+pids=()
+stop() { for pid in "${pids[@]}"; do kill -- "-$pid" 2> /dev/null || true; done; }
+trap stop EXIT
+
+lane_env() { env NTWP_LANE="$1" NTWP_NOTION_API_BASE="http://127.0.0.1:$((9110 + $1))/v1/" NTWP_TEST_BASE_URL="http://127.0.0.1:$((8100 + $1))" "${@:2}"; }
+
+install() {
+  rm -rf "$NTWP_TEST_WP_ROOT/wp-content/uploads-$1"
+  lane_env "$1" php -r '
+    mysqli_report( MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT );
+    $lane = (int) getenv( "NTWP_LANE" );
+    $database = new mysqli( getenv( "NTWP_DB_HOST" ), getenv( "NTWP_DB_USER" ), getenv( "NTWP_DB_PASSWORD" ) );
+    $database->query( "DROP DATABASE IF EXISTS ntwp_e2e_$lane" );
+    $database->query( "CREATE DATABASE ntwp_e2e_$lane CHARACTER SET utf8mb4" );
+    $_SERVER["HTTP_HOST"] = "127.0.0.1:" . ( 8100 + $lane );
+    define( "WP_INSTALLING", true );
+    require getenv( "NTWP_TEST_WP_ROOT" ) . "/wp-load.php";
+    require ABSPATH . "wp-admin/includes/upgrade.php";
+    wp_install( "Test", "admin", "admin@example.test", true, "", "admin" );
+    update_option( "active_plugins", array( "notion-to-wordpress/notion-to-wordpress.php" ) );
+    update_option( "timezone_string", "Asia/Shanghai" );
+  '
+}
+
+serve() {
+  NTWP_MOCK_PORT=$((9110 + $1)) node "$root/tests/e2e/mock-notion.js" > /dev/null &
+  pids+=($!)
+  (cd "$NTWP_TEST_WP_ROOT" && PHP_CLI_SERVER_WORKERS=3 lane_env "$1" php -S "127.0.0.1:$((8100 + $1))" > "$folder/web-$1.log" 2>&1) &
+  pids+=($!)
+  for url in "http://127.0.0.1:$((9110 + $1))/v1/users/me" "http://127.0.0.1:$((8100 + $1))/readme.html"; do
+    for _ in $(seq 50); do curl -s -o /dev/null "$url" && break || sleep 0.1; done
+  done
+}
+
+if [ "${1:-}" = '--browser' ]; then
+  install 5
+  serve 5
+  lane_env 5 node "$root/tests/e2e/browser.js" "${2:-}"
+  exit
+fi
+if [ -n "${1:-}" ]; then
+  install 1
+  serve 1
+  lane_env 1 php "$root/tests/e2e/run.php" "$1"
+  exit
+fi
+
+installs=()
+for lane in 1 2 3 4; do
+  install "$lane" &
+  installs+=($!)
+done
+for run in "${installs[@]}"; do wait "$run"; done
+runs=()
+for lane in 1 2 3 4; do
+  serve "$lane"
+  lane_env "$lane" php "$root/tests/e2e/run.php" "--shard=$lane/4" > "$folder/result-$lane.txt" 2>&1 &
+  runs+=($!)
+done
+status=0
+for run in "${runs[@]}"; do wait "$run" || status=1; done
+cat "$folder"/result-[1-4].txt
+exit $status

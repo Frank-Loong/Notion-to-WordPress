@@ -1,0 +1,97 @@
+<?php
+/**
+ * End-to-end checks: real WordPress + real MySQL + mock Notion API over HTTP.
+ *
+ *   NTWP_TEST_WP_ROOT=/path/to/disposable/wp php tests/e2e/run.php [filter]
+ *   ... php tests/e2e/run.php --shard=1/4   every 4th scenario, for parallel runs
+ *   ... php tests/e2e/run.php --showcase    one page with every kind of content
+ *
+ * Parallel shards need a database, a mock server and an uploads folder each.
+ *
+ * Refuses to run unless wp-config.php defines NTWP_INTEGRATION_TEST. Each sync
+ * runs in its own PHP process, exactly like WP-Cron, so in-memory caches cannot
+ * hide staleness bugs.
+ */
+declare(strict_types=1);
+
+$wp_root = rtrim( (string) getenv( 'NTWP_TEST_WP_ROOT' ), '/' );
+if ( PHP_SAPI !== 'cli' || ! is_file( $wp_root . '/wp-load.php' ) ) {
+	fwrite( STDERR, "NTWP_TEST_WP_ROOT must point at a WordPress installation.\n" );
+	exit( 2 );
+}
+$_SERVER['HTTP_HOST'] = (string) ( parse_url( (string) getenv( 'NTWP_TEST_BASE_URL' ), PHP_URL_HOST ) ?: '127.0.0.1' );
+require $wp_root . '/wp-load.php';
+if ( ! defined( 'NTWP_INTEGRATION_TEST' ) || true !== NTWP_INTEGRATION_TEST ) {
+	fwrite( STDERR, "Refusing to run: this site is not marked NTWP_INTEGRATION_TEST.\n" );
+	exit( 2 );
+}
+require_once ABSPATH . 'wp-admin/includes/plugin.php';
+require_once __DIR__ . '/support.php';
+
+if ( ! is_plugin_active( 'notion-to-wordpress/notion-to-wordpress.php' ) ) {
+	activate_plugin( 'notion-to-wordpress/notion-to-wordpress.php' );
+}
+
+// Link previews refuse private addresses, so the mock website needs an exception.
+add_filter( 'http_request_host_is_external', '__return_true' );
+add_filter( 'http_allowed_safe_ports', static fn( array $ports ): array => array_merge( $ports, array( (int) parse_url( E2E::mock_origin(), PHP_URL_PORT ) ) ) );
+
+// Child mode: one sync, one process.
+if ( ( $argv[1] ?? '' ) === '--sync' ) {
+	$crash = (string) get_option( 'ntwp_e2e_crash', '' );
+	if ( '' !== $crash ) {
+		// Die the way a fatal error does while this page is being saved.
+		add_filter( 'wp_insert_post_data', static function ( $data ) use ( $crash ) {
+			if ( $crash === $data['post_title'] ) {
+				posix_kill( getmypid(), SIGKILL );
+			}
+			return $data;
+		} );
+	}
+	do_action( 'notion_cron_import' );
+	exit( 0 );
+}
+
+if ( ( $argv[1] ?? '' ) === '--showcase' ) {
+	require __DIR__ . '/showcase.php';
+	E2E::reset();
+	echo json_encode( e2e_showcase(), JSON_UNESCAPED_SLASHES ), "\n";
+	exit( 0 );
+}
+
+$filter = $argv[1] ?? '';
+$shard  = array( 1, 1 );
+if ( 1 === preg_match( '#^--shard=([1-9]\d*)/([1-9]\d*)$#', $filter, $match ) ) {
+	$filter = '';
+	$shard  = array( (int) $match[1], (int) $match[2] );
+}
+foreach ( glob( __DIR__ . '/scenarios/*.php' ) ?: array() as $file ) {
+	require $file;
+}
+$failed = 0;
+$total  = 0;
+$number = 0;
+foreach ( E2E::$scenarios as $name => $scenario ) {
+	if ( '' !== $filter && false === strpos( $name, $filter ) ) {
+		continue;
+	}
+	if ( ++$number % $shard[1] !== $shard[0] % $shard[1] ) {
+		continue;
+	}
+	E2E::reset();
+	E2E::$current = array();
+	$started      = microtime( true );
+	try {
+		$scenario();
+	} catch ( Throwable $e ) {
+		E2E::$current[] = array( 'no exception', false, get_class( $e ) . ': ' . $e->getMessage() . ' @ ' . basename( $e->getFile() ) . ':' . $e->getLine() );
+	}
+	printf( "\n%s (%.1fs)\n", $name, microtime( true ) - $started );
+	foreach ( E2E::$current as list( $label, $ok, $detail ) ) {
+		++$total;
+		$failed += $ok ? 0 : 1;
+		printf( "  %s %s%s\n", $ok ? 'PASS' : 'FAIL', $label, $ok || '' === $detail ? '' : '  → ' . $detail );
+	}
+}
+printf( "\n%d checks, %d failed\n", $total, $failed );
+exit( $failed > 0 ? 1 : 0 );
