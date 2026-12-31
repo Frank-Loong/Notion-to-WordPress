@@ -1,81 +1,131 @@
-import type { PluginState, SyncJob } from '../shared/types/wordpress';
+import type {
+  HistoryEntry,
+  PluginState,
+  SyncJob,
+} from '../shared/types/wordpress';
 import { post, RequestError, t } from '../shared/utils/ajax';
-import { byId, toast } from './dom';
+import { all, busy, byId, confirm, icon, onPress, toast } from './dom';
 
 const POLL_MS = 1500;
 const MAX_BACKOFF_MS = 30000;
 /** One step works for 15 seconds, plus the page it is on. */
 const STEP_TIMEOUT_MS = 180000;
 
+let state: PluginState = window.notionToWp.state;
 let driving = false;
 let cancelling = false;
 
 const sleep = (ms: number) =>
   new Promise(resolve => window.setTimeout(resolve, ms));
 
-export function render(state: PluginState): void {
-  byId('ntwp-setup').hidden = state.configured;
-  byId('ntwp-sync').hidden = !state.configured;
-  byId('ntwp-schedule-late').hidden = !state.schedule_late;
-  document.querySelectorAll<HTMLElement>('[data-stat]').forEach(element => {
-    const key = element.dataset.stat as keyof PluginState;
-    element.textContent = String(state[key]);
-  });
+const number = (value: number) =>
+  value.toLocaleString(window.notionToWp.locale);
 
-  const running = state.job.status === 'running';
-  byId<HTMLButtonElement>('ntwp-sync-smart').hidden = running;
-  byId<HTMLButtonElement>('ntwp-sync-full').hidden = running;
-  byId<HTMLButtonElement>('ntwp-sync-cancel').hidden = !running;
-  byId('ntwp-progress').hidden = !running;
-  byId('ntwp-result').hidden = running || state.job.finished === 0;
-  if (running) {
-    renderProgress(state.job);
-  } else if (state.job.finished > 0) {
-    renderResult(state);
-  }
+/** "3 minutes ago", "in 7 minutes". */
+function relativeTime(timestamp: number): string {
+  const seconds = timestamp - Date.now() / 1000;
+  if (Math.abs(seconds) < 60) return t(seconds < 0 ? 'just_now' : 'soon');
+  const [unit, size] = (
+    [
+      ['day', 86400],
+      ['hour', 3600],
+      ['minute', 60],
+    ] as const
+  ).find(([, length]) => Math.abs(seconds) >= length)!;
+  return new Intl.RelativeTimeFormat(window.notionToWp.locale).format(
+    Math.trunc(seconds / size),
+    unit
+  );
 }
 
-function renderProgress(job: SyncJob): void {
-  const bar = byId<HTMLProgressElement>('ntwp-progress-bar');
+const absoluteTime = (timestamp: number) =>
+  new Date(timestamp * 1000).toLocaleString(window.notionToWp.locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+
+// ==================== Display ====================
+
+type Outcome = 'completed' | 'cancelled' | 'errors' | 'aborted';
+
+function outcome(entry: Pick<HistoryEntry, 'status' | 'stats'>): Outcome {
+  if (entry.status === 'cancelled') return 'cancelled';
+  if (entry.stats.aborted > 0) return 'aborted';
+  return entry.stats.failed > 0 ? 'errors' : 'completed';
+}
+
+const BADGES: Record<string, [string, string]> = {
+  ready: ['is-blue', 'sync'],
+  running: ['is-blue is-spinning', 'sync'],
+  completed: ['is-green', 'check'],
+  cancelled: ['is-gray', 'stop'],
+  errors: ['is-orange', 'alert'],
+  aborted: ['is-red', 'alert'],
+};
+
+function summary(stats: HistoryEntry['stats']): string {
+  const parts = (['imported', 'updated', 'deleted', 'failed'] as const)
+    .filter(key => stats[key] > 0)
+    .map(key => t(key, number(stats[key])));
+  if (stats.aborted > 0) parts.push(t('aborted'));
+  return parts.join(' · ') || t('no_changes');
+}
+
+function describeProgress(job: SyncJob): string {
+  if (cancelling) return t('cancelling');
   const importing = job.phase === 'import' && job.total > 0;
-  if (importing) {
+  const parts = [
+    importing
+      ? t('progress', Math.min(job.processed + 1, job.total), job.total)
+      : t('listing'),
+  ];
+  if (job.databases > 1) parts.push(t('database', job.database, job.databases));
+  return `${parts.join(' · ')}\n${t('background')}`;
+}
+
+function renderStatus(): void {
+  const { job } = state;
+  const running = job.status === 'running';
+  let result: string = 'ready';
+  let text = t('status_ready_text');
+  if (running) {
+    result = 'running';
+    text = describeProgress(job);
+  } else if (job.finished > 0) {
+    result = outcome(job as SyncJob & { status: 'completed' });
+    text = summary(job.stats);
+    if (result === 'aborted') text = job.stats.errors[0]?.message ?? text;
+    if (result === 'errors') text = t('status_retry');
+  }
+
+  const [style, glyph] = BADGES[result];
+  const badge = byId('ntwp-status-badge');
+  if (!badge.classList.contains(style.split(' ')[0]) || !running) {
+    badge.replaceChildren(icon(glyph));
+  }
+  badge.className = `ntwp-badge ${style}`;
+  byId('ntwp-status').dataset.result = result;
+  byId('ntwp-status-title').textContent = t(
+    `status_${result}`,
+    number(job.stats.failed)
+  );
+  byId('ntwp-status-text').textContent = text;
+
+  const bar = byId<HTMLProgressElement>('ntwp-progress');
+  bar.hidden = !running;
+  if (running && job.phase === 'import' && job.total > 0) {
     bar.max = job.total;
     bar.value = job.processed;
   } else {
     bar.removeAttribute('value');
   }
-  let text = t('listing');
-  if (cancelling) {
-    text = t('cancelling');
-  } else if (importing) {
-    text = t('progress', Math.min(job.processed + 1, job.total), job.total);
-  }
-  byId('ntwp-progress-text').textContent = text;
-  byId('ntwp-progress-detail').textContent =
-    job.databases > 1 ? t('database', job.database, job.databases) : '';
-}
+  byId('ntwp-sync-smart').hidden = running;
+  byId('ntwp-sync-cancel').hidden = !running;
 
-function renderResult(state: PluginState): void {
-  const { stats, status } = state.job;
-  let result: string = status;
-  if (status === 'completed' && stats.aborted > 0) {
-    result = 'aborted';
-  } else if (status === 'completed' && stats.failed > 0) {
-    result = 'errors';
-  }
-  const changes = stats.imported + stats.updated + stats.deleted + stats.failed;
-  byId('ntwp-result').dataset.result = result;
-  byId('ntwp-result-title').textContent = t(`result_${result}`);
-  byId('ntwp-result-time').textContent = state.job_finished;
-  byId('ntwp-result-text').textContent =
-    changes === 0 && result === 'completed'
-      ? t('no_changes')
-      : t('result', stats.imported, stats.updated, stats.deleted, stats.failed);
-
-  const details = byId<HTMLDetailsElement>('ntwp-result-errors');
-  details.hidden = stats.errors.length === 0;
-  details.querySelector('ul')?.replaceChildren(
-    ...stats.errors.map(error => {
+  const errors = byId<HTMLDetailsElement>('ntwp-errors');
+  errors.hidden = running || result === 'aborted' || !job.stats.errors.length;
+  errors.querySelector('ul')!.replaceChildren(
+    ...job.stats.errors.map(error => {
       const item = document.createElement('li');
       const page = document.createElement('strong');
       page.textContent = error.page;
@@ -85,14 +135,72 @@ function renderResult(state: PluginState): void {
   );
 }
 
+function historyRow(entry: HistoryEntry): HTMLLIElement {
+  const [style, glyph] = BADGES[outcome(entry)];
+  const row = document.createElement('li');
+  const badge = document.createElement('span');
+  const text = document.createElement('span');
+  const label = document.createElement('span');
+  const trigger = document.createElement('span');
+  const time = document.createElement('time');
+  row.className = 'ntwp-row';
+  badge.className = `ntwp-badge ${style}`;
+  badge.append(icon(glyph));
+  text.className = 'ntwp-row-text';
+  label.className = 'ntwp-label';
+  label.textContent = summary(entry.stats);
+  trigger.className = 'ntwp-help';
+  trigger.textContent = t(`trigger_${entry.trigger}`);
+  text.append(label, trigger);
+  time.textContent = relativeTime(entry.time);
+  time.title = absoluteTime(entry.time);
+  row.append(badge, text, time);
+  return row;
+}
+
+export function render(next: PluginState = state): void {
+  state = next;
+  byId('ntwp-setup').hidden = state.configured;
+  byId('ntwp-status').hidden = !state.configured;
+  byId('ntwp-full').hidden = !state.configured;
+  byId('ntwp-schedule-late').hidden = !state.schedule_late;
+  document.querySelector<HTMLElement>('.ntwp-stats')!.hidden =
+    !state.configured && state.imported === 0;
+  if (state.configured) renderStatus();
+
+  all('[data-count]').forEach(element => {
+    element.textContent = number(
+      state[element.dataset.count as 'imported' | 'published']
+    );
+  });
+  all('[data-time]').forEach(element => {
+    const name = element.dataset.time as 'last_sync' | 'next_run';
+    const time = state[name];
+    element.textContent = time
+      ? relativeTime(
+          name === 'next_run' ? Math.max(time, Date.now() / 1000) : time
+        )
+      : t(name === 'next_run' ? 'off' : 'never');
+    element.title = time ? absoluteTime(time) : '';
+  });
+
+  const history = byId('ntwp-history');
+  history.hidden = state.history.length === 0;
+  history
+    .querySelector('ul')!
+    .replaceChildren(...state.history.slice(0, 6).map(historyRow));
+}
+
+// ==================== Running a sync ====================
+
 /** Show progress while a step runs. */
 async function watch(): Promise<void> {
   while (driving) {
     await sleep(POLL_MS);
     if (!driving) return;
     try {
-      const state = await post<PluginState>('get_stats');
-      if (driving && state.job.status === 'running') render(state);
+      const next = await post<PluginState>('get_state');
+      if (driving && next.job.status === 'running') render(next);
     } catch {
       // The step reports connection problems.
     }
@@ -100,32 +208,32 @@ async function watch(): Promise<void> {
 }
 
 /** Continue the job until it is done. WP-Cron does the same when the page is closed. */
-export async function drive(): Promise<void> {
+async function drive(): Promise<void> {
   if (driving) return;
   driving = true;
   void watch();
   let backoff = 2000;
   try {
     for (;;) {
-      let state: PluginState;
+      let next: PluginState;
       try {
-        state = await post<PluginState>('sync_step', {}, STEP_TIMEOUT_MS);
+        next = await post<PluginState>('sync_step', {}, STEP_TIMEOUT_MS);
         backoff = 2000;
       } catch (error) {
         if (error instanceof RequestError && error.status === 403) throw error;
         // The server cut the request off. The job is stored, so go on from there.
-        byId('ntwp-progress-text').textContent = t('waiting');
+        byId('ntwp-status-text').textContent = t('waiting');
         await sleep(backoff);
         backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
         continue;
       }
-      if (state.job.status !== 'running') {
+      if (next.job.status !== 'running') {
         driving = false;
-        render(state);
+        render(next);
         return;
       }
-      render(state);
-      if (state.busy) await sleep(POLL_MS);
+      render(next);
+      if (next.busy) await sleep(POLL_MS);
     }
   } catch (error) {
     toast((error as Error).message, 'error');
@@ -135,43 +243,43 @@ export async function drive(): Promise<void> {
   }
 }
 
+/** Start a sync and stay with it until it is done. */
+export async function startSync(full = false): Promise<void> {
+  if (driving) return;
+  render(await post<PluginState>('manual_sync', { full: full ? '1' : '0' }));
+  byId('ntwp-sync-cancel').focus();
+  await drive();
+}
+
 export function initSync(hasUnsavedChanges: () => boolean): void {
-  const start = async (incremental: boolean) => {
-    if (driving) return;
-    if (hasUnsavedChanges()) {
-      toast(t('save_first'), 'error');
-      return;
-    }
-    try {
-      render(
-        await post<PluginState>('manual_sync', {
-          incremental: incremental ? '1' : '0',
-        })
-      );
-      byId('ntwp-sync-cancel').focus();
-      await drive();
-    } catch (error) {
-      toast((error as Error).message, 'error');
-    }
+  const start = async (full: boolean) => {
+    if (hasUnsavedChanges()) throw new Error(t('save_first'));
+    if (full && !(await confirm('full'))) return;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    await startSync(full);
   };
-  byId('ntwp-sync-smart').addEventListener('click', () => void start(true));
-  byId('ntwp-sync-full').addEventListener('click', () => {
-    if (window.confirm(t('confirm_full_sync'))) void start(false);
-  });
-  byId('ntwp-sync-cancel').addEventListener('click', () => {
+  onPress('ntwp-sync-smart', () => start(false));
+  onPress('ntwp-sync-full', () => start(true));
+
+  const cancel = byId<HTMLButtonElement>('ntwp-sync-cancel');
+  cancel.addEventListener('click', () => {
     cancelling = true;
-    byId('ntwp-progress-text').textContent = t('cancelling');
-    post<PluginState>('cancel_sync').then(
-      state => {
-        if (state.job.status !== 'running') render(state);
-      },
-      (error: Error) => {
+    render();
+    void busy(cancel, async () => {
+      try {
+        const next = await post<PluginState>('cancel_sync');
+        if (next.job.status !== 'running') render(next);
+      } catch (error) {
         cancelling = false;
-        toast(error.message, 'error');
+        throw error;
       }
-    );
+    });
   });
 
-  render(window.notionToWp.state);
-  if (window.notionToWp.state.job.status === 'running') void drive();
+  render();
+  // Keeps "3 minutes ago" true.
+  window.setInterval(() => {
+    if (!driving && !document.hidden) render();
+  }, 30000);
+  if (state.job.status === 'running') void drive();
 }

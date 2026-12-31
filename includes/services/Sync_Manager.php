@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace NTWP\Services;
 
 use NTWP\Core\Logger;
+use NTWP\Core\Settings;
 use NTWP\Handlers\Import_Coordinator;
 use NTWP\Utils\Sync_Lock;
 use Throwable;
@@ -28,6 +29,8 @@ class Sync_Manager {
 	private const JOB_OPTION     = 'ntwp_sync_job';
 	private const REQUEST_OPTION = 'ntwp_sync_request';
 	private const CANCEL_OPTION  = 'ntwp_sync_cancel';
+	private const HISTORY_OPTION = 'ntwp_sync_history';
+	private const HISTORY_LENGTH = 20;
 
 	private const BACKGROUND_SECONDS = 240;
 	public const INTERACTIVE_SECONDS = 15;
@@ -38,12 +41,19 @@ class Sync_Manager {
 	 * @return true|WP_Error
 	 */
 	public static function start( string $trigger, bool $incremental, bool $check_deletions ) {
-		$options = get_option( 'notion_to_wordpress_options', array() );
-		if ( empty( $options['notion_api_key'] ) || ! Database_Config::get_configured_databases( $options ) ) {
-			return new WP_Error( 'not_configured', __( '请先配置 API 密钥和数据库 ID', 'notion-to-wordpress' ) );
+		if ( ! Settings::is_configured() ) {
+			return new WP_Error( 'not_configured', __( '请先填写 Notion 密钥和数据库。', 'notion-to-wordpress' ) );
 		}
 		delete_option( self::CANCEL_OPTION );
-		update_option( self::REQUEST_OPTION, compact( 'trigger', 'incremental', 'check_deletions' ), false );
+		update_option(
+			self::REQUEST_OPTION,
+			array(
+				'trigger'         => $trigger,
+				'incremental'     => $incremental,
+				'check_deletions' => $check_deletions,
+			),
+			false
+		);
 		return true;
 	}
 
@@ -67,9 +77,8 @@ class Sync_Manager {
 
 	/** Scheduled sync, and the continuation of any unfinished one. */
 	public static function run_in_background( bool $start = true ): void {
-		$options = get_option( 'notion_to_wordpress_options', array() );
 		if ( $start && ! self::is_running( self::fresh_option( self::JOB_OPTION ) ) ) {
-			$started = self::start( 'cron', (bool) ( $options['cron_incremental_sync'] ?? true ), (bool) ( $options['cron_check_deletions'] ?? true ) );
+			$started = self::start( 'cron', (bool) Settings::get( 'cron_incremental_sync' ), (bool) Settings::get( 'cron_check_deletions' ) );
 			if ( is_wp_error( $started ) ) {
 				Logger::warning_log( '定时同步未执行: ' . $started->get_error_message(), 'Sync' );
 				return;
@@ -111,7 +120,41 @@ class Sync_Manager {
 	 * @throws API_Exception When Notion is unavailable.
 	 */
 	public static function sync_pages( API $api, string $database_id, array $pages ): bool {
-		return self::run_now( $api, $database_id, Import_Coordinator::new_page_run( $pages ) );
+		return null !== self::run_now( 'webhook', $api, $database_id, Import_Coordinator::new_page_run( $pages ) );
+	}
+
+	/**
+	 * Import the pages of some posts again, whether they have changed or not.
+	 *
+	 * @param array<int, int> $post_ids
+	 * @return array<string, mixed>|WP_Error Statistics.
+	 */
+	public static function sync_posts( array $post_ids ) {
+		$pages = array();
+		foreach ( $post_ids as $post_id ) {
+			$database = Database_Config::find( (string) get_post_meta( $post_id, Database_Config::META_DATABASE_ID, true ) );
+			$page_id  = Database_Config::normalize_hex_id( (string) get_post_meta( $post_id, '_notion_page_id', true ) );
+			if ( null !== $database && '' !== $page_id ) {
+				$pages[ $database['id'] ][ $page_id ] = (int) get_post_meta( $post_id, '_notion_parent_post_id', true );
+			}
+		}
+		if ( ! $pages ) {
+			return new WP_Error( 'not_synced', __( '这些内容不属于已连接的 Notion 数据库。', 'notion-to-wordpress' ) );
+		}
+		$api   = new API( (string) Settings::get( 'notion_api_key' ) );
+		$total = array();
+		foreach ( $pages as $database_id => $ids ) {
+			try {
+				$stats = self::run_now( 'post', $api, (string) $database_id, Import_Coordinator::new_page_run( $ids, true ) );
+			} catch ( Throwable $error ) {
+				return new WP_Error( 'failed', $error->getMessage() );
+			}
+			if ( null === $stats ) {
+				return new WP_Error( 'busy', __( '另一个同步正在进行，请稍后再试。', 'notion-to-wordpress' ) );
+			}
+			$total = self::add_stats( $total, $stats );
+		}
+		return $total;
 	}
 
 	/**
@@ -120,23 +163,26 @@ class Sync_Manager {
 	 * @throws API_Exception When Notion is unavailable.
 	 */
 	public static function sync_database( API $api, string $database_id, bool $incremental, bool $check_deletions ): bool {
-		return self::run_now( $api, $database_id, Import_Coordinator::new_run( $check_deletions, $incremental ) );
+		return null !== self::run_now( 'webhook', $api, $database_id, Import_Coordinator::new_run( $check_deletions, $incremental ) );
 	}
 
-	/** @param array<string, mixed> $run */
-	private static function run_now( API $api, string $database_id, array $run ): bool {
+	/**
+	 * @param array<string, mixed> $run
+	 * @return array<string, mixed>|null Statistics, or null when another sync is running.
+	 */
+	private static function run_now( string $trigger, API $api, string $database_id, array $run ): ?array {
 		$lock = new Sync_Lock();
 		if ( ! $lock->acquire() ) {
-			return false;
+			return null;
 		}
 		self::allow_long_run();
 		try {
 			self::coordinator( $api, $database_id )->advance( $run, static fn(): bool => $lock->refresh() );
-			self::log_result( 'webhook', $database_id, $run['stats'] );
+			self::record( $trigger, 'completed', self::add_stats( array(), $run['stats'] ) );
 		} finally {
 			$lock->release();
 		}
-		return true;
+		return $run['stats'];
 	}
 
 	/** @return array<string, mixed> State of the current or last job, for display. */
@@ -174,13 +220,12 @@ class Sync_Manager {
 		if ( self::is_running( $job ) && ( $request['incremental'] || ! $job['incremental'] ) && ( $job['check_deletions'] || ! $request['check_deletions'] ) ) {
 			return $job;
 		}
-		$options = get_option( 'notion_to_wordpress_options', array() );
 		return array(
 			'status'          => 'running',
 			'trigger'         => $request['trigger'],
 			'incremental'     => $request['incremental'],
 			'check_deletions' => $request['check_deletions'],
-			'databases'       => array_column( Database_Config::get_configured_databases( $options ), 'id' ),
+			'databases'       => array_column( Database_Config::all(), 'id' ),
 			'index'           => 0,
 			'run'             => array(),
 			'stats'           => array(),
@@ -190,17 +235,16 @@ class Sync_Manager {
 
 	/** @param array<string, mixed> $job */
 	private static function advance( array $job, Sync_Lock $lock, float $deadline ): void {
-		$options = get_option( 'notion_to_wordpress_options', array() );
-		$api     = new API( (string) ( $options['notion_api_key'] ?? '' ) );
+		$api = new API( (string) Settings::get( 'notion_api_key' ) );
 		while ( isset( $job['databases'][ $job['index'] ] ) ) {
 			$database_id = $job['databases'][ $job['index'] ];
 			if ( ! $job['run'] ) {
 				$job['run']          = Import_Coordinator::new_run( $job['check_deletions'], $job['incremental'] );
 				$job['run']['fresh'] = 'manual' === $job['trigger'];
 			}
-			$owned      = true;
-			$cancelled  = false;
-			$saved_at   = 0.0;
+			$owned     = true;
+			$cancelled = false;
+			$saved_at  = 0.0;
 			// After a crash every step is stored, which identifies the page that causes it.
 			$interval   = '' !== $job['run']['current'] ? 0.0 : 1.0;
 			$checkpoint = static function ( array $run ) use ( &$job, &$owned, &$cancelled, &$saved_at, $interval, $lock, $deadline ): bool {
@@ -226,7 +270,10 @@ class Sync_Manager {
 				$finished = self::coordinator( $api, $database_id )->advance( $run, $checkpoint );
 			} catch ( Throwable $error ) {
 				Logger::error_log( sprintf( '数据库 %s 同步失败: %s', $database_id, $error->getMessage() ), 'Sync' );
-				$run['stats']['errors'][] = array( 'page' => self::database_label( $database_id, $options ), 'message' => $error->getMessage() );
+				$run['stats']['errors'][] = array(
+					'page'    => self::database_label( $database_id ),
+					'message' => $error->getMessage(),
+				);
 				$run['stats']['aborted']  = 1;
 				$finished                 = true;
 			}
@@ -242,7 +289,6 @@ class Sync_Manager {
 				self::save( $job );
 				return;
 			}
-			self::log_result( $job['trigger'], $database_id, $run['stats'] );
 			$job['stats'] = self::add_stats( $job['stats'], $run['stats'] );
 			$job['run']   = array();
 			++$job['index'];
@@ -263,6 +309,47 @@ class Sync_Manager {
 		if ( 'completed' === $status && 0 === $job['stats']['aborted'] ) {
 			update_option( 'notion_to_wordpress_last_sync', current_time( 'mysql' ), false );
 		}
+		self::record( $job['trigger'], $status, $job['stats'] );
+	}
+
+	/**
+	 * Keep the result for the history, unless a routine sync found nothing to do.
+	 *
+	 * @param array<string, mixed> $stats
+	 */
+	private static function record( string $trigger, string $status, array $stats ): void {
+		$changes = $stats['imported'] + $stats['updated'] + $stats['deleted'] + $stats['failed'] + $stats['aborted'];
+		if ( $changes > 0 || 'manual' === $trigger ) {
+			$entry   = array(
+				'time'    => time(),
+				'trigger' => $trigger,
+				'status'  => $status,
+				'stats'   => array_diff_key( $stats, array( 'errors' => true ) ),
+			);
+			$history = array_slice( array_merge( array( $entry ), self::fresh_option( self::HISTORY_OPTION ) ), 0, self::HISTORY_LENGTH );
+			update_option( self::HISTORY_OPTION, $history, false );
+		}
+		Logger::info_log( sprintf( '同步%s (%s): 新增 %d, 更新 %d, 移除 %d, 失败 %d', 'completed' === $status ? '完成' : '已停止', $trigger, $stats['imported'], $stats['updated'], $stats['deleted'], $stats['failed'] ), 'Sync' );
+
+		/**
+		 * A sync has ended.
+		 *
+		 * @param array<string, mixed> $stats   Number of "imported", "updated", "deleted" and "failed" pages, and the "errors".
+		 * @param string               $status  "completed" or "cancelled".
+		 * @param string               $trigger "cron", "manual", "webhook", "post" or "cli".
+		 */
+		do_action( 'notion_to_wordpress_sync_finished', $stats, $status, $trigger );
+	}
+
+	/** When all databases were last synced without a problem, or 0. */
+	public static function last_success(): int {
+		$time = (string) get_option( 'notion_to_wordpress_last_sync', '' );
+		return '' === $time ? 0 : (int) get_gmt_from_date( $time, 'U' );
+	}
+
+	/** @return array<int, array{time: int, trigger: string, status: string, stats: array<string, int>}> Latest first. */
+	public static function history(): array {
+		return array_values( (array) get_option( self::HISTORY_OPTION, array() ) );
 	}
 
 	/** @param array<string, mixed> $job */
@@ -291,24 +378,22 @@ class Sync_Manager {
 
 	// ==================== Helpers ====================
 
+	/** @return array<int, array{id: string, title: string, action: string}> See Import_Coordinator::preview(). */
+	public static function preview( string $database_id, bool $incremental ): array {
+		return self::coordinator( new API( (string) Settings::get( 'notion_api_key' ) ), $database_id )->preview( $incremental );
+	}
+
 	private static function coordinator( API $api, string $database_id ): Import_Coordinator {
-		$options  = get_option( 'notion_to_wordpress_options', array() );
-		$database = Database_Config::find_configured_database( $database_id, $options );
-		return new Import_Coordinator( $api, $database_id, $database['field_mapping'] ?? array() );
+		$database = Database_Config::find( $database_id );
+		if ( null === $database ) {
+			throw new \RuntimeException( esc_html__( '这个数据库已不在设置中。', 'notion-to-wordpress' ) );
+		}
+		return new Import_Coordinator( $api, $database );
 	}
 
-	/** @param array<string, mixed> $options */
-	private static function database_label( string $database_id, array $options ): string {
-		$name = Database_Config::find_configured_database( $database_id, $options )['name'] ?? '';
+	private static function database_label( string $database_id ): string {
+		$name = Database_Config::find( $database_id )['name'] ?? '';
 		return '' !== $name ? $name : $database_id;
-	}
-
-	/** @param array<string, mixed> $stats */
-	private static function log_result( string $trigger, string $database_id, array $stats ): void {
-		Logger::info_log(
-			sprintf( '同步完成 (%s, 库 %s): 新增 %d, 更新 %d, 移除 %d, 失败 %d', $trigger, $database_id, $stats['imported'], $stats['updated'], $stats['deleted'], $stats['failed'] ),
-			'Sync'
-		);
 	}
 
 	/**

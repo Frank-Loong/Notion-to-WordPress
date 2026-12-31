@@ -60,9 +60,9 @@ class Sync_Lock {
 		}
 	}
 
-	private function replace( string $old, string $new ): bool {
+	private function replace( string $old_value, string $new_value ): bool {
 		global $wpdb;
-		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", $new, self::OPTION, $old ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", $new_value, self::OPTION, $old_value ) );
 		return 1 === (int) $wpdb->rows_affected;
 	}
 

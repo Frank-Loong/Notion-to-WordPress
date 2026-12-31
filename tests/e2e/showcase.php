@@ -109,6 +109,9 @@ function e2e_showcase(): array {
 		$db( 'c0000000-0000-4000-8000-000000000103', '看板', 'board', array( 'group_by' => array( 'type' => 'status', 'property_id' => 's', 'sort' => array( 'type' => 'manual' ) ) ) ),
 		$db( 'c0000000-0000-4000-8000-000000000104', '列表', 'list' ),
 	);
+	$types  = array( 'Title' => 'title', 'Status' => 'status', 'Date' => 'date', 'Slug' => 'rich_text', 'Author' => 'people', 'Summary' => 'rich_text', 'Tags' => 'multi_select', 'Category' => 'select', 'Reading time' => 'number' );
+	$schema = array_map( static fn( string $type ): array => array( 'type' => $type ), $types );
+	E2E::mock( 'put', array( 'databases' => array( E2E::database( E2E::DB, $schema, array( 'title' => array( $rich( '我的博客' ) ) ) ) ) ) );
 	E2E::add( E2E::page( $parent, '我的知识库：内容示例', array( 'Tags' => E2E::multi( '示例' ) ) ), $blocks );
 	E2E::sync();
 	$post = E2E::post( $parent );

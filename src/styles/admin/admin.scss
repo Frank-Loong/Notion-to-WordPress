@@ -1,593 +1,1597 @@
-/* Settings page. Uses the controls and the accent colour of WordPress itself. */
+// Settings page. Grouped lists, system colours and controls in the style of
+// macOS System Settings; follows the light or dark appearance of the system.
+
+$page: ".toplevel_page_notion-to-wordpress";
+$phone: 782px; // Where WordPress hides its menu.
+
+// ==================== Colours ====================
+
+body#{$page} {
+  --bg: #f5f5f7;
+  --sidebar: #ececef;
+  --card: #fff;
+  --raised: #fff;
+  --text: #1d1d1f;
+  --secondary: #66666b;
+  --line: rgb(60 60 67 / 14%);
+  --fill: rgb(118 118 128 / 12%);
+  --fill-hover: rgb(118 118 128 / 20%);
+  --track: rgb(118 118 128 / 32%);
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --link: #0066cc;
+  --danger: #d70015;
+  --danger-fill: #e0001b;
+  --success: #1e7a34;
+  --glass: rgb(245 245 247 / 78%);
+  --shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 16px rgb(0 0 0 / 4%);
+  --blue: linear-gradient(#3b9cff, #0a7aff);
+  --green: linear-gradient(#5fd97a, #2dbb4f);
+  --orange: linear-gradient(#ffae42, #f58a07);
+  --red: linear-gradient(#ff6961, #e8352b);
+  --indigo: linear-gradient(#8583f0, #5856d6);
+  --teal: linear-gradient(#5ac8dc, #2aa1bd);
+  --gray: linear-gradient(#a3a3a9, #7f7f86);
+  --graphite: linear-gradient(#5b5b60, #2c2c2e);
+
+  color-scheme: light dark;
+  background: var(--bg);
+
+  @media (prefers-color-scheme: dark) {
+    --bg: #1c1c1e;
+    --sidebar: #252527;
+    --card: #2a2a2d;
+    --raised: #636368;
+    --text: #f5f5f7;
+    --secondary: #a1a1a8;
+    --line: rgb(235 235 245 / 13%);
+    --fill: rgb(118 118 128 / 28%);
+    --fill-hover: rgb(118 118 128 / 40%);
+    --track: rgb(118 118 128 / 48%);
+    --link: #409cff;
+    --danger: #ff8a80;
+    --success: #30d158;
+    --glass: rgb(28 28 30 / 78%);
+    --shadow: none;
+    --graphite: linear-gradient(#6b6b70, #48484a);
+  }
+
+  @media (prefers-contrast: more) {
+    --secondary: var(--text);
+    --line: var(--track);
+  }
+
+  // The page fills the space beside the WordPress menu.
+  #wpcontent {
+    padding-inline-start: 0;
+  }
+
+  #wpbody-content {
+    padding-bottom: 0;
+  }
+
+  #wpfooter {
+    display: none;
+  }
+
+  #wpbody-content > .notice,
+  #wpbody-content > .updated,
+  #wpbody-content > .error {
+    margin: 16px;
+  }
+}
+
+// ==================== Layout ====================
 
 .ntwp {
-  --ntwp-accent: var(--wp-admin-theme-color, #2271b1);
-  --ntwp-text: #1d2327;
-  --ntwp-muted: #50575e;
-  --ntwp-line: #dcdcde;
-  --ntwp-surface: #fff;
-  --ntwp-soft: #f6f7f7;
-  --ntwp-ok: #007017;
-  --ntwp-warn: #8a4b00;
-  --ntwp-bad: #b32d2e;
+  --admin-bar: var(--wp-admin--admin-bar--height, 32px);
 
-  max-width: 1080px;
-  color: var(--ntwp-text);
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  min-height: calc(100vh - var(--admin-bar));
+  color: var(--text);
+  font:
+    14px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    "Noto Sans CJK SC",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
 
   [hidden] {
     display: none !important;
   }
 
-  h1,
-  h2,
-  p,
-  dl,
-  dd {
-    margin: 0;
-    padding: 0;
+  .notice {
+    margin: 0 0 16px;
+    color: #1d1d1f;
   }
 
-  h2 {
-    font-size: 16px;
-    line-height: 1.4;
+  :focus {
+    outline: none;
   }
 
   :focus-visible {
-    outline: 2px solid var(--ntwp-accent);
+    box-shadow: none;
+    outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
     outline-offset: 2px;
   }
 }
 
-.ntwp-header {
+// Undo the styles of WordPress without outweighing the ones below.
+:where(.ntwp) :is(h2, h3, p, ul, ol, dl, dd, li) {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:where(.ntwp) a {
+  color: var(--link);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.ntwp-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.ntwp-sidebar {
+  position: sticky;
+  top: var(--admin-bar);
+  align-self: start;
+  height: calc(100vh - var(--admin-bar));
+  padding: 18px 10px;
+  overflow-y: auto;
+  background: var(--sidebar);
+  border-inline-end: 1px solid var(--line);
+}
+
+.ntwp-brand {
   display: flex;
+  gap: 10px;
   align-items: center;
-  gap: 14px;
-  padding: 16px 0 20px;
+  margin: 0 8px 18px;
 
-  h1 {
-    font-size: 22px;
+  svg {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 5px;
+    background: linear-gradient(#4a4a4e, #161617);
+    border-radius: 9px;
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 25%),
+      inset 0 0.5px 0 rgb(255 255 255 / 35%);
+    fill: #fff;
+  }
+
+  strong {
+    display: block;
+    font-size: 13px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.25;
   }
 
-  p {
-    color: var(--ntwp-muted);
+  span {
+    color: var(--secondary);
+    font-size: 11px;
   }
-}
-
-.ntwp-version {
-  margin-inline-start: auto;
-  color: var(--ntwp-muted);
-  font-size: 12px;
-}
-
-.ntwp-layout {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  align-items: start;
-  gap: 24px;
 }
 
 .ntwp-tabs {
-  position: sticky;
-  top: 52px;
   display: grid;
   gap: 2px;
 }
 
 .ntwp-tab {
   display: flex;
+  gap: 9px;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  width: 100%;
+  padding: 5px 8px;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  background: none;
   border: 0;
   border-radius: 8px;
-  background: none;
-  color: var(--ntwp-text);
-  font: inherit;
-  font-size: 14px;
-  text-align: start;
   cursor: pointer;
 
-  .dashicons {
-    color: var(--ntwp-muted);
-  }
-
   &:hover {
-    background: rgb(0 0 0 / 5%);
+    background: var(--fill);
   }
 
   &[aria-selected="true"] {
-    background: var(--ntwp-surface);
-    box-shadow: 0 0 0 1px var(--ntwp-line);
-    font-weight: 600;
-
-    .dashicons {
-      color: var(--ntwp-accent);
-    }
+    color: #fff;
+    font-weight: 500;
+    background: var(--accent);
   }
+}
+
+// White line icon on a coloured, rounded square.
+.ntwp-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #fff;
+  background: var(--gray);
+  border-radius: 6.5px;
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 30%);
+
+  .ntwp-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// The same, as a circle that shows a state.
+.ntwp-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: #fff;
+  background: var(--gray);
+  border-radius: 50%;
+
+  .ntwp-icon {
+    width: 30px;
+    height: 30px;
+    stroke-width: 2.1;
+  }
+
+  &.is-spinning .ntwp-icon {
+    animation: ntwp-spin 1.6s linear infinite;
+  }
+}
+
+@each $color in "blue", "green", "orange", "red", "indigo", "teal", "gray",
+  "graphite"
+{
+  .is-#{$color} {
+    background: var(--#{$color});
+  }
+}
+
+.ntwp-main {
+  min-width: 0;
+}
+
+.ntwp-toolbar {
+  position: sticky;
+  z-index: 5;
+  top: var(--admin-bar);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  height: 52px;
+  padding: 0 20px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+
+  &.is-scrolled {
+    background: var(--glass);
+    border-color: var(--line);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+}
+
+.ntwp-toolbar-title {
+  margin-inline-end: auto;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+
+  .is-scrolled & {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ntwp-save-status {
+  color: var(--secondary);
+  font-size: 13px;
+}
+
+// Nothing to save on these two.
+.ntwp[data-tab="overview"]:not(.has-changes) #ntwp-save,
+.ntwp[data-tab="help"]:not(.has-changes) #ntwp-save {
+  visibility: hidden;
+}
+
+.ntwp-content {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 4px 32px 72px;
 }
 
 .ntwp-panel {
   display: none;
 
   &.is-active {
-    display: grid;
-    gap: 16px;
+    display: block;
+    animation: ntwp-appear 0.25s ease-out;
   }
 
-  &:focus {
-    outline: 0;
+  &:focus-visible {
+    outline: none;
   }
 }
 
-.ntwp-card {
-  display: grid;
-  gap: 18px;
-  padding: 22px 24px;
-  border: 1px solid var(--ntwp-line);
-  border-radius: 12px;
-  background: var(--ntwp-surface);
+.ntwp-pane-header {
+  margin-bottom: 24px;
 
-  > .button {
-    justify-self: start;
+  h2 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
   }
 
-  details {
-    + details {
-      padding-top: 16px;
-      border-top: 1px solid var(--ntwp-line);
-    }
-
-    p {
-      margin-top: 8px;
-      max-width: 68ch;
-      color: var(--ntwp-muted);
-      line-height: 1.7;
-    }
-
-    .ntwp-field {
-      margin-top: 16px;
-    }
+  p {
+    margin-top: 5px;
+    color: var(--secondary);
+    font-size: 15px;
   }
+}
 
-  summary {
+// ==================== Groups and rows ====================
+
+.ntwp-group {
+  margin-bottom: 28px;
+
+  h3 {
+    margin: 0 4px 8px;
+    font-size: 15px;
     font-weight: 600;
-    cursor: pointer;
+    line-height: 1.35;
   }
+}
+
+.ntwp-group-text {
+  margin: 8px 4px 0;
+  color: var(--secondary);
+  font-size: 12px;
+
+  h3 + & {
+    margin: -4px 4px 10px;
+  }
+
+  .ntwp-group + & {
+    margin: -20px 4px 28px;
+  }
+}
+
+.ntwp-rows,
+.ntwp-setup,
+.ntwp-status,
+.ntwp-callout,
+.ntwp-stats > div {
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.ntwp-rows {
+  overflow: hidden;
+}
+
+.ntwp-row,
+.ntwp-pair {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 16px;
+}
+
+.ntwp-row.is-wide {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  padding-block: 12px;
+
+  > .ntwp-row-text,
+  > .ntwp-control {
+    flex: 1 0 100%;
+  }
+}
+
+// Hairlines between rows, inset on the leading side.
+.ntwp-row::before,
+.ntwp-pair::before,
+.ntwp-database > summary::before,
+.ntwp-question > summary::before {
+  position: absolute;
+  inset: 0 0 auto 16px;
+  height: 1px;
+  background: var(--line);
+  content: "";
+
+  [dir="rtl"] & {
+    inset: 0 16px auto 0;
+  }
+}
+
+.ntwp-rows > :first-child,
+.ntwp-rows > .ntwp-list:first-child > :first-child {
+  &::before,
+  > summary::before {
+    display: none;
+  }
+}
+
+.ntwp-rows > .ntwp-list:first-child:empty ~ .ntwp-row::before {
+  display: none;
+}
+
+.ntwp-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ntwp-label,
+.ntwp-row label,
+.ntwp-steps label {
+  display: block;
+  font-weight: 400;
 }
 
 .ntwp-help {
-  max-width: 68ch;
-  color: var(--ntwp-muted);
-  line-height: 1.6;
+  display: block;
+  margin-top: 2px;
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 1.4;
 }
 
-/* Overview */
-.ntwp-steps {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-
-  li {
-    display: grid;
-    grid-template-columns: 28px 1fr;
-    gap: 2px 12px;
-    margin: 0;
-    counter-increment: step;
-
-    &::before {
-      grid-row: span 2;
-      display: grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--ntwp-soft);
-      box-shadow: inset 0 0 0 1px var(--ntwp-line);
-      font-weight: 600;
-      content: counter(step);
-    }
-
-    span {
-      grid-column: 2;
-      color: var(--ntwp-muted);
-    }
-  }
-}
-
-.ntwp-sync-head {
+.ntwp-control {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
+  gap: 8px;
   align-items: center;
+
+  .is-wide > & {
+    display: block;
+  }
+}
+
+a.ntwp-row {
   justify-content: space-between;
-  gap: 16px;
+  color: inherit;
+
+  &:hover {
+    text-decoration: none;
+    background: var(--fill);
+  }
+
+  .ntwp-icon {
+    color: var(--secondary);
+  }
 }
 
-.ntwp-actions {
+details.ntwp-database,
+details.ntwp-question,
+.ntwp-errors {
+  > summary {
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+      border-radius: 14px;
+    }
+
+    > .ntwp-icon {
+      color: var(--secondary);
+      transition: transform 0.2s;
+
+      [dir="rtl"] & {
+        transform: scaleX(-1);
+      }
+    }
+  }
+
+  &[open] > summary > .ntwp-icon {
+    transform: rotate(90deg);
+  }
+}
+
+.ntwp-database > summary,
+.ntwp-question > summary {
+  position: relative;
   display: flex;
-  gap: 8px;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 16px;
 
-  .button {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .is-busy .dashicons {
-    animation: ntwp-spin 1s linear infinite;
+  &:hover {
+    background: var(--fill);
   }
 }
 
-@keyframes ntwp-spin {
-  to {
-    rotate: 360deg;
-  }
-}
-
-.ntwp-progress {
-  display: grid;
-  gap: 8px;
-
-  progress {
-    width: 100%;
-    height: 8px;
-    border: 0;
-    border-radius: 4px;
-    background: var(--ntwp-line);
-    accent-color: var(--ntwp-accent);
-    overflow: hidden;
-
-    &::-webkit-progress-bar {
-      background: var(--ntwp-line);
-    }
-
-    &::-webkit-progress-value {
-      border-radius: 4px;
-      background: var(--ntwp-accent);
-      transition: inline-size 0.4s;
-    }
-
-    &::-moz-progress-bar {
-      background: var(--ntwp-accent);
-    }
-  }
-
-  p:first-of-type {
-    display: flex;
+.ntwp-question {
+  > summary {
     justify-content: space-between;
-    font-variant-numeric: tabular-nums;
+  }
+
+  > p {
+    padding: 8px 16px 16px;
+    color: var(--secondary);
   }
 }
 
-.ntwp-result {
-  --state: var(--ntwp-ok);
-
-  display: grid;
-  gap: 4px;
-  padding: 14px 16px;
-  border-radius: 8px;
-  background: var(--ntwp-soft);
-  box-shadow: inset 3px 0 0 var(--state);
-
-  &[data-result="errors"],
-  &[data-result="cancelled"] {
-    --state: var(--ntwp-warn);
+.ntwp-database {
+  .ntwp-label {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  &[data-result="aborted"] {
-    --state: var(--ntwp-bad);
+  &[data-result="ok"] [data-database-status] {
+    color: var(--success);
   }
 
-  #ntwp-result-title {
-    color: var(--state);
-  }
-
-  time {
-    color: var(--ntwp-muted);
-  }
-
-  ul {
-    margin: 10px 0 0;
-    max-height: 260px;
-    overflow: auto;
-    overflow-wrap: anywhere;
+  &[data-result="error"] [data-database-status] {
+    color: var(--danger);
   }
 }
 
-.ntwp .ntwp-notice {
-  margin: 0;
-  padding: 10px 14px;
+// Settings that belong to the row above them.
+.ntwp-subrows {
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  border-top: 1px solid var(--line);
 
-  code {
-    overflow-wrap: anywhere;
+  > .ntwp-row:first-child::before {
+    display: none;
+  }
+
+  .ntwp-database + .ntwp-database > summary::before {
+    inset-inline-start: 0;
   }
 }
 
-.ntwp-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.7fr 1.7fr;
-  gap: 16px;
+.ntwp-pair {
+  gap: 8px;
 
-  .ntwp-card {
-    align-content: start;
-    gap: 4px;
-    padding: 18px 20px;
+  > input {
+    flex: 1;
+    min-width: 0;
   }
 
-  dt {
-    color: var(--ntwp-muted);
-  }
-
-  dd {
-    font-size: 17px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
+  > .ntwp-icon {
+    width: 14px;
+    color: var(--secondary);
   }
 }
 
-/* Forms */
-.ntwp-panel,
-.ntwp-card,
-.ntwp-field,
-.ntwp-subsection {
-  /* Long values must not widen the page. */
-  grid-template-columns: minmax(0, 1fr);
-}
+// ==================== Controls ====================
 
-.ntwp-field {
-  display: grid;
-  align-content: start;
+.ntwp-button,
+.ntwp-icon-button {
+  display: inline-flex;
   gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--fill);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    opacity 0.15s,
+    transform 0.1s;
 
-  > label,
-  > .ntwp-label {
-    font-weight: 600;
+  &:hover {
+    background-color: var(--fill-hover);
   }
 
-  > input,
-  > select,
-  > textarea {
-    width: 100%;
-    max-width: 560px;
-    margin: 0;
+  &:active {
+    transform: scale(0.97);
   }
 
-  > input[type="number"] {
-    max-width: 90px;
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
   }
 
-  > select {
-    max-width: 320px;
+  &.is-busy {
+    opacity: 0.6;
+  }
+}
+
+.ntwp-button {
+  padding: 5px 16px;
+
+  .ntwp-icon {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.2;
   }
 
-  [aria-invalid="true"] {
-    border-color: var(--ntwp-bad);
-    box-shadow: 0 0 0 1px var(--ntwp-bad);
+  &.is-primary {
+    color: #fff;
+    background: var(--accent);
+
+    &:hover {
+      background: var(--accent-hover);
+    }
+
+    &.is-destructive {
+      background: var(--danger-fill);
+    }
+  }
+
+  &.is-danger {
+    color: var(--danger);
+  }
+
+  &.is-large {
+    min-height: 40px;
+    padding-inline: 24px;
+    font-size: 15px;
+  }
+
+  // Text only, as the last row of a list.
+  &.is-plain {
+    min-height: 30px;
+    margin-inline-start: -8px;
+    padding-inline: 8px;
+    color: var(--link);
+    background: none;
+
+    &:hover {
+      background: var(--fill);
+    }
+
+    &.is-danger {
+      color: var(--danger);
+    }
+  }
+}
+
+.ntwp-icon-button {
+  flex: none;
+  width: 32px;
+  padding: 0;
+  color: var(--secondary);
+
+  &:hover,
+  &[aria-pressed="true"] {
+    color: var(--text);
   }
 }
 
 .ntwp-input-group {
   display: flex;
   gap: 8px;
-  max-width: 560px;
+  align-items: center;
 
-  input,
-  select {
+  > input,
+  > select {
     flex: 1;
     min-width: 0;
-    margin: 0;
   }
 }
 
-.ntwp-icon-button.button {
-  display: inline-grid;
-  place-items: center;
-  padding: 0 8px;
-}
-
-.ntwp-check {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px;
-
-  input {
-    margin: 2px 0 0;
-  }
-
-  label {
-    font-weight: 500;
-  }
-}
-
-.ntwp-subsection {
-  display: grid;
-  gap: 18px;
-  padding-inline-start: 26px;
-}
-
-.ntwp-mapping {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 18px 24px;
-}
-
-#ntwp-custom-fields {
-  display: grid;
-  gap: 12px;
-
-  &:not(:has(> *)) {
-    display: none;
-  }
-}
-
-.ntwp-custom-field {
-  display: grid;
-  grid-template-columns: 1fr 1fr 140px auto;
-  align-items: end;
-  gap: 12px;
-
-  label {
-    display: grid;
-    gap: 4px;
-  }
-
-  input,
+.ntwp {
+  input:is([type="text"], [type="password"], [type="url"]),
+  textarea,
   select {
     width: 100%;
     max-width: none;
+    min-height: 34px;
     margin: 0;
-  }
-}
+    padding: 6px 10px;
+    color: var(--text);
+    font: inherit;
+    background-color: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: inset 0 0.5px 1px rgb(0 0 0 / 4%);
+    transition: box-shadow 0.15s;
 
-#ntwp-add-field {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+    &::placeholder {
+      color: var(--secondary);
+      opacity: 0.85;
+    }
 
-  .dashicons {
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
-  }
-}
+    // The suggestions open without this arrow, too.
+    &::-webkit-calendar-picker-indicator {
+      display: none !important;
+    }
 
-.ntwp-log {
-  max-height: 420px;
-  margin: 8px 0 0;
-  padding: 14px;
-  border-radius: 8px;
-  background: #1d2327;
-  color: #f0f0f1;
-  font-size: 12px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow: auto;
-  overflow-wrap: anywhere;
-}
+    &:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 30%, transparent);
+      outline: none;
+    }
 
-.ntwp-danger {
-  border-color: color-mix(in srgb, var(--ntwp-bad) 40%, var(--ntwp-line));
-}
+    &[aria-invalid="true"] {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--danger) 22%, transparent);
+    }
 
-.ntwp-author {
-  grid-template-columns: auto minmax(0, 1fr);
-
-  img {
-    border-radius: 50%;
+    &[readonly] {
+      color: var(--secondary);
+      background-color: var(--fill);
+    }
   }
 
-  div {
-    display: grid;
-    gap: 4px;
-  }
-}
-
-.ntwp-savebar {
-  position: sticky;
-  z-index: 2;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 16px;
-  padding: 14px 24px;
-  border: 1px solid var(--ntwp-line);
-  border-radius: 12px 12px 0 0;
-  background: var(--ntwp-surface);
-
-  span {
-    color: var(--ntwp-warn);
+  textarea {
+    display: block;
+    resize: vertical;
   }
 
-  /* These tabs have nothing to save. */
-  .ntwp:not(.has-changes)[data-tab="overview"] &,
-  .ntwp:not(.has-changes)[data-tab="help"] & {
-    display: none;
-  }
-}
+  select {
+    width: auto;
+    padding-block: 5px;
+    max-width: 100%;
+    padding-inline: 12px 30px;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    // Up and down arrows, as on a pop-up button.
+    background: var(--fill)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' fill='none' stroke='%237c7c82' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 3-3 3 3M3 10l3 3 3-3'/%3E%3C/svg%3E")
+      right 10px center / 12px 16px no-repeat;
+    border-color: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    appearance: none;
 
-.ntwp-toast {
-  position: fixed;
-  z-index: 100000;
-  inset: auto 24px 24px auto;
-  max-width: min(420px, calc(100vw - 48px));
-  padding: 14px 18px;
-  border-radius: 8px;
-  background: #1d2327;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
-  color: #fff;
-  font-size: 14px;
-  line-height: 1.5;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(8px);
-  transition:
-    opacity 0.2s,
-    transform 0.2s,
-    visibility 0.2s;
+    &:hover {
+      color: var(--text);
+      background-color: var(--fill-hover);
+    }
 
-  &.is-visible {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-  }
+    [dir="rtl"] & {
+      background-position: left 10px center;
+    }
 
-  &.is-error {
-    background: #8a2424;
-  }
-}
-
-@media (max-width: 960px) {
-  .ntwp-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    option {
+      color: var(--text);
+      background: var(--card);
+    }
   }
 
-  .ntwp-tabs {
-    position: static;
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-    padding: 2px;
-    overflow-x: auto;
-  }
-}
+  // A switch: the knob shows its state without relying on the colour.
+  input.ntwp-switch {
+    position: relative;
+    flex: none;
+    width: 42px;
+    min-width: 0;
+    height: 25px;
+    margin: 0;
+    background: var(--track);
+    border: 0;
+    border-radius: 999px;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    appearance: none;
 
-@media (max-width: 782px) {
-  .ntwp-version {
-    display: none;
-  }
+    &::before {
+      position: absolute;
+      top: 2px;
+      width: 21px;
+      height: 21px;
+      margin: 0;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow:
+        0 2px 5px rgb(0 0 0 / 20%),
+        0 0 1px rgb(0 0 0 / 30%);
+      transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.6, 1);
+      content: "";
+      float: none;
+      inset-inline-start: 2px;
+    }
 
-  .ntwp-stats {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
+    &:checked {
+      background: #2fb350;
 
-  .ntwp-card {
-    padding: 18px 16px;
-  }
+      &::before {
+        transform: translateX(17px);
 
-  .ntwp-custom-field {
-    grid-template-columns: 1fr;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--ntwp-line);
+        [dir="rtl"] & {
+          transform: translateX(-17px);
+        }
+      }
+    }
 
-    button {
-      justify-self: start;
+    &:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      outline-offset: 2px;
     }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ntwp-actions .is-busy .dashicons {
-    animation: none;
+.ntwp-segments {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--fill);
+  border-radius: 9px;
+
+  input {
+    position: absolute;
+    opacity: 0;
   }
 
-  .ntwp-toast,
-  .ntwp-progress progress::-webkit-progress-value {
-    transition: none;
+  span {
+    display: block;
+    padding: 5px 14px;
+    font-weight: 500;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  :checked + span {
+    background: var(--raised);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 14%),
+      0 0 0 0.5px rgb(0 0 0 / 5%);
+  }
+
+  :focus-visible + span {
+    outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+
+.ntwp-range {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+
+  input {
+    width: 180px;
+    height: 20px;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    appearance: none;
+
+    &::-webkit-slider-runnable-track {
+      height: 4px;
+      background: linear-gradient(
+        to right,
+        var(--accent) var(--value),
+        var(--track) var(--value)
+      );
+      border-radius: 2px;
+    }
+
+    &::-moz-range-track {
+      height: 4px;
+      background: var(--track);
+      border-radius: 2px;
+    }
+
+    &::-moz-range-progress {
+      height: 4px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    &::-webkit-slider-thumb {
+      width: 20px;
+      height: 20px;
+      margin-top: -8px;
+      background: #fff;
+      border: 0;
+      border-radius: 50%;
+      box-shadow:
+        0 1px 4px rgb(0 0 0 / 28%),
+        0 0 1px rgb(0 0 0 / 30%);
+      appearance: none;
+    }
+
+    &::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border: 0;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 28%);
+    }
+  }
+
+  output {
+    min-width: 18px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+}
+
+.ntwp-mapping {
+  width: 300px;
+}
+
+.ntwp-match {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 17px;
+  margin-top: 3px;
+  padding-inline-start: 2px;
+  color: var(--secondary);
+  font-size: 12px;
+
+  &:empty {
+    display: none;
+  }
+
+  &.is-matched {
+    color: var(--success);
+  }
+
+  .ntwp-icon {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.6;
+  }
+}
+
+// ==================== Overview ====================
+
+.ntwp-status,
+.ntwp-setup {
+  margin-bottom: 16px;
+  padding: 22px;
+}
+
+.ntwp-hero {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+
+  > div:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  h3 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin-top: 2px;
+    color: var(--secondary);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ntwp-actions {
+  display: flex;
+  gap: 8px;
+
+  .ntwp-button {
+    min-height: 36px;
+    padding-inline: 20px;
+  }
+}
+
+.ntwp progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 18px;
+  overflow: hidden;
+  background: var(--fill);
+  border: 0;
+  border-radius: 3px;
+  appearance: none;
+
+  &::-webkit-progress-bar {
+    background: none;
+  }
+
+  &::-webkit-progress-value {
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.4s;
+  }
+
+  &::-moz-progress-bar {
+    background: var(--accent);
+    border-radius: 3px;
+  }
+
+  &:indeterminate {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--accent) 50%,
+        transparent
+      )
+      0 / 40% 100% no-repeat var(--fill);
+    animation: ntwp-slide 1.4s ease-in-out infinite;
+
+    &::-moz-progress-bar {
+      background: none;
+    }
+  }
+}
+
+.ntwp-errors {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+
+  > summary {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--link);
+  }
+
+  ul {
+    max-height: 260px;
+    margin-top: 8px;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  li {
+    padding: 6px 0;
+    color: var(--secondary);
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+}
+
+.ntwp-steps {
+  margin: 22px 0;
+  list-style: none;
+  counter-reset: step;
+
+  li {
+    position: relative;
+    padding-inline-start: 40px;
+    counter-increment: step;
+
+    & + li {
+      margin-top: 20px;
+    }
+
+    &::before {
+      position: absolute;
+      top: 0;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      color: var(--link);
+      font-weight: 600;
+      font-size: 13px;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border-radius: 50%;
+      content: counter(step);
+      inset-inline-start: 0;
+    }
+  }
+
+  label {
+    font-weight: 500;
+    font-size: 15px;
+  }
+
+  .ntwp-help {
+    margin: 2px 0 8px;
+    font-size: 13px;
+  }
+}
+
+.ntwp-setup .ntwp-button.is-large {
+  margin-inline-start: 40px;
+}
+
+.ntwp-callout {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  padding: 16px;
+
+  .ntwp-badge,
+  .ntwp-row & .ntwp-badge {
+    width: 28px;
+    height: 28px;
+
+    .ntwp-icon {
+      width: 17px;
+      height: 17px;
+    }
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  p {
+    margin: 2px 0 8px;
+    color: var(--secondary);
+  }
+
+  code {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 8px;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    background: var(--fill);
+    border-radius: 6px;
+  }
+
+  &.is-quiet {
+    padding: 12px 16px;
+    color: var(--secondary);
+  }
+}
+
+.ntwp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+
+  > div {
+    padding: 14px 16px;
+  }
+
+  dt {
+    color: var(--secondary);
+    font-size: 12px;
+  }
+
+  dd {
+    margin-top: 4px;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+#ntwp-history {
+  .ntwp-badge {
+    width: 24px;
+    height: 24px;
+
+    .ntwp-icon {
+      width: 15px;
+      height: 15px;
+      stroke-width: 2.6;
+    }
+  }
+
+  .ntwp-row {
+    gap: 12px;
+  }
+
+  .ntwp-row::before {
+    inset-inline-start: 52px;
+  }
+
+  time {
+    color: var(--secondary);
+    font-size: 13px;
+  }
+}
+
+.ntwp-log {
+  max-height: 360px;
+  margin: 10px 0 0;
+  padding: 12px;
+  overflow: auto;
+  font:
+    12px/1.5 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  background: var(--fill);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.ntwp-author {
+  img {
+    border-radius: 50%;
+  }
+
+  .ntwp-label {
+    font-weight: 500;
+  }
+
+  .ntwp-control {
+    gap: 16px;
+  }
+}
+
+// ==================== Floating ====================
+
+.ntwp-toast {
+  position: fixed;
+  z-index: 100000;
+  bottom: 28px;
+  left: 50%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: min(480px, calc(100vw - 32px));
+  padding: 10px 20px 10px 12px;
+  color: #fff;
+  font-weight: 500;
+  background: rgb(44 44 46 / 88%);
+  border-radius: 22px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 24%);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 24px) scale(0.96);
+  transition:
+    opacity 0.25s,
+    transform 0.35s cubic-bezier(0.2, 1.2, 0.4, 1),
+    visibility 0.25s;
+  backdrop-filter: saturate(180%) blur(20px);
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+
+  .ntwp-icon {
+    width: 22px;
+    height: 22px;
+    padding: 4px;
+    background: #2fb350;
+    border-radius: 50%;
+    stroke-width: 3;
+  }
+
+  &.is-error .ntwp-icon {
+    background: #ff9f0a;
+  }
+}
+
+.ntwp-dialog {
+  width: min(340px, calc(100vw - 32px));
+  padding: 24px 20px 20px;
+  color: var(--text);
+  text-align: center;
+  background: var(--card);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+
+  &[open] {
+    animation: ntwp-pop 0.22s cubic-bezier(0.2, 1.1, 0.4, 1);
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 32%);
+    backdrop-filter: blur(2px);
+  }
+
+  h2 {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  p {
+    margin: 6px 0 20px;
+    color: var(--secondary);
+  }
+
+  form > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .ntwp-button {
+    min-height: 38px;
+  }
+}
+
+// ==================== Motion ====================
+
+@keyframes ntwp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ntwp-slide {
+  from {
+    background-position: -70% 0;
+  }
+
+  to {
+    background-position: 170% 0;
+  }
+}
+
+@keyframes ntwp-appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes ntwp-pop {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ntwp *,
+  .ntwp ::before {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ntwp-toolbar.is-scrolled {
+    background: var(--bg);
+  }
+}
+
+// ==================== Small screens ====================
+
+@media (max-width: 1100px) and (min-width: ($phone + 1px)) {
+  .ntwp {
+    grid-template-columns: 196px minmax(0, 1fr);
+  }
+
+  .ntwp-content {
+    padding-inline: 22px;
+  }
+
+  .ntwp-mapping {
+    width: 240px;
+  }
+}
+
+@media (max-width: $phone) {
+  body#{$page} {
+    #wpbody-content {
+      padding-bottom: 0;
+    }
+
+    .auto-fold & #wpcontent,
+    #wpcontent {
+      padding: 0;
+    }
+  }
+
+  .ntwp {
+    display: block;
+    font-size: 15px;
+  }
+
+  // The sidebar becomes a strip that scrolls sideways.
+  .ntwp-sidebar {
+    position: static;
+    height: auto;
+    padding: 12px 0 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+  }
+
+  .ntwp-brand {
+    margin: 0 16px 12px;
+  }
+
+  .ntwp-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 2px 16px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ntwp-tab {
+    flex: none;
+    width: auto;
+    padding: 6px 14px 6px 8px;
+    background: var(--card);
+    border-radius: 999px;
+  }
+
+  .ntwp-toolbar {
+    z-index: 20;
+    top: 0;
+    height: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+
+    // Saving is only offered when there is something to save.
+    .ntwp:not(.has-changes) & {
+      display: none;
+    }
+
+    .ntwp & {
+      position: fixed;
+      inset: auto 0 0;
+      height: 64px;
+      padding: 0 16px;
+      background: var(--glass);
+      border-top: 1px solid var(--line);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+  }
+
+  .ntwp-toolbar-title {
+    display: none;
+  }
+
+  .ntwp-save-status {
+    margin-inline-end: auto;
+  }
+
+  .ntwp-content {
+    padding: 14px 16px 88px;
+  }
+
+  .ntwp-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ntwp-hero {
+    flex-wrap: wrap;
+
+    .ntwp-actions {
+      flex: 1 0 100%;
+
+      .ntwp-button {
+        flex: 1;
+        min-height: 44px;
+      }
+    }
+  }
+
+  .ntwp-setup .ntwp-button.is-large {
+    width: 100%;
+    margin: 0;
+  }
+
+  .ntwp-mapping {
+    width: 100%;
+  }
+
+  .ntwp-row:has(.ntwp-mapping, .ntwp-range, .ntwp-segments) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-block: 12px;
+
+    > .ntwp-row-text,
+    > .ntwp-control {
+      flex: 1 0 100%;
+    }
+  }
+
+  .ntwp-range,
+  .ntwp-range input {
+    flex: 1;
+  }
+
+  // Long choices give way to the label.
+  .ntwp-row:not(.is-wide) > .ntwp-row-text:has(+ .ntwp-control > select) {
+    flex: 1 0 min-content;
+
+    + .ntwp-control {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+  }
+
+  .ntwp-segments {
+    display: flex;
+    flex: 1;
+    text-align: center;
+
+    label {
+      flex: 1;
+    }
+  }
+
+  .ntwp-pair {
+    flex-wrap: wrap;
+    padding-block: 12px;
+
+    > input {
+      flex: 1 0 100%;
+    }
+
+    > .ntwp-icon {
+      display: none;
+    }
+
+    > select {
+      flex: 1;
+    }
+  }
+
+  // 16px keeps phones from zooming in on a focused field.
+  .ntwp input:is([type="text"], [type="password"], [type="url"]),
+  .ntwp textarea,
+  .ntwp select {
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  .ntwp-input-group {
+    flex-wrap: wrap;
+
+    > input {
+      flex: 1 1 200px;
+    }
+  }
+
+  .ntwp-toast {
+    bottom: 80px;
   }
 }

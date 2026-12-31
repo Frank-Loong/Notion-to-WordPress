@@ -8,6 +8,7 @@ final class Autoloader {
 	private static string $plugin_path = '';
 
 	private const ROOTS = array(
+		'Admin'     => 'admin',
 		'Core'      => 'includes/core',
 		'Framework' => 'includes/framework',
 		'Handlers'  => 'includes/handlers',

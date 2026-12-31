@@ -35,22 +35,23 @@
     "require-dev": {
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
         "doctrine/instantiator": "^1.5",
+        "php-stubs/acf-pro-stubs": "^6.8",
         "php-stubs/wordpress-stubs": "^6.7",
+        "php-stubs/wp-cli-stubs": "^3.0",
         "phpstan/phpstan": "^2.2",
         "phpunit/phpunit": "^9.5",
+        "szepeviktor/phpstan-wordpress": "^2.0",
         "wp-coding-standards/wpcs": "^3.1"
     },
     "autoload": {
         "psr-4": {
+            "NTWP\\Admin\\": "admin/",
             "NTWP\\Core\\": "includes/core/",
             "NTWP\\Utils\\": "includes/utils/",
             "NTWP\\Framework\\": "includes/framework/",
             "NTWP\\Services\\": "includes/services/",
             "NTWP\\Handlers\\": "includes/handlers/"
-        },
-        "classmap": [
-            "admin/"
-        ]
+        }
     },
     "scripts": {
         "test": "phpunit",

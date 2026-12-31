@@ -1,131 +1,83 @@
 <?php
-/**
- * Database_Config 多数据库配置测试
- *
- * 验证 P1-01：主数据库 + 附加数据库的合并、去重与表单文本解析。
- *
- * @since 2.0.0
- */
+declare(strict_types=1);
 
+use NTWP\Core\Settings;
 use NTWP\Services\Database_Config;
+use PHPUnit\Framework\TestCase;
 
-class DatabaseConfigTest extends \PHPUnit\Framework\TestCase {
+final class DatabaseConfigTest extends TestCase {
+	private const FIRST  = 'aaaaaaaa1111aaaa1111aaaa1111aaaa';
+	private const SECOND = 'bbbbbbbb2222bbbb2222bbbb2222bbbb';
 
-    /**
-     * 仅配置主数据库时，返回仅含主库的列表。
-     */
-    public function test_returns_primary_database_only(): void {
-        $options = [ 'notion_database_id' => 'abc123' ];
-        $dbs = Database_Config::get_configured_databases( $options );
+	protected function setUp(): void {
+		$GLOBALS['__wp_options'] = array();
+	}
 
-        $this->assertCount( 1, $dbs );
-        $this->assertSame( 'abc123', $dbs[0]['id'] );
-        $this->assertArrayHasKey( 'field_mapping', $dbs[0] );
-    }
+	/** @param array<int, array<string, mixed>> $databases */
+	private function configure( array $databases ): void {
+		$GLOBALS['__wp_options'][ Settings::OPTION ] = array( 'databases' => $databases );
+	}
 
-    /**
-     * 主库与附加库合并，且主库优先去重。
-     */
-    public function test_merges_and_dedupes_additional_databases(): void {
-        $options = [
-            'notion_database_id' => 'primary',
-            'notion_databases'   => [
-                [ 'id' => 'extra1', 'name' => 'Blog' ],
-                [ 'id' => 'primary', 'name' => 'Dup' ], // 应与主库去重
-                'extra2',
-            ],
-        ];
+	public function test_lists_each_database_once_with_its_defaults(): void {
+		$this->configure(
+			array(
+				array( 'id' => self::FIRST ),
+				array( 'id' => self::SECOND, 'name' => 'Docs', 'post_type' => 'page', 'post_status' => 'publish' ),
+				array( 'id' => 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA' ),
+				array( 'id' => '  ' ),
+			)
+		);
 
-        $dbs = Database_Config::get_configured_databases( $options );
+		$databases = Database_Config::all();
 
-        $ids = array_column( $dbs, 'id' );
-        $this->assertSame( [ 'primary', 'extra1', 'extra2' ], $ids );
-    }
+		$this->assertSame( array( self::FIRST, self::SECOND ), array_column( $databases, 'id' ) );
+		$this->assertSame( array( 'post', 'page' ), array_column( $databases, 'post_type' ) );
+		$this->assertSame( array( 'draft', 'publish' ), array_column( $databases, 'post_status' ) );
+	}
 
-    /**
-     * 无任何配置时返回空数组。
-     */
-    public function test_returns_empty_when_nothing_configured(): void {
-        $this->assertSame( [], Database_Config::get_configured_databases( [] ) );
-        $this->assertSame( [], Database_Config::get_configured_databases( [ 'notion_database_id' => '   ' ] ) );
-    }
+	public function test_nothing_is_configured_at_first(): void {
+		$this->assertSame( array(), Database_Config::all() );
+		$this->assertFalse( Settings::is_configured() );
+	}
 
-    /**
-     * 解析表单文本：支持纯 ID 与 “名称|ID”，忽略空行。
-     *
-     * 注意：parse_database_list() 现在会做源头 32 位十六进制校验，
-     * 因此这里必须使用合法的 Notion 数据库 ID（此前用 aaaa1111 之类假 ID）。
-     */
-    public function test_parse_database_list(): void {
-        $raw = "Blog|aaaaaaaa1111aaaa1111aaaa1111aaaa\nbbbbbbbb2222bbbb2222bbbb2222bbbb\n\n  \nDocs|cccccccc3333cccc3333cccc3333cccc";
-        $dbs = Database_Config::parse_database_list( $raw );
+	public function test_finds_a_database_whatever_the_form_of_its_id(): void {
+		$this->configure( array( array( 'id' => self::FIRST ), array( 'id' => 'bbbbbbbb-2222-bbbb-2222-bbbb2222bbbb' ) ) );
 
-        $this->assertSame( 'aaaaaaaa1111aaaa1111aaaa1111aaaa', $dbs[0]['id'] );
-        $this->assertSame( 'Blog', $dbs[0]['name'] );
-        $this->assertSame( 'bbbbbbbb2222bbbb2222bbbb2222bbbb', $dbs[1]['id'] );
-        $this->assertSame( '', $dbs[1]['name'] );
-        $this->assertSame( 'cccccccc3333cccc3333cccc3333cccc', $dbs[2]['id'] );
-        $this->assertSame( 'Docs', $dbs[2]['name'] );
-        $this->assertCount( 3, $dbs );
-    }
+		$this->assertSame( self::FIRST, Database_Config::find( 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA' )['id'] ?? null );
+		$this->assertSame( 'bbbbbbbb-2222-bbbb-2222-bbbb2222bbbb', Database_Config::find( self::SECOND )['id'] ?? null );
+		$this->assertNull( Database_Config::find( str_repeat( '9', 32 ) ) );
+		$this->assertNull( Database_Config::find( '' ) );
+	}
 
-    /**
-     * 连字符形式的 UUID 应被去除连字符并转小写后接受。
-     */
-    public function test_parse_database_list_normalizes_hyphenated_id(): void {
-        $dbs = Database_Config::parse_database_list( 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA' );
+	/** @dataProvider links */
+	public function test_reads_the_id_from_links( string $input, string $id ): void {
+		$this->assertSame( $id, Database_Config::parse_id( $input ) );
+	}
 
-        $this->assertCount( 1, $dbs );
-        $this->assertSame( 'aaaaaaaa1111aaaa1111aaaa1111aaaa', $dbs[0]['id'] );
-    }
+	/** @return array<string, array{0: string, 1: string}> */
+	public function links(): array {
+		return array(
+			'plain'       => array( self::FIRST, self::FIRST ),
+			'hyphens'     => array( 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA', self::FIRST ),
+			'link'        => array( 'https://www.notion.so/team/Blog-' . self::FIRST . '?v=' . self::SECOND, self::FIRST ),
+			'not an ID'   => array( 'BAD_ID', '' ),
+			'nothing'     => array( '', '' ),
+		);
+	}
 
-    /**
-     * 非法 ID 必须在解析阶段就抛异常，不能流到选项里。
-     */
-    public function test_parse_database_list_rejects_invalid_id(): void {
-        $this->expectException( \InvalidArgumentException::class );
+	public function test_sync_progress_is_kept_per_database_and_apart_from_the_settings(): void {
+		$this->configure( array( array( 'id' => self::FIRST ) ) );
+		$settings = $GLOBALS['__wp_options'][ Settings::OPTION ];
 
-        Database_Config::parse_database_list( "Blog|aaaaaaaa1111aaaa1111aaaa1111aaaa\nBAD_ID" );
-    }
+		Database_Config::update_sync_state( 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA', array( 'cursor' => 'one', 'round' => 3 ) );
+		Database_Config::update_sync_state( self::SECOND, array( 'cursor' => 'two' ) );
+		Database_Config::update_sync_state( self::FIRST, array( 'cursor' => 'three' ) );
 
-    public function test_parse_database_list_accepts_notion_links(): void {
-        $dbs = Database_Config::parse_database_list( 'Blog|https://www.notion.so/team/Blog-aaaaaaaa1111aaaa1111aaaa1111aaaa?v=bbbbbbbb2222bbbb2222bbbb2222bbbb' );
-
-        $this->assertSame( [ [ 'id' => 'aaaaaaaa1111aaaa1111aaaa1111aaaa', 'name' => 'Blog' ] ], $dbs );
-    }
-
-    public function test_finds_a_configured_database_across_uuid_formats(): void {
-        $options = [
-            'notion_database_id' => 'a42a62ed9b514b989deaea6d091bc508',
-            'notion_databases'   => [ [ 'id' => '11111111-2222-3333-4444-555555555555' ] ],
-        ];
-
-        $this->assertSame( 'a42a62ed9b514b989deaea6d091bc508', Database_Config::find_configured_database( 'A42A62ED-9B51-4B98-9DEA-EA6D091BC508', $options )['id'] ?? null );
-        $this->assertSame( '11111111-2222-3333-4444-555555555555', Database_Config::find_configured_database( '11111111222233334444555555555555', $options )['id'] ?? null );
-        $this->assertNull( Database_Config::find_configured_database( '99999999999999999999999999999999', $options ) );
-    }
-
-    public function test_sync_progress_is_kept_per_database_and_apart_from_the_settings(): void {
-        $settings = [ 'notion_database_id' => 'primary' ];
-        $GLOBALS['__wp_options'] = [ 'notion_to_wordpress_options' => $settings ];
-
-        Database_Config::update_sync_state( 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA', [ 'cursor' => 'one', 'round' => 3 ] );
-        Database_Config::update_sync_state( 'bbbbbbbb2222bbbb2222bbbb2222bbbb', [ 'cursor' => 'two' ] );
-        Database_Config::update_sync_state( 'aaaaaaaa1111aaaa1111aaaa1111aaaa', [ 'cursor' => 'three' ] );
-
-        $first = Database_Config::get_sync_state( 'aaaaaaaa1111aaaa1111aaaa1111aaaa' );
-        $this->assertSame( 'three', $first['cursor'] );
-        $this->assertSame( 3, $first['round'] );
-        $this->assertSame( 'two', Database_Config::get_sync_state( 'bbbbbbbb-2222-bbbb-2222-bbbb2222bbbb' )['cursor'] );
-        $this->assertSame( '', Database_Config::get_sync_state( 'never-synced' )['cursor'] );
-        $this->assertSame( $settings, $GLOBALS['__wp_options']['notion_to_wordpress_options'] );
-    }
-
-    public function test_changing_one_setting_keeps_the_others(): void {
-        $GLOBALS['__wp_options'] = [ 'notion_to_wordpress_options' => [ 'a' => 1, 'b' => 2 ] ];
-
-        Database_Config::update_options( [ 'b' => 3 ] );
-
-        $this->assertSame( [ 'a' => 1, 'b' => 3 ], $GLOBALS['__wp_options']['notion_to_wordpress_options'] );
-    }
+		$first = Database_Config::get_sync_state( self::FIRST );
+		$this->assertSame( 'three', $first['cursor'] );
+		$this->assertSame( 3, $first['round'] );
+		$this->assertSame( 'two', Database_Config::get_sync_state( 'bbbbbbbb-2222-bbbb-2222-bbbb2222bbbb' )['cursor'] );
+		$this->assertSame( '', Database_Config::get_sync_state( 'never-synced' )['cursor'] );
+		$this->assertSame( $settings, $GLOBALS['__wp_options'][ Settings::OPTION ] );
+	}
 }

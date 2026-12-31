@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Optional database indexes for sites with many posts. */
 class Database_Index_Manager {
 
+	// Names cannot be placeholders before WordPress 6.2. All of them pass is_safe_identifier() or get_managed_table_name().
+	// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
+
 	/** @var array<int, string> */
 	private const MANAGED_TABLES = array( 'postmeta', 'posts' );
 
@@ -32,7 +35,7 @@ class Database_Index_Manager {
 	public static function index_exists( string $table_name, string $index_name ): bool {
 		global $wpdb;
 		$full_table = self::get_managed_table_name( $table_name );
-		if ( $full_table === null || ! self::is_safe_identifier( $index_name ) ) {
+		if ( null === $full_table || ! self::is_safe_identifier( $index_name ) ) {
 			return false;
 		}
 		return ! empty( $wpdb->get_var( $wpdb->prepare( 'SHOW INDEX FROM `' . $full_table . '` WHERE Key_name = %s', $index_name ) ) );
@@ -42,7 +45,7 @@ class Database_Index_Manager {
 	public static function create_index( string $table_name, string $index_name, array $columns ): bool {
 		global $wpdb;
 		$full_table = self::get_managed_table_name( $table_name );
-		if ( $full_table === null || ! self::is_safe_identifier( $index_name ) || ! self::are_safe_columns( $columns ) ) {
+		if ( null === $full_table || ! self::is_safe_identifier( $index_name ) || ! self::are_safe_columns( $columns ) ) {
 			return false;
 		}
 		if ( self::index_exists( $table_name, $index_name ) ) {
@@ -55,7 +58,7 @@ class Database_Index_Manager {
 	public static function drop_index( string $table_name, string $index_name ): bool {
 		global $wpdb;
 		$full_table = self::get_managed_table_name( $table_name );
-		if ( $full_table === null || ! self::is_safe_identifier( $index_name ) ) {
+		if ( null === $full_table || ! self::is_safe_identifier( $index_name ) ) {
 			return false;
 		}
 		if ( ! self::index_exists( $table_name, $index_name ) ) {
@@ -109,7 +112,7 @@ class Database_Index_Manager {
 
 	/** @param array<int, string> $columns */
 	private static function are_safe_columns( array $columns ): bool {
-		if ( $columns === array() ) {
+		if ( array() === $columns ) {
 			return false;
 		}
 		foreach ( $columns as $col ) {

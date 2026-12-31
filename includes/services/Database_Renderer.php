@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace NTWP\Services;
 
 use NTWP\Core\Logger;
+use NTWP\Core\Settings;
 use NTWP\Core\Text_Processor;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -12,8 +13,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Renders databases embedded in a page as table, gallery, list or board. */
 class Database_Renderer {
-
-	private const VIEWS = array( 'table', 'gallery', 'list', 'board' );
 
 	/** @throws API_Exception When the database is temporarily unavailable. */
 	public static function render( string $database_id, string $title, API $api ): string {
@@ -31,7 +30,12 @@ class Database_Renderer {
 		if ( empty( $info['title'] ) && '' !== $title ) {
 			$info['title'] = array( array( 'plain_text' => $title ) );
 		}
-		return self::render_database( array( 'database_info' => $info, 'records' => $records ) );
+		return self::render_database(
+			array(
+				'database_info' => $info,
+				'records'       => $records,
+			)
+		);
 	}
 
 	/**
@@ -46,8 +50,7 @@ class Database_Renderer {
 				return $snapshot['records'];
 			}
 		} catch ( API_Exception $error ) {
-			$options = get_option( 'notion_to_wordpress_options', array() );
-			if ( $error->is_retryable() || ! empty( $options['embedded_database_view_ids'][ Database_Config::normalize_hex_id( $database_id ) ] ) ) {
+			if ( $error->is_retryable() || ! empty( Settings::get( 'embedded_database_view_ids' )[ Database_Config::normalize_hex_id( $database_id ) ] ) ) {
 				throw $error;
 			}
 			Logger::warning_log( '视图读取不可用，使用兼容数据库布局: ' . $error->getMessage(), 'Database View' );
@@ -61,7 +64,12 @@ class Database_Renderer {
 	 */
 	public static function render_database_preview_records_with_data( string $database_id, array $database_info, array $records ): string {
 		$database_info['id'] = $database_id;
-		return self::render_database( array( 'database_info' => $database_info, 'records' => $records ) );
+		return self::render_database(
+			array(
+				'database_info' => $database_info,
+				'records'       => $records,
+			)
+		);
 	}
 
 	/** @param array<string, mixed> $database_data */
@@ -111,14 +119,17 @@ class Database_Renderer {
 
 	/** @param array<string, mixed> $info */
 	private static function choose_view( string $requested, array $info, string $title ): string {
-		$options    = get_option( 'notion_to_wordpress_options', array() );
-		$configured = $options['embedded_database_views'][ Database_Config::normalize_hex_id( (string) ( $info['id'] ?? '' ) ) ] ?? $options['embedded_database_view'] ?? 'auto';
+		$configured = Settings::get( 'embedded_database_views' )[ Database_Config::normalize_hex_id( (string) ( $info['id'] ?? '' ) ) ] ?? Settings::get( 'embedded_database_view' );
 		foreach ( array( $requested, $configured, $info['notion_view']['type'] ?? '' ) as $view ) {
-			if ( in_array( $view, self::VIEWS, true ) ) {
+			if ( in_array( $view, Settings::DATABASE_VIEWS, true ) ) {
 				return $view;
 			}
 		}
-		foreach ( array( 'gallery' => '/gallery|画廊/iu', 'board' => '/board|看板/iu', 'list' => '/list|列表/iu' ) as $view => $pattern ) {
+		foreach ( array(
+			'gallery' => '/gallery|画廊/iu',
+			'board'   => '/board|看板/iu',
+			'list'    => '/list|列表/iu',
+		) as $view => $pattern ) {
 			if ( preg_match( $pattern, $title ) ) {
 				return $view;
 			}
@@ -137,19 +148,28 @@ class Database_Renderer {
 		foreach ( $records as $record ) {
 			$cover = self::cover_source( $record );
 			if ( '' !== $cover && in_array( $view, array( 'gallery', 'board' ), true ) ) {
-				$files[] = array( 'url' => $cover, 'name' => '', 'alt' => '', 'kind' => 'image' );
+				$files[] = array(
+					'url'  => $cover,
+					'name' => '',
+					'alt'  => '',
+					'kind' => 'image',
+				);
 			}
 			foreach ( array_intersect_key( $record['properties'] ?? array(), $visible ) as $property ) {
 				foreach ( $property['files'] ?? array() as $file ) {
 					if ( isset( $file['file']['url'] ) ) {
-						$files[] = array( 'url' => $file['file']['url'], 'name' => (string) ( $file['name'] ?? '' ), 'alt' => '', 'kind' => 'file' );
+						$files[] = array(
+							'url'  => $file['file']['url'],
+							'name' => (string) ( $file['name'] ?? '' ),
+							'alt'  => '',
+							'kind' => 'file',
+						);
 					}
 				}
 			}
 		}
 		if ( $files ) {
-			$options = get_option( 'notion_to_wordpress_options', array() );
-			Attachment_Processor::prefetch( $files, (int) ( $options['concurrent_requests'] ?? 5 ) );
+			Attachment_Processor::prefetch( $files, (int) Settings::get( 'concurrent_requests' ) );
 		}
 	}
 
@@ -171,7 +191,7 @@ class Database_Renderer {
 			$rows         = $wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT p.ID, pm.meta_value FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id AND p.post_status = 'publish'
-					WHERE pm.meta_key = '_notion_page_id' AND pm.meta_value IN ({$placeholders})",
+					WHERE pm.meta_key = '_notion_page_id' AND pm.meta_value IN ({$placeholders})", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One placeholder per ID.
 					...$chunk
 				)
 			);
@@ -306,9 +326,9 @@ class Database_Renderer {
 	}
 
 	/** @param array<string, mixed> $record */
-	private static function cover( array $record, string $class ): string {
+	private static function cover( array $record, string $class_name ): string {
 		$url = self::cover_source( $record );
-		return '' === $url ? '' : '<div class="' . $class . '"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', '', 'image' ) ) . '" alt="" loading="lazy"></div>';
+		return '' === $url ? '' : '<div class="' . $class_name . '"><img src="' . esc_url( Attachment_Processor::resolve_url( $url, '', '', 'image' ) ) . '" alt="" loading="lazy"></div>';
 	}
 
 	/**
@@ -347,7 +367,8 @@ class Database_Renderer {
 			$value  = $record['properties'][ $group_by ] ?? array();
 			$type   = $value['type'] ?? '';
 			$labels = 'multi_select' === $type ? array_column( $value['multi_select'], 'name' ) : array( $option_groups[ $value[ $type ]['id'] ?? '' ] ?? Property_Formatter::to_text( $value ) );
-			foreach ( array_filter( $labels, static fn( $label ): bool => '' !== (string) $label ) ?: array( $fallback ) as $label ) {
+			$labels = array_filter( $labels, static fn( $label ): bool => '' !== (string) $label );
+			foreach ( $labels ? $labels : array( $fallback ) as $label ) {
 				$groups[ $label ][] = $record;
 			}
 		}

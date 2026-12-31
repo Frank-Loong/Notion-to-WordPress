@@ -5,6 +5,7 @@ namespace NTWP\Handlers;
 
 use NTWP\Core\Logger;
 use NTWP\Core\Security;
+use NTWP\Core\Settings;
 use NTWP\Core\Text_Processor;
 use NTWP\Services\API;
 use NTWP\Services\API_Exception;
@@ -15,7 +16,6 @@ use NTWP\Services\Incremental_Detector;
 use NTWP\Services\Link_Preview;
 use NTWP\Services\Metadata_Extractor;
 use Throwable;
-use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,10 +33,10 @@ class Import_Coordinator {
 	/** Queue value of a page that disappeared from the listing and must be checked. */
 	private const VERIFY = -1;
 
-	private const PREFETCH            = 25;
+	private const PREFETCH = 25;
 	/** Pages whose content is read together. Few, because all of it is kept in memory. */
-	private const PREFETCH_CONTENT    = 10;
-	private const MAX_CACHED_PAGES    = 300;
+	private const PREFETCH_CONTENT = 10;
+	private const MAX_CACHED_PAGES = 300;
 	/** Pages without a sign of change that one scheduled sync looks at; the next one continues with others. */
 	private const MAX_ROUTINE_CHECKS  = 100;
 	private const MAX_MEDIA_ATTEMPTS  = 3;
@@ -44,14 +44,12 @@ class Import_Coordinator {
 	private const MAX_FAILURES_IN_ROW = 3;
 	private const MAX_LISTED_ERRORS   = 20;
 
-	public API $notion_api;
+	private API $notion_api;
 	private string $database_id;
-	/** @var array<string, mixed> */
-	private array $field_mapping;
-	/** @var array<int, array<string, string>>|null */
-	private ?array $custom_field_mappings = null;
+	/** @var array<string, mixed> Settings of the database, see Database_Config::all(). */
+	private array $database;
 
-	/** @var array<string, array{page: array<string, mixed>|Throwable, read_at: int}> Pages read in this request. */
+	/** @var array<int|string, array{page: array<string, mixed>|Throwable, read_at: int}> Pages read in this request. */
 	private array $pages = array();
 	/** @var array<string, array<int, array<string, mixed>>|Throwable> Blocks of the next pages of the queue. */
 	private array $contents = array();
@@ -60,31 +58,31 @@ class Import_Coordinator {
 	/** @var array<string, string>|null */
 	private ?array $skipped = null;
 
-	/** @param array<string, mixed> $field_mapping */
-	public function __construct( API $notion_api, string $database_id, array $field_mapping = array() ) {
-		$this->notion_api    = $notion_api;
-		$this->database_id   = $database_id;
-		$this->field_mapping = $field_mapping;
-	}
-
-	/** @param array<int, array<string, string>> $mappings */
-	public function set_custom_field_mappings( array $mappings ): void {
-		$this->custom_field_mappings = $mappings;
+	/** @param array<string, mixed> $database One entry of Database_Config::all(). */
+	public function __construct( API $notion_api, array $database ) {
+		$this->notion_api  = $notion_api;
+		$this->database_id = $database['id'];
+		$this->database    = $database;
 	}
 
 	/**
-	 * Import the whole database in one go.
+	 * What a sync would do now, without changing anything.
 	 *
-	 * @return array<string, mixed>|WP_Error Statistics.
+	 * @return array<int, array{id: string, title: string, action: string}> Actions are "create", "update" and "check".
+	 * @throws API_Exception When Notion cannot be read.
 	 */
-	public function import_pages( bool $check_deletions = true, bool $incremental = true, bool $force_refresh = false ) {
-		$run = self::new_run( $check_deletions, $incremental && ! $force_refresh );
-		try {
-			$this->advance( $run, static fn(): bool => true );
-			return $run['stats'];
-		} catch ( API_Exception $error ) {
-			return new WP_Error( 'import_failed', $error->getMessage() );
+	public function preview( bool $incremental ): array {
+		$run = self::new_run( true, $incremental );
+		$this->list_pages( $run, static fn(): bool => true );
+		$plan = array();
+		foreach ( $run['queue'] as $id => $parent_id ) {
+			$plan[] = array(
+				'id'     => (string) $id,
+				'title'  => $this->page_label( (string) $id ),
+				'action' => 0 !== $parent_id ? 'check' : ( isset( $this->posts()[ $id ] ) ? 'update' : 'create' ),
+			);
 		}
+		return $plan;
 	}
 
 	/** @return array<string, mixed> */
@@ -121,10 +119,18 @@ class Import_Coordinator {
 	 * A run for single pages, for example those named by a webhook.
 	 *
 	 * @param array<string, int> $pages Parent post ID by Notion ID.
+	 * @param bool               $force Import them even if they have not changed.
 	 * @return array<string, mixed>
 	 */
-	public static function new_page_run( array $pages ): array {
-		return array_merge( self::new_run( false, true ), array( 'phase' => 'import', 'pages_only' => true, 'queue' => $pages ) );
+	public static function new_page_run( array $pages, bool $force = false ): array {
+		return array_merge(
+			self::new_run( false, ! $force ),
+			array(
+				'phase'      => 'import',
+				'pages_only' => true,
+				'queue'      => $pages,
+			)
+		);
 	}
 
 	/**
@@ -156,14 +162,14 @@ class Import_Coordinator {
 				return false;
 			}
 
-			$parent = (int) $run['queue'][ $id ];
+			$parent_id = (int) $run['queue'][ $id ];
 			try {
 				$this->prefetch( $run['queue'], $id );
 				if ( $run['crashes'] > self::MAX_PAGE_CRASHES ) {
 					$this->skip_page( $id );
 					throw new \RuntimeException( __( '处理该页面时进程多次中断（内存或执行时间不足），已跳过。再次编辑该页面或执行完全同步时会重试。', 'notion-to-wordpress' ) );
 				}
-				$result         = $this->process_page( $id, $parent, $run );
+				$result         = $this->process_page( $id, $parent_id, $run );
 				$run['failing'] = 0;
 				if ( isset( $run['stats'][ $result ] ) ) {
 					++$run['stats'][ $result ];
@@ -233,7 +239,10 @@ class Import_Coordinator {
 				if ( $needed && ! isset( $run['queue'][ $id ] ) ) {
 					$run['queue'][ $id ] = 0;
 					if ( count( $this->pages ) < self::MAX_CACHED_PAGES ) {
-						$this->pages[ $id ] = array( 'page' => $page, 'read_at' => $read_at );
+						$this->pages[ $id ] = array(
+							'page'    => $page,
+							'read_at' => $read_at,
+						);
 					}
 				}
 			}
@@ -297,7 +306,7 @@ class Import_Coordinator {
 	 * @param array<string, mixed> $page
 	 * @param array<string, mixed> $run
 	 */
-	private function needs_import( string $id, array $page, int $parent, array $run ): bool {
+	private function needs_import( string $id, array $page, int $parent_id, array $run ): bool {
 		if ( ! $run['force'] && ( $this->skipped_pages()[ $id ] ?? '' ) === ( $page['last_edited_time'] ?? null ) ) {
 			return false;
 		}
@@ -307,10 +316,10 @@ class Import_Coordinator {
 		}
 		if ( 'trash' === $post['status'] && ! $post['trashed'] ) {
 			// Someone trashed it in WordPress: respect that until the page is edited again.
-			return '' !== $post['edited'] && $post['edited'] !== ( $page['last_edited_time'] ?? '' );
+			return '' !== $post['edited'] && ( $page['last_edited_time'] ?? '' ) !== $post['edited'];
 		}
 		return $run['force'] || $post['trashed'] || ( $run['fresh'] && $post['volatile'] )
-			|| $post['fingerprint'] !== $this->fingerprint( $page, $this->metadata( $page, $parent ), $parent, $post['volatile'] );
+			|| $post['fingerprint'] !== $this->fingerprint( $page, $this->metadata( $page, $parent_id ), $parent_id, $post['volatile'] );
 	}
 
 	// ==================== Single page ====================
@@ -325,34 +334,38 @@ class Import_Coordinator {
 			return;
 		}
 		$ids = array();
-		foreach ( array_slice( $queue, 0, self::PREFETCH, true ) as $next => $parent ) {
+		foreach ( array_slice( $queue, 0, self::PREFETCH, true ) as $next => $parent_id ) {
 			if ( ! isset( $this->pages[ $next ] ) ) {
 				$ids[] = (string) $next;
 			}
 		}
 		foreach ( $this->notion_api->get_pages( $ids ) as $page_id => $page ) {
-			$this->pages[ $page_id ] = array( 'page' => $page, 'read_at' => time() );
+			$this->pages[ $page_id ] = array(
+				'page'    => $page,
+				'read_at' => time(),
+			);
 		}
 	}
 
 	/**
 	 * Blocks of a page. Reads those of the next pages in the queue at the same time.
 	 *
+	 * @param array<string, mixed> $page
 	 * @param array<string, mixed> $run
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function content( string $id, array $run ): array {
+	private function content( string $id, array $page, array $run ): array {
 		if ( ! isset( $this->contents[ $id ] ) ) {
-			$page_ids = array( $id => $this->pages[ $id ]['page']['id'] );
+			$page_ids = array( $id => (string) $page['id'] );
 			// After a crash, or when Notion is failing, one page at a time shows which one is the problem.
 			$limit = 0 === $run['crashes'] + $run['failing'] ? self::PREFETCH_CONTENT : 1;
-			foreach ( $run['queue'] as $next => $parent ) {
+			foreach ( $run['queue'] as $next => $parent_id ) {
 				if ( count( $page_ids ) >= $limit || ! isset( $this->pages[ $next ] ) ) {
 					break;
 				}
-				$page = $this->pages[ $next ]['page'];
-				if ( self::VERIFY !== $parent && is_array( $page ) && ! self::is_trashed( $page ) && $this->needs_import( (string) $next, $page, $this->resolve_parent( $page, $parent ), $run ) ) {
-					$page_ids[ $next ] = $page['id'];
+				$next_page = $this->pages[ $next ]['page'];
+				if ( self::VERIFY !== $parent_id && is_array( $next_page ) && ! self::is_trashed( $next_page ) && $this->needs_import( (string) $next, $next_page, $this->resolve_parent( $next_page, $parent_id ), $run ) ) {
+					$page_ids[ $next ] = $next_page['id'];
 				}
 			}
 			$contents = $this->notion_api->get_page_contents( array_values( $page_ids ) );
@@ -372,7 +385,7 @@ class Import_Coordinator {
 	 * @param array<string, mixed> $run
 	 * @return string Name of the counter to increase, or "unchanged".
 	 */
-	private function process_page( string $id, int $parent, array &$run ): string {
+	private function process_page( string $id, int $parent_id, array &$run ): string {
 		$page = $this->pages[ $id ]['page'];
 		$post = $this->posts()[ $id ] ?? null;
 		if ( $page instanceof API_Exception && $page->is_inaccessible() ) {
@@ -386,20 +399,27 @@ class Import_Coordinator {
 		if ( self::is_trashed( $page ) ) {
 			return null !== $post && 'trash' !== $post['status'] && $this->trash_post( $id, $post['id'] ) ? 'deleted' : 'unchanged';
 		}
-		if ( self::VERIFY === $parent ) {
+		if ( self::VERIFY === $parent_id ) {
 			return 'unchanged';
 		}
 
-		$parent = $this->resolve_parent( $page, $parent );
-		if ( ! $this->needs_import( $id, $page, $parent, $run ) ) {
+		$parent_id = $this->resolve_parent( $page, $parent_id );
+		if ( ! $this->needs_import( $id, $page, $parent_id, $run ) ) {
 			return 'unchanged';
 		}
 
-		$metadata = $this->metadata( $page, $parent );
-		$blocks   = $this->content( $id, $run );
-		$content  = $this->render( $page['id'], $blocks );
-		if ( false === strpos( $content, 'notion-breadcrumb' ) && $parent > 0 && 'publish' === get_post_status( $parent ) ) {
-			$content = '<nav class="notion-parent-page"><a href="' . esc_url( (string) get_permalink( $parent ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $parent ) ) ) . '</a></nav>' . $content;
+		$metadata = $this->metadata( $page, $parent_id );
+		$blocks   = $this->content( $id, $page, $run );
+		/**
+		 * The HTML of a page before it is stored. It has already been filtered for safety.
+		 *
+		 * @param string               $content
+		 * @param array<string, mixed> $page    Page as returned by Notion.
+		 * @param array<int, mixed>    $blocks  Its blocks, nested under "children".
+		 */
+		$content = (string) apply_filters( 'notion_to_wordpress_content', $this->render( $page['id'], $blocks ), $page, $blocks );
+		if ( false === strpos( $content, 'notion-breadcrumb' ) && $parent_id > 0 && 'publish' === get_post_status( $parent_id ) ) {
+			$content = '<nav class="notion-parent-page"><a href="' . esc_url( (string) get_permalink( $parent_id ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $parent_id ) ) ) . '</a></nav>' . $content;
 		}
 
 		// A page moved here from another database keeps its post.
@@ -409,27 +429,35 @@ class Import_Coordinator {
 		if ( is_wp_error( $post_id ) ) {
 			throw new \RuntimeException( esc_html( $post_id->get_error_message() ) );
 		}
-		Integrator::apply_taxonomies( $post_id, $metadata );
 		Integrator::apply_featured_image( $post_id, $metadata );
-		Integrator::apply_custom_fields( $post_id, $metadata['custom_fields'] ?? array() );
-		if ( $parent > 0 ) {
-			update_post_meta( $post_id, '_notion_parent_post_id', $parent );
+		Field_Writer::write( $post_id, $metadata );
+		if ( $parent_id > 0 ) {
+			update_post_meta( $post_id, '_notion_parent_post_id', $parent_id );
 		} else {
 			delete_post_meta( $post_id, '_notion_parent_post_id' );
 		}
 
-		$this->remember_import( $id, $page, $parent, $metadata, $blocks, $post_id );
+		$this->remember_import( $id, $page, $parent_id, $metadata, $blocks, $post_id );
 		foreach ( self::child_page_ids( $blocks ) as $child_id ) {
 			$run['queue'][ $child_id ] = $post_id;
 		}
 		++$run['stats']['total'];
+
+		/**
+		 * A page has been stored.
+		 *
+		 * @param int                  $post_id
+		 * @param array<string, mixed> $page     Page as returned by Notion.
+		 * @param array<string, mixed> $metadata Values taken from its properties.
+		 * @param bool                 $is_new
+		 */
+		do_action( 'notion_to_wordpress_page_imported', $post_id, $page, $metadata, 0 === $existing );
 		return 0 === $existing ? 'imported' : 'updated';
 	}
 
 	/** @param array<int, array<string, mixed>> $blocks */
 	private function render( string $page_id, array $blocks ): string {
-		$options     = get_option( 'notion_to_wordpress_options', array() );
-		$concurrency = (int) ( $options['concurrent_requests'] ?? 5 );
+		$concurrency = (int) Settings::get( 'concurrent_requests' );
 		$resources   = Content_Converter::collect_resources( $blocks );
 		Attachment_Processor::reset();
 		Attachment_Processor::prefetch( $resources['files'], $concurrency );
@@ -449,10 +477,13 @@ class Import_Coordinator {
 	 * @param array<string, mixed>             $metadata
 	 * @param array<int, array<string, mixed>> $blocks
 	 */
-	private function remember_import( string $id, array $page, int $parent, array $metadata, array $blocks, int $post_id ): void {
+	private function remember_import( string $id, array $page, int $parent_id, array $metadata, array $blocks, int $post_id ): void {
 		$has_database = self::contains( $blocks, static fn( array $block ): bool => 'child_database' === $block['type'] );
 		$volatile     = $has_database || self::contains( $blocks, static fn( array $block ): bool => ! empty( $block['synced_block']['synced_from'] ) );
-		foreach ( array( '_notion_has_database' => $has_database, '_notion_volatile' => $volatile ) as $key => $value ) {
+		foreach ( array(
+			'_notion_has_database' => $has_database,
+			'_notion_volatile'     => $volatile,
+		) as $key => $value ) {
 			$value ? update_post_meta( $post_id, $key, 1 ) : delete_post_meta( $post_id, $key );
 		}
 
@@ -460,7 +491,7 @@ class Import_Coordinator {
 		$record   = array(
 			'id'       => $post_id,
 			'status'   => (string) get_post_status( $post_id ),
-			'parent'   => $parent,
+			'parent'   => $parent_id,
 			'edited'   => $edited,
 			'volatile' => $volatile,
 			'trashed'  => false,
@@ -475,7 +506,7 @@ class Import_Coordinator {
 		} else {
 			delete_post_meta( $post_id, '_notion_media_attempts' );
 		}
-		$record['fingerprint'] = $complete ? $this->fingerprint( $page, $metadata, $parent, $volatile ) : '';
+		$record['fingerprint'] = $complete ? $this->fingerprint( $page, $metadata, $parent_id, $volatile ) : '';
 		update_post_meta( $post_id, '_notion_last_edited_time', $edited );
 		update_post_meta( $post_id, Incremental_Detector::META_FINGERPRINT, $record['fingerprint'] );
 		$this->posts[ $id ] = $record;
@@ -485,33 +516,42 @@ class Import_Coordinator {
 	 * @param array<string, mixed> $page
 	 * @return array<string, mixed>
 	 */
-	private function metadata( array $page, int $parent ): array {
-		if ( null === $this->custom_field_mappings ) {
-			$options                     = get_option( 'notion_to_wordpress_options', array() );
-			$this->custom_field_mappings = (array) ( $options['custom_field_mappings'] ?? array() );
-		}
-		$metadata    = Metadata_Extractor::extract_page_metadata( $page, $this->field_mapping, $this->custom_field_mappings );
-		$parent_post = $parent > 0 ? get_post( $parent ) : null;
-		if ( $parent > 0 ) {
+	private function metadata( array $page, int $parent_id ): array {
+		$settings    = Settings::all();
+		$mapping     = $this->database['field_mapping'] ? $this->database['field_mapping'] : (array) $settings['field_mapping'];
+		$metadata    = Metadata_Extractor::extract_page_metadata( $page, $mapping, (array) $settings['custom_field_mappings'], $this->database );
+		$parent_post = $parent_id > 0 ? get_post( $parent_id ) : null;
+		if ( $parent_id > 0 ) {
 			// Child pages have no properties of their own: they are as visible as their parent.
 			$metadata['post_type']   = 'page';
-			$metadata['post_parent'] = $parent_post && 'page' === $parent_post->post_type ? $parent : 0;
+			$metadata['post_parent'] = $parent_post && 'page' === $parent_post->post_type ? $parent_id : 0;
 			$metadata['status']      = $parent_post && in_array( $parent_post->post_status, array( 'publish', 'private' ), true ) ? $parent_post->post_status : 'draft';
 			$metadata['password']    = $parent_post ? $parent_post->post_password : '';
 			$metadata['managed']     = array_merge( $metadata['managed'], array( 'status', 'password' ) );
 		}
-		return $metadata;
+
+		/**
+		 * Values taken from the properties of a page, before they are compared and stored.
+		 *
+		 * @param array<string, mixed> $metadata    See Metadata_Extractor::extract_page_metadata().
+		 * @param array<string, mixed> $page        Page as returned by Notion.
+		 * @param string               $database_id
+		 */
+		return (array) apply_filters( 'notion_to_wordpress_metadata', $metadata, $page, $this->database_id );
 	}
 
 	/**
 	 * @param array<string, mixed> $page
 	 * @param array<string, mixed> $metadata
 	 */
-	private function fingerprint( array $page, array $metadata, int $parent, bool $volatile ): string {
+	private function fingerprint( array $page, array $metadata, int $parent_id, bool $volatile ): string {
 		$context = array( $this->settings_hash() );
-		if ( $parent > 0 ) {
-			$context[] = get_permalink( $parent );
-			$context[] = get_the_title( $parent );
+		if ( $parent_id > 0 ) {
+			$context[] = get_permalink( $parent_id );
+			$context[] = get_the_title( $parent_id );
+		}
+		if ( ! empty( $metadata['seo'] ) ) {
+			$context[] = Field_Writer::seo_plugin()['name'] ?? '';
 		}
 		if ( $volatile ) {
 			// Notion does not report changes in embedded databases and synced blocks on the page itself.
@@ -522,9 +562,9 @@ class Import_Coordinator {
 
 	/** Settings that change the result of an import even when Notion has not changed. */
 	private function settings_hash(): string {
-		$options = get_option( 'notion_to_wordpress_options', array() );
-		$used    = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'embedded_database_view', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
-		return md5( (string) wp_json_encode( array( $this->field_mapping, array_intersect_key( $options, array_flip( $used ) ) ) ) );
+		$used     = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'embedded_database_view', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
+		$database = array_diff_key( $this->database, array( 'name' => true ) );
+		return md5( (string) wp_json_encode( array( $database, array_intersect_key( Settings::all(), array_flip( $used ) ) ) ) );
 	}
 
 	/**
@@ -537,8 +577,8 @@ class Import_Coordinator {
 		if ( 'database_id' === $type || 'data_source_id' === $type ) {
 			return 0;
 		}
-		$parent = $this->posts()[ Database_Config::normalize_hex_id( (string) ( $page['parent']['page_id'] ?? '' ) ) ] ?? null;
-		return null !== $parent ? $parent['id'] : $known;
+		$parent_id = $this->posts()[ Database_Config::normalize_hex_id( (string) ( $page['parent']['page_id'] ?? '' ) ) ] ?? null;
+		return null !== $parent_id ? $parent_id['id'] : $known;
 	}
 
 	/** @return array<string, string> */
@@ -566,13 +606,17 @@ class Import_Coordinator {
 		if ( 'yes' === get_post_meta( $post_id, '_notion_protect_from_deletion', true ) ) {
 			return false;
 		}
-		$options = get_option( 'notion_to_wordpress_options', array() );
-		$status  = (string) get_post_status( $post_id );
+		$status = (string) get_post_status( $post_id );
 		if ( ! empty( $this->posts()[ $id ]['trashed'] ) ) {
 			return false;
 		}
-		if ( 'draft' === ( $options['deletion_action'] ?? 'trash' ) ) {
-			wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
+		if ( 'draft' === Settings::get( 'deletion_action' ) ) {
+			wp_update_post(
+				array(
+					'ID'          => $post_id,
+					'post_status' => 'draft',
+				)
+			);
 		} elseif ( ! wp_trash_post( $post_id ) ) {
 			return false;
 		}
@@ -582,6 +626,14 @@ class Import_Coordinator {
 		$this->posts[ $id ]['status']      = (string) get_post_status( $post_id );
 		$this->posts[ $id ]['trashed']     = true;
 		$this->posts[ $id ]['fingerprint'] = '';
+
+		/**
+		 * A post has been trashed, or made a draft, because its page was deleted in Notion.
+		 *
+		 * @param int    $post_id
+		 * @param string $page_id
+		 */
+		do_action( 'notion_to_wordpress_page_removed', $post_id, $id );
 		return true;
 	}
 
@@ -677,7 +729,10 @@ class Import_Coordinator {
 	/** @param array<string, mixed> $run */
 	private static function add_error( array &$run, string $label, string $message ): void {
 		if ( count( $run['stats']['errors'] ) < self::MAX_LISTED_ERRORS ) {
-			$run['stats']['errors'][] = array( 'page' => $label, 'message' => $message );
+			$run['stats']['errors'][] = array(
+				'page'    => $label,
+				'message' => $message,
+			);
 		}
 	}
 

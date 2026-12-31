@@ -34,15 +34,21 @@ class Integrator {
 			wp_untrash_post( $existing->ID );
 			$existing = get_post( $existing->ID );
 		}
-		$managed  = static fn( string $field ): bool => isset( $metadata['managed'] ) ? in_array( $field, $metadata['managed'], true ) : isset( $metadata[ $field ] );
+		$managed = static fn( string $field ): bool => isset( $metadata['managed'] ) ? in_array( $field, $metadata['managed'], true ) : isset( $metadata[ $field ] );
 
-		$data = array(
+		$data   = array(
 			'post_title'   => wp_strip_all_tags( (string) ( $metadata['title'] ?? '' ) ),
 			'post_content' => $content,
 		);
+		$author = self::find_author( $metadata['author'] ?? array() );
 		if ( ! $existing ) {
 			$data['post_type']   = $metadata['post_type'] ?? 'post';
-			$data['post_author'] = $author_id;
+			$data['post_author'] = $author > 0 ? $author : $author_id;
+		} elseif ( $author > 0 ) {
+			$data['post_author'] = $author;
+		}
+		if ( ! empty( $metadata['slug'] ) ) {
+			$data['post_name'] = sanitize_title( (string) $metadata['slug'] );
 		}
 		if ( ! $existing || $managed( 'status' ) ) {
 			$data['post_status'] = $metadata['status'] ?? 'draft';
@@ -121,45 +127,20 @@ class Integrator {
 	private static function post_dates( string $iso ): array {
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $iso ) ) {
 			$local = $iso . ' 00:00:00';
-			return array( 'post_date' => $local, 'post_date_gmt' => get_gmt_from_date( $local ) );
+			return array(
+				'post_date'     => $local,
+				'post_date_gmt' => get_gmt_from_date( $local ),
+			);
 		}
 		$timestamp = strtotime( $iso );
 		if ( false === $timestamp ) {
 			return array();
 		}
 		$gmt = gmdate( 'Y-m-d H:i:s', $timestamp );
-		return array( 'post_date' => get_date_from_gmt( $gmt ), 'post_date_gmt' => $gmt );
-	}
-
-	/** @param array<string, mixed> $custom_fields An empty string removes the field. */
-	public static function apply_custom_fields( int $post_id, array $custom_fields ): void {
-		foreach ( $custom_fields as $name => $value ) {
-			if ( '' === $value ) {
-				delete_post_meta( $post_id, $name );
-			} else {
-				update_post_meta( $post_id, $name, wp_slash( $value ) );
-			}
-		}
-	}
-
-	/** @param array<string, mixed> $metadata */
-	public static function apply_taxonomies( int $post_id, array $metadata ): void {
-		$post_type = (string) get_post_type( $post_id );
-		$managed   = $metadata['managed'] ?? array( 'categories', 'tags' );
-		if ( in_array( 'categories', $managed, true ) && is_object_in_taxonomy( $post_type, 'category' ) ) {
-			wp_set_post_categories( $post_id, array_filter( array_map( array( self::class, 'category_id' ), $metadata['categories'] ?? array() ) ) );
-		}
-		if ( in_array( 'tags', $managed, true ) && is_object_in_taxonomy( $post_type, 'post_tag' ) ) {
-			wp_set_post_tags( $post_id, $metadata['tags'] ?? array() );
-		}
-	}
-
-	private static function category_id( string $name ): int {
-		$term = term_exists( $name, 'category' );
-		if ( ! $term ) {
-			$term = wp_insert_term( wp_slash( $name ), 'category' );
-		}
-		return is_array( $term ) ? (int) $term['term_id'] : 0;
+		return array(
+			'post_date'     => get_date_from_gmt( $gmt ),
+			'post_date_gmt' => $gmt,
+		);
 	}
 
 	/** @param array<string, mixed> $metadata */
@@ -219,22 +200,58 @@ class Integrator {
 			$args[] = $status;
 		}
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%s' ) );
-		return (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT p.ID FROM {$wpdb->postmeta} page
-				INNER JOIN {$wpdb->posts} p ON p.ID = page.post_id
-				{$join}
-				WHERE page.meta_key = %s AND page.meta_value IN ({$placeholders}) {$where}
-				ORDER BY (p.post_status = 'trash'), p.ID LIMIT 1",
-				...$args
-			)
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The parts above contain only placeholders.
+		$query = $wpdb->prepare(
+			"SELECT p.ID FROM {$wpdb->postmeta} page
+			INNER JOIN {$wpdb->posts} p ON p.ID = page.post_id
+			{$join}
+			WHERE page.meta_key = %s AND page.meta_value IN ({$placeholders}) {$where}
+			ORDER BY (p.post_status = 'trash'), p.ID LIMIT 1",
+			...$args
 		);
+		// phpcs:enable
+		return (int) $wpdb->get_var( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
+	}
+
+	/**
+	 * @param array<int, string> $names Email address, user name or display name.
+	 */
+	private static function find_author( array $names ): int {
+		static $authors = array();
+		foreach ( $names as $name ) {
+			if ( ! isset( $authors[ $name ] ) ) {
+				$user = get_user_by( 'email', $name );
+				$user = $user ? $user : get_user_by( 'login', $name );
+				if ( ! $user ) {
+					$same_name = get_users(
+						array(
+							'search'         => $name,
+							'search_columns' => array( 'display_name' ),
+							'number'         => 2,
+						)
+					);
+					$user      = 1 === count( $same_name ) ? $same_name[0] : false;
+				}
+				$authors[ $name ] = $user ? (int) $user->ID : 0;
+			}
+			if ( $authors[ $name ] > 0 ) {
+				return $authors[ $name ];
+			}
+		}
+		return 0;
 	}
 
 	public static function get_default_author_id(): int {
 		static $author_id = 0;
 		if ( 0 === $author_id ) {
-			$users     = get_users( array( 'role' => 'administrator', 'number' => 1, 'orderby' => 'ID', 'fields' => 'ID' ) );
+			$users     = get_users(
+				array(
+					'role'    => 'administrator',
+					'number'  => 1,
+					'orderby' => 'ID',
+					'fields'  => 'ID',
+				)
+			);
 			$author_id = $users ? (int) $users[0] : 1;
 		}
 		return $author_id;
@@ -245,6 +262,10 @@ class Integrator {
 		add_filter( 'get_post_metadata', array( self::class, 'filter_thumbnail_id' ), 10, 4 );
 	}
 
+	/**
+	 * @param string|int[]                 $size
+	 * @param string|array<string, string> $attr
+	 */
 	public static function filter_post_thumbnail_html( string $html, int $post_id, int $post_thumbnail_id, $size, $attr ): string {
 		if ( ! empty( $html ) && $post_thumbnail_id > 0 ) {
 			return $html;
@@ -260,7 +281,7 @@ class Integrator {
 		$attributes = '';
 		if ( is_array( $attr ) ) {
 			foreach ( $attr as $key => $value ) {
-				if ( $key !== 'alt' && $key !== 'class' ) {
+				if ( 'alt' !== $key && 'class' !== $key ) {
 					$attributes .= ' ' . esc_attr( $key ) . '="' . esc_attr( $value ) . '"';
 				}
 			}
@@ -275,8 +296,12 @@ class Integrator {
 		);
 	}
 
+	/**
+	 * @param mixed $value
+	 * @return mixed
+	 */
 	public static function filter_thumbnail_id( $value, int $object_id, string $meta_key, bool $single ) {
-		if ( $meta_key !== '_thumbnail_id' || ! empty( $value ) ) {
+		if ( '_thumbnail_id' !== $meta_key || ! empty( $value ) ) {
 			return $value;
 		}
 		$external_url = get_post_meta( $object_id, '_notion_featured_image_url', true );
@@ -317,7 +342,8 @@ class Integrator {
 					clean_post_cache( $last_id );
 				}
 			}
-		} while ( 50 === count( $posts ) );
+			$has_more = 50 === count( $posts );
+		} while ( $has_more );
 		Text_Processor::set_current_page( '' );
 		return $updated;
 	}

@@ -32,20 +32,20 @@ class Helper {
 	public static function normalize_post_status( string $notion_status ): string {
 		$mapping = array(
 			'published'    => 'publish',
-			'已发布'       => 'publish',
+			'已发布'          => 'publish',
 			'publish'      => 'publish',
 			'public'       => 'publish',
-			'公开'         => 'publish',
+			'公开'           => 'publish',
 			'live'         => 'publish',
-			'上线'         => 'publish',
+			'上线'           => 'publish',
 			'private'      => 'private',
 			'privacy'      => 'private',
-			'私密'         => 'private',
+			'私密'           => 'private',
 			'private_post' => 'private',
 			'draft'        => 'draft',
-			'草稿'         => 'draft',
+			'草稿'           => 'draft',
 			'unpublished'  => 'draft',
-			'未发布'       => 'draft',
+			'未发布'          => 'draft',
 		);
 		return $mapping[ strtolower( trim( $notion_status ) ) ] ?? 'draft';
 	}
@@ -65,12 +65,12 @@ class Helper {
 		}
 
 		$aliases = array(
-			'文章'  => 'post',
-			'帖子'  => 'post',
-			'博客'  => 'post',
+			'文章'    => 'post',
+			'帖子'    => 'post',
+			'博客'    => 'post',
 			'post'  => 'post',
 			'posts' => 'post',
-			'页面'  => 'page',
+			'页面'    => 'page',
 			'page'  => 'page',
 			'pages' => 'page',
 		);
@@ -91,23 +91,5 @@ class Helper {
 		}
 
 		return $key;
-	}
-
-	/**
-	 * @param int|string $timestamp
-	 */
-	public static function format_datetime_by_plugin_language( $timestamp ): string {
-		if ( empty( $timestamp ) ) {
-			return '';
-		}
-		if ( ! is_numeric( $timestamp ) ) {
-			$timestamp = strtotime( (string) $timestamp );
-		}
-		if ( $timestamp === false || (int) $timestamp <= 0 ) {
-			return '';
-		}
-
-		$format = 0 === strpos( \NTWP\Framework\i18n::locale(), 'zh' ) ? 'Y年n月j日 H:i' : 'M j, Y H:i';
-		return (string) wp_date( $format, (int) $timestamp );
 	}
 }

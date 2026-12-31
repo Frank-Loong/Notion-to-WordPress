@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace NTWP\Framework;
 
+use NTWP\Core\Settings;
 use NTWP\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -10,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Loads translations in the language chosen in the settings, independently of the site language. */
-class i18n {
+class I18n {
 
 	public static function load(): void {
 		$locale = self::locale();
@@ -20,9 +21,8 @@ class i18n {
 
 	/** The source texts are Chinese, so languages without a translation get the English one. */
 	public static function locale(): string {
-		$options = get_option( 'notion_to_wordpress_options', array() );
-		$locale  = (string) ( $options['plugin_language'] ?? 'auto' );
-		$locale  = 'auto' === $locale || '' === $locale ? determine_locale() : $locale;
+		$locale = (string) Settings::get( 'plugin_language' );
+		$locale = 'auto' === $locale ? determine_locale() : $locale;
 		if ( is_readable( Helper::plugin_path( "languages/notion-to-wordpress-{$locale}.mo" ) ) ) {
 			return $locale;
 		}

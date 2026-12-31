@@ -1,6 +1,7 @@
 import type { PluginState } from '../shared/types/wordpress';
 import { post, RequestError, t } from '../shared/utils/ajax';
-import { busy, byId, toast } from './dom';
+import { all, busy, byId, confirm, onPress, toast } from './dom';
+import { initList } from './lists';
 import { render } from './sync';
 import { showTab } from './tabs';
 
@@ -18,6 +19,7 @@ function updateSaveStatus(): void {
   const unsaved = hasUnsavedChanges();
   byId('ntwp-app').classList.toggle('has-changes', unsaved);
   byId('ntwp-save-status').textContent = unsaved ? t('unsaved') : '';
+  byId<HTMLButtonElement>('ntwp-save').disabled = !unsaved;
 }
 
 /** Lead to the input the server complained about. */
@@ -32,202 +34,161 @@ function showInvalid(field: string): void {
   input.focus();
 }
 
-async function save(): Promise<void> {
-  const language = byId<HTMLSelectElement>('plugin_language');
-  const languageChanged =
-    !language.querySelector<HTMLOptionElement>('option:checked')
-      ?.defaultSelected;
-  const key = byId<HTMLInputElement>('notion_to_wordpress_api_key');
-  const clearKey = document.getElementById(
-    'clear_api_key'
-  ) as HTMLInputElement | null;
-  const keyChanged = key.value !== '' || Boolean(clearKey?.checked);
-  const sent = snapshot();
-  try {
-    const result = await post<{ message: string; state: PluginState }>(
-      'save_settings',
-      new FormData(form)
-    );
-    saved = sent;
-    updateSaveStatus();
-    toast(result.message, 'success');
-    render(result.state);
-    if (languageChanged || keyChanged) {
-      // The page shows the new language, and which key is stored.
-      window.location.reload();
-    }
-  } catch (error) {
-    if (error instanceof RequestError && error.field) showInvalid(error.field);
-    throw error;
-  }
+// ==================== Key ====================
+
+const keyInput = () => byId<HTMLInputElement>('notion_api_key');
+const clearKey = () => byId<HTMLInputElement>('clear_api_key');
+
+function renderKey(hint: string): void {
+  const removing = clearKey().checked;
+  let placeholder = 'ntn_…';
+  if (removing) placeholder = t('key_removed');
+  else if (hint) placeholder = t('key_saved', hint);
+  keyInput().placeholder = placeholder;
+  byId('ntwp-remove-key').hidden = !hint || removing;
 }
 
-function initConnection(): void {
-  const key = byId<HTMLInputElement>('notion_to_wordpress_api_key');
+function initKey(): void {
+  const key = keyInput();
   const toggle = byId('ntwp-toggle-key');
   toggle.addEventListener('click', () => {
     const reveal = key.type === 'password';
     key.type = reveal ? 'text' : 'password';
     toggle.setAttribute('aria-pressed', String(reveal));
   });
-
-  const test = byId<HTMLButtonElement>('ntwp-test');
-  test.addEventListener(
-    'click',
-    () =>
-      void busy(test, async () => {
-        try {
-          const result = await post<{ message: string }>('test_connection', {
-            api_key: key.value.trim(),
-            database_id: byId<HTMLInputElement>(
-              'notion_to_wordpress_database_id'
-            ).value.trim(),
-          });
-          toast(result.message, 'success');
-        } catch (error) {
-          if (error instanceof RequestError && error.field) {
-            showInvalid(error.field);
-          }
-          throw error;
-        }
-      })
-  );
-
-  const token = byId<HTMLInputElement>('verification_token');
-  const refresh = byId<HTMLButtonElement>('ntwp-refresh-token');
-  refresh.addEventListener(
-    'click',
-    () =>
-      void busy(refresh, async () => {
-        const result = await post<{ verification_token: string }>(
-          'refresh_verification_token'
-        );
-        token.value = result.verification_token;
-        if (!token.value) toast(t('token_waiting'), 'error');
-      })
-  );
-
-  const reset = byId<HTMLButtonElement>('ntwp-reset-token');
-  reset.addEventListener('click', () => {
-    if (token.value && !window.confirm(t('confirm_reset'))) return;
-    void busy(reset, async () => {
-      await post('reset_verification_token');
-      token.value = '';
-    });
+  byId('ntwp-remove-key').addEventListener('click', () => {
+    key.value = '';
+    clearKey().checked = true;
+    renderKey('-');
+    updateSaveStatus();
+    key.focus();
   });
-
-  document
-    .querySelectorAll<HTMLButtonElement>('[data-copy]')
-    .forEach(button => {
-      button.addEventListener('click', () => {
-        const source = byId<HTMLInputElement>(button.dataset.copy ?? '');
-        source.select();
-        // The clipboard API is missing on sites without HTTPS.
-        const copied = navigator.clipboard
-          ? navigator.clipboard.writeText(source.value)
-          : document.execCommand('copy')
-            ? Promise.resolve()
-            : Promise.reject(new Error());
-        copied.then(
-          () => toast(t('copied'), 'success'),
-          () => toast(t('copy_failed'), 'error')
-        );
-      });
-    });
+  key.addEventListener('input', () => {
+    clearKey().checked = false;
+  });
+  renderKey(window.notionToWp.state.key_hint);
 }
 
-function initToggles(): void {
-  const provider = byId<HTMLSelectElement>('cdn_provider');
+// ==================== Saving ====================
+
+export async function save(): Promise<void> {
+  const language = byId<HTMLSelectElement>('plugin_language');
+  const languageChanged =
+    !language.selectedOptions[0].defaultSelected &&
+    Array.from(language.options).some(option => option.defaultSelected);
+  try {
+    const state = await post<PluginState>('save_settings', new FormData(form));
+    keyInput().value = '';
+    clearKey().checked = false;
+    saved = snapshot();
+    renderKey(state.key_hint);
+    render(state);
+    toast(t('saved'), 'success');
+    // The page is written in the language of the plugin.
+    if (languageChanged) window.location.reload();
+  } catch (error) {
+    if (error instanceof RequestError && error.field) showInvalid(error.field);
+    throw error;
+  }
+}
+
+// ==================== Other controls ====================
+
+function initWebhook(): void {
+  const token = byId<HTMLInputElement>('verification_token');
+  onPress('ntwp-refresh-token', async () => {
+    token.value = (await post<{ token: string }>('read_webhook_token')).token;
+    if (!token.value) throw new Error(t('token_waiting'));
+  });
+  onPress('ntwp-reset-token', async () => {
+    if (token.value && !(await confirm('reset', true))) return;
+    await post('reset_webhook_token');
+    token.value = '';
+  });
+
+  all<HTMLButtonElement>('[data-copy]').forEach(button =>
+    button.addEventListener('click', () => {
+      const source = byId<HTMLInputElement>(button.dataset.copy!);
+      source.select();
+      // The clipboard API is missing on sites without HTTPS.
+      const copied = navigator.clipboard
+        ? navigator.clipboard.writeText(source.value)
+        : document.execCommand('copy')
+          ? Promise.resolve()
+          : Promise.reject(new Error());
+      copied.then(
+        () => toast(t('copied'), 'success'),
+        () => toast(t('copy_failed'), 'error')
+      );
+    })
+  );
+}
+
+/** Settings that only matter when another one is on. */
+function initDependencies(): void {
   const update = () => {
-    byId('ntwp-webhook').hidden =
-      !byId<HTMLInputElement>('webhook_enabled').checked;
-    byId('ntwp-cdn').hidden = !byId<HTMLInputElement>('enable_cdn').checked;
-    byId('ntwp-custom-cdn').hidden = provider.value !== 'custom';
+    const checked = (id: string) => byId<HTMLInputElement>(id).checked;
+    byId('ntwp-webhook').hidden = !checked('webhook_enabled');
+    byId('ntwp-cdn').hidden = !checked('enable_cdn');
+    byId('ntwp-custom-cdn').hidden =
+      byId<HTMLSelectElement>('cdn_provider').value !== 'custom';
   };
   form.addEventListener('change', update);
   update();
-}
 
-function initMapping(): void {
-  const template = byId<HTMLSelectElement>('field_template');
-  const inputs = Array.from(
-    document.querySelectorAll<HTMLInputElement>('[data-mapping]')
-  );
-  template.addEventListener('change', () => {
-    const names = window.notionToWp.templates[template.value];
-    if (names) {
-      inputs.forEach(input => (input.value = names[input.dataset.mapping!]));
-    } else {
-      inputs[0]?.focus();
-    }
-  });
-  inputs.forEach(input =>
-    input.addEventListener('input', () => (template.value = 'custom'))
-  );
-
-  const list = byId('ntwp-custom-fields');
-  const row = byId<HTMLTemplateElement>('ntwp-custom-field-template');
-  let next = list.children.length;
-  byId('ntwp-add-field').addEventListener('click', () => {
-    const html = row.innerHTML.replace(/__index__/g, String(next++));
-    list.insertAdjacentHTML('beforeend', html);
-    list.lastElementChild?.querySelector('input')?.focus();
-  });
-  list.addEventListener('click', event => {
-    const button = (event.target as Element).closest('.ntwp-remove-field');
-    if (!button) return;
-    button.closest('.ntwp-custom-field')?.remove();
-    byId('ntwp-add-field').focus();
-    updateSaveStatus();
-  });
+  const range = byId<HTMLInputElement>('concurrent_requests');
+  const showRange = () => {
+    range.nextElementSibling!.textContent = range.value;
+    const share = (Number(range.value) - 1) / 9;
+    range.style.setProperty('--value', `${share * 100}%`);
+  };
+  range.addEventListener('input', showRange);
+  showRange();
 }
 
 function initTools(): void {
   const log = byId('ntwp-log');
-  const view = byId<HTMLButtonElement>('ntwp-view-log');
-  view.addEventListener(
-    'click',
-    () =>
-      void busy(view, async () => {
-        const file = byId<HTMLSelectElement>('ntwp-log-file').value;
-        const { content } = await post<{ content: string }>('view_log', {
-          file,
-        });
-        log.textContent = content || t('log_empty');
-        log.hidden = false;
-        log.scrollTop = log.scrollHeight;
-      })
-  );
-  const clear = byId<HTMLButtonElement>('ntwp-clear-logs');
-  clear.addEventListener('click', () => {
-    if (!window.confirm(t('confirm_clear'))) return;
-    void busy(clear, async () => {
-      toast((await post<{ message: string }>('clear_logs')).message, 'success');
-      byId('ntwp-logs').hidden = true;
-    });
+  onPress('ntwp-view-log', async () => {
+    const file = byId<HTMLSelectElement>('ntwp-log-file').value;
+    const { content } = await post<{ content: string }>('view_log', { file });
+    log.textContent = content || t('log_empty');
+    log.hidden = false;
+    log.scrollTop = log.scrollHeight;
+  });
+  onPress('ntwp-clear-logs', async () => {
+    if (!(await confirm('clear', true))) return;
+    toast((await post<{ message: string }>('clear_logs')).message, 'success');
+    byId('ntwp-logs').hidden = true;
   });
 
-  const create = byId<HTMLButtonElement>('ntwp-create-index');
-  const remove = byId<HTMLButtonElement>('ntwp-remove-index');
-  const change = (action: string, button: HTMLButtonElement) =>
-    void busy(button, async () => {
-      toast(
-        (await post<{ message: string }>(action, {}, 180000)).message,
-        'success'
-      );
-      create.hidden = action === 'create_index';
-      remove.hidden = action !== 'create_index';
-    });
-  create.addEventListener('click', () => change('create_index', create));
-  remove.addEventListener('click', () => change('remove_index', remove));
+  const changeIndex = async (action: string) => {
+    const result = await post<{ message: string }>(action, {}, 180000);
+    toast(result.message, 'success');
+    byId('ntwp-create-index').hidden = action === 'create_index';
+    byId('ntwp-remove-index').hidden = action !== 'create_index';
+  };
+  onPress('ntwp-create-index', () => changeIndex('create_index'));
+  onPress('ntwp-remove-index', () => changeIndex('remove_index'));
 }
 
-export function initSettings(): void {
+// ==================== Setup ====================
+
+/** @returns Adds a row for a database, see initList(). */
+export function initSettings(): () => HTMLElement {
   form = byId<HTMLFormElement>('ntwp-settings');
-  initConnection();
-  initToggles();
-  initMapping();
+  initKey();
+  initWebhook();
+  initDependencies();
   initTools();
+  initList('custom-fields', updateSaveStatus);
+  initList('embedded-views', updateSaveStatus);
+  const addDatabase = initList('databases', updateSaveStatus);
+  byId('ntwp-reset-mapping').addEventListener('click', () => {
+    all<HTMLInputElement>('[data-mapping]').forEach(input => {
+      input.value = input.dataset.mapping!;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
   saved = snapshot();
 
   form.addEventListener('input', event => {
@@ -237,15 +198,18 @@ export function initSettings(): void {
   form.addEventListener('change', updateSaveStatus);
   form.addEventListener('submit', event => {
     event.preventDefault();
-    void busy(byId<HTMLButtonElement>('ntwp-save'), save);
+    void busy(byId<HTMLButtonElement>('ntwp-save'), save).then(
+      updateSaveStatus
+    );
   });
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
       event.preventDefault();
-      form.requestSubmit(byId<HTMLButtonElement>('ntwp-save'));
+      if (hasUnsavedChanges()) form.requestSubmit(byId('ntwp-save'));
     }
   });
   window.addEventListener('beforeunload', event => {
     if (hasUnsavedChanges()) event.preventDefault();
   });
+  return addDatabase;
 }

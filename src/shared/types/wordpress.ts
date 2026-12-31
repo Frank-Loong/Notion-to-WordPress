@@ -26,24 +26,44 @@ export interface SyncJob {
   };
 }
 
+export interface HistoryEntry {
+  time: number;
+  trigger: 'manual' | 'cron' | 'webhook' | 'post' | 'cli';
+  status: 'completed' | 'cancelled';
+  stats: Omit<SyncJob['stats'], 'errors'>;
+}
+
+/** Times are Unix timestamps, 0 for none. */
 export interface PluginState {
   configured: boolean;
+  /** Last characters of the saved key. */
+  key_hint: string;
   imported: number;
   published: number;
-  last_sync: string;
-  next_run: string;
+  last_sync: number;
+  next_run: number;
   schedule_late: boolean;
   job: SyncJob;
-  job_finished: string;
+  history: HistoryEntry[];
   /** Another process is working on the job. */
   busy?: boolean;
+}
+
+export interface NotionProperty {
+  name: string;
+  type: string;
+}
+
+export interface NotionDatabase {
+  title: string;
+  properties: NotionProperty[];
 }
 
 export interface NotionToWpConfig {
   ajax_url: string;
   nonce: string;
+  locale: string;
   state: PluginState;
-  templates: Record<string, Record<string, string>>;
   i18n: Record<string, string>;
 }
 

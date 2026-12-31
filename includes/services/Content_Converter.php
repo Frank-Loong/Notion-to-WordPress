@@ -5,6 +5,7 @@ namespace NTWP\Services;
 
 use NTWP\Core\Logger;
 use NTWP\Core\Security;
+use NTWP\Core\Settings;
 use NTWP\Core\Text_Processor;
 use Throwable;
 
@@ -27,7 +28,10 @@ class Content_Converter {
 		'to_do'              => 'ul',
 	);
 
-	private const LIST_FORMATS = array( 'letters' => 'a', 'roman' => 'i' );
+	private const LIST_FORMATS = array(
+		'letters' => 'a',
+		'roman'   => 'i',
+	);
 
 	private API $api;
 	/** Whether the output has block editor markup. */
@@ -42,8 +46,8 @@ class Content_Converter {
 
 	/** @param array<int, array<string, mixed>> $blocks */
 	public static function convert_blocks_to_html( array $blocks, API $notion_api, ?string $output_format = null ): string {
-		$options             = get_option( 'notion_to_wordpress_options', array() );
-		$converter           = new self( $notion_api, 'gutenberg' === ( $output_format ?? $options['output_format'] ?? 'classic' ) );
+		$output_format     ??= Settings::get( 'output_format' );
+		$converter           = new self( $notion_api, 'gutenberg' === $output_format );
 		$converter->headings = self::collect_headings( $blocks );
 		return $converter->render_blocks( $blocks );
 	}
@@ -68,7 +72,12 @@ class Content_Converter {
 			if ( in_array( $type, array( 'image', 'video', 'audio', 'file', 'pdf' ), true ) ) {
 				list( $url, $hosted ) = self::media_source( $data );
 				if ( '' !== $url && ( $hosted || 'image' === $type ) ) {
-					$files[] = array( 'url' => $url, 'name' => (string) ( $data['name'] ?? '' ), 'alt' => Text_Processor::get_text_from_rich_text( $data['caption'] ?? array() ), 'kind' => $type );
+					$files[] = array(
+						'url'  => $url,
+						'name' => (string) ( $data['name'] ?? '' ),
+						'alt'  => Text_Processor::get_text_from_rich_text( $data['caption'] ?? array() ),
+						'kind' => $type,
+					);
 				}
 			} elseif ( in_array( $type, array( 'bookmark', 'link_preview' ), true ) && ! empty( $data['url'] ) ) {
 				$links[] = $data['url'];
@@ -77,7 +86,10 @@ class Content_Converter {
 			$files  = array_merge( $files, $nested['files'] );
 			$links  = array_merge( $links, $nested['links'] );
 		}
-		return array( 'files' => $files, 'links' => $links );
+		return array(
+			'files' => $files,
+			'links' => $links,
+		);
 	}
 
 	/**
@@ -90,7 +102,11 @@ class Content_Converter {
 			if ( preg_match( '/^heading_([1-6])$/', $block['type'] ?? '', $match ) ) {
 				$text = Text_Processor::get_text_from_rich_text( $block[ $block['type'] ]['rich_text'] ?? array() );
 				if ( '' !== trim( $text ) ) {
-					$headings[] = array( 'level' => (int) $match[1], 'id' => $block['id'], 'html' => esc_html( $text ) );
+					$headings[] = array(
+						'level' => (int) $match[1],
+						'id'    => $block['id'],
+						'html'  => esc_html( $text ),
+					);
 				}
 			}
 			$headings = array_merge( $headings, self::collect_headings( $block['children'] ?? array() ) );
@@ -570,7 +586,13 @@ class Content_Converter {
 		if ( false !== $cached ) {
 			return 'allowed' === $cached;
 		}
-		$response = wp_safe_remote_head( $url, array( 'timeout' => 4, 'redirection' => 3 ) );
+		$response = wp_safe_remote_head(
+			$url,
+			array(
+				'timeout'     => 4,
+				'redirection' => 3,
+			)
+		);
 		$allowed  = false;
 		if ( ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) ) {
 			$same_site = wp_parse_url( $url, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST );
@@ -578,7 +600,7 @@ class Content_Converter {
 			$options   = strtolower( implode( ',', (array) wp_remote_retrieve_header( $response, 'x-frame-options' ) ) );
 			$allowed   = '' === trim( $options ) || ( $same_site && false === strpos( $options, 'deny' ) );
 			if ( preg_match( '/(?:^|;)\s*frame-ancestors\s+([^;]+)/i', $policy, $match ) ) {
-				$sources = preg_split( '/\s+/', trim( $match[1] ) ) ?: array();
+				$sources = (array) preg_split( '/\s+/', trim( $match[1] ) );
 				$parts   = (array) wp_parse_url( home_url() );
 				$origin  = ( $parts['scheme'] ?? 'https' ) . '://' . ( $parts['host'] ?? '' ) . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
 				$allowed = in_array( '*', $sources, true ) || in_array( $origin, $sources, true ) || ( $same_site && in_array( "'self'", $sources, true ) );

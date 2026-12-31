@@ -66,6 +66,7 @@ E2E::scenario( 'an author chosen in WordPress is kept', static function (): void
 E2E::scenario( 'a deletion webhook moves the post to the trash', static function (): void {
 	E2E::set_option( 'webhook_enabled', 1 );
 	E2E::set_option( 'webhook_token', 'tok3n' );
+	E2E::set_option( 'webhook_signature_verification', 0 );
 	$id = E2E::id();
 	E2E::add( E2E::page( $id, 'Bye' ), array( E2E::p( 'x' ) ) );
 	E2E::sync();

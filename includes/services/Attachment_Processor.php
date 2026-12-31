@@ -71,9 +71,10 @@ class Attachment_Processor {
 			$paths[ $hash ] = self::temporary_file();
 			$manager->add_request( $hash, $file['url'], array_merge( self::request_args( $paths[ $hash ] ), array( 'redirection' => 0 ) ) );
 		}
-		foreach ( $manager->execute() as $hash => $response ) {
-			$file   = $pending[ $hash ];
-			$status = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+		$responses = $manager->execute();
+		foreach ( $pending as $hash => $file ) {
+			$response = $responses[ $hash ];
+			$status   = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 			if ( $status >= 300 && $status < 400 ) {
 				// Redirects are followed one by one, because every hop has to pass the address check.
 				wp_delete_file( $paths[ $hash ] );
@@ -137,7 +138,7 @@ class Attachment_Processor {
 			return false;
 		}
 		$addresses = filter_var( trim( $host, '[]' ), FILTER_VALIDATE_IP ) ? array( trim( $host, '[]' ) ) : gethostbynamel( $host );
-		foreach ( $addresses ?: array( '' ) as $address ) {
+		foreach ( $addresses ? $addresses : array( '' ) as $address ) {
 			if ( false === filter_var( $address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
 				return false;
 			}
@@ -210,7 +211,7 @@ class Attachment_Processor {
 				static fn( string $mime ): bool => str_starts_with( $mime, self::KINDS[ $kind ] ) && ! in_array( $mime, self::ACTIVE_CONTENT, true )
 			);
 			// Only used to name a file whose address has no extension; WordPress checks the real type below.
-			$content_type = strtolower( trim( explode( ';', (string) wp_remote_retrieve_header( $response, 'content-type' ) )[0] ) );
+			$content_type = strtolower( trim( explode( ';', Concurrent_Network_Manager::header( $response, 'content-type' ) )[0] ) );
 			if ( ( '' === $content_type || 'application/octet-stream' === $content_type ) && 'image' === $kind ) {
 				$content_type = (string) wp_get_image_mime( $path );
 			}
@@ -220,7 +221,13 @@ class Attachment_Processor {
 				'size'     => $size,
 				'error'    => 0,
 			);
-			$upload = wp_handle_sideload( $file, array( 'test_form' => false, 'mimes' => $mimes ) );
+			$upload = wp_handle_sideload(
+				$file,
+				array(
+					'test_form' => false,
+					'mimes'     => $mimes,
+				)
+			);
 			if ( isset( $upload['error'] ) ) {
 				Logger::warning_log( sprintf( '文件未能保存到媒体库: %s (%s)', self::stable_url( $url ), $upload['error'] ), 'Media' );
 				return 0;

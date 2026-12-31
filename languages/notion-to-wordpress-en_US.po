@@ -19,433 +19,770 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.6\n"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "Notion to WordPress"
-msgstr "Notion to WordPress"
-
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Form.php
 msgid "Notion 属性"
 msgstr "Notion property"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "URL"
-msgstr "URL"
-
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Form.php
 msgid "WordPress 字段"
 msgstr "WordPress field"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "仅手动同步"
-msgstr "Manual only"
+#: admin/Form.php
+msgid "分类法"
+msgstr "Taxonomy"
 
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Form.php
+msgid "列表"
+msgstr "List"
+
+#: admin/Form.php admin/views/advanced.php
+msgid "删除"
+msgstr "Delete"
+
+#: admin/Form.php
+msgid "删除此字段"
+msgstr "Remove this field"
+
+#: admin/Form.php
+msgid "名称"
+msgstr "Name"
+
+#: admin/Form.php
+msgid "图片或文件"
+msgstr "Image or file"
+
+#: admin/Form.php
+msgid "复选框"
+msgstr "Checkbox"
+
+#: admin/Form.php
+msgid "多选"
+msgstr "Multi-select"
+
+#: admin/Form.php admin/views/overview.php
+msgid "已发布"
+msgstr "Published"
+
+#: admin/Form.php
+msgid "带格式的文本"
+msgstr "Formatted text"
+
+#: admin/Form.php
+msgid "数字"
+msgstr "Number"
+
+#: admin/Form.php
+msgid "数据库没有状态属性时使用。"
+msgstr "Used when the database has no status property."
+
+#: admin/Form.php
+msgid "数据库链接"
+msgstr "Database link"
+
+#: admin/Form.php
+msgid "文本"
+msgstr "Text"
+
+#: admin/Form.php admin/Settings_Page.php
+msgid "新数据库"
+msgstr "New database"
+
+#: admin/Form.php
+msgid "日期"
+msgstr "Date"
+
+#: admin/Form.php
+msgid "画廊"
+msgstr "Gallery"
+
+#: admin/Form.php
+msgid "留空时使用 Notion 中的名称。"
+msgstr "Leave empty to use the name in Notion."
+
+#: admin/Form.php
+msgid "看板"
+msgstr "Board"
+
+#: admin/Form.php
+msgid "移除此数据库"
+msgstr "Remove this database"
+
+#: admin/Form.php
+msgid "草稿"
+msgstr "Draft"
+
+#: admin/Form.php
+msgid "表格"
+msgstr "Table"
+
+#: admin/Form.php
+msgid "视图链接"
+msgstr "View link"
+
+#: admin/Form.php admin/views/content.php
+msgid "跟随 Notion"
+msgstr "Same as Notion"
+
+#: admin/Form.php
+msgid "页面没有类型属性时使用。"
+msgstr "Used when a page has no type property."
+
+#: admin/Form.php
+msgid "默认状态"
+msgstr "Default status"
+
+#: admin/Form.php
+msgid "默认类型"
+msgstr "Default type"
+
+#: admin/Post_Screens.php
+msgid "从 Notion 更新"
+msgstr "Update from Notion"
+
+#: admin/Post_Screens.php
+msgid "在 Notion 中删除后仍保留"
+msgstr "Keep when deleted in Notion"
+
+#: admin/Post_Screens.php
+msgid "在 Notion 中打开"
+msgstr "Open in Notion"
+
+#: admin/Post_Screens.php
+msgid "在 Notion 中编辑"
+msgstr "Edit in Notion"
+
+#. translators: %d: number of posts.
+#: admin/Post_Screens.php
+#, php-format
+msgid "已从 Notion 更新 %d 篇内容。"
+msgstr "Items updated from Notion: %d."
+
+#: admin/Post_Screens.php
+msgid "无法读取 Notion 页面，内容保持不变。"
+msgstr "The Notion page could not be read. The content was left as it is."
+
+#: admin/Post_Screens.php admin/Settings_Page.php
+msgid "权限不足"
+msgstr "You do not have permission to do this"
+
+#: admin/Post_Screens.php
+msgid "立即更新"
+msgstr "Update now"
+
+#: admin/Post_Screens.php
+msgid "这篇内容来自 Notion。请在 Notion 中编辑，下次更新会覆盖这里的修改。"
+msgstr ""
+"This content comes from Notion. Edit it there: the next update overwrites "
+"changes made here."
+
+#. translators: %1$s: number of pages.
+#: admin/Settings_Page.php
+#, php-format
+msgid "%1$s 个页面未能同步"
+msgstr "Pages that could not be synced: %1$s"
+
+#: admin/Settings_Page.php
+msgid "Notion 不接受这个密钥，请重新复制。"
+msgstr "Notion does not accept this key. Please copy it again."
+
+#: admin/Settings_Page.php
+msgid "下次同步时会自动重试。"
+msgstr "The next sync tries them again."
+
+#: admin/Settings_Page.php
+msgid "不同步"
+msgstr "Not synced"
+
+#: admin/Settings_Page.php
 msgid "从未"
 msgstr "Never"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "例如：Author,作者"
-msgstr "e.g. Author,作者"
+#: admin/Settings_Page.php
+msgid "保存后移除"
+msgstr "Removed when you save"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "例如：author"
-msgstr "e.g. author"
-
-#: admin/class-notion-to-wordpress-admin.php
-msgid "保存中…"
-msgstr "Saving…"
-
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
 msgid "关闭"
 msgstr "Close"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "内容已是最新，没有需要更新的页面。"
-msgstr "Everything is up to date. No page had to be updated."
+#: admin/Settings_Page.php
+msgid "内容已是最新"
+msgstr "Everything is up to date"
 
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
+msgid "准备就绪"
+msgstr "Ready to sync"
+
+#: admin/Settings_Page.php
+msgid "刚刚"
+msgstr "Just now"
+
+#: admin/Settings_Page.php
 msgid "创建索引失败，数据库用户可能缺少 INDEX 权限。"
 msgstr ""
 "The index could not be created. The database user may lack the INDEX "
 "privilege."
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "删除当前令牌并等待新的令牌？完成新的验证之前，不会接收变更通知。"
-msgstr ""
-"Delete the current token and wait for a new one? No change notifications are "
-"accepted until the new verification is complete."
-
-#: admin/class-notion-to-wordpress-admin.php
-msgid "删除此字段"
-msgstr "Remove this field"
-
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
 msgid "删除索引失败，数据库用户可能缺少 INDEX 权限。"
 msgstr ""
 "The index could not be removed. The database user may lack the INDEX "
 "privilege."
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "同步完成"
-msgstr "Sync complete"
+#: admin/Settings_Page.php
+msgid "单篇更新"
+msgstr "Single update"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "同步完成，但有页面失败"
-msgstr "Sync complete, but some pages failed"
+#: admin/Settings_Page.php
+msgid "即将"
+msgstr "Any moment"
 
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
+msgid "变更通知"
+msgstr "Change notification"
+
+#: admin/Settings_Page.php
+msgid "可以离开此页面，同步会在后台继续。"
+msgstr "You can leave this page. The sync continues in the background."
+
+#: admin/Settings_Page.php
 msgid "同步已停止"
 msgstr "Sync stopped"
 
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
 msgid "同步未能完成"
 msgstr "Sync could not finish"
 
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
+msgid "命令行"
+msgstr "Command line"
+
+#: admin/Settings_Page.php
 msgid "复制失败，请手动复制。"
 msgstr "Copying failed. Please copy the text yourself."
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "复选框"
-msgstr "Checkbox"
+#. translators: %1$s: number of pages.
+#: admin/Settings_Page.php
+#, php-format
+msgid "失败 %1$s"
+msgstr "%1$s failed"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "多选"
-msgstr "Multi-select"
+#: admin/Settings_Page.php
+msgid "完全同步"
+msgstr "Full sync"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "安全验证失败，请刷新页面后重试。"
-msgstr "The security check failed. Reload the page and try again."
+#: admin/Settings_Page.php
+msgid "定时同步"
+msgstr "Scheduled sync"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "完全同步会重新导入所有页面，页面较多时需要较长时间。继续吗？"
-msgstr ""
-"A full sync imports every page again, which takes a while on large sites. "
-"Continue?"
-
-#: admin/class-notion-to-wordpress-admin.php
-msgid "富文本"
-msgstr "Rich text"
-
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
 msgid "尚未收到令牌，请先在 Notion 中发送验证请求。"
 msgstr ""
 "No token has arrived yet. Send the verification request in Notion first."
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "已复制到剪贴板"
-msgstr "Copied to clipboard"
-
-#: admin/class-notion-to-wordpress-admin.php
-msgid "所有日志文件已清除"
-msgstr "All log files were deleted"
-
-#: admin/class-notion-to-wordpress-admin.php
-msgid "数字"
-msgstr "Number"
-
-#. translators: 1: number of the current database, 2: number of databases.
-#: admin/class-notion-to-wordpress-admin.php
+#. translators: %1$s: last characters of the saved key.
+#: admin/Settings_Page.php
 #, php-format
-msgid "数据库 %1$s / %2$s"
-msgstr "Database %1$s of %2$s"
+msgid "已保存，尾号 %1$s"
+msgstr "Saved, ends in %1$s"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "文本"
-msgstr "Text"
+#: admin/Settings_Page.php
+msgid "已停止"
+msgstr "Stopped"
 
-#. translators: 1: new posts, 2: updated posts, 3: removed posts, 4: failed pages.
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
+msgid "已关闭"
+msgstr "Off"
+
+#: admin/Settings_Page.php
+msgid "已复制"
+msgstr "Copied"
+
+#. translators: %1$s: number of properties.
+#: admin/Settings_Page.php
 #, php-format
-msgid "新增 %1$s，更新 %2$s，移除 %3$s，失败 %4$s"
-msgstr "Added %1$s, updated %2$s, removed %3$s, failed %4$s"
+msgid "已连接，%1$s 个属性"
+msgstr "Connected, %1$s properties"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "无法识别数据库 ID。请粘贴 Notion 数据库链接，或 32 位的数据库 ID。"
+#: admin/Settings_Page.php
+msgid "开始同步，把 Notion 中的内容发布到这里。"
+msgstr "Start a sync to publish your Notion content here."
+
+#: admin/Settings_Page.php
+msgid "当前令牌会被删除。完成新的验证之前，不会接收变更通知。"
 msgstr ""
-"The database ID was not recognized. Paste the link to a Notion database or "
-"its 32-character ID."
+"The current token is deleted. No change notifications are accepted until a "
+"new verification is complete."
 
-#: admin/class-notion-to-wordpress-admin.php includes/core/Logger.php
+#: admin/Settings_Page.php
+msgid "所有页面都会重新读取并更新，页面较多时需要较长时间。"
+msgstr ""
+"Every page is read and updated again. This takes a while when there are many."
+
+#: admin/Settings_Page.php
+msgid "手动同步"
+msgstr "Manual sync"
+
+#: admin/Settings_Page.php
+msgid "找不到数据库。请在 Notion 中打开它，在“···”菜单的“连接”中选择你的集成。"
+msgstr ""
+"Database not found. Open it in Notion and choose your integration under "
+"“Connections” in the “···” menu."
+
+#: admin/Settings_Page.php
+msgid "数据库中没有"
+msgstr "Not in the database"
+
+#. translators: %1$s: number of pages.
+#: admin/Settings_Page.php
+#, php-format
+msgid "新增 %1$s"
+msgstr "%1$s new"
+
+#: admin/Settings_Page.php includes/core/Settings.php
+msgid "无法识别数据库。请粘贴 Notion 数据库链接，或 32 位的数据库 ID。"
+msgstr ""
+"That is not a database. Paste a Notion database link or the 32-character "
+"database ID."
+
+#: admin/Settings_Page.php
+msgid "无法读取数据库的属性，请检查“连接”。"
+msgstr ""
+"The properties of the database could not be read. Check the Connection page."
+
+#: admin/Settings_Page.php
+msgid "日志已清除"
+msgstr "Logs cleared"
+
+#: admin/Settings_Page.php includes/core/Logger.php
 msgid "日志文件不存在。"
 msgstr "The log file does not exist."
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "日期"
-msgstr "Date"
+#. translators: %1$s: number of pages.
+#: admin/Settings_Page.php
+#, php-format
+msgid "更新 %1$s"
+msgstr "%1$s updated"
 
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
+msgid "有日志文件无法删除。"
+msgstr "A log file could not be deleted."
+
+#: admin/Settings_Page.php
 msgid "有未保存的更改"
 msgstr "You have unsaved changes"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "未启用"
-msgstr "Off"
+#: admin/Settings_Page.php
+msgid "未能完成"
+msgstr "Not completed"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "权限不足"
-msgstr "You do not have permission to do this"
-
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
 msgid "正在停止…"
 msgstr "Stopping…"
 
-#. translators: 1: number of finished pages, 2: number of pages.
-#: admin/class-notion-to-wordpress-admin.php
-#, php-format
-msgid "正在处理第 %1$s / %2$s 个页面"
-msgstr "Page %1$s of %2$s"
+#: admin/Settings_Page.php
+msgid "正在同步"
+msgstr "Syncing"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "正在读取 Notion 页面列表…"
-msgstr "Reading the list of Notion pages…"
+#: admin/Settings_Page.php
+msgid "正在读取属性…"
+msgstr "Reading properties…"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "每 10 分钟（推荐）"
-msgstr "Every 10 minutes (recommended)"
+#: admin/Settings_Page.php
+msgid "正在读取页面列表…"
+msgstr "Reading the list of pages…"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "每两周一次"
-msgstr "Every two weeks"
+#: admin/Settings_Page.php
+msgid "正在连接…"
+msgstr "Connecting…"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "每周一次"
-msgstr "Weekly"
+#: admin/Settings_Page.php
+msgid "此操作无法撤销。"
+msgstr "This cannot be undone."
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "每天一次"
-msgstr "Daily"
+#: admin/Settings_Page.php
+msgid "没有变化"
+msgstr "No changes"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "每天两次"
-msgstr "Twice daily"
+#: admin/Settings_Page.php
+msgid "清除"
+msgstr "Clear"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "每小时"
-msgstr "Hourly"
+#: admin/Settings_Page.php
+msgid "清除所有日志？"
+msgstr "Clear all logs?"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "每月一次"
-msgstr "Monthly"
-
-#: admin/class-notion-to-wordpress-admin.php
-msgid "测试中…"
-msgstr "Testing…"
-
-#: admin/class-notion-to-wordpress-admin.php
-msgid "清除日志时出现错误"
-msgstr "The logs could not be deleted"
-
-#: admin/class-notion-to-wordpress-admin.php
-msgid "电子邮件"
-msgstr "Email"
-
-#: admin/class-notion-to-wordpress-admin.php
-msgid "电话"
-msgstr "Phone"
-
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
 msgid "登录状态已过期，请刷新页面。"
 msgstr "Your session has expired. Reload the page."
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "确定要清除所有日志文件吗？此操作不可恢复。"
-msgstr "Delete all log files? This cannot be undone."
+#. translators: %1$s: number of pages.
+#: admin/Settings_Page.php
+#, php-format
+msgid "移除 %1$s"
+msgstr "%1$s removed"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "类型"
-msgstr "Type"
+#. translators: 1: number of the current database, 2: number of databases.
+#: admin/Settings_Page.php
+#, php-format
+msgid "第 %1$s 个数据库，共 %2$s 个"
+msgstr "Database %1$s of %2$s"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "索引已创建。"
-msgstr "The index was created."
+#. translators: 1: number of finished pages, 2: number of pages.
+#: admin/Settings_Page.php
+#, php-format
+msgid "第 %1$s 个页面，共 %2$s 个"
+msgstr "Page %1$s of %2$s"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "索引已删除。"
-msgstr "The index was removed."
+#: admin/Settings_Page.php
+msgid "索引已创建"
+msgstr "Index created"
 
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
+msgid "索引已删除"
+msgstr "Index removed"
+
+#: admin/Settings_Page.php
 msgid "设置"
 msgstr "Settings"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "设置已保存。"
-msgstr "Settings saved."
+#: admin/Settings_Page.php
+msgid "设置已保存"
+msgstr "Settings saved"
 
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
 msgid "请先保存设置，再开始同步。"
 msgstr "Save the settings before starting a sync."
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "请填写以 https:// 开头的自定义 CDN 地址。"
-msgstr "Enter a custom CDN address that starts with https://."
+#: admin/Settings_Page.php
+msgid "请先填写有效的 Notion 密钥。"
+msgstr "Enter a valid Notion key first."
 
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
 msgid "请求失败，请检查网络后重试。"
 msgstr "The request failed. Check your connection and try again."
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "请输入 API 密钥和数据库 ID"
-msgstr "Enter an API key and a database ID"
-
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
 msgid "连接中断，正在重试…"
 msgstr "Connection lost, trying again…"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "连接成功，数据库可以访问。"
-msgstr "Connected. The database is accessible."
+#: admin/Settings_Page.php
+msgid "重新导入全部内容？"
+msgstr "Import everything again?"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "选择"
-msgstr "Select"
+#: admin/Settings_Page.php admin/views/sync.php
+msgid "重新接收"
+msgstr "Receive a new one"
 
-#: admin/class-notion-to-wordpress-admin.php
-msgid "配置验证失败："
-msgstr "The settings are not valid: "
+#: admin/Settings_Page.php
+msgid "重新接收令牌？"
+msgstr "Receive a new token?"
 
-#: admin/class-notion-to-wordpress-admin.php
+#: admin/Settings_Page.php
 msgid "（空）"
 msgstr "(empty)"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "1. 保存设置后，把此地址添加到 Notion 集成的 Webhook"
-msgstr ""
-"1. Save the settings, then add this address as a webhook of the Notion "
-"integration"
+#: admin/Site_Health.php
+msgid "Notion 内容正常同步"
+msgstr "Notion content is syncing"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "14 天"
-msgstr "14 days"
+#: admin/Site_Health.php
+msgid "Notion 定时同步没有按时运行"
+msgstr "The scheduled Notion sync is late"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "1–10，默认 5。遇到 Notion 限流时会自动降低。"
-msgstr "1–10, 5 by default. Reduced automatically when Notion limits the rate."
+#: admin/Site_Health.php admin/views/connection.php
+msgid "Notion 数据库"
+msgstr "Notion databases"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "2. 把收到的验证令牌填回 Notion"
-msgstr "2. Enter the verification token you receive in Notion"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "30 天"
-msgstr "30 days"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "60 天"
-msgstr "60 days"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "7 天"
-msgstr "7 days"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "API 密钥"
-msgstr "API key"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "CDN"
-msgstr "CDN"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "CDN 无法访问时自动改用本站的文件。"
-msgstr "If the CDN is unavailable, the files on this site are used instead."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "HTML（推荐）"
-msgstr "HTML (recommended)"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "KaTeX 和 Mermaid 只在包含公式或图表的页面加载，默认来自本站。"
-msgstr ""
-"KaTeX and Mermaid are loaded from this site, and only on pages with formulas "
-"or diagrams."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/Site_Health.php
 msgid ""
-"Notion 是唯一的内容来源，下次更新会覆盖正文和已映射的字段。作者、评论，以及没"
-"有映射的字段会保留。"
+"WordPress 的定时任务依赖网站访问。访问量较少，或设置了 DISABLE_WP_CRON 时，请"
+"让服务器定期请求 wp-cron.php。"
 msgstr ""
-"Notion is the only source of content. The next update replaces the text and "
-"all mapped fields. Authors, comments and fields without a mapping are kept."
+"WordPress runs scheduled tasks when someone visits the site. If there are "
+"few visits, or DISABLE_WP_CRON is set, let the server request wp-cron.php "
+"regularly."
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "Notion 页面删除后"
-msgstr "When a Notion page is deleted"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid ""
-"WordPress 的定时任务依赖网站访问。访问量较少或设置了 DISABLE_WP_CRON 时，请让"
-"服务器每 5 分钟请求一次以下地址："
-msgstr ""
-"Scheduled tasks in WordPress depend on visits to the site. If your site has "
-"few visitors or uses DISABLE_WP_CRON, let your server request this address "
-"every 5 minutes:"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid ""
-"“Published”“已发布”等值会发布文章，“Private”“私密”设为私密，其他值或留空保存"
-"为草稿。"
-msgstr ""
-"“Published” and similar values publish the post, “Private” makes it private. "
-"Any other value, or none, saves a draft."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "三步开始同步"
-msgstr "Start syncing in three steps"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/Site_Health.php admin/views/overview.php
 msgid "上次同步"
 msgstr "Last sync"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "下次定时同步"
-msgstr "Next scheduled sync"
+#: admin/Site_Health.php
+msgid "上次同步没有出现问题。"
+msgstr "The last sync had no problems."
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "不自动删除"
-msgstr "Do nothing"
+#: admin/Site_Health.php admin/views/content.php
+msgid "保存格式"
+msgstr "Save as"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/Site_Health.php admin/views/advanced.php
+msgid "同时进行的请求"
+msgstr "Simultaneous requests"
+
+#: admin/Site_Health.php
+msgid "打开 Notion to WordPress"
+msgstr "Open Notion to WordPress"
+
+#: admin/Site_Health.php admin/views/advanced.php
+msgid "数据库索引"
+msgstr "Database index"
+
+#: admin/Site_Health.php
+msgid "有 Notion 内容未能同步"
+msgstr "Some Notion content could not be synced"
+
+#: admin/Site_Health.php
+msgid ""
+"本插件把网站所有者的 Notion 内容发布到本站，不收集访客数据，也不使用 Cookie。"
+"图片和附件保存在本站。文章中嵌入的第三方内容（例如视频）由对应的网站提供，适"
+"用它们自己的隐私政策。如果在设置中选择从 CDN 加载公式和图表，访客的浏览器会连"
+"接到该 CDN。"
+msgstr ""
+"This plugin publishes the site owner’s Notion content on this site. It "
+"collects no visitor data and sets no cookies. Images and attachments are "
+"stored on this site. Third-party content embedded in posts, such as videos, "
+"comes from the respective websites, and their privacy policies apply. If "
+"formulas and diagrams are set to load from a CDN, visitors’ browsers connect "
+"to that CDN."
+
+#: admin/Site_Health.php
+msgid "版本"
+msgstr "Version"
+
+#: admin/Site_Health.php admin/views/sync.php
+msgid "频率"
+msgstr "Frequency"
+
+#: admin/views/advanced.php
+msgid "14 天"
+msgstr "14 days"
+
+#: admin/views/advanced.php
+msgid "30 天"
+msgstr "30 days"
+
+#: admin/views/advanced.php
+msgid "60 天"
+msgstr "60 days"
+
+#: admin/views/advanced.php
+msgid "7 天"
+msgstr "7 days"
+
+#: admin/views/advanced.php
+msgid "一直保留"
+msgstr "Forever"
+
+#: admin/views/advanced.php
 msgid "不记录"
 msgstr "Nothing"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/advanced.php
+msgid "保留时间"
+msgstr "Keep for"
+
+#: admin/views/advanced.php
+msgid "全部清除"
+msgstr "Clear all"
+
+#: admin/views/advanced.php
+msgid "全部（排查问题）"
+msgstr "Everything (for troubleshooting)"
+
+#: admin/views/advanced.php
+msgid "创建"
+msgstr "Create"
+
+#: admin/views/advanced.php
+msgid "删除插件时，同时删除全部内容"
+msgstr "Delete all content with the plugin"
+
+#: admin/views/advanced.php
+msgid "卸载"
+msgstr "Uninstall"
+
+#: admin/views/advanced.php
+msgid "性能"
+msgstr "Performance"
+
+#: admin/views/advanced.php
+msgid "插件语言"
+msgstr "Plugin language"
+
+#: admin/views/advanced.php
+msgid "日志"
+msgstr "Logs"
+
+#: admin/views/advanced.php
+msgid "日志文件"
+msgstr "Log file"
+
+#: admin/views/advanced.php
+msgid "查看"
+msgstr "View"
+
+#: admin/views/advanced.php
+msgid "每次同步的结果"
+msgstr "Results of every sync"
+
+#: admin/views/advanced.php
+msgid ""
+"永久删除所有同步的文章、页面和附件，无法撤销。默认保留，重新安装后可以继续同"
+"步。"
+msgstr ""
+"Permanently deletes all synced posts, pages and attachments. This cannot be "
+"undone. By default they are kept, and syncing continues after a new "
+"installation."
+
+#: admin/views/advanced.php
+msgid "网站有数万篇文章时，可以更快地找到 Notion 页面对应的文章。"
+msgstr ""
+"Finds the post of a Notion page faster on sites with tens of thousands of "
+"posts."
+
+#: admin/views/advanced.php
+msgid "记录内容"
+msgstr "Record"
+
+#: admin/views/advanced.php
+msgid "跟随 WordPress"
+msgstr "Same as WordPress"
+
+#: admin/views/advanced.php
+msgid "遇到 Notion 限流时会自动降低。"
+msgstr "Slows down by itself when Notion limits requests."
+
+#: admin/views/advanced.php
+msgid "错误"
+msgstr "Errors"
+
+#: admin/views/advanced.php
+msgid "错误和警告"
+msgstr "Errors and warnings"
+
+#: admin/views/connection.php
+msgid "Notion 密钥"
+msgstr "Notion key"
+
+#: admin/views/connection.php
+msgid "内部集成的密钥"
+msgstr "Internal integration secret"
+
+#: admin/views/connection.php
+msgid "密钥保存在你的网站上，只用来读取 Notion。"
+msgstr "The key stays on your site and is only used to read from Notion."
+
+#: admin/views/connection.php
+msgid ""
+"数据库需要先在 Notion 中授权：打开数据库，在“···”菜单的“连接”中选择你的集成。"
+msgstr ""
+"Give access in Notion first: open the database and choose your integration "
+"under “Connections” in the “···” menu."
+
+#: admin/views/connection.php
+msgid "显示密钥"
+msgstr "Show key"
+
+#: admin/views/connection.php
+msgid "添加数据库"
+msgstr "Add database"
+
+#: admin/views/connection.php
+msgid "移除"
+msgstr "Remove"
+
+#: admin/views/connection.php
+msgid "获取密钥"
+msgstr "Get a key"
+
+#: admin/views/content.php
+msgid "KaTeX 和 Mermaid 默认来自本站。CDN 无法访问时，会自动改用本站的文件。"
+msgstr ""
+"KaTeX and Mermaid come from your site by default. If the CDN cannot be "
+"reached, the files on your site are used."
+
+#: admin/views/content.php
+msgid "Notion 是内容来源，下次更新会覆盖在 WordPress 中对正文的修改。"
+msgstr ""
+"Notion is the source. The next update overwrites changes made to the text in "
+"WordPress."
+
+#: admin/views/content.php
 msgid "与 jsDelivr 使用相同路径的镜像。"
 msgstr "A mirror with the same paths as jsDelivr."
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid ""
-"两种格式在前台显示相同。Notion 是内容来源，下次同步会覆盖在 WordPress 中对正"
-"文的修改。"
-msgstr ""
-"Both formats look the same to visitors. Notion is the source: the next sync "
-"replaces edits made to the text in WordPress."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "个人网站"
-msgstr "Website"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/content.php
 msgid "为单个数据库指定视图"
 msgstr "Choose a view for individual databases"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid ""
-"仅在 Notion 确认页面已进入回收站时处理。读取失败或取消授权不会影响已发布的文"
-"章。"
-msgstr ""
-"Only when Notion confirms that a page is in its trash. Failed requests and "
-"revoked access never affect published posts."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/content.php
 msgid "从 CDN 加载"
 msgstr "Load from a CDN"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "例如 Post、Page 或自定义文章类型的名称。"
-msgstr "For example Post, Page, or the name of a custom post type."
+#: admin/views/content.php
+msgid "允许嵌入的网站"
+msgstr "Websites allowed in embeds"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/content.php
+msgid "公式和图表"
+msgstr "Formulas and diagrams"
+
+#: admin/views/content.php
+msgid "内嵌数据库"
+msgstr "Inline databases"
+
+#: admin/views/content.php
+msgid "前台显示相同。区块格式可以在区块编辑器中查看。"
+msgstr ""
+"Both look the same on the site. Blocks can be viewed in the block editor."
+
+#: admin/views/content.php
+msgid "区块"
+msgstr "Blocks"
+
+#: admin/views/content.php
+msgid "地址"
+msgstr "Address"
+
+#: admin/views/content.php
+msgid "服务商"
+msgstr "Provider"
+
+#: admin/views/content.php
+msgid "正文"
+msgstr "Text"
+
+#: admin/views/content.php
+msgid "用英文逗号分隔。其他网站显示为链接卡片。填写 * 允许所有网站（不推荐）。"
+msgstr ""
+"Separate with commas. Other websites appear as link cards. Enter * to allow "
+"all websites (not recommended)."
+
+#: admin/views/content.php
+msgid "粘贴某个视图的链接，会使用该视图的筛选、排序和属性。"
+msgstr "Paste the link of a view to use its filters, sorting and properties."
+
+#: admin/views/content.php
+msgid "自定义"
+msgstr "Custom"
+
+#: admin/views/content.php
+msgid "默认视图"
+msgstr "Default view"
+
+#: admin/views/help.php
+msgid ""
+"Notion 是唯一的内容来源，下次更新会覆盖正文和已对应的字段。评论，以及没有对应"
+"的字段会保留。"
+msgstr ""
+"Notion is the only source. The next update overwrites the text and all "
+"mapped fields. Comments and fields without a mapping are kept."
+
+#: admin/views/help.php
+msgid "个人网站"
+msgstr "Website"
+
+#: admin/views/help.php
 msgid ""
 "保存在 WordPress 媒体库，每个文件只保存一次，最大 50 MB。Notion 的文件链接约"
 "一小时后失效，所以不会直接使用。"
@@ -454,204 +791,44 @@ msgstr ""
 "to files on Notion expire after about an hour, so they are never used "
 "directly."
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "保存格式"
-msgstr "Save as"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "保存设置"
-msgstr "Save settings"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "保留时间"
-msgstr "Keep for"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "停止"
-msgstr "Stop"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "允许嵌入的网站"
-msgstr "Websites allowed in embeds"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "允许的 IP（可选）"
-msgstr "Allowed IP addresses (optional)"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid ""
-"先点击“测试连接”。如果连接成功，请检查状态属性：值为“Published”或“已发布”的页"
-"面才会公开，其他页面保存为草稿。导入失败的页面及原因显示在“概览”中。"
+"先查看“连接”中的数据库是否可以访问。然后检查状态属性：值为“Published”或“已发"
+"布”的页面才会公开，其他页面保存为草稿。导入失败的页面及原因显示在“概览”中。"
 msgstr ""
-"Use “Test connection” first. If that works, check the status property: only "
-"pages set to “Published” or “已发布” become public, others are saved as "
-"drafts. The overview lists pages that failed and why."
+"Check on the Connection page whether the database can be read. Then check "
+"the status property: only pages set to “Published” or “已发布” become "
+"public, the others are saved as drafts. Pages that failed, and why, are "
+"listed on the Overview page."
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "全部清除"
-msgstr "Clear all"
+#: admin/views/help.php
+msgid "关于"
+msgstr "About"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "全部（排查问题时使用）"
-msgstr "Everything (for troubleshooting)"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "公式和图表"
-msgstr "Formulas and diagrams"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "内容显示"
-msgstr "Content"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "内嵌数据库"
-msgstr "Inline databases"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "分类"
-msgstr "Categories"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "列表"
-msgstr "List"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "创建 Notion 集成"
-msgstr "Create a Notion integration"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "创建索引"
-msgstr "Create index"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "删除已保存的密钥"
-msgstr "Delete the stored key"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "删除插件时，永久删除所有同步的文章、页面和附件"
-msgstr ""
-"When the plugin is deleted, permanently delete all synced posts, pages and "
-"attachments"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "删除索引"
-msgstr "Remove index"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "刷新"
-msgstr "Refresh"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "区块编辑器的区块"
-msgstr "Block editor blocks"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "即时更新（Webhook）"
-msgstr "Instant updates (webhook)"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "卸载"
-msgstr "Uninstall"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "发布日期"
-msgstr "Publish date"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "只处理有变化的页面"
-msgstr "Only process changed pages"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "只接受确实来自 Notion 的通知。需要先完成上面的令牌验证。"
-msgstr ""
-"Accepts only notifications that really come from Notion. Complete the "
-"verification above first."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid ""
 "只有 Notion 明确返回“页面已在回收站”时，文章才会移入 WordPress 回收站。网络故"
-"障、限流或取消授权都会保留文章。给文章添加自定义字段 "
-"_notion_protect_from_deletion，值为 yes，可以避免它被移除。"
+"障、限流或取消授权都会保留文章。要始终保留某篇文章，请在它的编辑页面打开“在 "
+"Notion 中删除后仍保留”。"
 msgstr ""
-"A post is moved to the WordPress trash only when Notion explicitly reports "
-"that the page is in its trash. Network errors, rate limits and revoked "
-"access keep the post. To protect a post, add the custom field "
-"_notion_protect_from_deletion with the value yes."
+"A post moves to the WordPress trash only when Notion confirms that the page "
+"is in the trash. Network problems, rate limits or removed access never "
+"remove posts. To keep a post in any case, turn on “Keep when deleted in "
+"Notion” on its edit screen."
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "可以离开此页面，同步会在后台继续。"
-msgstr "You can leave this page. The sync continues in the background."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "可选。文章有数万篇时，可以更快地找到 Notion 页面对应的文章。"
-msgstr ""
-"Optional. With tens of thousands of posts, this finds the post of a Notion "
-"page faster."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "同时进行的请求数"
-msgstr "Simultaneous requests"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "同步"
-msgstr "Sync"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "同步删除"
-msgstr "Sync deletions"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "哪些操作会移除文章"
 msgstr "What removes a post?"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "图片和附件保存在哪里"
 msgstr "Where are images and attachments stored?"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "在 Notion 中恢复页面后，文章也会自动恢复。"
-msgstr "If you restore the page in Notion, the post is restored too."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "在 Notion 写作，在 WordPress 发布。"
-msgstr "Write in Notion, publish with WordPress."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "在 Notion 的集成页面新建一个内部集成，复制它的密钥。"
-msgstr ""
-"Create an internal integration on the Notion integrations page and copy its "
-"secret."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "在 WordPress 中修改文章会怎样"
 msgstr "What happens if I edit a post in WordPress?"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "地址"
-msgstr "Address"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid ""
-"填写 Notion 数据库中的属性名称。多个备选名称用英文逗号分隔，使用第一个存在的"
-"属性；留空表示不同步该字段，由 WordPress 管理。"
-msgstr ""
-"Enter the property names of your Notion database. Separate alternatives with "
-"commas; the first one that exists is used. Leave a field empty to manage it "
-"in WordPress."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "填写并同步"
-msgstr "Enter the details and sync"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "填写连接信息"
-msgstr "Enter connection details"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "复制"
-msgstr "Copy"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid ""
 "子页面会作为独立页面发布，并保留上下级关系。指向已同步页面的链接会自动改为本"
 "站链接；其他 Notion 页面仍链接到 Notion。"
@@ -660,403 +837,465 @@ msgstr ""
 "to synced pages point to this site; links to other Notion pages still lead "
 "to Notion."
 
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "子页面和页面之间的链接"
 msgstr "What about subpages and links between pages?"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "字段映射"
-msgstr "Field mapping"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "完全同步"
-msgstr "Full sync"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "定时任务没有按时运行。"
-msgstr "Scheduled tasks are not running on time."
-
-#. translators: %s: last characters of the saved key.
-#: admin/partials/notion-to-wordpress-admin-display.php
-#, php-format
-msgid "已保存（尾号 %s），输入新密钥可替换"
-msgstr "Saved (ends in %s). Enter a new key to replace it"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "已发布"
-msgstr "Published"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "已同步的内容"
-msgstr "Synced content"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "帮助"
-msgstr "Help"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "常见问题"
 msgstr "FAQ"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "建议保持开启。关闭后，每次定时同步都会检查所有页面。"
-msgstr "Recommended. When off, every scheduled sync checks all pages."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "开发时参考了这些开源项目："
 msgstr "Open source projects consulted during development:"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid ""
-"打开要发布的数据库，在“···”菜单的“连接”中添加该集成，然后复制数据库链接。"
-msgstr ""
-"Open the database you want to publish, add the integration under "
-"“Connections” in the “···” menu, then copy the link to the database."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "打开集成页面"
-msgstr "Open the integrations page"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "把其他 Notion 属性保存到 WordPress 自定义字段，供主题或其他插件使用。"
-msgstr ""
-"Save other Notion properties as WordPress custom fields for your theme or "
-"other plugins."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "把密钥和链接填到“连接与同步”，保存后回到这里开始同步。"
-msgstr ""
-"Enter the secret and the link under “Connection & sync”, save, then start "
-"the sync here."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "把文章改为草稿"
-msgstr "Change the post to a draft"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "把文章移入回收站"
-msgstr "Move the post to the trash"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "报告问题"
 msgstr "Report a problem"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "授权数据库"
-msgstr "Give it access to your database"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "接收 Notion 的变更通知"
-msgstr "Receive change notifications from Notion"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "插件设置"
-msgstr "Plugin settings"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "插件语言"
-msgstr "Plugin language"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "摘要"
-msgstr "Excerpt"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "支持"
 msgstr "Support"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-#: includes/services/Database_Renderer.php
-msgid "数据库"
-msgstr "Database"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "数据库ID|画廊"
-msgstr "Database ID|gallery"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "数据库ID|视图ID"
-msgstr "Database ID|view ID"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "数据库变化时，只处理有变化的页面"
-msgstr "When a database changes, only process changed pages"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "数据库变化时，同步删除"
-msgstr "When a database changes, sync deletions"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "数据库索引"
-msgstr "Database index"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "文件或 URL 类型的属性。"
-msgstr "A property of the type file or URL."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "文档与源代码"
 msgstr "Documentation and source code"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "文章标题"
-msgstr "Post title"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "文章类型"
-msgstr "Post type"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "日志"
-msgstr "Logs"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "日志文件"
-msgstr "Log file"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "显示密钥"
-msgstr "Show key"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "显示方式"
-msgstr "Show as"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "智能同步"
-msgstr "Smart sync"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "智能同步只处理有变化的页面；完全同步会重新导入所有页面。"
-msgstr ""
-"A smart sync only processes changed pages. A full sync imports all pages "
-"again."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "更多数据库（可选）"
-msgstr "More databases (optional)"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "更改后，下次同步会更新已有文章。"
-msgstr "Existing posts are updated by the next sync."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "有值时，访客需要输入密码才能阅读。"
-msgstr "If set, visitors need this password to read the post."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "来源视图"
-msgstr "Source view"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "来自 Notion 的内部集成。"
-msgstr "From an internal Notion integration."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "查看"
-msgstr "View"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "查看失败原因"
-msgstr "Show what failed"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "标签"
-msgstr "Tags"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "概览"
-msgstr "Overview"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "模板"
-msgstr "Template"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "正文"
-msgstr "Text"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "每次同步的结果、警告和错误"
-msgstr "The result of every sync, warnings and errors"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "每行一个：链接、ID，或“名称|链接”"
-msgstr "One per line: a link, an ID, or “name|link”"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "每行一项：数据库ID|表格、画廊、列表或看板。"
-msgstr "One per line: database ID|table, gallery, list or board."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "测试连接"
-msgstr "Test connection"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "添加字段"
-msgstr "Add field"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "特色图片"
-msgstr "Featured image"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "状态"
-msgstr "Status"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid ""
-"用英文逗号分隔域名。其他网站显示为链接卡片。填写 * 允许所有网站（不推荐）。"
-msgstr ""
-"Separate domains with commas. Other websites are shown as link cards. Enter "
-"* to allow every website (not recommended)."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "画廊"
-msgstr "Gallery"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "留空时使用 Notion 的标题属性。"
-msgstr "Leave empty to use the title property of Notion."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "留空表示不限制。网站位于反向代理之后时，此处看到的是代理的 IP。"
-msgstr ""
-"Leave empty for no restriction. Behind a reverse proxy, this is the address "
-"of the proxy."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid ""
-"直接粘贴数据库链接，或填写 32 位 ID。数据库需要先在 Notion 中授权给该集成。"
-msgstr ""
-"Paste the link to the database or enter its 32-character ID. The integration "
-"needs access to the database in Notion."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "看板"
-msgstr "Board"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "科技爱好者 & AI玩家"
 msgstr "Tech Enthusiast & AI Player"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "等待 Notion 发送…"
-msgstr "Waiting for Notion…"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "联系邮箱"
 msgstr "Email"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "自动同步"
-msgstr "Automatic sync"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "自定义"
-msgstr "Custom"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "自定义字段"
-msgstr "Custom fields"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "获取密钥"
-msgstr "Get a key"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "表格"
-msgstr "Table"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid ""
-"视图 ID 是 Notion 视图链接中 v= 后面的值，决定筛选、排序和显示哪些属性。留空"
-"使用第一个视图。"
-msgstr ""
-"The view ID follows v= in the link to a Notion view. It determines the "
-"filter, the order and the visible properties. Leave empty to use the first "
-"view."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "警告和错误"
-msgstr "Warnings and errors"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "记录内容"
-msgstr "Record"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "许可证：GPL-3.0-or-later"
 msgstr "License: GPL-3.0-or-later"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "访问密码"
-msgstr "Password"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "跟随 Notion 的视图"
-msgstr "Same as in Notion"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "跟随 WordPress"
-msgstr "Same as WordPress"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "运行"
-msgstr "Operation"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "连接 Notion"
-msgstr "Connect to Notion"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "连接与同步"
-msgstr "Connection & sync"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "重新接收"
-msgstr "Receive a new one"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "错误（推荐）"
-msgstr "Errors (recommended)"
-
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "页面变化后很快更新，不必等待下一次定时同步。网站需要能从互联网访问。"
-msgstr ""
-"Changes appear shortly after you make them, without waiting for the next "
-"scheduled sync. The site must be reachable from the internet."
-
-#: admin/partials/notion-to-wordpress-admin-display.php
+#: admin/views/help.php
 msgid "页面没有出现在 WordPress 中"
 msgstr "Why does a page not appear in WordPress?"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "频率"
-msgstr "Frequency"
+#: admin/views/mapping.php
+msgid "Post、Page，或自定义文章类型的名称。"
+msgstr "Post, Page, or the name of a custom post type."
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "验证签名（推荐）"
-msgstr "Verify signatures (recommended)"
+#: admin/views/mapping.php
+msgid "SEO 描述"
+msgstr "SEO description"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "高级与日志"
-msgstr "Advanced & logs"
+#: admin/views/mapping.php
+msgid "SEO 标题"
+msgstr "SEO title"
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "默认保留内容，重新安装后可以继续同步。此操作无法撤销。"
+#: admin/views/mapping.php
+msgid "“Published”“已发布”会发布，“Private”“私密”设为私密，其他值保存为草稿。"
 msgstr ""
-"By default the content is kept, and syncing can continue after reinstalling. "
-"This cannot be undone."
+"“Published” publishes the page and “Private” makes it private. Any other "
+"value saves a draft."
 
-#: admin/partials/notion-to-wordpress-admin-display.php
-msgid "默认视图"
-msgstr "Default view"
+#: admin/views/mapping.php
+msgid "作者"
+msgstr "Author"
+
+#. translators: %s: name of the active SEO plugin.
+#: admin/views/mapping.php
+#, php-format
+msgid "保存到 %s。"
+msgstr "Saved to %s."
+
+#: admin/views/mapping.php
+msgid ""
+"保存到 WordPress 自定义字段，也支持 Advanced Custom Fields。类型为“分类"
+"法”时，填写分类法的名称，例如 product_cat。"
+msgstr ""
+"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
+"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+
+#: admin/views/mapping.php
+msgid "分类"
+msgstr "Categories"
+
+#: admin/views/mapping.php
+msgid "发布日期"
+msgstr "Publish date"
+
+#: admin/views/mapping.php
+msgid ""
+"填写属性名称。多个备选名称用英文逗号分隔，使用第一个存在的属性。留空则不同"
+"步，由 WordPress 管理。"
+msgstr ""
+"Enter property names. Separate alternatives with commas: the first one that "
+"exists is used. Leave a field empty to manage it in WordPress."
+
+#: admin/views/mapping.php
+msgid "展示和归类"
+msgstr "Presentation and organization"
+
+#: admin/views/mapping.php
+msgid "恢复默认名称"
+msgstr "Restore default names"
+
+#: admin/views/mapping.php
+msgid "按邮箱、用户名或显示名称匹配 WordPress 用户。"
+msgstr "Finds the WordPress user by email, username or display name."
+
+#: admin/views/mapping.php
+msgid "搜索引擎"
+msgstr "Search engines"
+
+#: admin/views/mapping.php
+msgid "摘要"
+msgstr "Excerpt"
+
+#: admin/views/mapping.php
+msgid "文章"
+msgstr "Post"
+
+#: admin/views/mapping.php
+msgid "标签"
+msgstr "Tags"
+
+#: admin/views/mapping.php includes/services/Database_Renderer.php
+msgid "标题"
+msgstr "Title"
+
+#: admin/views/mapping.php
+msgid "添加字段"
+msgstr "Add field"
+
+#: admin/views/mapping.php
+msgid "焦点关键词"
+msgstr "Focus keyword"
+
+#: admin/views/mapping.php
+msgid "特色图片"
+msgstr "Featured image"
+
+#: admin/views/mapping.php
+msgid "状态"
+msgstr "Status"
+
+#: admin/views/mapping.php
+msgid "类型"
+msgstr "Type"
+
+#: admin/views/mapping.php
+msgid "网址别名"
+msgstr "Slug"
+
+#: admin/views/mapping.php
+msgid "自定义字段"
+msgstr "Custom fields"
+
+#: admin/views/mapping.php
+msgid "访问密码"
+msgstr "Password"
+
+#: admin/views/mapping.php
+msgid "需要启用 Yoast SEO、Rank Math、SEOPress 或 The SEO Framework。"
+msgstr "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
+
+#: admin/views/overview.php
+msgid ""
+"WordPress 的定时任务依赖网站访问。访问量较少，或设置了 DISABLE_WP_CRON 时，请"
+"让服务器每 5 分钟请求一次以下地址："
+msgstr ""
+"WordPress runs scheduled tasks when someone visits the site. If there are "
+"few visits, or DISABLE_WP_CRON is set, let the server request this address "
+"every 5 minutes:"
+
+#: admin/views/overview.php
+msgid "下次同步"
+msgstr "Next sync"
+
+#: admin/views/overview.php
+msgid "停止"
+msgstr "Stop"
+
+#: admin/views/overview.php
+msgid "全部内容"
+msgstr "All content"
+
+#: admin/views/overview.php
+msgid "在 Notion 中新建一个内部集成，然后复制它的密钥。"
+msgstr "Create an internal integration in Notion, then copy its secret."
+
+#: admin/views/overview.php
+msgid "在 Notion 写作，在这里发布。只需要一个密钥和一个数据库链接。"
+msgstr ""
+"Write in Notion, publish here. All it takes is a key and a database link."
+
+#: admin/views/overview.php
+msgid "完全同步…"
+msgstr "Full sync…"
+
+#: admin/views/overview.php
+msgid "定时任务没有按时运行"
+msgstr "Scheduled tasks are late"
+
+#: admin/views/overview.php
+msgid "平时不需要。更换主题、恢复备份，或内容显示不正确时使用。"
+msgstr ""
+"Not needed normally. Use it after changing the theme, restoring a backup, or "
+"when content looks wrong."
+
+#: admin/views/overview.php
+msgid "打开 Notion 集成页面"
+msgstr "Open Notion integrations"
+
+#: admin/views/overview.php
+msgid "打开要发布的数据库，在“···”菜单的“连接”中选择刚才的集成，再复制链接。"
+msgstr ""
+"Open the database to publish, choose the integration under “Connections” in "
+"the “···” menu, then copy the link."
+
+#: admin/views/overview.php
+msgid "最近的同步"
+msgstr "Recent syncs"
+
+#: admin/views/overview.php
+msgid "查看原因"
+msgstr "Show details"
+
+#: admin/views/overview.php
+msgid "没有变化的定时同步不会列出。"
+msgstr "Scheduled syncs without changes are not listed."
+
+#: admin/views/overview.php
+msgid "立即同步"
+msgstr "Sync now"
+
+#: admin/views/overview.php
+msgid "粘贴 Notion 密钥"
+msgstr "Paste the Notion key"
+
+#: admin/views/overview.php
+msgid "粘贴数据库链接"
+msgstr "Paste the database link"
+
+#: admin/views/overview.php
+msgid "连接 Notion"
+msgstr "Connect to Notion"
+
+#: admin/views/overview.php
+msgid "连接并开始同步"
+msgstr "Connect and sync"
+
+#: admin/views/overview.php
+msgid "重新导入全部内容"
+msgstr "Import everything again"
+
+#: admin/views/page.php
+msgid "保存"
+msgstr "Save"
+
+#: admin/views/page.php
+msgid "内容"
+msgstr "Content"
+
+#: admin/views/page.php
+msgid "决定何时更新，以及 Notion 中的内容被删除后怎么办。"
+msgstr "When to update, and what happens when something is deleted in Notion."
+
+#: admin/views/page.php
+msgid "决定正文、内嵌数据库和公式的显示方式。"
+msgstr "How text, inline databases and formulas are shown."
+
+#: admin/views/page.php
+msgid "取消"
+msgstr "Cancel"
+
+#: admin/views/page.php
+msgid "同步"
+msgstr "Sync"
+
+#: admin/views/page.php
+msgid "字段"
+msgstr "Fields"
+
+#: admin/views/page.php
+msgid "帮助"
+msgstr "Help"
+
+#: admin/views/page.php
+msgid "常见问题和支持。"
+msgstr "Common questions and support."
+
+#: admin/views/page.php
+msgid "性能、语言、日志和卸载。"
+msgstr "Performance, language, logs and uninstalling."
+
+#: admin/views/page.php
+msgid "把 Notion 属性对应到 WordPress 的字段。"
+msgstr "Which Notion property fills which WordPress field."
+
+#: admin/views/page.php
+msgid "插件设置"
+msgstr "Plugin settings"
+
+#: admin/views/page.php
+msgid "概览"
+msgstr "Overview"
+
+#: admin/views/page.php
+msgid "连接"
+msgstr "Connection"
+
+#: admin/views/page.php
+msgid "选择要发布的 Notion 数据库。"
+msgstr "Choose the Notion databases to publish."
+
+#: admin/views/page.php
+msgid "高级"
+msgstr "Advanced"
+
+#: admin/views/sync.php
+msgid "Notion 会把令牌发送到上面的地址。收到后，把它填回 Notion。"
+msgstr ""
+"Notion sends the token to the address above. Enter it in Notion once it has "
+"arrived."
+
+#: admin/views/sync.php
+msgid "仅手动"
+msgstr "Manual only"
+
+#: admin/views/sync.php
+msgid "保存后，在 Notion 集成的 Webhook 页面添加此地址。"
+msgstr ""
+"After saving, add this address on the Webhooks page of your Notion "
+"integration."
+
+#: admin/views/sync.php
+msgid "修改后很快更新，不必等待下一次定时同步。网站需要能从互联网访问。"
+msgstr ""
+"Updates soon after a change instead of waiting for the next scheduled sync. "
+"The site has to be reachable from the internet."
+
+#: admin/views/sync.php
+msgid "删除内容"
+msgstr "Deletions"
+
+#: admin/views/sync.php
+msgid "刷新"
+msgstr "Refresh"
+
+#: admin/views/sync.php
+msgid "即时更新"
+msgstr "Instant updates"
+
+#: admin/views/sync.php
+msgid "只允许这些 IP"
+msgstr "Allow only these IPs"
+
+#: admin/views/sync.php
+msgid "只处理有变化的页面"
+msgstr "Only process changed pages"
+
+#: admin/views/sync.php
+msgid "只接受确实来自 Notion 的通知。建议保持开启。"
+msgstr "Accepts only notifications that really come from Notion. Best left on."
+
+#: admin/views/sync.php
+msgid "可选，用英文逗号分隔。网站位于反向代理之后时，这里看到的是代理的 IP。"
+msgstr ""
+"Optional, separate with commas. Behind a reverse proxy, the site sees the IP "
+"of the proxy."
+
+#: admin/views/sync.php
+msgid "同步删除"
+msgstr "Sync deletions"
+
+#: admin/views/sync.php
+msgid "处理方式"
+msgstr "What to do"
+
+#: admin/views/sync.php
+msgid "复制"
+msgstr "Copy"
+
+#: admin/views/sync.php
+msgid "建议保持开启。关闭后，每次都会重新导入所有页面。"
+msgstr "Best left on. When off, every sync imports all pages again."
+
+#: admin/views/sync.php
+msgid "接收 Notion 的变更通知"
+msgstr "Receive change notifications from Notion"
+
+#: admin/views/sync.php
+msgid "接收地址"
+msgstr "Address"
+
+#: admin/views/sync.php
+msgid "改为草稿"
+msgstr "Make draft"
+
+#: admin/views/sync.php
+msgid "每 10 分钟"
+msgstr "Every 10 minutes"
+
+#: admin/views/sync.php
+msgid "每两周一次"
+msgstr "Every two weeks"
+
+#: admin/views/sync.php
+msgid "每周一次"
+msgstr "Weekly"
+
+#: admin/views/sync.php
+msgid "每天一次"
+msgstr "Daily"
+
+#: admin/views/sync.php
+msgid "每天两次"
+msgstr "Twice daily"
+
+#: admin/views/sync.php
+msgid "每小时"
+msgstr "Hourly"
+
+#: admin/views/sync.php
+msgid "每月一次"
+msgstr "Monthly"
+
+#: admin/views/sync.php
+msgid "移入回收站"
+msgstr "Move to trash"
+
+#: admin/views/sync.php
+msgid "等待 Notion 发送…"
+msgstr "Waiting for Notion…"
+
+#: admin/views/sync.php
+msgid "自动同步"
+msgstr "Automatic sync"
+
+#: admin/views/sync.php
+msgid ""
+"读取失败或取消授权不算删除，文章会保留。在 Notion 中恢复页面后，文章也会恢"
+"复。"
+msgstr ""
+"Failed reads and removed access do not count as deleted, so posts are kept. "
+"Restoring a page in Notion restores its post."
+
+#: admin/views/sync.php
+msgid "页面在 Notion 中移入回收站后，处理对应的文章。"
+msgstr "Handles the post when its page is moved to the trash in Notion."
+
+#: admin/views/sync.php
+msgid "验证令牌"
+msgstr "Verification token"
+
+#: admin/views/sync.php
+msgid "验证签名"
+msgstr "Verify signatures"
 
 #: includes/core/Logger.php
 msgid "无效的文件名。"
 msgstr "The file name is not valid."
 
+#. translators: %d: number of files.
 #: includes/core/Logger.php
 #, php-format
 msgid "日志清理任务完成：删除了 %d 个过期日志文件。"
@@ -1074,76 +1313,19 @@ msgstr "Log cleanup task skipped: retention period not set."
 msgid "日志清理任务跳过：没有找到日志文件。"
 msgstr "Log cleanup skipped: there are no log files."
 
-#: includes/core/Security.php
-#, php-format
-msgid "%1$s: %2$s"
-msgstr "%1$s: %2$s"
+#: includes/core/Settings.php
+msgid "密钥格式不正确。请从 Notion 集成页面完整复制。"
+msgstr ""
+"This does not look like a key. Copy the complete secret from the Notion "
+"integration page."
 
-#: includes/core/Security.php
-#, php-format
-msgid "%1$s: 域名格式可能不正确: %2$s"
-msgstr "%1$s: this may not be a valid domain: %2$s"
+#: includes/core/Settings.php
+msgid "无法识别内嵌数据库的链接。"
+msgstr "The link of an inline database is not valid."
 
-#: includes/core/Security.php
-#, php-format
-msgid "%1$s: 第%2$d行（%3$s）%4$s"
-msgstr "%1$s: line %2$d (%3$s) %4$s"
-
-#: includes/core/Security.php
-#, php-format
-msgid "%s: URL格式不正确或不安全"
-msgstr "%s: the address is invalid or unsafe"
-
-#: includes/core/Security.php
-#, php-format
-msgid "%s: 同步计划选项无效"
-msgstr "%s: unknown sync schedule"
-
-#: includes/core/Security.php
-#, php-format
-msgid "%s: 调试级别无效，必须在0-4之间"
-msgstr "%s: invalid log level, expected 0 to 4"
-
-#: includes/core/Security.php
-#, php-format
-msgid "%s: 输入内容已被清理"
-msgstr "%s: the input was cleaned up"
-
-#: includes/core/Security.php
-#, php-format
-msgid "%s: 附加数据库列表格式不正确"
-msgstr "%s: the list of additional databases is not valid"
-
-#: includes/core/Security.php
-msgid "Database ID不能为空"
-msgstr "The database ID is missing"
-
-#: includes/core/Security.php
-#, php-format
-msgid "Database ID必须是%d位十六进制字符串"
-msgstr "The database ID must have %d hexadecimal characters"
-
-#: includes/core/Security.php
-msgid "Database ID格式不正确，应为32位十六进制字符串"
-msgstr "The database ID is not valid, expected 32 hexadecimal characters"
-
-#: includes/core/Security.php
-msgid "Page ID不能为空"
-msgstr "The page ID is missing"
-
-#: includes/core/Security.php
-#, php-format
-msgid "Page ID必须是%d位十六进制字符串"
-msgstr "The page ID must have %d hexadecimal characters"
-
-#: includes/core/Security.php
-msgid "Page ID格式不正确，应为32位十六进制字符串"
-msgstr "The page ID is not valid, expected 32 hexadecimal characters"
-
-#: includes/core/Security.php
-#, php-format
-msgid "字段 %s 是必填的"
-msgstr "The field %s is required"
+#: includes/core/Settings.php
+msgid "请填写以 https:// 开头的自定义 CDN 地址。"
+msgstr "Enter a custom CDN address that starts with https://."
 
 #: includes/handlers/Import_Coordinator.php
 msgid ""
@@ -1263,25 +1445,9 @@ msgstr "Video player"
 msgid "面包屑导航"
 msgstr "Breadcrumbs"
 
-#: includes/services/Database_Config.php
-msgid "内嵌数据库视图格式应为：数据库ID|表格、画廊、列表或看板（每行一项）"
-msgstr ""
-"Views of inline databases need this format: database ID|table, gallery, list "
-"or board (one per line)"
-
-#: includes/services/Database_Config.php
-msgid "指定视图格式应为：数据库ID|视图ID（每行一项）"
-msgstr "Selected views need this format: database ID|view ID (one per line)"
-
-#. translators: %1$d: line number, %2$s: the offending value.
-#: includes/services/Database_Config.php
-#, php-format
-msgid ""
-"附加数据库第%1$d行的 ID「%2$s」格式不正确，应为 32 位十六进制 ID 或 Notion 数"
-"据库链接。"
-msgstr ""
-"Line %1$d of the additional databases contains an invalid ID, “%2$s”. "
-"Expected 32 hexadecimal characters or a link to a Notion database."
+#: includes/services/Database_Renderer.php
+msgid "数据库"
+msgstr "Database"
 
 #: includes/services/Database_Renderer.php
 msgid "无标题"
@@ -1295,10 +1461,6 @@ msgstr "No entries"
 msgid "未分类"
 msgstr "Uncategorized"
 
-#: includes/services/Database_Renderer.php
-msgid "标题"
-msgstr "Title"
-
 #. translators: %s: last characters of the Notion page ID.
 #: includes/services/Metadata_Extractor.php
 #, php-format
@@ -1306,21 +1468,17 @@ msgid "无标题 %s"
 msgstr "Untitled %s"
 
 #: includes/services/Sync_Manager.php
-msgid "请先配置 API 密钥和数据库 ID"
-msgstr "Enter the API key and the database ID first"
+msgid "另一个同步正在进行，请稍后再试。"
+msgstr "Another sync is running. Please try again later."
 
-#: includes/utils/Config_Simplifier.php
-msgid "中文模板 - 适合中文Notion数据库"
-msgstr "Chinese names - for Chinese Notion databases"
+#: includes/services/Sync_Manager.php
+msgid "请先填写 Notion 密钥和数据库。"
+msgstr "Enter the Notion key and a database first."
 
-#: includes/utils/Config_Simplifier.php
-msgid "混合模板 - 中英文兼容"
-msgstr "Mixed - Chinese and English names"
+#: includes/services/Sync_Manager.php
+msgid "这个数据库已不在设置中。"
+msgstr "This database is no longer in the settings."
 
-#: includes/utils/Config_Simplifier.php
-msgid "自定义 - 手动配置所有字段"
-msgstr "Custom - enter every name yourself"
-
-#: includes/utils/Config_Simplifier.php
-msgid "英文模板 - 适合英文Notion数据库"
-msgstr "English names - for English Notion databases"
+#: includes/services/Sync_Manager.php
+msgid "这些内容不属于已连接的 Notion 数据库。"
+msgstr "These items do not belong to a connected Notion database."

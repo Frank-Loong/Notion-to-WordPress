@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace NTWP\Services;
 
 use NTWP\Core\Logger;
-use NTWP\Core\Security;
+use NTWP\Core\Settings;
 use NTWP\Utils\Concurrent_Network_Manager;
 use Throwable;
 use WP_Error;
@@ -35,14 +35,13 @@ class API {
 
 	public function __construct( string $api_key ) {
 		if ( '' !== trim( $api_key ) ) {
-			if ( Security::validate_notion_api_key( $api_key )['is_valid'] ) {
+			if ( Settings::is_api_key( $api_key ) ) {
 				$this->api_key = $api_key;
 			} else {
 				Logger::warning_log( 'Notion API Key 格式无效，插件以未配置状态启动。', 'API Configuration' );
 			}
 		}
-		$options           = get_option( 'notion_to_wordpress_options', array() );
-		$this->concurrency = max( 1, min( 10, (int) ( $options['concurrent_requests'] ?? 5 ) ) );
+		$this->concurrency = max( 1, min( 10, (int) Settings::get( 'concurrent_requests' ) ) );
 	}
 
 	public function is_api_key_set(): bool {
@@ -89,7 +88,7 @@ class API {
 			throw new \InvalidArgumentException( esc_html( __( '尚未配置有效的 Notion API Key。', 'notion-to-wordpress' ) ) );
 		}
 
-		$results = array_fill_keys( array_keys( $requests ), null );
+		$results = array();
 		for ( $attempt = 1; $requests; ++$attempt ) {
 			$wait = 0.0;
 			foreach ( $this->transmit( $requests ) as $key => $response ) {
@@ -164,8 +163,9 @@ class API {
 	}
 
 	/**
-	 * @param array<string, mixed>|Throwable $result
-	 * @return array<string, mixed>
+	 * @template T of array
+	 * @param T|Throwable $result
+	 * @return T
 	 */
 	private static function unwrap( $result ): array {
 		if ( $result instanceof Throwable ) {
@@ -191,10 +191,18 @@ class API {
 		$sources  = $position['sources'] ?? array();
 		$data     = array(
 			'page_size' => 100,
-			'sorts'     => array( array( 'timestamp' => 'last_edited_time', 'direction' => 'ascending' ) ),
+			'sorts'     => array(
+				array(
+					'timestamp' => 'last_edited_time',
+					'direction' => 'ascending',
+				),
+			),
 		);
 		if ( '' !== $after ) {
-			$data['filter'] = array( 'timestamp' => 'last_edited_time', 'last_edited_time' => array( 'on_or_after' => $after ) );
+			$data['filter'] = array(
+				'timestamp'        => 'last_edited_time',
+				'last_edited_time' => array( 'on_or_after' => $after ),
+			);
 		}
 		if ( isset( $position['cursor'] ) ) {
 			$data['start_cursor'] = $position['cursor'];
@@ -222,11 +230,19 @@ class API {
 			if ( '' === $last || $last === $after ) {
 				throw new API_Exception( esc_html__( 'Notion 数据库过大，无法完整列出页面。', 'notion-to-wordpress' ), 502 );
 			}
-			$next = array_filter( array( 'sources' => $sources, 'since' => $last ) );
+			$next = array_filter(
+				array(
+					'sources' => $sources,
+					'since'   => $last,
+				)
+			);
 		} elseif ( count( $sources ) > 1 ) {
 			$next = array( 'sources' => array_slice( $sources, 1 ) );
 		}
-		return array( 'results' => $rows, 'next' => $next );
+		return array(
+			'results' => $rows,
+			'next'    => $next,
+		);
 	}
 
 	/**
@@ -290,7 +306,7 @@ class API {
 
 	/**
 	 * @param array<int, string> $page_ids
-	 * @return array<string, array<string, mixed>|Throwable> Keyed by page ID.
+	 * @return array<int|string, array<string, mixed>|API_Exception> Keyed by page ID.
 	 */
 	public function get_pages( array $page_ids ): array {
 		$endpoints = array();
@@ -307,7 +323,7 @@ class API {
 	 * @throws API_Exception When any part of the page cannot be read.
 	 */
 	public function get_page_content( string $page_id ): array {
-		return self::unwrap( $this->get_page_contents( array( $page_id ) )[ $page_id ] );
+		return array_values( self::unwrap( $this->get_page_contents( array( $page_id ) )[ $page_id ] ) );
 	}
 
 	/**
@@ -348,9 +364,9 @@ class API {
 	 * Store one level of a page and find the blocks of the next one.
 	 *
 	 * @param array<string, string>                                         $level
-	 * @param array<string, array<int, array<string, mixed>>|API_Exception> $answers
-	 * @param array<string, array<int, array<string, mixed>>>               $children
-	 * @param array<string, true>                                           $seen
+	 * @param array<int|string, array<int, array<string, mixed>>|API_Exception> $answers
+	 * @param array<int|string, array<int, array<string, mixed>>>           $children
+	 * @param array<int|string, true>                                       $seen
 	 * @return array<string, string>
 	 * @throws API_Exception When any part of the page cannot be read.
 	 */
@@ -409,7 +425,7 @@ class API {
 	}
 
 	/**
-	 * @param array<string, array<int, array<string, mixed>>> $children
+	 * @param array<int|string, array<int, array<string, mixed>>> $children
 	 * @return array<int, array<string, mixed>>
 	 */
 	private static function nest_blocks( string $parent_id, array $children ): array {
@@ -426,10 +442,11 @@ class API {
 	 * Direct children of several blocks, following pagination to the end.
 	 *
 	 * @param array<int, string> $block_ids
-	 * @return array<string, array<int, array<string, mixed>>|API_Exception>
+	 * @return array<int|string, array<int, array<string, mixed>>|API_Exception> Keyed by block ID.
 	 */
 	private function fetch_children( array $block_ids ): array {
-		$results = array_fill_keys( $block_ids, array() );
+		$blocks  = array_fill_keys( $block_ids, array() );
+		$errors  = array();
 		$cursors = array_fill_keys( $block_ids, null );
 		while ( $cursors ) {
 			$endpoints = array();
@@ -442,11 +459,11 @@ class API {
 					if ( ! isset( $response['results'] ) || ! is_array( $response['results'] ) ) {
 						throw new API_Exception( esc_html__( 'Notion 返回的块列表不完整。', 'notion-to-wordpress' ), 502 );
 					}
-					$next                 = empty( $response['has_more'] ) ? null : self::next_cursor( $response, $cursors[ $block_id ] );
-					$results[ $block_id ] = array_merge( $results[ $block_id ], $response['results'] );
+					$next                = empty( $response['has_more'] ) ? null : self::next_cursor( $response, $cursors[ $block_id ] );
+					$blocks[ $block_id ] = array_merge( $blocks[ $block_id ], $response['results'] );
 				} catch ( API_Exception $error ) {
-					$next                 = null;
-					$results[ $block_id ] = $error;
+					$next                = null;
+					$errors[ $block_id ] = $error;
 				}
 				if ( null === $next ) {
 					unset( $cursors[ $block_id ] );
@@ -455,7 +472,7 @@ class API {
 				}
 			}
 		}
-		return $results;
+		return array_replace( $blocks, $errors );
 	}
 
 	/**
@@ -464,9 +481,8 @@ class API {
 	 * @return array{view: array<string, mixed>, records: array<int, array<string, mixed>>}|array{}
 	 */
 	public function get_database_view_snapshot( string $database_id ): array {
-		$options = get_option( 'notion_to_wordpress_options', array() );
 		$key     = Database_Config::normalize_hex_id( $database_id );
-		$view_id = $options['embedded_database_view_ids'][ $key ] ?? '';
+		$view_id = Settings::get( 'embedded_database_view_ids' )[ $key ] ?? '';
 		if ( '' === $view_id ) {
 			$views   = $this->send_request( 'views?database_id=' . rawurlencode( $database_id ) );
 			$view_id = $views['results'][0]['id'] ?? '';
@@ -508,7 +524,10 @@ class API {
 			}
 		} while ( null !== $cursor );
 
-		return array( 'view' => $view, 'records' => $records );
+		return array(
+			'view'    => $view,
+			'records' => $records,
+		);
 	}
 
 	/** @return true|WP_Error */

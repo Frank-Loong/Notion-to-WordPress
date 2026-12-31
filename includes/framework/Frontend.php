@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace NTWP\Framework;
 
+use NTWP\Core\Settings;
 use NTWP\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -112,7 +113,10 @@ class Frontend {
 				Helper::plugin_url( 'assets/dist/js/katex-mermaid.js' ),
 				array(),
 				Helper::asset_version( 'assets/dist/js/katex-mermaid.js', $version ),
-				array( 'strategy' => 'defer', 'in_footer' => true )
+				array(
+					'strategy'  => 'defer',
+					'in_footer' => true,
+				)
 			);
 		}
 	}
@@ -120,7 +124,16 @@ class Frontend {
 	/** @param array<int, string> $dependencies */
 	private static function register_library( string $handle, string $library, string $file, array $dependencies, string $version ): void {
 		$url = self::library_url( $library, $file );
-		if ( wp_script_is( $handle, 'registered' ) || ! wp_register_script( $handle, $url, $dependencies, $version, array( 'strategy' => 'defer', 'in_footer' => true ) ) ) {
+		if ( wp_script_is( $handle, 'registered' ) || ! wp_register_script(
+			$handle,
+			$url,
+			$dependencies,
+			$version,
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		) ) {
 			return;
 		}
 		$local = self::local_url( $library, $file );
@@ -135,12 +148,12 @@ class Frontend {
 	}
 
 	private static function library_url( string $library, string $file ): string {
-		$options = get_option( 'notion_to_wordpress_options', array() );
-		if ( empty( $options['enable_cdn'] ) ) {
+		$settings = Settings::all();
+		if ( ! $settings['enable_cdn'] ) {
 			return self::local_url( $library, $file );
 		}
-		$provider = (string) ( $options['cdn_provider'] ?? 'jsdelivr' );
-		$custom   = untrailingslashit( (string) ( $options['custom_cdn_url'] ?? '' ) );
+		$provider = (string) $settings['cdn_provider'];
+		$custom   = untrailingslashit( (string) $settings['custom_cdn_url'] );
 		if ( 'custom' === $provider && '' !== $custom ) {
 			// Mirrors of jsDelivr use the same paths.
 			return str_replace( 'https://cdn.jsdelivr.net', $custom, self::CDN_URLS['jsdelivr'][ $library ] ) . $file;
@@ -161,6 +174,6 @@ class Frontend {
 			$post_id           = (int) get_post_meta( $post_id, '_notion_parent_post_id', true );
 		}
 		$trail = implode( '<span class="notion-breadcrumb-separator" aria-hidden="true">/</span>', array_reverse( $items ) );
-		return preg_replace_callback( '#(<nav[^>]*\bnotion-breadcrumb\b[^>]*>)\s*</nav>#', static fn( array $match ): string => $match[1] . $trail . '</nav>', $content ) ?? $content;
+		return preg_replace_callback( '#(<nav[^>]*\bnotion-breadcrumb\b[^>]*>)\s*</nav>#', static fn( array $matches ): string => $matches[1] . $trail . '</nav>', $content ) ?? $content;
 	}
 }

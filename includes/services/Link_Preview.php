@@ -41,7 +41,7 @@ class Link_Preview {
 			$targets   = array();
 			foreach ( $manager->execute() as $url => $response ) {
 				$status   = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
-				$location = $status >= 300 && $status < 400 ? (string) wp_remote_retrieve_header( $response, 'location' ) : '';
+				$location = $status >= 300 && $status < 400 ? Concurrent_Network_Manager::header( $response, 'location' ) : '';
 				if ( '' !== $location ) {
 					$targets[ $url ] = \WP_Http::make_absolute_url( $location, $requested[ $url ] );
 				} elseif ( 200 === $status ) {
@@ -54,7 +54,7 @@ class Link_Preview {
 		}
 	}
 
-	/** @return array{title: string, description: string, image: string} */
+	/** @return array<string, string> Title, description and image. */
 	public static function get( string $url ): array {
 		$cached = get_transient( self::cache_key( $url ) );
 		if ( is_array( $cached ) && isset( $cached['description'] ) ) {
@@ -87,7 +87,11 @@ class Link_Preview {
 
 	/** @return array{title: string, description: string, image: string} */
 	private static function parse( string $html, string $url ): array {
-		$preview = array( 'title' => '', 'description' => '', 'image' => '' );
+		$preview = array(
+			'title'       => '',
+			'description' => '',
+			'image'       => '',
+		);
 		if ( '' === trim( $html ) || ! class_exists( \DOMDocument::class ) ) {
 			return $preview;
 		}
@@ -103,14 +107,15 @@ class Link_Preview {
 
 		$meta = array();
 		foreach ( $document->getElementsByTagName( 'meta' ) as $element ) {
-			$name = strtolower( $element->getAttribute( 'property' ) ?: $element->getAttribute( 'name' ) );
-			if ( '' !== $name && ! isset( $meta[ $name ] ) ) {
-				$meta[ $name ] = trim( $element->getAttribute( 'content' ) );
+			$name  = strtolower( $element->getAttribute( $element->hasAttribute( 'property' ) ? 'property' : 'name' ) );
+			$value = trim( $element->getAttribute( 'content' ) );
+			if ( '' !== $value && ! isset( $meta[ $name ] ) ) {
+				$meta[ $name ] = $value;
 			}
 		}
 		$title                  = $document->getElementsByTagName( 'title' )->item( 0 );
-		$preview['title']       = mb_substr( ( $meta['og:title'] ?? '' ) ?: trim( $title->textContent ?? '' ), 0, 200 );
-		$preview['description'] = mb_substr( ( $meta['og:description'] ?? '' ) ?: ( $meta['description'] ?? '' ), 0, 300 );
+		$preview['title']       = mb_substr( $meta['og:title'] ?? trim( $title->textContent ?? '' ), 0, 200 ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName -- Property of PHP.
+		$preview['description'] = mb_substr( $meta['og:description'] ?? $meta['description'] ?? '', 0, 300 );
 		$image                  = $meta['og:image'] ?? '';
 		if ( '' !== $image && preg_match( '#^(?:https?:)?//|^(?![a-z][a-z0-9+.-]*:)#i', $image ) ) {
 			$preview['image'] = \WP_Http::make_absolute_url( $image, $url );

@@ -33,10 +33,13 @@ class Concurrent_Network_Manager {
 	 * @param array<string, mixed> $args WP_Http style: method, headers, body, timeout, redirection, limit_response_size, and filename to stream the body to disk.
 	 */
 	public function add_request( $key, string $url, array $args = array() ): void {
-		$this->requests[ $key ] = array( 'url' => $url, 'args' => $args );
+		$this->requests[ $key ] = array(
+			'url'  => $url,
+			'args' => $args,
+		);
 	}
 
-	/** @return array<int|string, array<string, mixed>|WP_Error> Responses in the order requests were added. */
+	/** @return array<int|string, array<string, mixed>|WP_Error> Responses with the keys of the requests. */
 	public function execute(): array {
 		$queue          = $this->requests;
 		$this->requests = array();
@@ -44,7 +47,7 @@ class Concurrent_Network_Manager {
 			return array_map( static fn( array $request ) => wp_remote_request( $request['url'], $request['args'] ), $queue );
 		}
 
-		$responses = array_fill_keys( array_keys( $queue ), null );
+		$responses = array();
 		$multi     = self::$multi ??= curl_multi_init();
 		$active    = array();
 		$headers   = array();
@@ -59,38 +62,45 @@ class Concurrent_Network_Manager {
 		}
 
 		do {
-			while ( $queue && count( $active ) < $this->concurrency ) {
+			for ( $free = $this->concurrency - count( $active ); $queue && $free > 0; --$free ) {
 				$key             = array_key_first( $queue );
 				$request         = $queue[ $key ];
 				$headers[ $key ] = array();
 				$handle          = self::create_handle( $request['url'], $request['args'], $headers[ $key ] );
-				if ( isset( $request['args']['filename'] ) ) {
-					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- cURL needs a stream to write to.
-					$files[ $key ] = fopen( $request['args']['filename'], 'wb' );
-					curl_setopt( $handle, CURLOPT_FILE, $files[ $key ] );
-				}
 				unset( $queue[ $key ] );
+				if ( isset( $request['args']['filename'] ) ) {
+					$file = fopen( $request['args']['filename'], 'wb' );
+					if ( false === $file ) {
+						$responses[ $key ] = new WP_Error( 'http_request_failed', 'Could not open the file to download to.' );
+						continue;
+					}
+					$files[ $key ] = $file;
+					curl_setopt( $handle, CURLOPT_FILE, $file );
+				}
 				curl_multi_add_handle( $multi, $handle );
 				$active[ spl_object_id( $handle ) ] = array( $key, $handle );
 			}
 
 			curl_multi_exec( $multi, $running );
 			$finished = false;
-			while ( $done = curl_multi_info_read( $multi ) ) {
-				$finished           = true;
-				$handle             = $done['handle'];
-				list( $key )        = $active[ spl_object_id( $handle ) ];
-				$responses[ $key ]  = CURLE_OK === $done['result']
+			for ( $done = curl_multi_info_read( $multi ); $done; $done = curl_multi_info_read( $multi ) ) {
+				$finished          = true;
+				$handle            = $done['handle'];
+				list( $key )       = $active[ spl_object_id( $handle ) ];
+				$responses[ $key ] = CURLE_OK === $done['result']
 					? array(
 						'body'     => isset( $files[ $key ] ) ? '' : (string) curl_multi_getcontent( $handle ),
-						'response' => array( 'code' => (int) curl_getinfo( $handle, CURLINFO_HTTP_CODE ), 'message' => '' ),
+						'response' => array(
+							'code'    => (int) curl_getinfo( $handle, CURLINFO_HTTP_CODE ),
+							'message' => '',
+						),
 						'headers'  => $headers[ $key ],
 					)
 					: new WP_Error( 'http_request_failed', sprintf( 'cURL error %d: %s', $done['result'], curl_error( $handle ) ) );
 				curl_multi_remove_handle( $multi, $handle );
 				curl_close( $handle );
 				if ( isset( $files[ $key ] ) ) {
-					fclose( $files[ $key ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+					fclose( $files[ $key ] );
 				}
 				unset( $active[ spl_object_id( $handle ) ] );
 			}
@@ -104,6 +114,16 @@ class Concurrent_Network_Manager {
 	}
 
 	/**
+	 * Value of a response header. Servers may send one several times: the last one counts.
+	 *
+	 * @param array<string, mixed>|WP_Error $response
+	 */
+	public static function header( $response, string $name ): string {
+		$values = (array) wp_remote_retrieve_header( $response, $name );
+		return (string) end( $values );
+	}
+
+	/**
 	 * @param array<string, mixed>  $args
 	 * @param array<string, string> $response_headers
 	 */
@@ -113,6 +133,10 @@ class Concurrent_Network_Manager {
 			throw new \RuntimeException( 'cURL is unavailable.' );
 		}
 		$method  = strtoupper( (string) ( $args['method'] ?? 'GET' ) );
+		$headers = array();
+		foreach ( $args['headers'] ?? array() as $name => $value ) {
+			$headers[] = $name . ': ' . $value;
+		}
 		$options = array(
 			CURLOPT_RETURNTRANSFER => true,
 			CURLOPT_FOLLOWLOCATION => ( $args['redirection'] ?? 3 ) > 0,
@@ -124,11 +148,7 @@ class Concurrent_Network_Manager {
 			CURLOPT_SSL_VERIFYHOST => 2,
 			CURLOPT_ENCODING       => '',
 			CURLOPT_CUSTOMREQUEST  => $method,
-			CURLOPT_HTTPHEADER     => array_map(
-				static fn( string $name, string $value ): string => $name . ': ' . $value,
-				array_keys( $args['headers'] ?? array() ),
-				array_values( $args['headers'] ?? array() )
-			),
+			CURLOPT_HTTPHEADER     => $headers,
 			CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
 			CURLOPT_HEADERFUNCTION => static function ( $curl, string $line ) use ( &$response_headers ): int {
 				unset( $curl );

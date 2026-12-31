@@ -1,65 +1,66 @@
+import { all, byId } from './dom';
+
 const STORAGE_KEY = 'ntwp_admin_tab';
 
-/** Show a tab. Its fields stay in the form, so saving always covers all tabs. */
-export function showTab(name: string, focusPanel = false): void {
-  const tabs = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('.ntwp-tab')
-  );
-  if (!tabs.some(tab => tab.dataset.tab === name)) return;
-  tabs.forEach(tab => {
-    const active = tab.dataset.tab === name;
-    const panel = document.getElementById(`ntwp-panel-${tab.dataset.tab}`);
-    tab.setAttribute('aria-selected', String(active));
-    tab.tabIndex = active ? 0 : -1;
-    panel?.classList.toggle('is-active', active);
-    if (active) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    if (active && focusPanel) panel?.focus({ preventScroll: true });
+const tabs = () => all<HTMLButtonElement>('.ntwp-tab');
+
+/** Show a pane. Its fields stay in the form, so saving always covers all panes. */
+export function showTab(name: string): void {
+  const active = tabs().find(tab => tab.dataset.tab === name);
+  if (!active) return;
+  tabs().forEach(tab => {
+    tab.setAttribute('aria-selected', String(tab === active));
+    tab.tabIndex = tab === active ? 0 : -1;
+    byId(`ntwp-panel-${tab.dataset.tab}`).classList.toggle(
+      'is-active',
+      tab === active
+    );
   });
-  const app = document.getElementById('ntwp-app');
-  app?.setAttribute('data-tab', name);
-  if (app && app.getBoundingClientRect().top < 0) app.scrollIntoView();
+  active.scrollIntoView({ block: 'nearest', inline: 'center' });
+  byId('ntwp-title').textContent = active.textContent!.trim();
+  const app = byId('ntwp-app');
+  app.dataset.tab = name;
+  app.dispatchEvent(new CustomEvent('ntwp:tab', { detail: name }));
+  window.scrollTo(0, 0);
   try {
     window.sessionStorage.setItem(STORAGE_KEY, name);
   } catch {
-    // Storage may be blocked; the tab is simply not remembered.
+    // Storage may be blocked; the pane is simply not remembered.
   }
 }
 
 export function initTabs(): void {
-  const tabs = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('.ntwp-tab')
-  );
   const steps: Record<string, number> = {
     ArrowDown: 1,
     ArrowRight: 1,
     ArrowUp: -1,
     ArrowLeft: -1,
   };
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => showTab(tab.dataset.tab ?? ''));
+  tabs().forEach((tab, index, list) => {
+    tab.addEventListener('click', () => showTab(tab.dataset.tab!));
     tab.addEventListener('keydown', event => {
       let next = index;
       if (event.key in steps) {
-        next = (index + steps[event.key] + tabs.length) % tabs.length;
+        next = (index + steps[event.key] + list.length) % list.length;
       } else if (event.key === 'Home') {
         next = 0;
       } else if (event.key === 'End') {
-        next = tabs.length - 1;
+        next = list.length - 1;
       } else {
         return;
       }
       event.preventDefault();
-      showTab(tabs[next].dataset.tab ?? '');
-      tabs[next].focus();
+      showTab(list[next].dataset.tab!);
+      list[next].focus();
     });
   });
-  document
-    .querySelectorAll<HTMLElement>('[data-goto]')
-    .forEach(link =>
-      link.addEventListener('click', () =>
-        showTab(link.dataset.goto ?? '', true)
-      )
-    );
+
+  // The title moves into the toolbar when the large one has been scrolled away.
+  const toolbar = document.querySelector('.ntwp-toolbar');
+  const update = () =>
+    toolbar?.classList.toggle('is-scrolled', window.scrollY > 40);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
 
   let saved: string | null = null;
   try {

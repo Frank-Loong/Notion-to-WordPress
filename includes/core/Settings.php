@@ -1,0 +1,275 @@
+<?php
+declare(strict_types=1);
+
+namespace NTWP\Core;
+
+use NTWP\Services\Database_Config;
+use NTWP\Utils\Helper;
+use WP_Error;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** The settings: their defaults, the values they allow, and the only place that stores them. */
+class Settings {
+
+	public const OPTION = 'notion_to_wordpress_options';
+
+	/** Fields of a post, and the names their Notion properties usually have. */
+	public const FIELD_NAMES = array(
+		'title'           => 'Title,标题',
+		'status'          => 'Status,状态',
+		'post_type'       => 'Type,类型',
+		'date'            => 'Date,日期',
+		'slug'            => 'Slug,别名',
+		'author'          => 'Author,作者',
+		'excerpt'         => 'Summary,摘要,Excerpt',
+		'featured_image'  => 'Featured Image,特色图片',
+		'categories'      => 'Categories,分类,Category',
+		'tags'            => 'Tags,标签,Tag',
+		'password'        => 'Password,密码',
+		'seo_title'       => 'SEO Title,SEO 标题',
+		'seo_description' => 'SEO Description,SEO 描述',
+		'seo_keyword'     => 'Focus Keyword,焦点关键词',
+	);
+
+	/** How a Notion property is stored in a custom field. */
+	public const FIELD_TYPES = array( 'text', 'number', 'date', 'checkbox', 'multi_select', 'rich_text', 'file', 'taxonomy' );
+
+	public const DATABASE_VIEWS = array( 'table', 'gallery', 'list', 'board' );
+
+	private const SWITCHES = array(
+		'cron_incremental_sync',
+		'cron_check_deletions',
+		'webhook_enabled',
+		'webhook_incremental_sync',
+		'webhook_check_deletions',
+		'webhook_signature_verification',
+		'enable_cdn',
+		'delete_on_uninstall',
+	);
+
+	private const CHOICES = array(
+		'sync_schedule'          => array( 'ntwp_ten_minutes', 'hourly', 'twicedaily', 'daily', 'weekly', 'biweekly', 'monthly', 'manual' ),
+		'deletion_action'        => array( 'trash', 'draft' ),
+		'output_format'          => array( 'classic', 'gutenberg' ),
+		'embedded_database_view' => array( 'auto', 'table', 'gallery', 'list', 'board' ),
+		'cdn_provider'           => array( 'jsdelivr', 'unpkg', 'cdnjs', 'custom' ),
+		'plugin_language'        => array( 'auto', 'zh_CN', 'en_US' ),
+		'debug_level'            => array( 0, 1, 2, 3, 4 ),
+		'log_retention_days'     => array( 7, 14, 30, 60, 0 ),
+	);
+
+	/** @return array<string, mixed> */
+	public static function defaults(): array {
+		return array(
+			'notion_api_key'                 => '',
+			'databases'                      => array(),
+			'sync_schedule'                  => 'ntwp_ten_minutes',
+			'cron_incremental_sync'          => 1,
+			'cron_check_deletions'           => 1,
+			'deletion_action'                => 'trash',
+			'webhook_enabled'                => 0,
+			'webhook_token'                  => '',
+			'webhook_verify_token'           => '',
+			'webhook_incremental_sync'       => 1,
+			'webhook_check_deletions'        => 1,
+			'webhook_signature_verification' => 1,
+			'webhook_ip_whitelist'           => '',
+			'field_mapping'                  => self::FIELD_NAMES,
+			'custom_field_mappings'          => array(),
+			'output_format'                  => 'classic',
+			'embedded_database_view'         => 'auto',
+			'embedded_database_views'        => array(),
+			'embedded_database_view_ids'     => array(),
+			'iframe_whitelist'               => implode( ', ', Security::DEFAULT_IFRAME_WHITELIST ),
+			'enable_cdn'                     => 0,
+			'cdn_provider'                   => 'jsdelivr',
+			'custom_cdn_url'                 => '',
+			'concurrent_requests'            => 5,
+			'debug_level'                    => Logger::DEBUG_LEVEL_ERROR,
+			'log_retention_days'             => 30,
+			'plugin_language'                => 'auto',
+			'delete_on_uninstall'            => 0,
+		);
+	}
+
+	/** @return array<string, mixed> */
+	public static function all(): array {
+		$stored = get_option( self::OPTION, array() );
+		return array_merge( self::defaults(), is_array( $stored ) ? $stored : array() );
+	}
+
+	/** @return mixed */
+	public static function get( string $name ) {
+		return self::all()[ $name ] ?? null;
+	}
+
+	/** @param array<string, mixed> $changes Settings to change; the others stay as another request may just have saved them. */
+	public static function update( array $changes ): void {
+		wp_cache_delete( self::OPTION, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+		$stored = get_option( self::OPTION, array() );
+		update_option( self::OPTION, array_merge( is_array( $stored ) ? $stored : array(), $changes ) );
+	}
+
+	/** Whether the plugin knows what to sync, and how to read it. */
+	public static function is_configured(): bool {
+		return '' !== self::get( 'notion_api_key' ) && array() !== Database_Config::all();
+	}
+
+	public static function is_api_key( string $value ): bool {
+		return 1 === preg_match( '/^[A-Za-z0-9_-]{30,80}$/', $value );
+	}
+
+	// ==================== Form ====================
+
+	/**
+	 * Turn a submitted form into settings.
+	 *
+	 * @param array<string, mixed> $form Unslashed input.
+	 * @return array<string, mixed>|WP_Error Settings to store. The error data is the ID of the field to correct.
+	 */
+	public static function from_form( array $form ) {
+		$settings = array();
+		$api_key  = self::text( $form, 'notion_api_key' );
+		if ( ! empty( $form['clear_api_key'] ) ) {
+			$settings['notion_api_key'] = '';
+		} elseif ( '' !== $api_key ) {
+			// The page never shows the key, so an empty field means "unchanged".
+			if ( ! self::is_api_key( $api_key ) ) {
+				return new WP_Error( 'invalid', __( '密钥格式不正确。请从 Notion 集成页面完整复制。', 'notion-to-wordpress' ), 'notion_api_key' );
+			}
+			$settings['notion_api_key'] = $api_key;
+		}
+
+		$settings['databases'] = self::databases( self::rows( $form, 'databases' ) );
+		if ( is_wp_error( $settings['databases'] ) ) {
+			return $settings['databases'];
+		}
+		$views = self::embedded_views( self::rows( $form, 'embedded_views' ) );
+		if ( is_wp_error( $views ) ) {
+			return $views;
+		}
+		$settings += $views;
+
+		foreach ( self::SWITCHES as $name ) {
+			$settings[ $name ] = empty( $form[ $name ] ) ? 0 : 1;
+		}
+		foreach ( self::CHOICES as $name => $allowed ) {
+			$by_text           = array_combine( array_map( 'strval', $allowed ), $allowed );
+			$settings[ $name ] = $by_text[ self::text( $form, $name ) ] ?? self::defaults()[ $name ];
+		}
+
+		$settings['concurrent_requests']   = max( 1, min( 10, (int) self::text( $form, 'concurrent_requests' ) ) );
+		$settings['iframe_whitelist']      = sanitize_textarea_field( is_scalar( $form['iframe_whitelist'] ?? null ) ? (string) $form['iframe_whitelist'] : '' );
+		$settings['webhook_ip_whitelist']  = self::text( $form, 'webhook_ip_whitelist' );
+		$settings['custom_cdn_url']        = esc_url_raw( self::text( $form, 'custom_cdn_url' ), array( 'https' ) );
+		$settings['custom_field_mappings'] = self::custom_fields( self::rows( $form, 'custom_field_mappings' ) );
+		$settings['field_mapping']         = array();
+		$names                             = is_array( $form['field_mapping'] ?? null ) ? $form['field_mapping'] : array();
+		foreach ( self::FIELD_NAMES as $field => $default ) {
+			$settings['field_mapping'][ $field ] = isset( $names[ $field ] ) ? self::text( $names, $field ) : $default;
+		}
+		if ( 'custom' === $settings['cdn_provider'] && $settings['enable_cdn'] && '' === $settings['custom_cdn_url'] ) {
+			return new WP_Error( 'invalid', __( '请填写以 https:// 开头的自定义 CDN 地址。', 'notion-to-wordpress' ), 'custom_cdn_url' );
+		}
+		return $settings;
+	}
+
+	/**
+	 * @param array<int|string, array<string, mixed>> $rows
+	 * @return array<int, array<string, mixed>>|WP_Error
+	 */
+	private static function databases( array $rows ) {
+		$databases = array();
+		foreach ( $rows as $index => $row ) {
+			$value = self::text( $row, 'id' );
+			$id    = Database_Config::parse_id( $value );
+			if ( '' === $value ) {
+				continue;
+			}
+			if ( '' === $id ) {
+				return new WP_Error( 'invalid', __( '无法识别数据库。请粘贴 Notion 数据库链接，或 32 位的数据库 ID。', 'notion-to-wordpress' ), 'databases_' . sanitize_key( (string) $index ) . '_id' );
+			}
+			$databases[ $id ] = array(
+				'id'          => $id,
+				'name'        => self::text( $row, 'name' ),
+				'post_type'   => Helper::normalize_post_type( self::text( $row, 'post_type' ) ),
+				'post_status' => 'publish' === self::text( $row, 'post_status' ) ? 'publish' : 'draft',
+			);
+			// A database may have a field mapping of its own, which the form does not show.
+			$mapping = Database_Config::find( $id )['field_mapping'] ?? array();
+			if ( $mapping ) {
+				$databases[ $id ]['field_mapping'] = $mapping;
+			}
+		}
+		return array_values( $databases );
+	}
+
+	/**
+	 * The link of a Notion view names both the database and the view.
+	 *
+	 * @param array<int|string, array<string, mixed>> $rows
+	 * @return array{embedded_database_views: array<string, string>, embedded_database_view_ids: array<string, string>}|WP_Error
+	 */
+	private static function embedded_views( array $rows ) {
+		$layouts = array();
+		$views   = array();
+		foreach ( $rows as $index => $row ) {
+			$link = self::text( $row, 'link' );
+			$id   = Database_Config::parse_id( $link );
+			if ( '' === $link ) {
+				continue;
+			}
+			if ( '' === $id ) {
+				return new WP_Error( 'invalid', __( '无法识别内嵌数据库的链接。', 'notion-to-wordpress' ), 'embedded_views_' . sanitize_key( (string) $index ) . '_link' );
+			}
+			if ( in_array( $row['view'] ?? '', self::DATABASE_VIEWS, true ) ) {
+				$layouts[ $id ] = $row['view'];
+			}
+			if ( preg_match( '/[?&]v=([a-f0-9-]{32,36})/i', $link, $match ) ) {
+				$views[ $id ] = Database_Config::normalize_hex_id( $match[1] );
+			}
+		}
+		return array(
+			'embedded_database_views'    => $layouts,
+			'embedded_database_view_ids' => $views,
+		);
+	}
+
+	/**
+	 * @param array<int|string, array<string, mixed>> $rows
+	 * @return array<int, array{notion_property: string, wp_field: string, field_type: string}>
+	 */
+	private static function custom_fields( array $rows ): array {
+		$fields = array();
+		foreach ( $rows as $row ) {
+			$property = self::text( $row, 'notion_property' );
+			$field    = self::text( $row, 'wp_field' );
+			$type     = self::text( $row, 'field_type' );
+			if ( '' !== $property && '' !== $field ) {
+				$fields[] = array(
+					'notion_property' => $property,
+					'wp_field'        => $field,
+					'field_type'      => in_array( $type, self::FIELD_TYPES, true ) ? $type : 'text',
+				);
+			}
+		}
+		return $fields;
+	}
+
+	/**
+	 * @param array<string, mixed> $form
+	 * @return array<int|string, array<string, mixed>>
+	 */
+	private static function rows( array $form, string $name ): array {
+		return array_filter( is_array( $form[ $name ] ?? null ) ? $form[ $name ] : array(), 'is_array' );
+	}
+
+	/** @param array<string, mixed> $form */
+	private static function text( array $form, string $name ): string {
+		return isset( $form[ $name ] ) && is_scalar( $form[ $name ] ) ? trim( sanitize_text_field( (string) $form[ $name ] ) ) : '';
+	}
+}

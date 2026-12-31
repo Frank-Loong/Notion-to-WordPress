@@ -180,9 +180,11 @@ class Property_Formatter {
 	}
 
 	/** @param array<string, mixed> $option */
-	private static function tag( array $option, string $class ): string {
+	private static function tag( array $option, string $class_name ): string {
 		$color = (string) ( $option['color'] ?? '' );
-		$class = '' === $color || 'default' === $color ? $class : $class . ' notion-tag-' . $color;
-		return '<span class="' . esc_attr( $class ) . '">' . esc_html( (string) ( $option['name'] ?? '' ) ) . '</span>';
+		if ( '' !== $color && 'default' !== $color ) {
+			$class_name .= ' notion-tag-' . $color;
+		}
+		return '<span class="' . esc_attr( $class_name ) . '">' . esc_html( (string) ( $option['name'] ?? '' ) ) . '</span>';
 	}
 }

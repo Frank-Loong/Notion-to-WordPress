@@ -56,10 +56,17 @@ if (!class_exists('WP_Error')) {
     class WP_Error {
         private string $code;
         private string $message;
+        /** @var mixed */
+        private $data;
 
-        public function __construct(string $code = '', string $message = '') {
+        public function __construct(string $code = '', string $message = '', $data = '') {
             $this->code    = $code;
             $this->message = $message;
+            $this->data    = $data;
+        }
+
+        public function get_error_data() {
+            return $this->data;
         }
 
         public function get_error_code(): string {
@@ -69,6 +76,24 @@ if (!class_exists('WP_Error')) {
         public function get_error_message(): string {
             return $this->message;
         }
+    }
+}
+
+if (!function_exists('sanitize_textarea_field')) {
+    function sanitize_textarea_field($text): string {
+        return trim(strip_tags((string) $text));
+    }
+}
+
+if (!function_exists('esc_url_raw')) {
+    function esc_url_raw($url, $protocols = null): string {
+        return in_array(parse_url((string) $url, PHP_URL_SCHEME), $protocols ?? ['http', 'https'], true) ? (string) $url : '';
+    }
+}
+
+if (!function_exists('sanitize_key')) {
+    function sanitize_key($key): string {
+        return (string) preg_replace('/[^a-z0-9_\-]/', '', strtolower((string) $key));
     }
 }
 

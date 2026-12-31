@@ -1,6 +1,4 @@
 <?php
-declare(strict_types=1);
-
 /**
  * 插件引导文件
  *
@@ -22,6 +20,8 @@ declare(strict_types=1);
  * Domain Path:       /languages
  */
 
+declare(strict_types=1);
+
 use NTWP\Framework\Autoloader;
 use NTWP\Framework\Installer;
 use NTWP\Framework\Main;
@@ -42,7 +42,12 @@ function ntwp_run_for_sites( callable $callback, bool $network_wide ): void {
 		$callback();
 		return;
 	}
-	foreach ( get_sites( array( 'number' => 0, 'fields' => 'ids' ) ) as $site_id ) {
+	foreach ( get_sites(
+		array(
+			'number' => 0,
+			'fields' => 'ids',
+		)
+	) as $site_id ) {
 		switch_to_blog( (int) $site_id );
 		$callback();
 		restore_current_blog();

@@ -123,12 +123,4 @@ final class KnowledgeBasePresentationTest extends PHPUnit\Framework\TestCase {
         $this->assertStringContainsString('Shown text', $html);
         $this->assertStringNotContainsString('Hidden text', $html);
     }
-
-    public function test_layout_parser_accepts_chinese_labels_and_rejects_bad_configuration(): void {
-        $id = '123456781234123412341234567890ab';
-        $this->assertSame([$id => 'board'], NTWP\Services\Database_Config::parse_embedded_views("12345678-1234-1234-1234-1234567890AB|看板\n"));
-        $this->assertSame([], NTWP\Services\Database_Config::parse_embedded_views(''));
-        $this->expectException(InvalidArgumentException::class);
-        NTWP\Services\Database_Config::parse_embedded_views($id . '|unsupported');
-    }
 }

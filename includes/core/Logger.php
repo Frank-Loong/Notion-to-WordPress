@@ -19,31 +19,33 @@ class Logger {
 	const MAX_HTML_TRUNCATE_LENGTH = 500;
 	const MAX_ARRAY_CONTENT_LENGTH = 2000;
 	const LOG_READ_CHUNK_SIZE      = 1048576;
+	const MAX_FILE_SIZE            = 5242880;
+	const MAX_FILES                = 10;
 
 	private static int $debug_level = self::DEBUG_LEVEL_ERROR;
 
 	public static function init(): void {
-		$options           = get_option( 'notion_to_wordpress_options', array() );
-		self::$debug_level = isset( $options['debug_level'] ) ? (int) $options['debug_level'] : self::DEBUG_LEVEL_ERROR;
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG === true && self::$debug_level < self::DEBUG_LEVEL_ERROR ) {
+		self::$debug_level = (int) Settings::get( 'debug_level' );
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG && self::$debug_level < self::DEBUG_LEVEL_ERROR ) {
 			self::$debug_level = self::DEBUG_LEVEL_ERROR;
 		}
 	}
 
+	/** @param mixed $data */
 	public static function debug_log( $data, string $prefix = 'Notion Debug', int $level = self::DEBUG_LEVEL_DEBUG ): void {
 		if ( self::$debug_level < $level ) {
 			return;
 		}
 
 		static $last_messages = array();
-		$message_key          = md5( is_string( $data ) ? $data : serialize( $data ) );
+		$message_key          = md5( is_string( $data ) ? $data : (string) wp_json_encode( $data ) );
 		$current_time         = time();
 		if ( isset( $last_messages[ $message_key ] ) && ( $current_time - $last_messages[ $message_key ] ) < 60 ) {
 			return;
 		}
 		$last_messages[ $message_key ] = $current_time;
 
-		$log_content = is_array( $data ) || is_object( $data ) ? print_r( $data, true ) : (string) $data;
+		$log_content = is_array( $data ) || is_object( $data ) ? (string) wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : (string) $data;
 		if ( strlen( $log_content ) > self::MAX_LOG_CONTENT_LENGTH ) {
 			$log_content = substr( $log_content, 0, self::MAX_LOG_CONTENT_LENGTH ) . '... [日志内容已截断]';
 		}
@@ -51,20 +53,23 @@ class Logger {
 		$filtered = self::filter_sensitive_content( $log_content, $level );
 		$line     = wp_date( 'Y-m-d H:i:s' ) . ' ' . $prefix . ': ' . $filtered;
 
-		if ( $level === self::DEBUG_LEVEL_ERROR && defined( 'WP_DEBUG' ) && WP_DEBUG === true ) {
-			error_log( $line );
+		if ( self::DEBUG_LEVEL_ERROR === $level && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			error_log( $line ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions -- Asked for with WP_DEBUG.
 		}
 		self::log_to_file( $line );
 	}
 
+	/** @param mixed $data */
 	public static function error_log( $data, string $prefix = 'Notion Error' ): void {
 		self::debug_log( $data, $prefix, self::DEBUG_LEVEL_ERROR );
 	}
 
+	/** @param mixed $data */
 	public static function info_log( $data, string $prefix = 'Notion Info' ): void {
 		self::debug_log( $data, $prefix, self::DEBUG_LEVEL_INFO );
 	}
 
+	/** @param mixed $data */
 	public static function warning_log( $data, string $prefix = 'Notion Warning' ): void {
 		self::debug_log( $data, $prefix, self::DEBUG_LEVEL_WARNING );
 	}
@@ -91,14 +96,14 @@ class Logger {
 	}
 
 	private static function log_to_file( string $message ): void {
-		if ( self::$debug_level === self::DEBUG_LEVEL_NONE ) {
+		if ( self::DEBUG_LEVEL_NONE === self::$debug_level ) {
 			return;
 		}
 
 		static $log_dir  = null;
 		static $log_file = null;
 
-		if ( $log_dir === null ) {
+		if ( null === $log_dir ) {
 			$log_dir = self::log_dir();
 			if ( ! file_exists( $log_dir ) ) {
 				wp_mkdir_p( $log_dir );
@@ -107,14 +112,12 @@ class Logger {
 			}
 		}
 
-		$today = wp_date( 'Y-m-d' );
-		if ( $log_file === null || strpos( $log_file, $today ) === false ) {
+		$today = (string) wp_date( 'Y-m-d' );
+		if ( null === $log_file || ! str_contains( $log_file, $today ) ) {
 			// The suffix keeps the address secret on servers that ignore .htaccess.
 			$log_file = $log_dir . '/debug-' . $today . '-' . substr( wp_hash( 'ntwp-log' ), 0, 16 ) . '.log';
-			$options  = get_option( 'notion_to_wordpress_options', array() );
-			$max_size = (int) ( $options['max_log_size'] ?? 5242880 );
-			if ( file_exists( $log_file ) && (int) filesize( $log_file ) > $max_size ) {
-				self::rotate_log_file( $log_file, (int) ( $options['max_log_files'] ?? 10 ) );
+			if ( file_exists( $log_file ) && (int) filesize( $log_file ) > self::MAX_FILE_SIZE ) {
+				self::rotate_log_file( $log_file );
 			}
 		}
 
@@ -127,19 +130,18 @@ class Logger {
 		}
 	}
 
-	private static function rotate_log_file( string $log_file, int $max_files ): void {
+	private static function rotate_log_file( string $log_file ): void {
 		if ( ! file_exists( $log_file ) ) {
 			return;
 		}
-		$info      = pathinfo( $log_file );
-		$base_name = $info['dirname'] . '/' . $info['filename'];
-		for ( $i = $max_files - 1; $i > 0; $i-- ) {
+		$base_name = substr( $log_file, 0, -strlen( '.log' ) );
+		for ( $i = self::MAX_FILES - 1; $i > 0; $i-- ) {
 			$old = $base_name . '.' . $i . '.log';
 			if ( file_exists( $old ) ) {
-				@rename( $old, $base_name . '.' . ( $i + 1 ) . '.log' );
+				rename( $old, $base_name . '.' . ( $i + 1 ) . '.log' );
 			}
 		}
-		@rename( $log_file, $base_name . '.1.log' );
+		rename( $log_file, $base_name . '.1.log' );
 	}
 
 	public static function get_log_files(): array {
@@ -195,8 +197,7 @@ class Logger {
 	}
 
 	public static function run_log_cleanup(): void {
-		$options        = get_option( 'notion_to_wordpress_options', array() );
-		$retention_days = (int) ( $options['log_retention_days'] ?? 0 );
+		$retention_days = (int) Settings::get( 'log_retention_days' );
 		if ( $retention_days <= 0 ) {
 			self::info_log( __( '日志清理任务跳过：未设置保留期限。', 'notion-to-wordpress' ), 'LogCleanup' );
 			return;
@@ -215,10 +216,11 @@ class Logger {
 		$cutoff        = time() - ( $retention_days * DAY_IN_SECONDS );
 		$deleted_count = 0;
 		foreach ( $files as $file ) {
-			if ( (int) filemtime( $file ) < $cutoff && @unlink( $file ) ) {
+			if ( (int) filemtime( $file ) < $cutoff && unlink( $file ) ) {
 				++$deleted_count;
 			}
 		}
+		/* translators: %d: number of files. */
 		self::info_log( sprintf( __( '日志清理任务完成：删除了 %d 个过期日志文件。', 'notion-to-wordpress' ), $deleted_count ), 'LogCleanup' );
 	}
 

@@ -74,7 +74,7 @@ class Text_Processor {
 	public static function link( string $href, string $content ): string {
 		$url      = self::resolve_href( $href );
 		$host     = wp_parse_url( $url, PHP_URL_HOST );
-		$external = is_string( $host ) && $host !== wp_parse_url( home_url(), PHP_URL_HOST );
+		$external = is_string( $host ) && wp_parse_url( home_url(), PHP_URL_HOST ) !== $host;
 		return '<a href="' . esc_url( $url ) . '"' . ( $external ? ' target="_blank" rel="noopener noreferrer"' : '' ) . '>' . $content . '</a>';
 	}
 

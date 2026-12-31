@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace NTWP\Handlers;
 
 use NTWP\Core\Logger;
+use NTWP\Core\Settings;
 use NTWP\Services\API;
 use NTWP\Services\Database_Config;
 use NTWP\Services\Sync_Manager;
@@ -30,12 +31,12 @@ class Webhook {
 	private const EVENT_PREFIX = 'ntwp_evt_';
 	private const BATCH        = 200;
 	/** Notion repeats failed deliveries for about a day. */
-	private const MAX_EVENT_AGE = 2 * DAY_IN_SECONDS;
+	private const MAX_EVENT_AGE  = 2 * DAY_IN_SECONDS;
 	private const MAX_CLOCK_SKEW = 5 * MINUTE_IN_SECONDS;
 
 	public function register_routes(): void {
-		$options = get_option( 'notion_to_wordpress_options', array() );
-		if ( empty( $options['webhook_enabled'] ) || empty( $options['webhook_token'] ) ) {
+		$settings = Settings::all();
+		if ( ! $settings['webhook_enabled'] || '' === $settings['webhook_token'] ) {
 			return;
 		}
 		register_rest_route(
@@ -51,12 +52,12 @@ class Webhook {
 	}
 
 	public function handle_webhook( WP_REST_Request $request ): WP_REST_Response {
-		$options = get_option( 'notion_to_wordpress_options', array() );
-		$token   = (string) ( $options['webhook_token'] ?? '' );
+		$settings = Settings::all();
+		$token    = (string) $settings['webhook_token'];
 		if ( '' === $token || ! hash_equals( $token, (string) ( $request['token'] ?? '' ) ) ) {
 			return self::reject( 'Token mismatch', 403 );
 		}
-		if ( ! self::is_ip_allowed( (string) ( $options['webhook_ip_whitelist'] ?? '' ) ) ) {
+		if ( ! self::is_ip_allowed( (string) $settings['webhook_ip_whitelist'] ) ) {
 			return self::reject( __( '请求来源 IP 不在白名单内', 'notion-to-wordpress' ), 403 );
 		}
 
@@ -68,19 +69,19 @@ class Webhook {
 			// Notion sends this once when the subscription is created. It is also the signing key,
 			// so a stored one is only replaced after an administrator has asked for that.
 			$key    = sanitize_text_field( (string) $body['verification_token'] );
-			$stored = (string) ( $options['webhook_verify_token'] ?? '' );
+			$stored = (string) $settings['webhook_verify_token'];
 			if ( '' === $key || ( '' !== $stored && ! hash_equals( $stored, $key ) ) ) {
 				return self::reject( __( '已保存另一个验证令牌。如需更换，请先在插件设置中点击“重新接收”。', 'notion-to-wordpress' ), 403 );
 			}
-			Database_Config::update_options( array( 'webhook_verify_token' => $key ) );
+			Settings::update( array( 'webhook_verify_token' => $key ) );
 			Logger::info_log( 'Webhook 握手成功，已保存 verification_token', 'Notion Webhook' );
 			return new WP_REST_Response( array( 'verification_token' => $body['verification_token'] ), 200 );
 		}
 		if ( isset( $body['challenge'] ) ) {
 			return new WP_REST_Response( array( 'challenge' => $body['challenge'] ), 200 );
 		}
-		if ( ! empty( $options['webhook_signature_verification'] ) ) {
-			$verified = $this->verify_signature( $request, (string) ( $options['webhook_verify_token'] ?? '' ) );
+		if ( $settings['webhook_signature_verification'] ) {
+			$verified = $this->verify_signature( $request, (string) $settings['webhook_verify_token'] );
 			if ( is_wp_error( $verified ) ) {
 				return self::reject( $verified->get_error_message(), 403 );
 			}
@@ -91,7 +92,13 @@ class Webhook {
 			return self::reject( __( '缺少事件类型', 'notion-to-wordpress' ), 400 );
 		}
 		if ( ! preg_match( '/^(page|block|database|data_source)\./', $type ) ) {
-			return new WP_REST_Response( array( 'status' => 'ignored', 'event_type' => $type ), 200 );
+			return new WP_REST_Response(
+				array(
+					'status'     => 'ignored',
+					'event_type' => $type,
+				),
+				200
+			);
 		}
 		$timestamp = $this->parse_event_timestamp( $body['timestamp'] ?? $body['event']['timestamp'] ?? null );
 		if ( null !== $timestamp && ( time() - $timestamp > self::MAX_EVENT_AGE || $timestamp - time() > self::MAX_CLOCK_SKEW ) ) {
@@ -99,12 +106,24 @@ class Webhook {
 		}
 
 		$this->queue_event( $type, $body, (string) $request->get_body() );
-		return new WP_REST_Response( array( 'status' => 'success', 'message' => __( 'Webhook已接收，正在处理', 'notion-to-wordpress' ) ), 200 );
+		return new WP_REST_Response(
+			array(
+				'status'  => 'success',
+				'message' => __( 'Webhook已接收，正在处理', 'notion-to-wordpress' ),
+			),
+			200
+		);
 	}
 
 	private static function reject( string $message, int $status ): WP_REST_Response {
 		Logger::warning_log( 'Webhook 拒绝: ' . $message, 'Notion Webhook' );
-		return new WP_REST_Response( array( 'status' => 'error', 'message' => $message ), $status );
+		return new WP_REST_Response(
+			array(
+				'status'  => 'error',
+				'message' => $message,
+			),
+			$status
+		);
 	}
 
 	// ==================== Queue ====================
@@ -153,11 +172,11 @@ class Webhook {
 
 	/** Work through all stored events. */
 	public static function process_events(): void {
-		$options = get_option( 'notion_to_wordpress_options', array() );
-		$api     = new API( (string) ( $options['notion_api_key'] ?? '' ) );
-		$events  = self::load_events();
+		$settings = Settings::all();
+		$api      = new API( (string) $settings['notion_api_key'] );
+		$events   = self::load_events();
 		while ( $events ) {
-			list( $pages, $databases ) = self::group_events( $events, $api, $options );
+			list( $pages, $databases ) = self::group_events( $events, $api );
 			try {
 				foreach ( $pages as $database_id => $ids ) {
 					if ( ! Sync_Manager::sync_pages( $api, (string) $database_id, $ids ) ) {
@@ -166,7 +185,7 @@ class Webhook {
 					}
 				}
 				foreach ( $databases as $database_id ) {
-					if ( ! Sync_Manager::sync_database( $api, $database_id, (bool) ( $options['webhook_incremental_sync'] ?? true ), (bool) ( $options['webhook_check_deletions'] ?? true ) ) ) {
+					if ( ! Sync_Manager::sync_database( $api, $database_id, (bool) $settings['webhook_incremental_sync'], (bool) $settings['webhook_check_deletions'] ) ) {
 						self::schedule( MINUTE_IN_SECONDS );
 						return;
 					}
@@ -209,15 +228,14 @@ class Webhook {
 	 * Many events about the same page or database become one piece of work.
 	 *
 	 * @param array<string, array<string, mixed>> $events
-	 * @param array<string, mixed>                $options
 	 * @return array{0: array<string, array<string, int>>, 1: array<string, string>} Pages by database, and whole databases.
 	 */
-	private static function group_events( array $events, API $api, array $options ): array {
+	private static function group_events( array $events, API $api ): array {
 		$pages     = array();
 		$databases = array();
 		foreach ( $events as $event ) {
 			$parent   = 0;
-			$database = self::find_configured_database( $event['database'], $options );
+			$database = Database_Config::find( $event['database'] );
 			if ( '' === $event['page'] ) {
 				if ( null !== $database ) {
 					$databases[ $database['id'] ] = $database['id'];
@@ -228,12 +246,12 @@ class Webhook {
 				// A child page belongs to the database of its parent.
 				$parent   = '' === $event['parent'] ? 0 : Integrator::get_post_by_notion_id( $event['parent'] );
 				$post_id  = $parent > 0 ? $parent : Integrator::get_post_by_notion_id( $event['page'] );
-				$database = $post_id > 0 ? self::find_configured_database( (string) get_post_meta( $post_id, Database_Config::META_DATABASE_ID, true ), $options ) : null;
+				$database = $post_id > 0 ? Database_Config::find( (string) get_post_meta( $post_id, Database_Config::META_DATABASE_ID, true ) ) : null;
 			}
 			if ( null === $database && '' !== $event['database'] ) {
 				// Newer events name the data source, the settings name the database.
 				try {
-					$database = self::find_configured_database( (string) ( $api->get_page( $event['page'] )['parent']['database_id'] ?? '' ), $options );
+					$database = Database_Config::find( (string) ( $api->get_page( $event['page'] )['parent']['database_id'] ?? '' ) );
 				} catch ( Throwable $error ) {
 					Logger::warning_log( '无法读取 Webhook 页面所属数据库: ' . $error->getMessage(), 'Notion Webhook' );
 				}
@@ -242,18 +260,10 @@ class Webhook {
 				Logger::info_log( 'Webhook 事件不属于已配置的数据库，已忽略: ' . $event['page'], 'Notion Webhook' );
 				continue;
 			}
-			$known = (int) get_post_meta( Integrator::get_post_by_notion_id( $event['page'] ), '_notion_parent_post_id', true );
+			$known                                      = (int) get_post_meta( Integrator::get_post_by_notion_id( $event['page'] ), '_notion_parent_post_id', true );
 			$pages[ $database['id'] ][ $event['page'] ] = $parent > 0 ? $parent : $known;
 		}
 		return array( $pages, $databases );
-	}
-
-	/**
-	 * @param array<string, mixed> $options
-	 * @return array<string, mixed>|null
-	 */
-	private static function find_configured_database( string $database_id, array $options ): ?array {
-		return '' === $database_id ? null : Database_Config::find_configured_database( $database_id, $options );
 	}
 
 	// ==================== Payload ====================
@@ -274,8 +284,15 @@ class Webhook {
 		if ( 'page' === ( $entity['type'] ?? '' ) ) {
 			return (string) ( $entity['id'] ?? '' );
 		}
-		$parent = $body['data']['parent'] ?? array();
-		foreach ( array( $body['data']['page_id'] ?? '', $body['event']['data']['page_id'] ?? '', $body['page']['id'] ?? '', 'block' === ( $entity['type'] ?? '' ) && 'page' === ( $parent['type'] ?? '' ) ? ( $parent['id'] ?? '' ) : '' ) as $id ) {
+		$type       = $entity['type'] ?? '';
+		$parent     = $body['data']['parent'] ?? array();
+		$candidates = array(
+			$body['data']['page_id'] ?? '',
+			$body['event']['data']['page_id'] ?? '',
+			$body['page']['id'] ?? '',
+			'block' === $type && 'page' === ( $parent['type'] ?? '' ) ? ( $parent['id'] ?? '' ) : '',
+		);
+		foreach ( $candidates as $id ) {
 			if ( is_string( $id ) && '' !== trim( $id ) ) {
 				return trim( $id );
 			}
@@ -337,7 +354,7 @@ class Webhook {
 	}
 
 	private static function is_ip_allowed( string $whitelist ): bool {
-		$ranges = array_filter( array_map( 'trim', preg_split( '/[\s,]+/', $whitelist ) ?: array() ), static fn( string $range ): bool => '' !== $range );
+		$ranges = array_filter( (array) preg_split( '/[\s,]+/', $whitelist ), static fn( string $range ): bool => '' !== $range );
 		if ( ! $ranges ) {
 			return true;
 		}

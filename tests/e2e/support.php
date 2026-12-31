@@ -56,9 +56,8 @@ final class E2E {
 			array_merge(
 				array(
 					'notion_api_key'     => str_repeat( 'k', 40 ),
-					'notion_database_id' => self::DB,
+					'databases'          => array( array( 'id' => self::DB ) ),
 					'sync_schedule'      => 'ntwp_ten_minutes',
-					'field_mapping'      => \NTWP\Utils\Config_Simplifier::get_field_mapping_template( 'mixed' ),
 					'debug_level'        => 2,
 				),
 				$options
