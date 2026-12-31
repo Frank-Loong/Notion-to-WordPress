@@ -5,9 +5,8 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.2.0\n"
-"Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Notion-to-WordPress/"
-"issues\n"
+"Project-Id-Version: Foldship 2.2.1\n"
+"Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "POT-Creation-Date: 2025-01-08 17:30+0800\n"
 "PO-Revision-Date: 2025-07-09 20:15+0800\n"
 "Last-Translator: Frank-Loong <frankloong@qq.com>\n"

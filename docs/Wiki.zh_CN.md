@@ -54,7 +54,7 @@
 
 ### 4. 安装插件
 
-在 [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases) 下载 `foldship-<版本>.zip`，在 WordPress 后台的“插件 → 安装插件 → 上传插件”中上传并启用。
+在 [Releases](https://github.com/Frank-Loong/Foldship/releases) 下载 `foldship-<版本>.zip`，在 WordPress 后台的“插件 → 安装插件 → 上传插件”中上传并启用。
 
 也可以使用 WP-CLI：
 
@@ -211,6 +211,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
   | `wp notion status` | 显示能否访问 Notion，以及上次同步的时间 |
 
 - **新版本**：会像其他插件一样出现在 **仪表盘 → 更新** 中。只有已经在使用测试版的网站才会收到测试版。WordPress 每天向 GitHub 查询两次，不会告诉它你的网站地址。
+- **从 2.1 或更早版本更新**：项目换了地址，这些版本不再能自动找到更新。请从[最新发布](https://github.com/Frank-Loong/Foldship/releases/latest)下载一次 `notion-to-wordpress-<版本>.zip`，在 **插件 → 安装插件 → 上传插件** 中上传，并选择 **使用「上传的插件版本」代替「当前的插件版本」**。设置和文章都会保留。
 - **钩子**：供开发者使用，见[开发者指南](DEVELOPER_GUIDE-zh_CN.md#钩子)。
 
 - **日志**保存在 `wp-content/uploads/foldship-logs/`，文件名不可猜测，默认保留 30 天。密钥不会写入日志。
@@ -218,4 +219,4 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
 
 ## 获取帮助
 
-请在 [GitHub Issues](https://github.com/Frank-Loong/Notion-to-WordPress/issues) 报告问题，并附上 WordPress、PHP 和插件的版本、重现步骤，以及相关的日志。发布日志前，请检查其中是否有不想公开的页面标题或链接。
+请在 [GitHub Issues](https://github.com/Frank-Loong/Foldship/issues) 报告问题，并附上 WordPress、PHP 和插件的版本、重现步骤，以及相关的日志。发布日志前，请检查其中是否有不想公开的页面标题或链接。

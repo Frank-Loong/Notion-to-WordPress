@@ -6,11 +6,11 @@
 
 **在 Notion 写作，在 WordPress 发布。**
 
-[![Release](https://img.shields.io/github/v/release/Frank-Loong/Notion-to-WordPress?color=ea3f2b)](https://github.com/Frank-Loong/Notion-to-WordPress/releases)
-[![Checks](https://github.com/Frank-Loong/Notion-to-WordPress/actions/workflows/ci.yml/badge.svg)](https://github.com/Frank-Loong/Notion-to-WordPress/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/Frank-Loong/Notion-to-WordPress)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Frank-Loong/Foldship?color=ea3f2b)](https://github.com/Frank-Loong/Foldship/releases)
+[![Checks](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml/badge.svg)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/Frank-Loong/Foldship)](LICENSE)
 
-[下载](https://github.com/Frank-Loong/Notion-to-WordPress/releases/latest) · [使用指南](docs/Wiki.zh_CN.md) · [支持的内容](docs/CONTENT_COMPATIBILITY.md) · [更新日志](https://github.com/Frank-Loong/Notion-to-WordPress/releases) · [English](README.md)
+[下载](https://github.com/Frank-Loong/Foldship/releases/latest) · [使用指南](docs/Wiki.zh_CN.md) · [支持的内容](docs/CONTENT_COMPATIBILITY.md) · [更新日志](https://github.com/Frank-Loong/Foldship/releases) · [English](README.md)
 
 <img src="images/hero-zh_CN.webp" alt="在 Notion 中写的文章，以及插件的设置界面" width="100%">
 
@@ -50,7 +50,7 @@ Foldship 是一个免费开源的插件，把 Notion 同步到 WordPress：数�
 
 需要 WordPress 6.0 和 PHP 8.0 或更高版本。
 
-1. 在 [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases/latest) 下载 `foldship-<版本>.zip`，在“插件 → 安装插件 → 上传插件”中上传并启用。
+1. 在 [Releases](https://github.com/Frank-Loong/Foldship/releases/latest) 下载 `foldship-<版本>.zip`，在“插件 → 安装插件 → 上传插件”中上传并启用。
 2. 在 Notion 中创建一个[内部集成](https://www.notion.so/profile/integrations)，并在数据库的“··· → 连接”中添加它。
 3. 在 WordPress 中打开 **Foldship**，粘贴密钥和链接，点击“连接并开始同步”。
 
@@ -75,7 +75,7 @@ Foldship 是一个免费开源的插件，把 Notion 同步到 WordPress：数�
 
 如果 Foldship 帮你省了时间，点个 Star，让更多人看到它。
 
-[![Star history](https://api.star-history.com/svg?repos=Frank-Loong/Notion-to-WordPress&type=Date)](https://www.star-history.com/#Frank-Loong/Notion-to-WordPress&Date)
+[![Star history](https://api.star-history.com/svg?repos=Frank-Loong/Foldship&type=Date)](https://www.star-history.com/#Frank-Loong/Foldship&Date)
 
 ## 致谢
 

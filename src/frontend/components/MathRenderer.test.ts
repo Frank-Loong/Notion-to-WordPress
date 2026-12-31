@@ -161,17 +161,40 @@ describe('diagrams', () => {
   });
 
   test.each([
-    ['rgb(33, 33, 33)', 'default'],
-    ['rgb(230, 230, 230)', 'dark'],
-  ])('next to %s text use the %s theme', async (color, theme) => {
+    ['rgb(33, 33, 33)', 'default', {}],
+    ['rgb(230, 230, 230)', 'dark', { pie1: '#3f5f9e', cScale0: '#3f5f9e' }],
+  ])('next to %s text use the %s theme', async (color, theme, colors) => {
     const mermaid = fakeMermaid();
     libraries.mermaid = mermaid;
     document.body.style.color = color;
     await renderDiagrams([diagram('graph LR')]);
     document.body.style.color = '';
     expect(mermaid.initialize).toHaveBeenCalledWith(
-      expect.objectContaining({ theme, securityLevel: 'strict' })
+      expect.objectContaining({
+        theme,
+        themeVariables: expect.objectContaining(colors) as object,
+        securityLevel: 'strict',
+      })
     );
+  });
+
+  test('keep their text readable on a color of the author', async () => {
+    const node = (fill: string): string =>
+      `<g class="node"><rect style="fill: ${fill}"></rect><foreignObject><span class="nodeLabel" style="color: rgb(204, 204, 204)">Text</span></foreignObject></g>`;
+    libraries.mermaid = fakeMermaid(
+      vi.fn(() =>
+        Promise.resolve({
+          svg: `<svg>${node('rgb(255, 255, 221)')}${node('rgb(34, 34, 51)')}</svg>`,
+        })
+      )
+    );
+    const element = diagram('graph LR');
+    await renderDiagrams([element]);
+    expect(
+      [...element.querySelectorAll<HTMLElement>('.nodeLabel')].map(
+        label => label.style.color
+      )
+    ).toEqual(['rgb(31, 31, 31)', 'rgb(204, 204, 204)']);
   });
 
   test('use the copy on this site when the CDN did not deliver', async () => {

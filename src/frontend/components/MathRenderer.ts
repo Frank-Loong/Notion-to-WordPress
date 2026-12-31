@@ -84,11 +84,65 @@ export async function renderFormulas(formulas: HTMLElement[]): Promise<void> {
   }
 }
 
+/** From 0 to 255, for a computed color such as "rgb(1, 2, 3)". */
+function brightness(color: string): number {
+  const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? []).map(Number);
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+}
+
 /** Whether the text around an element is light, which means that the page is dark. */
-function isDark(element: Element): boolean {
-  const color = getComputedStyle(element.parentElement ?? element).color;
-  const [r, g, b] = (color.match(/[\d.]+/g) ?? ['0', '0', '0']).map(Number);
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150;
+const isDark = (element: Element): boolean =>
+  brightness(getComputedStyle(element.parentElement ?? element).color) > 150;
+
+/** Sections of pie charts, mind maps, timelines and branches. Mermaid's own are almost black on dark pages. */
+const DARK_COLORS = {
+  edgeLabelBackground: '#1f2020',
+  ...Object.fromEntries(
+    [
+      '#3f5f9e',
+      '#8a4f7d',
+      '#3d7a63',
+      '#96693a',
+      '#6a56a0',
+      '#2f7787',
+      '#9a4f52',
+      '#687a3a',
+      '#55657d',
+      '#7a5a48',
+      '#456fae',
+      '#80507f',
+    ].flatMap((color, index) => [
+      [`pie${index + 1}`, color],
+      [`cScale${index}`, color],
+      [`cScalePeer${index}`, color],
+      [`cScaleLabel${index}`, '#fff'],
+      [`git${index}`, color],
+      [`gitBranchLabel${index}`, '#fff'],
+    ])
+  ),
+};
+
+/** Colors that an author gave to a node may hide its text in the other theme. */
+function keepTextReadable(diagram: Element): void {
+  diagram
+    .querySelectorAll('.node > [style*="fill"]:not(.label)')
+    .forEach(shape => {
+      const fill = getComputedStyle(shape).fill;
+      if (!fill.startsWith('rgb(')) return;
+      const isLight = brightness(fill) > 140;
+      shape.parentElement
+        ?.querySelectorAll<HTMLElement>('.nodeLabel')
+        .forEach(label => {
+          const text = brightness(getComputedStyle(label).color);
+          if (Math.abs(text - brightness(fill)) < 100) {
+            label.style.setProperty(
+              'color',
+              isLight ? '#1f1f1f' : '#fff',
+              'important'
+            );
+          }
+        });
+    });
 }
 
 function showError(element: HTMLElement, source: string, error: unknown): void {
@@ -106,12 +160,14 @@ export async function renderDiagrams(diagrams: HTMLElement[]): Promise<void> {
     if (!libraries.mermaid) await load(url).catch(() => undefined);
   }
   if (!libraries.mermaid) return; // The source stays readable.
+  const dark = isDark(diagrams[0]);
   libraries.mermaid.initialize({
     startOnLoad: false,
     // Diagrams come from page content: no scripts, no event handlers.
     securityLevel: 'strict',
     suppressErrorRendering: true,
-    theme: isDark(diagrams[0]) ? 'dark' : 'default',
+    theme: dark ? 'dark' : 'default',
+    themeVariables: dark ? DARK_COLORS : {},
     fontFamily: 'Arial, sans-serif',
     fontSize: 14,
     sequence: { wrap: true },
@@ -124,6 +180,7 @@ export async function renderDiagrams(diagrams: HTMLElement[]): Promise<void> {
       element.innerHTML = (
         await libraries.mermaid.render(`foldship-diagram-${index}`, source)
       ).svg;
+      keepTextReadable(element);
     } catch (error) {
       showError(element, source, error);
       state = 'error';

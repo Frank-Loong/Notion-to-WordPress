@@ -9,7 +9,7 @@ version=$(sed -n "s/^ \* Version: *//p" foldship.php)
 { echo foldship.php; echo uninstall.php; find admin includes -name '*.php'; } | LC_ALL=C sort |
   xgettext --files-from=- --language=PHP --from-code=UTF-8 --add-location=file --sort-by-file \
     --add-comments=translators --package-name=Foldship --package-version="$version" \
-    --msgid-bugs-address='https://github.com/Frank-Loong/Notion-to-WordPress/issues' \
+    --msgid-bugs-address='https://github.com/Frank-Loong/Foldship/issues' \
     --keyword=__:1 --keyword=_e:1 --keyword=_x:1,2c --keyword=_n:1,2 \
     --keyword=esc_html__:1 --keyword=esc_html_e:1 --keyword=esc_attr__:1 --keyword=esc_attr_e:1 \
     --output="$name.pot"

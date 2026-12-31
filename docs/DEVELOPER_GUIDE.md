@@ -148,9 +148,10 @@ other off, and deleting one keeps the data.
 The plugin was called Notion-to-WordPress until version 2.0, and its files until version 2.1. `includes/framework/Former_Name.php` renames the stored data
 of these sites once, and keeps their webhook address and the former names of the hooks working.
 
-Their updates look for a file named `notion-to-wordpress-<version>.zip`, and WordPress switches a plugin off when its main
-file is gone. So this archive has the former folder, and a file that points WordPress to `foldship.php`. Every release
-needs it as long as such sites exist.
+WordPress switches a plugin off when its main file is gone. So `notion-to-wordpress-<version>.zip` has the former folder,
+and a file that points WordPress to `foldship.php`. Versions up to 2.1 only accept downloads from the former address of the
+repository, so their users upload this archive once by hand. From then on, the site finds updates under this name by
+itself, which is why every release needs the archive.
 
 ## Release
 
@@ -170,7 +171,7 @@ svn checkout https://plugins.svn.wordpress.org/foldship foldship-svn
 ```
 
 ```bash
-unzip -o Notion-to-WordPress/build/wordpress-org/foldship.zip -d <version> && rsync -a --delete <version>/foldship/ foldship-svn/trunk/ && rsync -a Notion-to-WordPress/.wordpress-org/ foldship-svn/assets/
+unzip -o Foldship/build/wordpress-org/foldship.zip -d <version> && rsync -a --delete <version>/foldship/ foldship-svn/trunk/ && rsync -a Foldship/.wordpress-org/ foldship-svn/assets/
 ```
 
 ```bash

@@ -18,8 +18,8 @@ $questions = array(
 	__( 'Where are images and attachments stored?', 'foldship' ) => __( 'Images and attachments uploaded to Notion are stored in the WordPress media library, each file once, up to 50 MB, because their addresses expire after about an hour. Images from other websites load from there, unless you choose to store them on the Content page. Featured images are always stored.', 'foldship' ),
 );
 $links     = array(
-	__( 'Documentation and source code', 'foldship' ) => 'https://github.com/Frank-Loong/Notion-to-WordPress',
-	__( 'Report a problem', 'foldship' )              => 'https://github.com/Frank-Loong/Notion-to-WordPress/issues',
+	__( 'Documentation and source code', 'foldship' ) => 'https://github.com/Frank-Loong/Foldship',
+	__( 'Report a problem', 'foldship' )              => 'https://github.com/Frank-Loong/Foldship/issues',
 );
 ?>
 <section class="foldship-group">

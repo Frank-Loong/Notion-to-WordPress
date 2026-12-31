@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -57,7 +57,7 @@ Foldship is an independent project, not affiliated with or endorsed by Notion La
 4. In WordPress, open **Foldship**, paste the secret and the link to the database, and choose **Connect and sync**.
 
 The complete guide is on GitHub, in English and Chinese:
-https://github.com/Frank-Loong/Notion-to-WordPress/blob/main/docs/Wiki.md
+https://github.com/Frank-Loong/Foldship/blob/main/docs/Wiki.md
 
 == Frequently Asked Questions ==
 = Why does a page not appear? =
@@ -90,7 +90,7 @@ their removal under **Advanced**.
 
 = Where is the source code? =
 Everything is on GitHub, with the tests and the steps to build it:
-https://github.com/Frank-Loong/Notion-to-WordPress
+https://github.com/Frank-Loong/Foldship
 
 The files in `assets/dist` are made from `src` with `npm ci && npm run build:assets`. The files in `assets/vendor` are unchanged copies of KaTeX (https://github.com/KaTeX/KaTeX) and Mermaid (https://github.com/mermaid-js/mermaid). Syntax highlighting uses Prism (https://github.com/PrismJS/prism).
 
@@ -107,6 +107,12 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 * Forms are filled in on the website of Notion.
 
 == Changelog ==
+= 2.2.1 =
+* The project has a new address: https://github.com/Frank-Loong/Foldship. Version 2.1 and older no longer find updates by themselves. Upload `notion-to-wordpress-2.2.1.zip` once under **Plugins > Add New > Upload Plugin**.
+* Formulas and rollups that Notion cannot calculate, because they depend on too many pages, no longer count as empty. The post keeps its status, date and other fields.
+* Charts with a gap in their data are drawn again. If one is missing in a post, choose **Update from Notion** in the list of posts.
+* Diagrams on dark pages: pie charts, mind maps, timelines, branches and Sankey diagrams have colors that can be seen, and text stays readable on boxes with a color of their own.
+
 = 2.2.0 =
 * The name Foldship is used everywhere now: folder, files, settings, hooks and addresses. Settings, posts and logs of existing sites are taken over by the update.
 * The webhook has a new address. The former one keeps working, so nothing has to be changed in Notion.
@@ -169,9 +175,12 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 
 = 2.0.0-beta.3 and earlier =
 See the commit history:
-https://github.com/Frank-Loong/Notion-to-WordPress/commits
+https://github.com/Frank-Loong/Foldship/commits
 
 == Upgrade Notice ==
+= 2.2.1 =
+Repairs charts with gaps and posts whose status comes from a large formula, and makes diagrams readable on dark pages.
+
 = 2.2.0 =
 The plugin uses its new name everywhere. Settings, posts and the webhook keep working.
 
@@ -185,4 +194,4 @@ Repairs settings that look broken after an update because a cache kept the files
 First stable version. The first sync after the update imports every page once more.
 
 == Chinese Readme (中文说明) ==
-完整中文文档请参阅仓库中的 [README-zh_CN.md](https://github.com/Frank-Loong/Notion-to-WordPress/blob/main/README-zh_CN.md)
+完整中文文档请参阅仓库中的 [README-zh_CN.md](https://github.com/Frank-Loong/Foldship/blob/main/README-zh_CN.md)

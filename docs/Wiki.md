@@ -54,7 +54,7 @@ Open the database, add the integration under "Connections" in the "···" menu 
 
 ### 4. Install the plugin
 
-Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases). In WordPress, upload it under **Plugins → Add New → Upload Plugin** and activate it.
+Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Foldship/releases). In WordPress, upload it under **Plugins → Add New → Upload Plugin** and activate it.
 
 Or use WP-CLI:
 
@@ -211,6 +211,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
   | `wp notion status` | Show whether Notion can be reached, and when the last sync ran |
 
 - **New versions** appear under **Dashboard → Updates**, like those of other plugins. Beta versions are only offered if you already use one. WordPress asks GitHub twice a day, without telling it the address of your site.
+- **From version 2.1 or older**: these versions no longer find updates, because the project moved to a new address. Download `notion-to-wordpress-<version>.zip` from the [latest release](https://github.com/Frank-Loong/Foldship/releases/latest) once, upload it under **Plugins → Add New → Upload Plugin**, and choose **Replace current with uploaded**. Settings and posts stay.
 - **Hooks** for developers are described in the [developer guide](DEVELOPER_GUIDE.md#hooks).
 
 - **Logs** are stored in `wp-content/uploads/foldship-logs/` under names that cannot be guessed, for 30 days by default. The secret is never logged.
@@ -218,4 +219,4 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
 
 ## Getting help
 
-Report problems in the [GitHub issues](https://github.com/Frank-Loong/Notion-to-WordPress/issues) with your versions of WordPress, PHP and the plugin, the steps to reproduce the problem, and the relevant part of the log. Check the log for page titles or links that you do not want to publish.
+Report problems in the [GitHub issues](https://github.com/Frank-Loong/Foldship/issues) with your versions of WordPress, PHP and the plugin, the steps to reproduce the problem, and the relevant part of the log. Check the log for page titles or links that you do not want to publish.

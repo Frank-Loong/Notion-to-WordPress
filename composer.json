@@ -24,10 +24,10 @@
             "role": "Developer"
         }
     ],
-    "homepage": "https://github.com/Frank-Loong/Notion-to-WordPress",
+    "homepage": "https://github.com/Frank-Loong/Foldship",
     "support": {
-        "issues": "https://github.com/Frank-Loong/Notion-to-WordPress/issues",
-        "source": "https://github.com/Frank-Loong/Notion-to-WordPress"
+        "issues": "https://github.com/Frank-Loong/Foldship/issues",
+        "source": "https://github.com/Frank-Loong/Foldship"
     },
     "require": {
         "php": ">=8.0"
