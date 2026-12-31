@@ -322,13 +322,17 @@ class Integrator {
 		return $updated;
 	}
 
+	/** WordPress may have reordered the attributes when it saved the post. */
 	private static function convert_notion_links_in_content( string $content ): string {
 		return preg_replace_callback(
-			'~<a href="(https?://[^"]*notion\.[^"]*)"(?: target="_blank" rel="noopener noreferrer")?>~i',
+			'~<a\b[^>]*\shref="(https?://[^"]*notion\.[^"]*)"[^>]*>~i',
 			static function ( array $matches ): string {
 				$href     = html_entity_decode( $matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 				$resolved = Text_Processor::resolve_href( $href );
-				return false === strpos( $resolved, '//www.notion.so/' ) ? '<a href="' . esc_url( $resolved ) . '">' : $matches[0];
+				if ( false !== strpos( $resolved, '//www.notion.so/' ) ) {
+					return $matches[0];
+				}
+				return preg_replace( '~\s(?:target|rel)="[^"]*"~i', '', str_replace( '"' . $matches[1] . '"', '"' . esc_url( $resolved ) . '"', $matches[0] ) ) ?? $matches[0];
 			},
 			$content
 		) ?? $content;

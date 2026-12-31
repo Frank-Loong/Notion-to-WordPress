@@ -39,7 +39,7 @@ E2E::scenario( 'files hosted by Notion are stored locally, once', static functio
 	E2E::same( '7 images shown', 7, preg_match_all( '/<img [^>]*wp-image-\d+/', $html ) );
 	E2E::same( '7 files stored', 7, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" ) );
 	E2E::check( 'featured image set', has_post_thumbnail( E2E::post( $id )->ID ) );
-	E2E::check( 'size prevents layout shift', (bool) preg_match( '/<img [^>]*width="600" height="400"/', $html ), $html );
+	E2E::check( 'size prevents layout shift', (bool) preg_match( '/<img (?=[^>]*width="600")[^>]*height="400"/', $html ), $html );
 	E2E::check( 'WordPress adds responsive sizes', false !== strpos( E2E::rendered( $id ), 'srcset=' ), E2E::rendered( $id ) );
 	E2E::check( 'caption shown', false !== strpos( $html, '<figcaption>A caption</figcaption>' ), $html );
 

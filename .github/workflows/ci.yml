@@ -83,13 +83,13 @@ jobs:
           node-version: '22'
       - run: tests/e2e/run.sh
       - name: Install Chromium
-        if: matrix.browser
+        if: ${{ !cancelled() && matrix.browser }}
         run: npm install --global playwright && playwright install --with-deps chromium
       - name: Published page and settings in the browser
-        if: matrix.browser
+        if: ${{ !cancelled() && matrix.browser }}
         run: mkdir -p screenshots && NODE_PATH="$(npm root --global)" tests/e2e/run.sh --browser screenshots
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.browser
+        if: ${{ !cancelled() && matrix.browser }}
         with:
           name: screenshots
           path: screenshots

@@ -29,7 +29,7 @@ E2E::scenario( 'the block editor format survives saving in WordPress', static fu
 		E2E::check( $text, false !== strpos( $html, $text ) );
 	}
 	E2E::check( 'unknown blocks cannot inject markup', false === strpos( $html, 'onclick="alert(1)"' ) );
-	E2E::check( 'external links open safely', false !== strpos( $html, 'target="_blank" rel="noopener noreferrer"' ) );
+	E2E::check( 'external links open safely', (bool) preg_match( '/<a (?=[^>]*target="_blank")[^>]*rel="noopener noreferrer"/', $html ) );
 
 	$html = E2E::content( $ids['rich-media'] );
 	foreach ( array( 'notion-equation', 'mermaid', '<pre', '<video' ) as $markup ) {

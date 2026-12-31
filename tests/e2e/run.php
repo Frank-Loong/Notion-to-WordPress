@@ -2,6 +2,8 @@
 /**
  * End-to-end checks: real WordPress + real MySQL + mock Notion API over HTTP.
  *
+ * tests/e2e/run.sh prepares everything and calls this file:
+ *
  *   NTWP_TEST_WP_ROOT=/path/to/disposable/wp php tests/e2e/run.php [filter]
  *   ... php tests/e2e/run.php --shard=1/4   every 4th scenario, for parallel runs
  *   ... php tests/e2e/run.php --showcase    one page with every kind of content
@@ -58,6 +60,7 @@ if ( ( $argv[1] ?? '' ) === '--showcase' ) {
 	echo json_encode( e2e_showcase(), JSON_UNESCAPED_SLASHES ), "\n";
 	exit( 0 );
 }
+printf( "WordPress %s, PHP %s, %s\n", get_bloginfo( 'version' ), PHP_VERSION, $GLOBALS['wpdb']->db_server_info() );
 
 $filter = $argv[1] ?? '';
 $shard  = array( 1, 1 );
