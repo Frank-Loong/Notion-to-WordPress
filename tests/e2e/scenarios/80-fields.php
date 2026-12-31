@@ -29,7 +29,7 @@ E2E::scenario( 'every database has its own type and status', static function ():
 } );
 
 E2E::scenario( 'slug and author follow Notion', static function (): void {
-	$writer = username_exists( 'writer' ) ? get_user_by( 'login', 'writer' )->ID : wp_insert_user( array( 'user_login' => 'writer', 'user_pass' => 'x', 'user_email' => 'writer@example.test', 'display_name' => '小王', 'role' => 'author' ) );
+	$writer = username_exists( 'columnist' ) ? get_user_by( 'login', 'columnist' )->ID : wp_insert_user( array( 'user_login' => 'columnist', 'user_pass' => 'x', 'user_email' => 'writer@example.test', 'display_name' => '小王', 'role' => 'author' ) );
 	$author = static fn( string $name, string $email = '' ): array => array( 'Author' => array( 'type' => 'people', 'people' => array( array_filter( array( 'object' => 'user', 'name' => $name, 'person' => array_filter( array( 'email' => $email ) ) ) ) ) ) );
 	$now    = array( 'last_edited_time' => gmdate( 'c' ) );
 	$email  = E2E::add( E2E::page( E2E::id(), 'By email', $author( 'Somebody', 'writer@example.test' ) + array( 'Slug' => e2e_text( 'my-own-address' ) ) ) );

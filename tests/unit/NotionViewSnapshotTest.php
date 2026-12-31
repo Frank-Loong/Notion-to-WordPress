@@ -25,7 +25,7 @@ final class NotionViewSnapshotTest extends PHPUnit\Framework\TestCase {
             ['results' => [['id' => 'one']], 'has_more' => true, 'next_cursor' => 'next'],
             ['results' => [['id' => 'two']], 'has_more' => false],
         ];
-        $snapshot = $api->get_database_view_snapshot('db');
+        $snapshot = $api->get_database_view_snapshots('db')[0];
         $this->assertSame(['one', 'two'], array_column($snapshot['records'], 'id'));
         $this->assertSame('views/view-first', $api->calls[1][0]);
         $this->assertSame($filter, $api->calls[2][2]['filter']);
@@ -38,7 +38,7 @@ final class NotionViewSnapshotTest extends PHPUnit\Framework\TestCase {
         $api = new ViewSnapshotApiFixture();
         $api->responses = [['parent' => ['database_id' => 'other'], 'data_source_id' => 'source']];
         $this->expectException(RuntimeException::class);
-        $api->get_database_view_snapshot('db');
+        $api->get_database_view_snapshots('db');
     }
 
     public function test_repeated_cursor_fails_instead_of_returning_partial_rows(): void {
@@ -51,7 +51,7 @@ final class NotionViewSnapshotTest extends PHPUnit\Framework\TestCase {
             ['results' => [], 'has_more' => true, 'next_cursor' => 'same'],
         ];
         $this->expectException(RuntimeException::class);
-        $api->get_database_view_snapshot('db');
+        $api->get_database_view_snapshots('db');
     }
 
     /** @dataProvider viewFilters */

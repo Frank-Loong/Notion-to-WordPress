@@ -13,8 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Shows imported content to visitors.
  *
- * Every file is loaded only where the content needs it: styles for imported
- * pages, KaTeX for formulas, Mermaid for diagrams, Prism for source code.
+ * Everything is loaded only where the content needs it: styles for imported
+ * pages, KaTeX for formulas, Mermaid for diagrams, Prism for source code, and
+ * a small script for tabs, calendars and links into folded content.
  */
 class Frontend {
 
@@ -73,7 +74,27 @@ class Frontend {
 			};
 			add_filter( 'the_content', $restore, PHP_INT_MAX );
 		}
-		return self::fill_breadcrumbs( $content );
+		return self::fill_breadcrumbs( self::adapt_foreign_images( $content ) );
+	}
+
+	/**
+	 * Many websites refuse to show their images elsewhere, unless the browser keeps the referrer to itself.
+	 * WordPress only delays images whose size it knows.
+	 */
+	private static function adapt_foreign_images( string $content ): string {
+		$own = explode( '/', wp_get_upload_dir()['baseurl'] )[2] ?? '';
+		return preg_replace_callback(
+			'/<img\b[^>]* src="(?:https?:)?\/\/([^\/"]+)[^>]*>/',
+			static function ( array $image ) use ( $own ): string {
+				// Stored images can have an address on a CDN, and OpenStreetMap wants to know who uses its tiles.
+				if ( $own === $image[1] || preg_match( '/ class="[^"]*\b(?:wp-image-|notion-map-tile)/', $image[0] ) ) {
+					return $image[0];
+				}
+				$attributes = ( strpos( $image[0], ' loading=' ) ? '' : ' loading="lazy"' ) . ( strpos( $image[0], ' referrerpolicy=' ) ? '' : ' referrerpolicy="no-referrer"' );
+				return '<img' . $attributes . substr( $image[0], 4 );
+			},
+			$content
+		) ?? $content;
 	}
 
 	/** An automatic excerpt loses all tags, so leave out what makes no sense without them. */
@@ -87,6 +108,17 @@ class Frontend {
 
 	private static function enqueue_for_content( string $content ): void {
 		self::enqueue_style();
+		if ( preg_match( '/<details|class="[^"]*notion-(?:tabs|calendar)\b/', $content ) && ! wp_script_is( 'ntwp-content' ) ) {
+			self::enqueue_inline_script(
+				'ntwp-content',
+				'js/content.js',
+				'ntwpContent',
+				array(
+					'previous' => __( '上个月', 'notion-to-wordpress' ),
+					'next'     => __( '下个月', 'notion-to-wordpress' ),
+				)
+			);
+		}
 
 		/**
 		 * Return false to leave source code as plain text, for example because another plugin highlights it.
@@ -128,13 +160,10 @@ class Frontend {
 				'katex'        => self::local_url( 'katex', 'katex.min.js' ),
 				'mhchem'       => self::local_url( 'katex', 'mhchem.min.js' ),
 				'styles'       => self::local_url( 'katex', 'katex.min.css' ),
-				'formulaError' => __( '公式暂时无法渲染，已保留原始表达式', 'notion-to-wordpress' ),
-				'diagramError' => __( '图表渲染错误', 'notion-to-wordpress' ),
+				'formulaError' => __( '公式无法显示，这里是它的源代码。', 'notion-to-wordpress' ),
+				'diagramError' => __( '图表无法显示', 'notion-to-wordpress' ),
 			);
-			wp_register_script( 'ntwp-render', false, array(), NOTION_TO_WORDPRESS_VERSION, true );
-			wp_enqueue_script( 'ntwp-render' );
-			wp_add_inline_script( 'ntwp-render', 'window.ntwpRender = ' . wp_json_encode( $data ) . ';', 'before' );
-			wp_add_inline_script( 'ntwp-render', Helper::asset( 'js/katex-mermaid.js' ) );
+			self::enqueue_inline_script( 'ntwp-render', 'js/katex-mermaid.js', 'ntwpRender', $data );
 		}
 	}
 
@@ -144,6 +173,18 @@ class Frontend {
 			wp_enqueue_style( 'ntwp-content' );
 			wp_add_inline_style( 'ntwp-content', Helper::asset( 'css/frontend.css' ) );
 		}
+	}
+
+	/**
+	 * A small script becomes part of the page.
+	 *
+	 * @param array<string, mixed> $data What the script finds in window.$name.
+	 */
+	private static function enqueue_inline_script( string $handle, string $file, string $name, array $data ): void {
+		wp_register_script( $handle, false, array(), NOTION_TO_WORDPRESS_VERSION, true );
+		wp_enqueue_script( $handle );
+		wp_add_inline_script( $handle, 'window.' . $name . ' = ' . wp_json_encode( $data ) . ';', 'before' );
+		wp_add_inline_script( $handle, Helper::asset( $file ) );
 	}
 
 	/** @param array<int, string> $dependencies */

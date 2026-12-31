@@ -54,6 +54,8 @@ class Security {
 				'loading'         => true,
 				'referrerpolicy'  => true,
 				'title'           => true,
+				'sandbox'         => true,
+				'srcdoc'          => true,
 			),
 			'input'   => array(
 				'type'     => true,
@@ -92,20 +94,53 @@ class Security {
 				'referrerpolicy' => true,
 				'decoding'       => true,
 			),
+			// The lines and rings of charts.
+			'svg'     => array(
+				'viewbox'             => true,
+				'preserveaspectratio' => true,
+			),
+			'path'    => array( 'd' => true ),
+			'circle'  => array(
+				'cx'                => true,
+				'cy'                => true,
+				'r'                 => true,
+				'pathlength'        => true,
+				'stroke-dasharray'  => true,
+				'stroke-dashoffset' => true,
+			),
+			'title'   => array(),
 		);
 		foreach ( $extensions as $tag => $attrs ) {
-			$allowed_html[ $tag ] = array_merge( $allowed_html[ $tag ] ?? array(), $attrs );
+			$allowed_html[ $tag ] = array_merge(
+				array(
+					'class'       => true,
+					'aria-hidden' => true,
+				),
+				$allowed_html[ $tag ] ?? array(),
+				$attrs
+			);
 		}
 
-		return self::filter_iframe_src( wp_kses( (string) $content, $allowed_html ) );
+		// Positions in calendars, charts and maps. Older versions of WordPress do not know all of them.
+		$styles  = static fn( array $names ): array => array_merge( $names, array( 'left', 'top', 'bottom', 'width', 'height', 'min-width', 'opacity', 'aspect-ratio', '--notion-chart-height' ) );
+		add_filter( 'safe_style_css', $styles );
+		$content = wp_kses( $content, $allowed_html );
+		remove_filter( 'safe_style_css', $styles );
+		return self::filter_iframes( $content );
 	}
 
-	private static function filter_iframe_src( string $html ): string {
+	/** Keeps frames of allowed websites, and frames with their own HTML when they are cut off from this site. */
+	private static function filter_iframes( string $html ): string {
 		return preg_replace_callback(
-			'/<iframe\b[^>]*src=["\']([^"\']+)["\'][^>]*>(.*?)<\/iframe>/i',
-			fn( array $matches ): string => self::is_iframe_url_allowed( $matches[1] ) ? $matches[0] : '',
+			'/<iframe\b([^>]*)>.*?<\/iframe>/is',
+			static function ( array $matches ): string {
+				if ( preg_match( '/\ssrcdoc=/i', $matches[1] ) ) {
+					return preg_match( '/\ssandbox="[^"]*"/i', $matches[1], $sandbox ) && false === stripos( $sandbox[0], 'allow-same-origin' ) && ! preg_match( '/\ssrc=/i', $matches[1] ) ? $matches[0] : '';
+				}
+				return preg_match( '/\ssrc=["\']([^"\']+)["\']/i', $matches[1], $source ) && self::is_iframe_url_allowed( $source[1] ) ? $matches[0] : '';
+			},
 			$html
-		) ?? $html;
+		) ?? throw new \RuntimeException( esc_html__( '正文过长，无法检查其中的嵌入内容。', 'notion-to-wordpress' ) );
 	}
 
 	private static function get_allowed_iframe_hosts( string $whitelist_string ): array {

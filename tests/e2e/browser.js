@@ -95,15 +95,6 @@ function lowContrast({ inside, except }) {
 }
 
 async function publishedPage(browser, urls) {
-  const variants = [
-    ['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 }, ''],
-    ['phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }, ''],
-    [
-      'dark',
-      { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 },
-      'body{--wp--preset--color--base:#14161a;--wp--preset--color--contrast:#e8e6e3;--wp--preset--color--contrast-2:#b9b6b0;--wp--preset--color--secondary:#b9b6b0}',
-    ],
-  ];
   const visit = async ([name, options, style]) => {
     const check = (label, ...result) => report(`${name}: ${label}`, ...result);
     const page = await browser.newPage(options);
@@ -134,7 +125,8 @@ async function publishedPage(browser, urls) {
         code: ['.notion-code .token', '.notion-code-copy', 'pre.mermaid + .notion-code-copy'].map(count),
         lineBrightness: Math.max(...getComputedStyle(document.querySelector('pre.mermaid .flowchart-link')).stroke.match(/\d+/g)),
         rows: ['.notion-database-table tbody tr', '.notion-gallery-item', '.notion-board-item', '.notion-database-list-items li'].map(count),
-        boardColumns: [...document.querySelectorAll('.notion-board-header h5')].map(node => node.textContent),
+        boardColumns: [...document.querySelectorAll('.notion-board-header .notion-tag')].map(node => node.textContent),
+        callout: ['.notion-callout', '.notion-color-blue_background'].map(selector => getComputedStyle(document.querySelector(selector)).backgroundColor.match(/[\d.]+/g).map(Number)),
         hidden: document.body.textContent.includes('HIDDEN_SENTINEL'),
         brokenImages: [...document.images].filter(image => image.src && image.naturalWidth === 0).map(image => image.src),
         expiring: document.documentElement.innerHTML.includes('X-Amz'),
@@ -154,6 +146,7 @@ async function publishedPage(browser, urls) {
     check('hidden properties stay hidden', !seen.hidden);
     check('images are stored locally and load', seen.brokenImages.length === 0 && !seen.expiring, seen.brokenImages.join());
     check('bookmark shows the title of the website', seen.card);
+    check('a callout has the color it has in Notion', seen.callout[0][0] > seen.callout[0][2] && seen.callout[1][0] < seen.callout[1][2], JSON.stringify(seen.callout));
     check('no horizontal scrolling', seen.overflow <= 0, seen.overflow);
     check('blocks are as wide as the text', seen.wider.length === 0, seen.wider.join(' | '));
     check('columns fit the screen', (seen.columnTops[0] === seen.columnTops[1]) === (name !== 'phone'), seen.columnTops.join());
@@ -188,6 +181,84 @@ async function publishedPage(browser, urls) {
   };
   console.log('\npublished page');
   await Promise.all(variants.map(visit));
+}
+
+const variants = [
+  ['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 }, ''],
+  ['phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }, ''],
+  [
+    'dark',
+    { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 },
+    'body{--wp--preset--color--base:#14161a;--wp--preset--color--contrast:#e8e6e3;--wp--preset--color--contrast-2:#b9b6b0;--wp--preset--color--secondary:#b9b6b0}',
+  ],
+];
+
+/** Every kind of database view, tabs, merged cells and uploaded HTML. */
+async function viewsPage(browser, urls) {
+  console.log('\nviews of a database');
+  const visit = async ([name, options, style]) => {
+    const check = (label, ...result) => report(`${name}: ${label}`, ...result);
+    const page = await browser.newPage(options);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route(/tile\.openstreetmap/, route =>
+      route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><path fill="#e4ecdc" d="M0 0h256v256H0z"/></svg>' })
+    );
+    await page.goto(urls.views, { waitUntil: 'load' });
+    if (style) await page.addStyleTag({ content: style });
+    const database = page.locator('.notion-database');
+    const tabs = database.locator('[role=tab]');
+    const names = await tabs.allTextContents();
+    check('every view has a tab', names.join() === '按类型,进度,日历,排期,清单,每月字数,地图,投稿,概览', names.join());
+    const problems = [];
+    for (const [index, title] of names.entries()) {
+      await tabs.nth(index).click();
+      const wide = await page.evaluate(() => {
+        const content = document.querySelector('.notion-database').getBoundingClientRect();
+        return [...document.querySelectorAll('.notion-panel:not([hidden]) > *')].filter(node => node.getBoundingClientRect().right > content.right + 1).map(node => node.className);
+      });
+      const unreadable = await page.evaluate(lowContrast, { inside: '.notion-database', except: 'svg, .notion-calendar-buttons :disabled, .is-continued, .notion-chart-value' });
+      problems.push(...[...wide.map(text => `too wide: ${text}`), ...unreadable, ...(await barriers(page, '.notion-database'))].map(text => `${title}: ${text}`));
+      await screenshot(page, `view-${name}-${index + 1}`);
+    }
+    check('all are readable and fit', problems.length === 0, problems.slice(0, 5).join(' | '));
+    check('one is visible at a time', (await page.locator('.notion-database .notion-panel:visible').count()) === 1);
+    check('no horizontal scrolling', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+
+    if (name === 'desktop') {
+      await tabs.last().press('ArrowRight');
+      check('arrow keys switch tabs', await tabs.first().evaluate(node => node === document.activeElement && node.ariaSelected === 'true'));
+      await tabs.nth(2).click();
+      const month = () => database.locator('table.notion-calendar-month:visible caption').textContent();
+      const latest = await month();
+      await page.click('.notion-calendar-buttons button >> nth=0');
+      check('a calendar turns its pages', latest === 'July 2026' && (await month()) === 'June 2026', `${latest}, ${await month()}`);
+      const hidden = page.locator('pre.mermaid');
+      check('a diagram in a closed tab waits', !(await hidden.isVisible()));
+      const { id } = await page.evaluate(() => ({ id: document.querySelector('pre.mermaid').id }));
+      await page.goto(`${urls.views}#${id}`);
+      await page.waitForSelector('pre.mermaid svg');
+      const box = await hidden.locator('svg').boundingBox();
+      check('a link opens the tab, and the diagram is drawn', box.width > 100 && box.y < 900, JSON.stringify(box));
+      const frame = page.frames().find(item => item !== page.mainFrame() && item.url() === 'about:srcdoc');
+      check('uploaded HTML runs', (await frame.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(200, 230, 255)');
+      check('but cannot touch the page', !(await page.title()).includes('ESCAPED'), await page.title());
+    }
+    if (name === 'phone') {
+      await tabs.nth(2).click();
+      const cells = await page.evaluate(() => [...document.querySelectorAll('.notion-calendar-month:not([hidden]) td')].filter(node => node.offsetParent).length);
+      check('a calendar becomes a list of days', cells === 1, cells);
+    }
+    check('no script errors', errors.length === 0, errors.join(' | '));
+    await page.close();
+  };
+  await Promise.all(variants.map(visit));
+
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto(urls.views);
+  const count = await page.locator('.notion-database .notion-panel').count();
+  report('without scripts, all views are visible', count === 9 && (await page.locator('.notion-database .notion-panel:visible').count()) === 9);
+  await page.close();
 }
 
 /** A CDN that does not answer, a diagram far down the page, and mistakes in formulas and diagrams. */
@@ -409,22 +480,34 @@ async function settingsPage(browser, urls) {
 
   await open('sync');
   check('webhook settings appear with the webhook', !(await page.isVisible('#webhook_url')));
+  const enabled = page.waitForResponse(response => response.request().postData()?.includes('enable_webhook'));
   await page.check('#webhook_enabled');
+  await enabled;
+  await page.waitForSelector('#webhook_enabled:enabled');
+  check('the switch needs no saving', (await saveIsOff()) && (await page.isVisible('#webhook_url')));
+  const webhook = await page.inputValue('#webhook_url');
+  const status = () => page.textContent('#ntwp-webhook-status');
+  check('and the site can reach its address', /Waiting/.test(await status()), await status());
   await toast(() => page.click('[data-copy=webhook_url]'));
-  check('the webhook address is copied', (await page.evaluate(() => navigator.clipboard.readText())) === (await page.inputValue('#webhook_url')));
-  await save();
-  await page.request.post(await page.inputValue('#webhook_url'), { data: { verification_token: 'from-notion' } });
-  await page.click('#ntwp-refresh-token');
-  await page.waitForFunction(() => document.getElementById('verification_token').value !== '');
-  check('the verification token arrives', (await page.inputValue('#verification_token')) === 'from-notion');
+  check('the webhook address is copied', (await page.evaluate(() => navigator.clipboard.readText())) === webhook);
+  const message = await toast(() => page.request.post(webhook, { data: { verification_token: 'from-notion' } }));
+  check('the verification token appears by itself', (await page.inputValue('#verification_token')) === 'from-notion' && /token/i.test(message), message);
+  await screenshot(page, 'settings-webhook');
+  await page.request.post(webhook, { data: { type: 'comment.created' } });
+  await page.request.post(webhook, { data: { type: 'page.content_updated', entity: { type: 'page', id: 'x' } } });
+  await page.waitForFunction(() => document.querySelector('#ntwp-webhook-status.is-success, #ntwp-webhook-status.is-warning'));
+  check('and the first event, too', /Connected|refused/i.test(await status()), await status());
   await page.click('#ntwp-reset-token');
   await answer('#ntwp-dialog-yes');
   await page.waitForFunction(() => document.getElementById('verification_token').value === '');
   await page.reload();
-  check('and can be reset', (await page.inputValue('#verification_token')) === '');
+  check('the token can be reset', (await page.inputValue('#verification_token')) === '');
   await open('sync');
+  const disabled = page.waitForResponse(response => response.request().postData()?.includes('enable_webhook'));
   await page.uncheck('#webhook_enabled');
-  await save();
+  await disabled;
+  await page.reload();
+  check('and the webhook turned off', !(await page.isChecked('#webhook_enabled')) && !(await page.isVisible('#webhook_url')));
 
   const panes = ['overview', 'connection', 'sync', 'mapping', 'content', 'advanced', 'help'];
   const show = async pane => {
@@ -536,7 +619,7 @@ async function postScreens(browser, urls, storageState) {
   const browser = await chromium.launch();
   try {
     await publishedPage(browser, urls);
-    await Promise.all([brokenPage(browser, urls), blockEditor(browser, urls)]);
+    await Promise.all([viewsPage(browser, urls), brokenPage(browser, urls), blockEditor(browser, urls)]);
     await postScreens(browser, urls, await settingsPage(browser, urls));
   } finally {
     await browser.close();

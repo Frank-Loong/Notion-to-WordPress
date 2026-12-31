@@ -27,7 +27,7 @@ final class KnowledgeBasePresentationTest extends PHPUnit\Framework\TestCase {
         $html = Database_Renderer::render_records(['title' => [['plain_text' => 'Gallery notes']], 'properties' => []], $this->records());
         $this->assertStringContainsString('notion-database-list', $html);
         $this->assertSame(1, substr_count($html, '<h4'));
-        $this->assertSame(9, substr_count($html, '<li>'));
+        $this->assertSame(9, substr_count($html, '<li'));
         $this->assertStringContainsString('https://notion.so/record-9', $html);
     }
 
@@ -88,9 +88,9 @@ final class KnowledgeBasePresentationTest extends PHPUnit\Framework\TestCase {
             'Status' => ['type' => 'status', 'status' => ['name' => 'Wrong grouping']],
             'Priority' => ['type' => 'select', 'select' => ['name' => 'High']],
         ]]]);
-        $this->assertStringContainsString('<h5>High</h5>', $html);
+        $this->assertStringContainsString('>High</span>', $html);
         $this->assertStringNotContainsString('Wrong grouping', $html);
-        $this->assertStringNotContainsString('<h5>Low</h5>', $html);
+        $this->assertStringNotContainsString('>Low</span>', $html);
     }
 
     public function test_gallery_does_not_leak_hidden_properties(): void {

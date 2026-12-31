@@ -8,6 +8,7 @@ use NTWP\Core\Settings;
 use NTWP\Core\Text_Processor;
 use NTWP\Framework\I18n;
 use NTWP\Framework\Installer;
+use NTWP\Handlers\Webhook;
 use NTWP\Services\API;
 use NTWP\Services\API_Exception;
 use NTWP\Services\Database_Config;
@@ -38,7 +39,8 @@ final class Settings_Page {
 		'sync_step'           => 'continue_sync',
 		'cancel_sync'         => 'cancel_sync',
 		'get_state'           => 'state',
-		'read_webhook_token'  => 'read_webhook_token',
+		'enable_webhook'      => 'enable_webhook',
+		'get_webhook'         => 'webhook_state',
 		'reset_webhook_token' => 'reset_webhook_token',
 		'view_log'            => 'view_log',
 		'clear_logs'          => 'clear_logs',
@@ -57,10 +59,10 @@ final class Settings_Page {
 
 	public function add_menu_page(): void {
 		// WordPress recolours an SVG with a fill to match the admin colour scheme.
-		$icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="#a7aaad" d="M5 2h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Zm1 3.5v9h2V8.9l4.1 5.6H14v-9h-2v5.6L7.9 5.5H6Z"/></svg>';
+		$icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="#a7aaad" d="M9.6 2.2 5.4 9.9l4.2 1.6ZM10.4 2.2v9.3l4.2-1.6ZM1 8.9l8.6 3.3v5.3H5.3a1.5 1.5 0 0 1-1.3-.7ZM19 8.9l-8.6 3.3v5.3h4.3a1.5 1.5 0 0 0 1.3-.7Z"/></svg>';
 		add_menu_page(
-			'Notion to WordPress',
-			'Notion to WordPress',
+			'Foldship',
+			'Foldship',
 			'manage_options',
 			self::SLUG,
 			array( $this, 'render' ),
@@ -94,6 +96,7 @@ final class Settings_Page {
 			'nonce'    => wp_create_nonce( self::NONCE ),
 			'locale'   => str_replace( '_', '-', I18n::locale() ),
 			'state'    => $this->state(),
+			'webhook'  => Webhook::state(),
 			'i18n'     => self::script_texts(),
 		);
 		wp_register_style( 'ntwp-admin', false, array(), NOTION_TO_WORDPRESS_VERSION );
@@ -227,15 +230,27 @@ final class Settings_Page {
 		return $this->state();
 	}
 
-	/** @return array{token: string} */
-	private function read_webhook_token(): array {
-		return array( 'token' => (string) Settings::get( 'webhook_verify_token' ) );
+	/**
+	 * Takes effect at once, because Notion contacts the site while the settings are still open.
+	 *
+	 * @param array<string, mixed> $request
+	 * @return array<string, mixed>
+	 */
+	private function enable_webhook( array $request ): array {
+		$is_enabled = '1' === self::text( $request, 'enabled' );
+		Settings::update( array( 'webhook_enabled' => (int) $is_enabled ) );
+		return array( 'obstacle' => $is_enabled ? Webhook::find_obstacle() : '' ) + $this->webhook_state();
 	}
 
-	/** @return array{token: string} */
+	/** @return array<string, mixed> */
+	private function webhook_state(): array {
+		return Webhook::state();
+	}
+
+	/** @return array<string, mixed> */
 	private function reset_webhook_token(): array {
-		Settings::update( array( 'webhook_verify_token' => '' ) );
-		return array( 'token' => '' );
+		Webhook::set_token( '' );
+		return $this->webhook_state();
 	}
 
 	/**
@@ -323,7 +338,14 @@ final class Settings_Page {
 			/* translators: %1$s: last characters of the saved key. */
 			'key_saved'         => __( '已保存，尾号 %1$s', 'notion-to-wordpress' ),
 			'key_removed'       => __( '保存后移除', 'notion-to-wordpress' ),
-			'token_waiting'     => __( '尚未收到令牌，请先在 Notion 中发送验证请求。', 'notion-to-wordpress' ),
+			'webhook_waiting'   => __( '等待 Notion 发送令牌…', 'notion-to-wordpress' ),
+			'webhook_token'     => __( '已收到令牌。把它粘贴到 Notion 的验证窗口。', 'notion-to-wordpress' ),
+			/* translators: %1$s: relative time, such as "3 minutes ago". */
+			'webhook_connected' => __( '已连接，上次通知：%1$s', 'notion-to-wordpress' ),
+			/* translators: 1: relative time, such as "3 minutes ago". 2: reason. */
+			'webhook_refused'   => __( '%1$s拒绝了一次请求：%2$s', 'notion-to-wordpress' ),
+			/* translators: %1$s: technical reason, such as "HTTP 403". */
+			'webhook_obstacle'  => __( '网站自己也访问不到这个地址（%1$s）。请检查安全插件、防火墙或 CDN 是否拦截了 /wp-json/。', 'notion-to-wordpress' ),
 			'log_empty'         => __( '（空）', 'notion-to-wordpress' ),
 			'close'             => __( '关闭', 'notion-to-wordpress' ),
 			// Dialogs.
@@ -334,7 +356,7 @@ final class Settings_Page {
 			'clear_text'        => __( '此操作无法撤销。', 'notion-to-wordpress' ),
 			'clear_yes'         => __( '清除', 'notion-to-wordpress' ),
 			'reset_title'       => __( '重新接收令牌？', 'notion-to-wordpress' ),
-			'reset_text'        => __( '当前令牌会被删除。完成新的验证之前，不会接收变更通知。', 'notion-to-wordpress' ),
+			'reset_text'        => __( '当前令牌会失效。收到新令牌之前，不接收变更通知。', 'notion-to-wordpress' ),
 			'reset_yes'         => __( '重新接收', 'notion-to-wordpress' ),
 			// Status.
 			'never'             => __( '从未', 'notion-to-wordpress' ),

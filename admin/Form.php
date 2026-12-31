@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace NTWP\Admin;
 
 use NTWP\Core\Settings;
+use NTWP\Services\Database_Renderer;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -356,11 +357,6 @@ final class Form {
 
 	/** @return array<string, string> */
 	public static function database_views(): array {
-		return array(
-			'table'   => __( '表格', 'notion-to-wordpress' ),
-			'gallery' => __( '画廊', 'notion-to-wordpress' ),
-			'list'    => __( '列表', 'notion-to-wordpress' ),
-			'board'   => __( '看板', 'notion-to-wordpress' ),
-		);
+		return array_combine( Settings::DATABASE_VIEWS, array_map( array( Database_Renderer::class, 'layout_name' ), Settings::DATABASE_VIEWS ) );
 	}
 }

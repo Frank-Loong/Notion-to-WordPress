@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Notion to WordPress 2.0.1\n"
+"Project-Id-Version: Foldship 2.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Notion-to-WordPress/"
 "issues\n"
 "POT-Creation-Date: 2025-01-08 17:30+0800\n"
@@ -30,10 +30,6 @@ msgstr "WordPress 字段"
 #: admin/Form.php
 msgid "分类法"
 msgstr "分类法"
-
-#: admin/Form.php
-msgid "列表"
-msgstr "列表"
 
 #: admin/Form.php admin/views/advanced.php
 msgid "删除"
@@ -92,16 +88,8 @@ msgid "日期"
 msgstr "日期"
 
 #: admin/Form.php
-msgid "画廊"
-msgstr "画廊"
-
-#: admin/Form.php
 msgid "留空时使用 Notion 中的名称。"
 msgstr "留空时使用 Notion 中的名称。"
-
-#: admin/Form.php
-msgid "看板"
-msgstr "看板"
 
 #: admin/Form.php
 msgid "移除此数据库"
@@ -110,10 +98,6 @@ msgstr "移除此数据库"
 #: admin/Form.php
 msgid "草稿"
 msgstr "草稿"
-
-#: admin/Form.php
-msgid "表格"
-msgstr "表格"
 
 #: admin/Form.php
 msgid "视图链接"
@@ -178,6 +162,12 @@ msgstr "这篇内容来自 Notion。请在 Notion 中编辑，下次更新会覆
 #, php-format
 msgid "%1$s 个页面未能同步"
 msgstr "%1$s 个页面未能同步"
+
+#. translators: 1: relative time, such as "3 minutes ago". 2: reason.
+#: admin/Settings_Page.php
+#, php-format
+msgid "%1$s拒绝了一次请求：%2$s"
+msgstr "%1$s拒绝了一次请求：%2$s"
 
 #: admin/Settings_Page.php
 msgid "Notion 不接受这个密钥，请重新复制。"
@@ -269,10 +259,6 @@ msgstr "完全同步"
 msgid "定时同步"
 msgstr "定时同步"
 
-#: admin/Settings_Page.php
-msgid "尚未收到令牌，请先在 Notion 中发送验证请求。"
-msgstr "尚未收到令牌，请先在 Notion 中发送验证请求。"
-
 #. translators: %1$s: last characters of the saved key.
 #: admin/Settings_Page.php
 #, php-format
@@ -291,19 +277,29 @@ msgstr "已关闭"
 msgid "已复制"
 msgstr "已复制"
 
+#: admin/Settings_Page.php
+msgid "已收到令牌。把它粘贴到 Notion 的验证窗口。"
+msgstr "已收到令牌。把它粘贴到 Notion 的验证窗口。"
+
 #. translators: %1$s: number of properties.
 #: admin/Settings_Page.php
 #, php-format
 msgid "已连接，%1$s 个属性"
 msgstr "已连接，%1$s 个属性"
 
+#. translators: %1$s: relative time, such as "3 minutes ago".
+#: admin/Settings_Page.php
+#, php-format
+msgid "已连接，上次通知：%1$s"
+msgstr "已连接，上次通知：%1$s"
+
 #: admin/Settings_Page.php
 msgid "开始同步，把 Notion 中的内容发布到这里。"
 msgstr "开始同步，把 Notion 中的内容发布到这里。"
 
 #: admin/Settings_Page.php
-msgid "当前令牌会被删除。完成新的验证之前，不会接收变更通知。"
-msgstr "当前令牌会被删除。完成新的验证之前，不会接收变更通知。"
+msgid "当前令牌会失效。收到新令牌之前，不接收变更通知。"
+msgstr "当前令牌会失效。收到新令牌之前，不接收变更通知。"
 
 #: admin/Settings_Page.php
 msgid "所有页面都会重新读取并更新，页面较多时需要较长时间。"
@@ -421,12 +417,26 @@ msgid "第 %1$s 个页面，共 %2$s 个"
 msgstr "第 %1$s 个页面，共 %2$s 个"
 
 #: admin/Settings_Page.php
+msgid "等待 Notion 发送令牌…"
+msgstr "等待 Notion 发送令牌…"
+
+#: admin/Settings_Page.php
 msgid "索引已创建"
 msgstr "索引已创建"
 
 #: admin/Settings_Page.php
 msgid "索引已删除"
 msgstr "索引已删除"
+
+#. translators: %1$s: technical reason, such as "HTTP 403".
+#: admin/Settings_Page.php
+#, php-format
+msgid ""
+"网站自己也访问不到这个地址（%1$s）。请检查安全插件、防火墙或 CDN 是否拦截了 /"
+"wp-json/。"
+msgstr ""
+"网站自己也访问不到这个地址（%1$s）。请检查安全插件、防火墙或 CDN 是否拦截了 /"
+"wp-json/。"
 
 #: admin/Settings_Page.php
 msgid "设置"
@@ -505,8 +515,8 @@ msgid "同时进行的请求"
 msgstr "同时进行的请求"
 
 #: admin/Site_Health.php
-msgid "打开 Notion to WordPress"
-msgstr "打开 Notion to WordPress"
+msgid "打开 Foldship"
+msgstr "打开 Foldship"
 
 #: admin/Site_Health.php admin/views/advanced.php
 msgid "数据库索引"
@@ -519,14 +529,14 @@ msgstr "有 Notion 内容未能同步"
 #: admin/Site_Health.php
 msgid ""
 "本插件把网站所有者的 Notion 内容发布到本站，不收集访客数据，也不使用 Cookie。"
-"图片和附件保存在本站。文章中嵌入的第三方内容（例如视频）由对应的网站提供，适"
-"用它们自己的隐私政策。如果在设置中选择从 CDN 加载公式和图表，访客的浏览器会连"
-"接到该 CDN。"
+"上传到 Notion 的图片和附件保存在本站。文章中的外链图片、嵌入的第三方内容（例"
+"如视频）和来自 OpenStreetMap 的地图由对应的网站提供，适用它们自己的隐私政策。"
+"如果在设置中选择从 CDN 加载公式和图表，访客的浏览器会连接到该 CDN。"
 msgstr ""
 "本插件把网站所有者的 Notion 内容发布到本站，不收集访客数据，也不使用 Cookie。"
-"图片和附件保存在本站。文章中嵌入的第三方内容（例如视频）由对应的网站提供，适"
-"用它们自己的隐私政策。如果在设置中选择从 CDN 加载公式和图表，访客的浏览器会连"
-"接到该 CDN。"
+"上传到 Notion 的图片和附件保存在本站。文章中的外链图片、嵌入的第三方内容（例"
+"如视频）和来自 OpenStreetMap 的地图由对应的网站提供，适用它们自己的隐私政策。"
+"如果在设置中选择从 CDN 加载公式和图表，访客的浏览器会连接到该 CDN。"
 
 #: admin/Site_Health.php
 msgid "版本"
@@ -683,6 +693,14 @@ msgid "Notion 是内容来源，下次更新会覆盖在 WordPress 中对正文�
 msgstr "Notion 是内容来源，下次更新会覆盖在 WordPress 中对正文的修改。"
 
 #: admin/views/content.php
+msgid ""
+"上传到 Notion 的图片总是保存到媒体库，因为它们的地址很快失效。其他网站的图片"
+"默认直接引用原地址。"
+msgstr ""
+"上传到 Notion 的图片总是保存到媒体库，因为它们的地址很快失效。其他网站的图片"
+"默认直接引用原地址。"
+
+#: admin/views/content.php
 msgid "与 jsDelivr 使用相同路径的镜像。"
 msgstr "与 jsDelivr 使用相同路径的镜像。"
 
@@ -693,6 +711,10 @@ msgstr "为单个数据库指定视图"
 #: admin/views/content.php
 msgid "从 CDN 加载"
 msgstr "从 CDN 加载"
+
+#: admin/views/content.php
+msgid "像 Notion 一样用标签切换。关闭时只显示第一个视图。"
+msgstr "像 Notion 一样用标签切换。关闭时只显示第一个视图。"
 
 #: admin/views/content.php
 msgid "允许嵌入的网站"
@@ -717,6 +739,14 @@ msgstr "区块"
 #: admin/views/content.php
 msgid "地址"
 msgstr "地址"
+
+#: admin/views/content.php
+msgid "把外链图片也存到媒体库"
+msgstr "把外链图片也存到媒体库"
+
+#: admin/views/content.php
+msgid "显示全部视图"
+msgstr "显示全部视图"
 
 #: admin/views/content.php
 msgid "服务商"
@@ -747,24 +777,30 @@ msgid "默认视图"
 msgstr "默认视图"
 
 #: admin/views/help.php
+msgid "Foldship 独立开发，与 Notion 和 WordPress 官方没有关联。"
+msgstr "Foldship 独立开发，与 Notion 和 WordPress 官方没有关联。"
+
+#: admin/views/help.php
 msgid ""
 "Notion 是唯一的内容来源，下次更新会覆盖正文和已对应的字段。评论，以及没有对应"
 "的字段会保留。"
 msgstr ""
 "Notion 是唯一的内容来源，下次更新会覆盖正文和已对应的字段。评论，以及没有对应"
 "的字段会保留。"
+
+#: admin/views/help.php
+msgid ""
+"上传到 Notion 的图片和附件保存在 WordPress 媒体库，每个文件只保存一次，最大 "
+"50 MB，因为 Notion 的文件链接约一小时后失效。其他网站的图片直接引用原地址，也"
+"可以在“内容”中改为保存。特色图片总是保存。"
+msgstr ""
+"上传到 Notion 的图片和附件保存在 WordPress 媒体库，每个文件只保存一次，最大 "
+"50 MB，因为 Notion 的文件链接约一小时后失效。其他网站的图片直接引用原地址，也"
+"可以在“内容”中改为保存。特色图片总是保存。"
 
 #: admin/views/help.php
 msgid "个人网站"
 msgstr "个人网站"
-
-#: admin/views/help.php
-msgid ""
-"保存在 WordPress 媒体库，每个文件只保存一次，最大 50 MB。Notion 的文件链接约"
-"一小时后失效，所以不会直接使用。"
-msgstr ""
-"保存在 WordPress 媒体库，每个文件只保存一次，最大 50 MB。Notion 的文件链接约"
-"一小时后失效，所以不会直接使用。"
 
 #: admin/views/help.php
 msgid ""
@@ -833,8 +869,8 @@ msgid "文档与源代码"
 msgstr "文档与源代码"
 
 #: admin/views/help.php
-msgid "科技爱好者 & AI玩家"
-msgstr "科技爱好者 & AI玩家"
+msgid "科技爱好者 & AI 玩家"
+msgstr "科技爱好者 & AI 玩家"
 
 #: admin/views/help.php
 msgid "联系邮箱"
@@ -1010,7 +1046,7 @@ msgstr "定时任务没有按时运行"
 msgid "平时不需要。更换主题、恢复备份，或内容显示不正确时使用。"
 msgstr "平时不需要。更换主题、恢复备份，或内容显示不正确时使用。"
 
-#: admin/views/overview.php
+#: admin/views/overview.php admin/views/sync.php
 msgid "打开 Notion 集成页面"
 msgstr "打开 Notion 集成页面"
 
@@ -1119,28 +1155,20 @@ msgid "高级"
 msgstr "高级"
 
 #: admin/views/sync.php
-msgid "Notion 会把令牌发送到上面的地址。收到后，把它填回 Notion。"
-msgstr "Notion 会把令牌发送到上面的地址。收到后，把它填回 Notion。"
+msgid "Notion 会立即发来验证令牌，收到后自动显示在这里。把它粘贴回 Notion："
+msgstr "Notion 会立即发来验证令牌，收到后自动显示在这里。把它粘贴回 Notion："
+
+#: admin/views/sync.php
+msgid "Notion 只接受 https:// 开头的公开地址，请先为网站启用 HTTPS。"
+msgstr "Notion 只接受 https:// 开头的公开地址，请先为网站启用 HTTPS。"
 
 #: admin/views/sync.php
 msgid "仅手动"
 msgstr "仅手动"
 
 #: admin/views/sync.php
-msgid "保存后，在 Notion 集成的 Webhook 页面添加此地址。"
-msgstr "保存后，在 Notion 集成的 Webhook 页面添加此地址。"
-
-#: admin/views/sync.php
-msgid "修改后很快更新，不必等待下一次定时同步。网站需要能从互联网访问。"
-msgstr "修改后很快更新，不必等待下一次定时同步。网站需要能从互联网访问。"
-
-#: admin/views/sync.php
 msgid "删除内容"
 msgstr "删除内容"
-
-#: admin/views/sync.php
-msgid "刷新"
-msgstr "刷新"
 
 #: admin/views/sync.php
 msgid "即时更新"
@@ -1167,6 +1195,16 @@ msgid "同步删除"
 msgstr "同步删除"
 
 #: admin/views/sync.php
+msgid ""
+"在 Notion 中修改后马上更新，不必等下一次定时同步。打开后立即生效，不用保存。"
+msgstr ""
+"在 Notion 中修改后马上更新，不必等下一次定时同步。打开后立即生效，不用保存。"
+
+#: admin/views/sync.php
+msgid "在 Notion 中打开你的集成，在 Webhooks 页面新建订阅，粘贴这个地址："
+msgstr "在 Notion 中打开你的集成，在 Webhooks 页面新建订阅，粘贴这个地址："
+
+#: admin/views/sync.php
 msgid "处理方式"
 msgstr "处理方式"
 
@@ -1181,10 +1219,6 @@ msgstr "建议保持开启。关闭后，每次都会重新导入所有页面。
 #: admin/views/sync.php
 msgid "接收 Notion 的变更通知"
 msgstr "接收 Notion 的变更通知"
-
-#: admin/views/sync.php
-msgid "接收地址"
-msgstr "接收地址"
 
 #: admin/views/sync.php
 msgid "改为草稿"
@@ -1223,10 +1257,6 @@ msgid "移入回收站"
 msgstr "移入回收站"
 
 #: admin/views/sync.php
-msgid "等待 Notion 发送…"
-msgstr "等待 Notion 发送…"
-
-#: admin/views/sync.php
 msgid "自动同步"
 msgstr "自动同步"
 
@@ -1243,12 +1273,12 @@ msgid "页面在 Notion 中移入回收站后，处理对应的文章。"
 msgstr "页面在 Notion 中移入回收站后，处理对应的文章。"
 
 #: admin/views/sync.php
-msgid "验证令牌"
-msgstr "验证令牌"
-
-#: admin/views/sync.php
 msgid "验证签名"
 msgstr "验证签名"
+
+#: includes/core/Security.php
+msgid "正文过长，无法检查其中的嵌入内容。"
+msgstr "正文过长，无法检查其中的嵌入内容。"
 
 #: includes/core/Settings.php
 msgid "密钥格式不正确。请从 Notion 集成页面完整复制。"
@@ -1263,12 +1293,20 @@ msgid "请填写以 https:// 开头的自定义 CDN 地址。"
 msgstr "请填写以 https:// 开头的自定义 CDN 地址。"
 
 #: includes/framework/Frontend.php
-msgid "公式暂时无法渲染，已保留原始表达式"
-msgstr "公式暂时无法渲染，已保留原始表达式"
+msgid "上个月"
+msgstr "上个月"
 
 #: includes/framework/Frontend.php
-msgid "图表渲染错误"
-msgstr "图表渲染错误"
+msgid "下个月"
+msgstr "下个月"
+
+#: includes/framework/Frontend.php
+msgid "公式无法显示，这里是它的源代码。"
+msgstr "公式无法显示，这里是它的源代码。"
+
+#: includes/framework/Frontend.php
+msgid "图表无法显示"
+msgstr "图表无法显示"
 
 #: includes/handlers/Import_Coordinator.php
 msgid ""
@@ -1279,38 +1317,36 @@ msgstr ""
 "完全同步时会重试。"
 
 #: includes/handlers/Webhook.php
-msgid "Webhook 事件时间戳超出允许范围"
-msgstr "Webhook 事件时间戳超出允许范围"
-
-#: includes/handlers/Webhook.php
-msgid "Webhook 签名校验失败"
-msgstr "Webhook 签名校验失败"
-
-#: includes/handlers/Webhook.php
-msgid "Webhook已接收，正在处理"
-msgstr "Webhook已接收，正在处理"
-
-#: includes/handlers/Webhook.php
-msgid "已保存另一个验证令牌。如需更换，请先在插件设置中点击“重新接收”。"
-msgstr "已保存另一个验证令牌。如需更换，请先在插件设置中点击“重新接收”。"
-
-#: includes/handlers/Webhook.php
 msgid ""
-"已启用签名验证，但尚未收到 Notion 的验证令牌，请在 Notion 中重新创建订阅"
+"已在使用另一个验证令牌。要更换令牌，请点击“重新接收”，再在 Notion 中重新发"
+"送。"
 msgstr ""
-"已启用签名验证，但尚未收到 Notion 的验证令牌，请在 Notion 中重新创建订阅"
+"已在使用另一个验证令牌。要更换令牌，请点击“重新接收”，再在 Notion 中重新发"
+"送。"
 
 #: includes/handlers/Webhook.php
-msgid "无效的请求体"
-msgstr "无效的请求体"
+msgid "来源 IP 不在允许范围内。"
+msgstr "来源 IP 不在允许范围内。"
 
 #: includes/handlers/Webhook.php
-msgid "缺少事件类型"
-msgstr "缺少事件类型"
+msgid "签名不正确。如果在 Notion 中新建了订阅，请点击“重新接收”。"
+msgstr "签名不正确。如果在 Notion 中新建了订阅，请点击“重新接收”。"
 
 #: includes/handlers/Webhook.php
-msgid "请求来源 IP 不在白名单内"
-msgstr "请求来源 IP 不在白名单内"
+msgid "请求内容不是 JSON。"
+msgstr "请求内容不是 JSON。"
+
+#: includes/handlers/Webhook.php
+msgid "还没有验证令牌，无法验证签名。请在 Notion 中重新发送令牌。"
+msgstr "还没有验证令牌，无法验证签名。请在 Notion 中重新发送令牌。"
+
+#: includes/handlers/Webhook.php
+msgid "通知没有说明事件类型。"
+msgstr "通知没有说明事件类型。"
+
+#: includes/handlers/Webhook.php
+msgid "通知的时间与服务器时间相差太多。"
+msgstr "通知的时间与服务器时间相差太多。"
 
 #. translators: %1$d: HTTP status code, %2$s: error message returned by Notion.
 #: includes/services/API.php
@@ -1319,12 +1355,12 @@ msgid "Notion API 错误 (%1$d): %2$s"
 msgstr "Notion API 错误 (%1$d): %2$s"
 
 #: includes/services/API.php
-msgid "Notion 分页游标缺失或重复，已中止以避免内容不完整。"
-msgstr "Notion 分页游标缺失或重复，已中止以避免内容不完整。"
-
-#: includes/services/API.php
 msgid "Notion 数据库过大，无法完整列出页面。"
 msgstr "Notion 数据库过大，无法完整列出页面。"
+
+#: includes/services/API.php
+msgid "Notion 返回的分页信息有误，已停止，以免内容不完整。"
+msgstr "Notion 返回的分页信息有误，已停止，以免内容不完整。"
 
 #: includes/services/API.php
 msgid "Notion 返回的块列表不完整。"
@@ -1339,36 +1375,41 @@ msgid "响应无法解析"
 msgstr "响应无法解析"
 
 #: includes/services/API.php
-msgid "尚未配置有效的 Notion API Key。"
-msgstr "尚未配置有效的 Notion API Key。"
-
-#: includes/services/API.php
 msgid "所选视图不属于当前内嵌数据库。"
 msgstr "所选视图不属于当前内嵌数据库。"
+
+#: includes/services/API.php
+msgid "无法访问这个 Notion 数据库的数据源。"
+msgstr "无法访问这个 Notion 数据库的数据源。"
 
 #: includes/services/API.php
 msgid "无法连接 Notion："
 msgstr "无法连接 Notion："
 
 #: includes/services/API.php
-msgid "该 Notion 数据库没有可访问的数据源。"
-msgstr "该 Notion 数据库没有可访问的数据源。"
+msgid "还没有填写有效的 Notion 密钥。"
+msgstr "还没有填写有效的 Notion 密钥。"
 
 #: includes/services/Content_Converter.php
 msgid "下载文件"
 msgstr "下载文件"
 
 #: includes/services/Content_Converter.php
+msgid "你的浏览器无法播放这个视频。"
+msgstr "你的浏览器无法播放这个视频。"
+
+#: includes/services/Content_Converter.php
+msgid "你的浏览器无法播放这段音频。"
+msgstr "你的浏览器无法播放这段音频。"
+
+#: includes/services/Content_Converter.php
+#: includes/services/Database_Renderer.php
 msgid "在 Notion 中查看"
 msgstr "在 Notion 中查看"
 
 #: includes/services/Content_Converter.php
-msgid "您的浏览器不支持视频播放。"
-msgstr "您的浏览器不支持视频播放。"
-
-#: includes/services/Content_Converter.php
-msgid "您的浏览器不支持音频播放。"
-msgstr "您的浏览器不支持音频播放。"
+msgid "嵌入内容"
+msgstr "嵌入内容"
 
 #: includes/services/Content_Converter.php
 msgid "查看 PDF 文档"
@@ -1386,21 +1427,148 @@ msgstr "视频播放器"
 msgid "面包屑导航"
 msgstr "面包屑导航"
 
+#: includes/services/Database_Calendar.php
+msgid "Y年n月"
+msgstr "Y年n月"
+
+#. translators: PHP date format of a month with its year, where there is little space.
+#: includes/services/Database_Calendar.php
+#: includes/services/Database_Groups.php
+msgctxt "short"
+msgid "Y年n月"
+msgstr "Y年n月"
+
+#: includes/services/Database_Calendar.php
+msgid "没有日期"
+msgstr "没有日期"
+
+#. translators: %s: number of days.
+#: includes/services/Database_Chart.php
+#, php-format
+msgid "%s 天"
+msgstr "%s 天"
+
+#: includes/services/Database_Chart.php
+msgid "不同的值"
+msgstr "不同的值"
+
+#: includes/services/Database_Chart.php
+msgid "中位数"
+msgstr "中位数"
+
+#: includes/services/Database_Chart.php includes/services/Database_Groups.php
+#: includes/services/Property_Formatter.php
+msgid "已勾选"
+msgstr "已勾选"
+
+#: includes/services/Database_Chart.php
+msgid "已填写"
+msgstr "已填写"
+
+#: includes/services/Database_Chart.php
+msgid "平均值"
+msgstr "平均值"
+
+#: includes/services/Database_Chart.php
+msgid "总和"
+msgstr "总和"
+
+#: includes/services/Database_Chart.php
+msgid "数量"
+msgstr "数量"
+
+#: includes/services/Database_Chart.php includes/services/Database_Renderer.php
+msgid "无标题"
+msgstr "无标题"
+
+#: includes/services/Database_Chart.php
+msgid "最大值"
+msgstr "最大值"
+
+#: includes/services/Database_Chart.php
+msgid "最小值"
+msgstr "最小值"
+
+#: includes/services/Database_Chart.php includes/services/Database_Groups.php
+#: includes/services/Property_Formatter.php
+msgid "未勾选"
+msgstr "未勾选"
+
+#: includes/services/Database_Chart.php
+msgid "未填写"
+msgstr "未填写"
+
+#: includes/services/Database_Chart.php
+msgid "查看数据"
+msgstr "查看数据"
+
+#: includes/services/Database_Chart.php
+msgid "范围"
+msgstr "范围"
+
+#: includes/services/Database_Groups.php
+msgid "未分类"
+msgstr "未分类"
+
+#: includes/services/Database_Renderer.php
+msgid "仪表盘"
+msgstr "仪表盘"
+
+#: includes/services/Database_Renderer.php
+msgid "列表"
+msgstr "列表"
+
+#: includes/services/Database_Renderer.php
+msgid "图表"
+msgstr "图表"
+
+#: includes/services/Database_Renderer.php
+msgid "地图"
+msgstr "地图"
+
+#: includes/services/Database_Renderer.php
+msgid "填写表单"
+msgstr "填写表单"
+
 #: includes/services/Database_Renderer.php
 msgid "数据库"
 msgstr "数据库"
 
 #: includes/services/Database_Renderer.php
-msgid "无标题"
-msgstr "无标题"
+msgid "日历"
+msgstr "日历"
+
+#: includes/services/Database_Renderer.php
+msgid "时间线"
+msgstr "时间线"
 
 #: includes/services/Database_Renderer.php
 msgid "暂无数据"
 msgstr "暂无数据"
 
 #: includes/services/Database_Renderer.php
-msgid "未分类"
-msgstr "未分类"
+msgid "画廊"
+msgstr "画廊"
+
+#: includes/services/Database_Renderer.php
+msgid "看板"
+msgstr "看板"
+
+#: includes/services/Database_Renderer.php
+msgid "表单"
+msgstr "表单"
+
+#: includes/services/Database_Renderer.php
+msgid "表单已关闭"
+msgstr "表单已关闭"
+
+#: includes/services/Database_Renderer.php
+msgid "表格"
+msgstr "表格"
+
+#: includes/services/Database_Renderer.php
+msgid "视图"
+msgstr "视图"
 
 #. translators: %s: last characters of the Notion page ID.
 #: includes/services/Metadata_Extractor.php
@@ -1425,9 +1593,5 @@ msgid "这些内容不属于已连接的 Notion 数据库。"
 msgstr "这些内容不属于已连接的 Notion 数据库。"
 
 #: notion-to-wordpress.php
-msgid ""
-"从 Notion 数据库同步内容到 WordPress 文章，支持增量同步、定时同步和 Webhook "
-"同步。"
-msgstr ""
-"从 Notion 数据库同步内容到 WordPress 文章，支持增量同步、定时同步和 Webhook "
-"同步。"
+msgid "把 Notion 数据库发布为 WordPress 文章，并自动保持更新。"
+msgstr "把 Notion 数据库发布为 WordPress 文章，并自动保持更新。"

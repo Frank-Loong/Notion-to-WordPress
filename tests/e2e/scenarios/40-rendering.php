@@ -74,7 +74,7 @@ E2E::scenario( 'database tables show every property type', static function (): v
 	$schema = array();
 	$values = array(
 		'Qty'     => array( 'number', 0, '0' ),
-		'Done'    => array( 'checkbox', true, '✓' ),
+		'Done'    => array( 'checkbox', true, 'is-checked' ),
 		'Owner'   => array( 'people', array( array( 'name' => 'Ada' ) ), 'Ada' ),
 		'Mail'    => array( 'email', 'a@b.co', 'a@b.co' ),
 		'Phone'   => array( 'phone_number', '555-01', '555-01' ),
@@ -226,7 +226,7 @@ E2E::scenario( 'boards, relations and content without access', static function (
 	E2E::check( 'related pages are links', false !== strpos( $html, (string) get_permalink( E2E::post( $target )->ID ) ), $html );
 	E2E::check( 'short addresses', false !== strpos( $html, '>example.com/a</a>' ), $html );
 	E2E::check( 'a database without access shows its title', false !== strpos( $html, 'No access' ) );
-	E2E::check( 'an empty database says so', (bool) preg_match( '#notion-database-empty[^>]*>(?:(?!</div>).)*<p>#s', $html ), substr( $html, (int) strpos( $html, 'No access' ) ) );
+	E2E::check( 'an empty database says so', (bool) preg_match( '#<h4 class="notion-database-title">DB</h4><p class="notion-database-note">[^<]+</p>#', $html ), substr( $html, (int) strpos( $html, 'No access' ) ) );
 	E2E::check( 'a linked page has its title', false !== strpos( $html, '>Not published here</a>' ), $html );
 	E2E::check( 'a linked database, too', false !== strpos( $html, '>DB</a>' ), $html );
 	E2E::check( 'numbered lists keep their start and style', (bool) preg_match( '#<ol[^>]* start="3" type="a"#', $html ), $html );
@@ -236,4 +236,41 @@ E2E::scenario( 'boards, relations and content without access', static function (
 	Sync_Manager::start( 'manual', true, true );
 	Sync_Manager::step( 60 );
 	E2E::check( 'groups of a status', (bool) preg_match( '#To do.*Row one.*Doing.*Row two#s', E2E::content( $id ) ), E2E::content( $id ) );
+} );
+
+E2E::scenario( 'every kind of view', static function (): void {
+	require_once dirname( __DIR__ ) . '/showcase.php';
+	E2E::set_option( 'embedded_database_tabs', 1 );
+	$id = E2E::add( E2E::page( E2E::id(), 'Views' ), e2e_all_views() );
+	E2E::sync();
+	$html   = E2E::rendered( $id );
+	preg_match_all( '#<section class="notion-panel"><div class="notion-tab-title">([^<]+)</div>(.*?)(?=<section class="notion-panel|<h2)#s', $html, $found );
+	E2E::same( 'all views, in the order of Notion', '按类型 进度 日历 排期 清单 每月字数 地图 投稿 概览', implode( ' ', $found[1] ) );
+	$panels = array_combine( array( 'table', 'board', 'calendar', 'timeline', 'list', 'chart', 'map', 'form', 'dashboard' ), $found[2] );
+	foreach ( array( 'table', 'board', 'calendar', 'timeline', 'list', 'map' ) as $type ) {
+		$missing = array_filter( array( '春日阅读清单', 'Notion 模板入门', '城市散步笔记', '用公式写作', '夏天的二十首歌', '搭建个人知识库', '年中回顾', '图表怎么选' ), static fn( string $title ): bool => false === strpos( $panels[ $type ], $title ) );
+		E2E::same( "$type: every row", array(), $missing );
+	}
+	E2E::same( 'the groups of a table follow the options', array( '文章', '教程', '随笔' ), preg_match_all( '#<summary><span class="notion-tag[^>]*>([^<]+)#', $panels['table'], $groups ) ? $groups[1] : array() );
+	E2E::check( 'numbers keep their format', false !== strpos( $panels['table'], '>5,400<' ) && false !== strpos( $panels['table'], '>45%<' ), $panels['table'] );
+	E2E::same( 'a calendar has one table per month', 7, substr_count( $panels['calendar'], '<table' ) );
+	E2E::check( 'an entry of a timeline is as long as its dates', (bool) preg_match( '#left: 0%; ?width: 5\.202%#', $panels['timeline'] ), $panels['timeline'] );
+	E2E::check( 'a chart adds up its values', (bool) preg_match( '#<tr><th[^>]*>Feb 2026</th>.*?5,400.*?1,800#s', $panels['chart'] ), $panels['chart'] );
+	E2E::check( 'a month without entries is part of the chart', false !== strpos( $panels['chart'], '>May 2026' ), $panels['chart'] );
+	E2E::same( 'a map has a pin for each place', 5, substr_count( $panels['map'], 'notion-map-pin' ) );
+	E2E::check( 'a form is a link, and its answers stay private', false !== strpos( $panels['form'], 'href="https://www.notion.so/form"' ) && false === strpos( $panels['form'], '图表怎么选' ), $panels['form'] );
+	E2E::same( 'a dashboard has all its widgets', 4, substr_count( $panels['dashboard'], '<section class="notion-dashboard-widget' ) );
+	E2E::check( 'with totals and averages', false !== strpos( $panels['dashboard'], '21,600' ) && false !== strpos( $panels['dashboard'], '3,925' ), $panels['dashboard'] );
+	E2E::check( 'uploaded HTML cannot reach the page', (bool) preg_match( '#<iframe [^>]*sandbox="(?![^"]*allow-same-origin)[^"]*"#', $html ), $html );
+	E2E::check( 'and keeps its characters', (bool) preg_match( '#srcdoc="([^"]*)"#', $html, $source ) && false !== strpos( html_entity_decode( $source[1], ENT_QUOTES | ENT_HTML5 ), '<p id="a">[gallery] &lt;b&gt;</p>' ), $source[1] ?? '' );
+	E2E::check( 'merged cells', false !== strpos( $html, 'colspan="2"' ) && false !== strpos( $html, 'rowspan="2"' ), $html );
+
+	E2E::set_option( 'embedded_database_tabs', 0 );
+	E2E::sync();
+	$html = E2E::content( $id );
+	E2E::check( 'or only the first view', false !== strpos( $html, 'notion-database-table' ) && false === strpos( $html, 'notion-database-board' ), $html );
+	$before = E2E::post( $id )->post_modified_gmt;
+	sleep( 1 );
+	E2E::sync();
+	E2E::same( 'the next sync changes nothing', $before, E2E::post( $id )->post_modified_gmt );
 } );

@@ -4,14 +4,19 @@ import { all, busy, byId, confirm, onPress, toast } from './dom';
 import { initList } from './lists';
 import { render } from './sync';
 import { showTab } from './tabs';
+import { initWebhook } from './webhook';
 
 let form: HTMLFormElement;
 let saved = '';
 
-const snapshot = () =>
-  new URLSearchParams(
-    new FormData(form) as unknown as Record<string, string>
+function snapshot(): string {
+  const data = new FormData(form);
+  // Saved at once, see initWebhook().
+  data.delete('webhook_enabled');
+  return new URLSearchParams(
+    data as unknown as Record<string, string>
   ).toString();
+}
 
 export const hasUnsavedChanges = (): boolean => snapshot() !== saved;
 
@@ -99,18 +104,7 @@ export async function save(): Promise<void> {
 
 // ==================== Other controls ====================
 
-function initWebhook(): void {
-  const token = byId<HTMLInputElement>('verification_token');
-  onPress('ntwp-refresh-token', async () => {
-    token.value = (await post<{ token: string }>('read_webhook_token')).token;
-    if (!token.value) throw new Error(t('token_waiting'));
-  });
-  onPress('ntwp-reset-token', async () => {
-    if (token.value && !(await confirm('reset', true))) return;
-    await post('reset_webhook_token');
-    token.value = '';
-  });
-
+function initCopyButtons(): void {
   all<HTMLButtonElement>('[data-copy]').forEach(button =>
     button.addEventListener('click', () => {
       const source = byId<HTMLInputElement>(button.dataset.copy!);
@@ -183,6 +177,7 @@ function initTools(): void {
 export function initSettings(): () => HTMLElement {
   form = byId<HTMLFormElement>('ntwp-settings');
   initKey();
+  initCopyButtons();
   initWebhook();
   initDependencies();
   initTools();

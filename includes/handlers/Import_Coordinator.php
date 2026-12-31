@@ -558,7 +558,7 @@ class Import_Coordinator {
 
 	/** Settings that change the result of an import even when Notion has not changed. */
 	private function settings_hash(): string {
-		$used     = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'embedded_database_view', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
+		$used     = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'store_external_images', 'embedded_database_view', 'embedded_database_tabs', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
 		$database = array_diff_key( $this->database, array( 'name' => true ) );
 		return md5( (string) wp_json_encode( array( $database, array_intersect_key( Settings::all(), array_flip( $used ) ) ) ) );
 	}

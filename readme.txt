@@ -1,39 +1,33 @@
-=== Notion-to-WordPress ===
+=== Foldship ===
 Contributors: Frank-Loong
 Donate link: https://github.com/Frank-Loong/Notion-to-WordPress
 Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.0.1
+Stable tag: 2.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Write in Notion, publish with WordPress. Databases, subpages, images and formulas stay in sync automatically.
+Write in Notion, publish on WordPress. Pages, databases, images and formulas arrive complete and stay up to date.
 
 == Description ==
-Notion-to-WordPress publishes the pages of your Notion databases as WordPress
-posts and keeps them up to date. Notion is the source of the content: a sync
-replaces the text and the mapped fields of a post, and leaves everything else
-alone.
-
-Please try your own database on a staging site first, see "Known limitations".
+Foldship turns the pages of a Notion database into WordPress posts and keeps them up to date. Paste a key and a link, and your site follows what you write. It was called Notion-to-WordPress until version 2.0.
 
 *Keeping in sync*
 
-* Every 10 minutes by default, on demand, or right after a change through a Notion webhook
+* Every 10 minutes, on demand, or right after a change through a Notion webhook
 * Only changed pages are imported; edits made while a sync runs or fails are picked up by the next one
-* A sync works in short steps, continues in the background and survives timeouts
-* Rate limits and temporary errors of Notion are retried
+* A sync works in short steps, continues in the background and survives timeouts, rate limits and crashes
 
 *Content*
 
-* Text, lists, tables, toggles, callouts, columns, bookmarks and embeds, nested to any depth and without a length limit
+* Text, lists, tables, toggles, callouts, columns, tabs, bookmarks and embeds, nested to any depth and without a length limit
 * Code with syntax highlighting for about 50 languages, and a button to copy it
 * Formulas and chemistry (KaTeX, mhchem) and Mermaid diagrams, loaded from your own site and only where needed
-* Inline databases as table, gallery, list or board, with the filter and order of the Notion view
-* Subpages as pages of their own, with their hierarchy; links between synced pages lead to your site
-* Images and files are stored in the media library once
+* Inline databases as table, board, gallery, list, calendar, timeline, chart, map, form or dashboard, with the filter, order, groups and colors of the Notion view, and tabs to switch between views
+* Subpages as pages of their own, with their hierarchy; links between synced pages, and to single blocks, lead to your site
+* Images and files uploaded to Notion are stored in the media library, because their links expire; images from other websites load from their own address
 * Stored as HTML, or as blocks that the block editor can edit
 
 *Fields*
@@ -55,11 +49,13 @@ Please try your own database on a staging site first, see "Known limitations".
 * Removed posts go to the WordPress trash or become drafts, and return when the page is restored
 * Webhook notifications are checked by secret address and signature
 
+Foldship is an independent project, not affiliated with or endorsed by Notion Labs, Inc. or the WordPress Foundation.
+
 == Installation ==
 1. Upload the ZIP under **Plugins → Add New → Upload Plugin** and activate it.
 2. Create an internal integration at https://www.notion.so/profile/integrations and copy its secret.
 3. In Notion, open the database, choose **··· → Connections** and add the integration.
-4. In WordPress, open **Notion to WordPress**, paste the secret and the link to the database, and choose **Connect and sync**.
+4. In WordPress, open **Foldship**, paste the secret and the link to the database, and choose **Connect and sync**.
 
 The complete guide is on GitHub, in English and Chinese:
 https://github.com/Frank-Loong/Notion-to-WordPress/blob/main/docs/Wiki.md
@@ -81,7 +77,8 @@ even then.
 
 = Which other services does the plugin use? =
 * **Notion** (https://www.notion.so), the source of your content. The plugin sends your integration secret and the IDs of the pages and databases to read to api.notion.com, and downloads the files your pages use. See the terms (https://notion.notion.site/Terms-and-Privacy-28ffdd083dc3473e9c2da6ec011b58ac) and the privacy policy (https://www.notion.com/trust/privacy-policy) of Notion.
-* **Websites you link to**: for link cards, your server reads the title and image of the linked page.
+* **Websites you link to**: for link cards, your server reads the title and image of the linked page. Images that a page uses from other websites are loaded from there by the browsers of your visitors, unless you choose to store them.
+* **OpenStreetMap**, only for the map view of a database: the browsers of your visitors load the map from tile.openstreetmap.org. See the tile usage policy (https://operations.osmfoundation.org/policies/tiles/) and the privacy policy (https://osmfoundation.org/wiki/Privacy_Policy).
 * **Embedded websites**: videos and other embeds in your pages are loaded by the browsers of your visitors from their providers, for example YouTube. This applies to websites that WordPress supports itself, and to those that you allow.
 * **A CDN, only if you choose one**: the browsers of your visitors then load the scripts for formulas and diagrams from it, for example from jsDelivr (https://www.jsdelivr.com/terms/terms-of-use). By default they come from your own site.
 * **GitHub** (https://github.com), where new versions are published. WordPress asks api.github.com and raw.githubusercontent.com for them twice a day, without the address of your site. See the privacy statement (https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
@@ -93,12 +90,19 @@ Settings and logs are removed. Synced posts and files stay unless you ask for
 their removal under **Advanced**.
 
 == Known limitations ==
-* The automated tests run against a simulated Notion API. A sync with a real Notion account should be tried on a staging site first.
 * Notion does not report changes of subpages with their database, so the scheduled sync checks them individually, up to 100 per run. A webhook updates them right away.
 * Multisite: each site has its own settings. There are no settings for the whole network.
-* Timeline, calendar, chart, form and map views are shown as a table.
+* Forms are filled in on the website of Notion.
 
 == Changelog ==
+= 2.1.0 =
+* New name and icon: Notion-to-WordPress is now Foldship. Settings, addresses and updates stay the same.
+* Databases: calendar, timeline, chart, map, form and dashboard join table, board, gallery and list, with the groups, sums and colors of Notion. Visitors can switch between all views with tabs, if you choose so under **Content**.
+* Webhook: the switch works at once, without saving. The verification token appears by itself, and the settings say why a notification was refused.
+* Images from other websites load from their own address instead of being copied to the media library. To store them as before, switch on **Store images from other websites, too**. Files uploaded to Notion are always stored, and copies made by earlier versions stay in the media library.
+* Content: tabs, merged table cells and HTML files in embeds. Callouts have the color they have in Notion. Numbered formulas no longer overlap on phones.
+* The first sync after the update imports every page once more, so that existing posts profit from these changes, too.
+
 = 2.0.1 =
 * The settings and published pages no longer lose their design after an update. Their styles and small scripts are now part of the page, because the caches of some browsers, servers and CDNs kept answering with the files of an earlier version.
 * Advanced Custom Fields: a backslash in a text, such as `C:\new`, is kept.
@@ -148,6 +152,9 @@ See the commit history:
 https://github.com/Frank-Loong/Notion-to-WordPress/commits
 
 == Upgrade Notice ==
+= 2.1.0 =
+All database views of Notion, an easier webhook, and a new name: Foldship. The first sync after the update imports every page once more.
+
 = 2.0.1 =
 Repairs settings that look broken after an update because a cache kept the files of an earlier version.
 

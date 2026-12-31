@@ -22,7 +22,7 @@ const number = (value: number) =>
   value.toLocaleString(window.notionToWp.locale);
 
 /** "3 minutes ago", "in 7 minutes". */
-function relativeTime(timestamp: number): string {
+export function relativeTime(timestamp: number): string {
   const seconds = timestamp - Date.now() / 1000;
   if (Math.abs(seconds) < 60) return t(seconds < 0 ? 'just_now' : 'soon');
   const [unit, size] = (

@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace NTWP\Framework;
 
+use NTWP\Utils\Helper;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -48,6 +50,7 @@ final class Updater {
 					'version' => $version,
 					'url'     => (string) $release['html_url'],
 					'package' => $package,
+					'icons'   => array( 'default' => Helper::plugin_url( 'assets/icon.svg' ) ),
 				);
 			}
 		}
@@ -71,7 +74,7 @@ final class Updater {
 			return $result;
 		}
 		return (object) array(
-			'name'          => 'Notion to WordPress',
+			'name'          => 'Foldship',
 			'slug'          => self::SLUG,
 			'version'       => $update->new_version,
 			'author'        => '<a href="https://github.com/Frank-Loong">Frank-Loong</a>',
@@ -112,7 +115,7 @@ final class Updater {
 			$url,
 			array(
 				'timeout'    => 8,
-				'user-agent' => 'Notion-to-WordPress',
+				'user-agent' => 'Foldship',
 			)
 		);
 		return 200 === wp_remote_retrieve_response_code( $response ) ? wp_remote_retrieve_body( $response ) : '';

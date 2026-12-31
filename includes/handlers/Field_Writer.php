@@ -97,7 +97,7 @@ class Field_Writer {
 			return '';
 		}
 		$is_image      = 0 === strpos( (string) wp_check_filetype( (string) wp_parse_url( $url, PHP_URL_PATH ) )['type'], 'image/' );
-		$attachment_id = Attachment_Processor::resolve_attachment( $url, '', $title, $is_image ? 'image' : 'file' );
+		$attachment_id = Attachment_Processor::resolve_attachment( $url, '', $title, $is_image ? 'image' : 'file', true );
 		return $attachment_id > 0 ? $attachment_id : ( Attachment_Processor::is_notion_temp_url( $url ) ? '' : esc_url_raw( $url ) );
 	}
 

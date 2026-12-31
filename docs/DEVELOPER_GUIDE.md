@@ -1,8 +1,9 @@
-[🏠 Home](../README.md) • [📚 User Guide](Wiki.md) • [📊 Project Overview](PROJECT_OVERVIEW.md) • **🚀 Developer Guide** • [中文](DEVELOPER_GUIDE-zh_CN.md)
+[Foldship](../README.md) · [User guide](Wiki.md) · [Supported content](CONTENT_COMPATIBILITY.md) · [How it works](PROJECT_OVERVIEW.md) · **Developer guide** · [中文](DEVELOPER_GUIDE-zh_CN.md)
 
 # Developer guide
 
-The [project overview](PROJECT_OVERVIEW.md#structure) explains how the code is organized.
+[How it works](PROJECT_OVERVIEW.md#structure) explains the structure of the code. The folder, the text domain and the hooks
+keep the former name of the plugin, Notion-to-WordPress, so that installed copies can update.
 
 ## Requirements
 
@@ -47,6 +48,7 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 | `tests/e2e/run.sh --browser screenshots` | Browser checks (needs Playwright), with screenshots in this existing folder |
 | `tests/e2e/run.sh --acf` | Fields with the real Advanced Custom Fields from WordPress.org |
 | `tests/e2e/run.sh --live` | One database of the real Notion, see below |
+| `tests/e2e/run.sh --demo images` | Take the pictures of the documentation again, in both languages (needs ffmpeg) |
 | `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | Another version of WordPress; the default is the latest |
 | `UPDATE_SNAPSHOTS=1 composer test` | Accept a changed output of the converter in `tests/snapshots`. Review the difference |
 
@@ -81,6 +83,7 @@ NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=link NTWP_DB_USER=root NTWP_DB_PAS
 | `notion_to_wordpress_metadata` `( $metadata, $page, $database_id )` | Change title, status, fields and so on. Status, excerpt, password, featured image, categories and tags are only stored if `$metadata['managed']` names them |
 | `notion_to_wordpress_load_math_assets` `( true )` | Return `false` to not load KaTeX and Mermaid, for example because your theme provides them |
 | `notion_to_wordpress_highlight_code` `( true )` | Return `false` to leave source code as plain text, for example because another plugin highlights it |
+| `notion_to_wordpress_map_tiles` `( $address )` | Use other tiles for maps. The address contains `{z}`, `{x}` and `{y}` |
 | `notion_to_wordpress_use_external_featured_image` `( false )` | Return `true` to only store the address of featured images on other websites (custom field `_notion_featured_image_url`) |
 
 | Action | When |

@@ -15,7 +15,7 @@ $questions = array(
 	__( '在 WordPress 中修改文章会怎样', 'notion-to-wordpress' ) => __( 'Notion 是唯一的内容来源，下次更新会覆盖正文和已对应的字段。评论，以及没有对应的字段会保留。', 'notion-to-wordpress' ),
 	__( '哪些操作会移除文章', 'notion-to-wordpress' )            => __( '只有 Notion 明确返回“页面已在回收站”时，文章才会移入 WordPress 回收站。网络故障、限流或取消授权都会保留文章。要始终保留某篇文章，请在它的编辑页面打开“在 Notion 中删除后仍保留”。', 'notion-to-wordpress' ),
 	__( '子页面和页面之间的链接', 'notion-to-wordpress' )          => __( '子页面会作为独立页面发布，并保留上下级关系。指向已同步页面的链接会自动改为本站链接；其他 Notion 页面仍链接到 Notion。', 'notion-to-wordpress' ),
-	__( '图片和附件保存在哪里', 'notion-to-wordpress' )           => __( '保存在 WordPress 媒体库，每个文件只保存一次，最大 50 MB。Notion 的文件链接约一小时后失效，所以不会直接使用。', 'notion-to-wordpress' ),
+	__( '图片和附件保存在哪里', 'notion-to-wordpress' )           => __( '上传到 Notion 的图片和附件保存在 WordPress 媒体库，每个文件只保存一次，最大 50 MB，因为 Notion 的文件链接约一小时后失效。其他网站的图片直接引用原地址，也可以在“内容”中改为保存。特色图片总是保存。', 'notion-to-wordpress' ),
 );
 $links     = array(
 	__( '文档与源代码', 'notion-to-wordpress' ) => 'https://github.com/Frank-Loong/Notion-to-WordPress',
@@ -47,10 +47,11 @@ $links     = array(
 			<img src="<?php echo esc_url( Helper::plugin_url( 'assets/avatar.webp' ) ); ?>" width="48" height="48" loading="lazy" alt="">
 			<div class="ntwp-row-text">
 				<span class="ntwp-label">Frank-Loong</span>
-				<p class="ntwp-help"><?php esc_html_e( '科技爱好者 & AI玩家', 'notion-to-wordpress' ); ?></p>
+				<p class="ntwp-help"><?php esc_html_e( '科技爱好者 & AI 玩家', 'notion-to-wordpress' ); ?></p>
 			</div>
 			<div class="ntwp-control"><?php Form::link( __( '个人网站', 'notion-to-wordpress' ), 'https://frankloong.com' ); ?> <a href="mailto:frankloong@qq.com"><?php esc_html_e( '联系邮箱', 'notion-to-wordpress' ); ?></a></div>
 		</div>
 	</div>
 	<p class="ntwp-group-text"><?php esc_html_e( '开发时参考了这些开源项目：', 'notion-to-wordpress' ); ?> <?php Form::link( 'NotionNext', 'https://github.com/tangly1024/NotionNext' ); ?>, <?php Form::link( 'Elog', 'https://github.com/LetTTGACO/elog' ); ?>, <?php Form::link( 'notion-content', 'https://github.com/pchang78/notion-content' ); ?>. <?php esc_html_e( '许可证：GPL-3.0-or-later', 'notion-to-wordpress' ); ?></p>
+	<p class="ntwp-group-text"><?php esc_html_e( 'Foldship 独立开发，与 Notion 和 WordPress 官方没有关联。', 'notion-to-wordpress' ); ?></p>
 </section>

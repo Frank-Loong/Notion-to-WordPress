@@ -49,6 +49,14 @@ export interface PluginState {
   busy?: boolean;
 }
 
+/** Times are Unix timestamps, 0 for none. */
+export interface WebhookState {
+  token: string;
+  event: number;
+  refused: number;
+  reason: string;
+}
+
 export interface NotionProperty {
   name: string;
   type: string;
@@ -64,6 +72,7 @@ export interface NotionToWpConfig {
   nonce: string;
   locale: string;
   state: PluginState;
+  webhook: WebhookState;
   i18n: Record<string, string>;
 }
 
@@ -71,6 +80,7 @@ declare global {
   interface Window {
     notionToWp: NotionToWpConfig;
     ntwpCode: { copy: string; copied: string };
+    ntwpContent: { previous: string; next: string };
     ntwpRender: {
       /** Where to find Mermaid: the chosen CDN first, then this site. */
       mermaid: string[];

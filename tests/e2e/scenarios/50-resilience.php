@@ -155,9 +155,14 @@ E2E::scenario( 'webhooks are authenticated and never lost', static function (): 
 	E2E::same( 'handshake', 200, $send( array( 'verification_token' => 'key' ) ) );
 	wp_cache_flush();
 	E2E::same( 'the same token again', 200, $send( array( 'verification_token' => 'key' ) ) );
-	E2E::same( 'nobody can replace the signing key', 403, $send( array( 'verification_token' => 'forged' ) ) );
+	E2E::same( 'a new subscription replaces a key that was never used', 200, $send( array( 'verification_token' => 'other' ) ) );
+	E2E::same( 'and is shown in the settings', 'other', Webhook::state()['token'] );
+	Webhook::set_token( 'key' );
 	E2E::same( 'wrong signature', 403, $send( $event, 'sha256=00' ) );
+	E2E::check( 'the settings show the reason', Webhook::state()['refused'] > 0 && '' !== Webhook::state()['reason'] );
 	E2E::same( 'two hours old (a repeated delivery) is accepted', 200, $send( $event ) );
+	E2E::check( 'the settings show the event', Webhook::state()['event'] > 0 );
+	E2E::same( 'now nobody can replace the signing key', 403, $send( array( 'verification_token' => 'forged' ) ) );
 	E2E::same( 'the same event again is accepted, too', 200, $send( $event ) );
 	global $wpdb;
 	E2E::same( 'stored once', 1, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'ntwp\_evt\_%'" ) );

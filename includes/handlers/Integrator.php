@@ -201,7 +201,7 @@ class Integrator {
 			return;
 		}
 
-		$attachment_id = Attachment_Processor::resolve_attachment( $image_url, $title, '', 'image' );
+		$attachment_id = Attachment_Processor::resolve_attachment( $image_url, $title, '', 'image', true );
 		if ( $attachment_id > 0 ) {
 			if ( (int) get_post_thumbnail_id( $post_id ) !== $attachment_id ) {
 				set_post_thumbnail( $post_id, $attachment_id );

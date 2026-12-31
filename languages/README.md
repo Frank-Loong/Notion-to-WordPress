@@ -2,7 +2,7 @@
 
 The source texts are Chinese, the English translation is complete. Sites in any other language get
 the English one until a translation exists. The language can also be chosen in the settings
-(**Advanced & logs → Plugin language**).
+(**Advanced → Plugin language**).
 
 | File | Content |
 | --- | --- |

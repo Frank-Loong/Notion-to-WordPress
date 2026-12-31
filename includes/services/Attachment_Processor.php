@@ -5,6 +5,7 @@ namespace NTWP\Services;
 
 use NTWP\Core\Logger;
 use NTWP\Core\Security;
+use NTWP\Core\Settings;
 use NTWP\Utils\Concurrent_Network_Manager;
 use NTWP\Utils\Svg_Cleaner;
 
@@ -15,13 +16,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Stores the images and files of a page in the media library.
  *
- * Links to files hosted by Notion expire after about an hour, so a page is only
- * complete once its files are local. Each file is stored once, however often it is used.
+ * Links to files uploaded to Notion expire after about an hour, so a page is only
+ * complete once these are local. Pictures from other websites stay where they are,
+ * unless the settings say otherwise. Each file is stored once, however often it is used.
  */
 class Attachment_Processor {
 
 	public const MAX_ATTACHMENT_SIZE = 50 * 1024 * 1024;
 	private const MAX_SVG_SIZE       = 5 * 1024 * 1024;
+	private const MAX_HTML_SIZE      = 512 * 1024;
 	private const REQUEST_TIMEOUT    = 60;
 
 	/** Address of the icons that Notion offers for pages and callouts. */
@@ -97,9 +100,13 @@ class Attachment_Processor {
 		return is_string( $local_url ) && '' !== $local_url ? $local_url : $url;
 	}
 
-	/** Attachment ID of a file, downloading it when necessary; 0 when it stays external. */
-	public static function resolve_attachment( string $url, string $name, string $alt, string $kind ): int {
-		if ( ! isset( self::KINDS[ $kind ] ) || ! self::is_storable( $url, $kind ) ) {
+	/**
+	 * Attachment ID of a file, downloading it when necessary; 0 when it stays external.
+	 *
+	 * @param bool $is_required Whether WordPress needs a file of its own here, as for a featured image.
+	 */
+	public static function resolve_attachment( string $url, string $name, string $alt, string $kind, bool $is_required = false ): int {
+		if ( ! isset( self::KINDS[ $kind ] ) || ! self::is_storable( $url, $kind, $is_required ) ) {
 			return 0;
 		}
 		$hash = self::hash( $url, $kind );
@@ -128,10 +135,25 @@ class Attachment_Processor {
 		return 1 === preg_match( '#^https://(?:[\w.-]+\.(?:notion-static|notionusercontent)\.com|file\.notion\.(?:so|com)|prod-files-secure\.s3[\w.-]*\.amazonaws\.com|s3[\w.-]*\.amazonaws\.com/secure\.notion-static\.com)/#i', $url );
 	}
 
-	/** Everything Notion hosts, and images from elsewhere. SVG images of other websites are mostly badges, which change. */
-	private static function is_storable( string $url, string $kind ): bool {
+	/** The HTML of a file uploaded to Notion, or an empty string. */
+	public static function read_html( string $url ): string {
+		$response = self::is_safe_download_url( $url ) ? wp_remote_get( $url, self::request_args( '', self::MAX_HTML_SIZE ) ) : array();
+		$html     = 200 === wp_remote_retrieve_response_code( $response ) ? wp_remote_retrieve_body( $response ) : '';
+		if ( '' === $html || strlen( $html ) > self::MAX_HTML_SIZE ) {
+			Logger::warning_log( sprintf( 'HTML 文件无法读取，或超过 %d KB: %s', self::MAX_HTML_SIZE / 1024, self::stable_url( $url ) ), 'Media' );
+			self::$failures += '' === $html ? 1 : 0;
+			return '';
+		}
+		return $html;
+	}
+
+	/** SVG images of other websites are mostly badges, which change. */
+	private static function is_storable( string $url, string $kind, bool $is_required = false ): bool {
+		if ( self::is_notion_temp_url( $url ) || str_starts_with( $url, self::ICONS ) ) {
+			return true;
+		}
 		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
-		return self::is_notion_temp_url( $url ) || str_starts_with( $url, self::ICONS ) || ( '' !== $url && 'image' === $kind && 'svg' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) );
+		return '' !== $url && 'image' === $kind && 'svg' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) && ( $is_required || Settings::get( 'store_external_images' ) );
 	}
 
 	public static function is_safe_download_url( string $url ): bool {
@@ -169,17 +191,20 @@ class Attachment_Processor {
 		return $attachment_id;
 	}
 
-	/** @return array<string, mixed> */
-	private static function request_args( string $path ): array {
+	/**
+	 * @param string $path File that receives the answer; without one, it is kept in memory.
+	 * @return array<string, mixed>
+	 */
+	private static function request_args( string $path, int $max_size = self::MAX_ATTACHMENT_SIZE ): array {
 		return array(
 			'timeout'             => self::REQUEST_TIMEOUT,
 			'redirection'         => 3,
-			'limit_response_size' => self::MAX_ATTACHMENT_SIZE + 1,
+			'limit_response_size' => $max_size + 1,
 			// Checks every redirect, too. Only the test suite may read files from this machine.
 			'reject_unsafe_urls'  => ! Security::is_integration_test(),
-			'user-agent'          => 'Notion-to-WordPress/' . NOTION_TO_WORDPRESS_VERSION,
-			'stream'              => true,
-			'filename'            => $path,
+			'user-agent'          => 'Foldship/' . NOTION_TO_WORDPRESS_VERSION,
+			'stream'              => '' !== $path,
+			'filename'            => '' !== $path ? $path : null,
 		);
 	}
 
@@ -219,15 +244,16 @@ class Attachment_Processor {
 				$mimes = array( 'svg' => 'image/svg+xml' );
 			}
 			// WordPress refuses SVG images because it does not clean them.
-			$allow  = static fn( array $allowed ): array => $allowed + $mimes;
+			$allow    = static fn( array $allowed ): array => $allowed + $mimes;
 			add_filter( 'upload_mimes', $allow );
-			$file   = array(
-				'name'     => self::build_filename( $name, $url, $content_type, $mimes ),
+			$filename = self::build_filename( $name, $url, $content_type, $mimes );
+			$file     = array(
+				'name'     => $filename,
 				'tmp_name' => $path,
 				'size'     => $size,
 				'error'    => 0,
 			);
-			$upload = wp_handle_sideload(
+			$upload   = wp_handle_sideload(
 				$file,
 				array(
 					'test_form' => false,
@@ -240,7 +266,8 @@ class Attachment_Processor {
 				return 0;
 			}
 
-			$title         = '' !== $name ? $name : ( '' !== $alt ? $alt : basename( $upload['file'] ) );
+			$title         = pathinfo( '' !== $name ? $name : $filename, PATHINFO_FILENAME );
+			$title         = '' === $name && '' !== $alt ? $alt : $title;
 			$attachment_id = wp_insert_attachment(
 				array(
 					'post_mime_type' => $upload['type'],
@@ -289,6 +316,8 @@ class Attachment_Processor {
 		if ( '' === $extension ) {
 			$extension = explode( '|', (string) array_search( $content_type, $mimes, true ) )[0];
 		}
+		// Some files are called "photo.jpg.jpg".
+		$stem = str_ends_with( strtolower( $stem ), '.' . $extension ) ? substr( $stem, 0, -strlen( '.' . $extension ) ) : $stem;
 		return ( '' !== $stem ? $stem : 'notion-' . substr( md5( $url ), 0, 12 ) ) . ( '' !== $extension ? '.' . $extension : '' );
 	}
 }
