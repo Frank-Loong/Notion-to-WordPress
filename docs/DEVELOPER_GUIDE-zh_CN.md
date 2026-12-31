@@ -138,8 +138,9 @@ WordPress.org 提供）、来自 CDN 的脚本，以及 cURL 函数。这些代�
 插件在 2.0 及之前名为 Notion-to-WordPress，文件则到 2.1 为止沿用这个名字。`includes/framework/Former_Name.php` 会把这些网站保存的数据改名一次，
 并让原来的 Webhook 地址和钩子名称继续有效。
 
-这些网站更新时会寻找名为 `notion-to-wordpress-<version>.zip` 的文件，而主文件消失时 WordPress 会停用插件。所以这个
-安装包保留原来的文件夹，并带有一个把 WordPress 指向 `foldship.php` 的文件。只要还有这样的网站，每次发布都需要它。
+主文件消失时，WordPress 会停用插件。所以 `notion-to-wordpress-<version>.zip` 保留原来的文件夹，并带有一个把 WordPress
+指向 `foldship.php` 的文件。2.1 及更早版本只接受来自仓库原地址的下载，用户需要手动上传一次这个安装包；之后网站会按这个
+文件名自动找到更新，所以每次发布都需要它。
 
 ## 发布
 
@@ -159,7 +160,7 @@ svn checkout https://plugins.svn.wordpress.org/foldship foldship-svn
 ```
 
 ```bash
-unzip -o Notion-to-WordPress/build/wordpress-org/foldship.zip -d <version> && rsync -a --delete <version>/foldship/ foldship-svn/trunk/ && rsync -a Notion-to-WordPress/.wordpress-org/ foldship-svn/assets/
+unzip -o Foldship/build/wordpress-org/foldship.zip -d <version> && rsync -a --delete <version>/foldship/ foldship-svn/trunk/ && rsync -a Foldship/.wordpress-org/ foldship-svn/assets/
 ```
 
 ```bash

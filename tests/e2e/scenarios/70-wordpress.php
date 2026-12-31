@@ -197,8 +197,8 @@ E2E::scenario( 'removing the plugin leaves the content, unless told otherwise', 
 E2E::scenario( 'new releases on GitHub are offered as updates', static function (): void {
 	require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 	$file     = 'foldship/foldship.php';
-	$asset    = static fn( string $version ): array => array( 'name' => "foldship-$version.zip", 'browser_download_url' => "https://github.com/Frank-Loong/Notion-to-WordPress/releases/download/v$version/foldship-$version.zip" );
-	$release  = static fn( string $version, bool $beta, ?array $asset ): array => array( 'tag_name' => "v$version", 'prerelease' => $beta, 'html_url' => "https://github.com/Frank-Loong/Notion-to-WordPress/releases/tag/v$version", 'assets' => $asset ? array( $asset ) : array() );
+	$asset    = static fn( string $version ): array => array( 'name' => "foldship-$version.zip", 'browser_download_url' => "https://github.com/Frank-Loong/Foldship/releases/download/v$version/foldship-$version.zip" );
+	$release  = static fn( string $version, bool $beta, ?array $asset ): array => array( 'tag_name' => "v$version", 'prerelease' => $beta, 'html_url' => "https://github.com/Frank-Loong/Foldship/releases/tag/v$version", 'assets' => $asset ? array( $asset ) : array() );
 	$releases = array();
 	$agents   = array();
 	$internet = static function ( $answer, array $request, string $url ) use ( &$releases, &$agents ) {
@@ -232,7 +232,7 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 		$releases = array( $release( FOLDSHIP_VERSION, str_contains( FOLDSHIP_VERSION, '-' ), $asset( FOLDSHIP_VERSION ) ), $release( '1.0.0', false, $asset( '1.0.0' ) ) );
 		list( $new, $same ) = $look();
 		E2E::same( 'nothing is offered when this is the newest', array( null, FOLDSHIP_VERSION ), array( $new, $same->new_version ?? null ) );
-		$offer = static fn( string $installed ): ?string => apply_filters( 'update_plugins_github.com', false, array( 'UpdateURI' => 'https://github.com/Frank-Loong/Notion-to-WordPress', 'Version' => $installed ), $file, array() )['version'] ?? null;
+		$offer = static fn( string $installed ): ?string => apply_filters( 'update_plugins_github.com', false, array( 'UpdateURI' => 'https://github.com/Frank-Loong/Foldship', 'Version' => $installed ), $file, array() )['version'] ?? null;
 		$releases = array( $release( '9.0.0-beta.1', true, $asset( '9.0.0-beta.1' ) ), $release( '8.0.0', false, $asset( '8.0.0' ) ) );
 		E2E::same( 'beta versions are only for sites that use one', array( '8.0.0', '9.0.0-beta.1' ), array( $offer( '7.0.0' ), $offer( '7.0.0-beta.1' ) ) );
 		$releases = array( $release( '9.0.0', false, $asset( '9.0.0' ) ), $release( '9.0.0-beta.1', true, $asset( '9.0.0-beta.1' ) ) );

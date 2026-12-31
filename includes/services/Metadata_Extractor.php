@@ -33,6 +33,13 @@ class Metadata_Extractor {
 		foreach ( $mapping as $field => $names ) {
 			$found[ $field ] = Property_Formatter::find( $properties, $names );
 		}
+		// Values that Notion could not provide leave the post as it is. A new one stays a draft while its status or password is unknown.
+		$unknown = array_filter( $found, static fn( ?array $property ): bool => null !== $property && ! Property_Formatter::is_available( $property ) );
+		$found   = array_replace( $found, array_fill_keys( array_keys( $unknown ), null ) );
+		if ( isset( $unknown['status'] ) || isset( $unknown['password'] ) ) {
+			$found['status']         = null;
+			$defaults['post_status'] = 'draft';
+		}
 		$text = static fn( string $field ): string => isset( $found[ $field ] ) ? trim( Property_Formatter::to_text( $found[ $field ] ) ) : '';
 
 		$title    = $text( 'title' );
@@ -141,7 +148,7 @@ class Metadata_Extractor {
 		foreach ( $mappings as $mapping ) {
 			$wp_field = $mapping['wp_field'] ?? '';
 			$property = Property_Formatter::find( $properties, array_map( 'trim', explode( ',', (string) ( $mapping['notion_property'] ?? '' ) ) ) );
-			if ( '' === $wp_field || null === $property ) {
+			if ( '' === $wp_field || null === $property || ! Property_Formatter::is_available( $property ) ) {
 				continue;
 			}
 			switch ( $mapping['field_type'] ?? 'text' ) {

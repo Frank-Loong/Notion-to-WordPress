@@ -94,6 +94,21 @@ class Property_Formatter {
 		return null;
 	}
 
+	/**
+	 * Whether Notion could provide the value. It gives up on formulas and rollups that depend on too many pages.
+	 *
+	 * @param array<string, mixed> $property
+	 */
+	public static function is_available( array $property ): bool {
+		$value = $property['formula'] ?? $property['rollup'] ?? array();
+		foreach ( $value['array'] ?? array() as $item ) {
+			if ( ! self::is_available( $item ) ) {
+				return false;
+			}
+		}
+		return 'unsupported' !== ( $value['type'] ?? '' );
+	}
+
 	/** @param array<string, mixed> $property */
 	public static function to_text( array $property ): string {
 		$type  = (string) ( $property['type'] ?? array_key_first( array_diff_key( $property, array( 'id' => 1 ) ) ) );

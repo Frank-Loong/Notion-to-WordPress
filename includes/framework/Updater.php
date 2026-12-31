@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Updater {
 
-	private const REPOSITORY = 'Frank-Loong/Notion-to-WordPress';
+	private const REPOSITORY = 'Frank-Loong/Foldship';
 	private const SLUG       = 'foldship';
 
 	public static function register(): void {

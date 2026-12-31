@@ -6,11 +6,11 @@
 
 **Write in Notion. Publish on WordPress.**
 
-[![Release](https://img.shields.io/github/v/release/Frank-Loong/Notion-to-WordPress?color=ea3f2b)](https://github.com/Frank-Loong/Notion-to-WordPress/releases)
-[![Checks](https://github.com/Frank-Loong/Notion-to-WordPress/actions/workflows/ci.yml/badge.svg)](https://github.com/Frank-Loong/Notion-to-WordPress/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/Frank-Loong/Notion-to-WordPress)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Frank-Loong/Foldship?color=ea3f2b)](https://github.com/Frank-Loong/Foldship/releases)
+[![Checks](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml/badge.svg)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/Frank-Loong/Foldship)](LICENSE)
 
-[Download](https://github.com/Frank-Loong/Notion-to-WordPress/releases/latest) · [User guide](docs/Wiki.md) · [What is supported](docs/CONTENT_COMPATIBILITY.md) · [Changelog](https://github.com/Frank-Loong/Notion-to-WordPress/releases) · [中文](README-zh_CN.md)
+[Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [User guide](docs/Wiki.md) · [What is supported](docs/CONTENT_COMPATIBILITY.md) · [Changelog](https://github.com/Frank-Loong/Foldship/releases) · [中文](README-zh_CN.md)
 
 <img src="images/hero.webp" alt="A post that was written in Notion, and the settings of the plugin" width="100%">
 
@@ -50,7 +50,7 @@ It fills titles, slugs, dates, authors, categories, tags, featured images and pa
 
 You need WordPress 6.0 and PHP 8.0 or later.
 
-1. Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases/latest), and upload it under **Plugins → Add New → Upload Plugin**.
+1. Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Foldship/releases/latest), and upload it under **Plugins → Add New → Upload Plugin**.
 2. Create an [internal integration](https://www.notion.so/profile/integrations) in Notion, and add it to your database under **··· → Connections**.
 3. Open **Foldship** in WordPress, paste the key and the link, and choose **Connect and sync**.
 
@@ -75,7 +75,7 @@ Bug reports, ideas, translations and pull requests are welcome. The [developer g
 
 If Foldship saves you time, a star helps others find it.
 
-[![Star history](https://api.star-history.com/svg?repos=Frank-Loong/Notion-to-WordPress&type=Date)](https://www.star-history.com/#Frank-Loong/Notion-to-WordPress&Date)
+[![Star history](https://api.star-history.com/svg?repos=Frank-Loong/Foldship&type=Date)](https://www.star-history.com/#Frank-Loong/Foldship&Date)
 
 ## Thanks
 

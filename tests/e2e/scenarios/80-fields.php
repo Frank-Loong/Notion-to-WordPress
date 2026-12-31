@@ -264,3 +264,25 @@ E2E::scenario( 'a featured image can stay on its own website', static function (
 	$html = get_the_post_thumbnail( $post, 'large', array( 'class' => 'x', 'sizes' => '100vw' ) );
 	E2E::check( 'and show it', (bool) preg_match( '#^<img [^>]*src="https://img\.example/cover\.png"[^>]*alt="Cover"#', $html ) && false !== strpos( $html, 'sizes="100vw"' ), $html );
 } );
+
+E2E::scenario( 'a value that Notion cannot calculate leaves the post as it is', static function (): void {
+	$id      = E2E::id();
+	$status  = static fn( array $formula ): array => array(
+		'Status' => array(
+			'type'    => 'formula',
+			'formula' => $formula,
+		),
+	);
+	$unknown = $status( array( 'type' => 'unsupported', 'unsupported' => array() ) );
+	E2E::add( E2E::page( $id, 'Known', $status( array( 'type' => 'string', 'string' => 'Published' ) ) ), array( E2E::p( 'v1' ) ) );
+	E2E::sync();
+	E2E::same( 'published', 'publish', E2E::post( $id )->post_status );
+
+	$new = E2E::id();
+	E2E::add( E2E::page( $id, 'Known', $unknown, array( 'last_edited_time' => gmdate( 'c' ) ) ), array( E2E::p( 'v2' ) ) );
+	E2E::add( E2E::page( $new, 'New', $unknown ), array( E2E::p( 'v1' ) ) );
+	E2E::sync();
+	E2E::check( 'the edit arrives', false !== strpos( E2E::content( $id ), 'v2' ), E2E::content( $id ) );
+	E2E::same( 'still published', 'publish', E2E::post( $id )->post_status );
+	E2E::same( 'a new page waits as a draft', 'draft', E2E::post( $new )->post_status );
+} );

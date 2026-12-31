@@ -111,6 +111,45 @@ final class MetadataExtractorFieldsTest extends TestCase {
 		self::assertSame( array( 'post', 'draft' ), array( $metadata['post_type'], $metadata['status'] ) );
 	}
 
+	/** Notion gives up on formulas and rollups that depend on too many pages. */
+	public function test_values_that_notion_cannot_provide_change_nothing(): void {
+		$formula    = array(
+			'type'    => 'formula',
+			'formula' => array(
+				'type'        => 'unsupported',
+				'unsupported' => array(),
+			),
+		);
+		$rollup     = array(
+			'type'   => 'rollup',
+			'rollup' => array(
+				'type'  => 'array',
+				'array' => array( $formula ),
+			),
+		);
+		$properties = array(
+			'Excerpt' => $rollup,
+			'Price'   => $formula,
+			'Status'  => self::text( 'Published' ),
+			'Tags'    => $formula,
+		);
+		$custom     = array(
+			array(
+				'notion_property' => 'Price',
+				'wp_field'        => 'price',
+				'field_type'      => 'number',
+			),
+		);
+		$metadata   = self::extract( $properties, array(), $custom );
+		self::assertSame( array( 'status' ), $metadata['managed'] );
+		self::assertSame( array( 'publish', array() ), array( $metadata['status'], $metadata['custom_fields'] ) );
+
+		foreach ( array( 'Status', 'Password' ) as $name ) {
+			$metadata = self::extract( array( $name => $formula ) + $properties, array(), array(), array( 'post_status' => 'publish' ) );
+			self::assertSame( array( array(), 'draft' ), array( $metadata['managed'], $metadata['status'] ), "$name is unknown" );
+		}
+	}
+
 	public function test_custom_fields_are_sorted_by_where_they_are_stored(): void {
 		$field      = static fn( string $property, string $name, string $type ): array => array(
 			'notion_property' => $property,

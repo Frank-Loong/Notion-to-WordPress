@@ -1560,6 +1560,11 @@ pre.mermaid {
     overflow: visible;
   }
 
+  /* Flows of a Sankey diagram; multiplied with a dark page they would disappear. */
+  .links .link {
+    mix-blend-mode: normal !important;
+  }
+
   &.mermaid-error {
     text-align: start;
 

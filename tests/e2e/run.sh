@@ -166,7 +166,7 @@ if [ "${1:-}" = '--packages' ]; then
     unzip -q "$folder/plugin-check.zip" -d "$plugins"
   fi
   # The last version with the former name.
-  [ -f "$folder/2.1.0.zip" ] || curl -fsSL https://github.com/Frank-Loong/Notion-to-WordPress/releases/download/v2.1.0/notion-to-wordpress-2.1.0.zip -o "$folder/2.1.0.zip"
+  [ -f "$folder/2.1.0.zip" ] || curl -fsSL https://github.com/Frank-Loong/Foldship/releases/download/v2.1.0/notion-to-wordpress-2.1.0.zip -o "$folder/2.1.0.zip"
   rm -rf "$plugins/foldship" "$plugins/notion-to-wordpress"
   unzip -q "$folder/2.1.0.zip" -d "$plugins"
   install 8

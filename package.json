@@ -1,6 +1,6 @@
 {
   "name": "foldship",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Foldship: write in Notion, publish on WordPress.",
   "main": "foldship.php",
   "scripts": {
@@ -32,12 +32,12 @@
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Frank-Loong/Notion-to-WordPress.git"
+    "url": "git+https://github.com/Frank-Loong/Foldship.git"
   },
   "bugs": {
-    "url": "https://github.com/Frank-Loong/Notion-to-WordPress/issues"
+    "url": "https://github.com/Frank-Loong/Foldship/issues"
   },
-  "homepage": "https://github.com/Frank-Loong/Notion-to-WordPress#readme",
+  "homepage": "https://github.com/Frank-Loong/Foldship#readme",
   "engines": {
     "node": ">=22.22.2"
   },

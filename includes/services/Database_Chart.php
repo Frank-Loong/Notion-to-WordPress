@@ -526,9 +526,7 @@ class Database_Chart {
 		foreach ( $this->categories as $category ) {
 			$numbers  = array_filter( $category['values'], 'is_float' );
 			$positive = array_filter( $numbers, static fn( float $value ): bool => $value > 0 );
-			$negative = array_filter( $numbers, static fn( float $value ): bool => $value < 0 );
-			$values[] = $is_stacked ? array_sum( $positive ) : max( 0, ...$numbers );
-			$values[] = $is_stacked ? array_sum( $negative ) : min( 0, ...$numbers );
+			$values   = array_merge( $values, $is_stacked ? array( array_sum( $positive ), array_sum( $numbers ) - array_sum( $positive ) ) : $numbers );
 		}
 		$step       = self::step( max( $values ) - min( $values ) );
 		$this->low  = (float) ( $this->config['y_axis_min'] ?? $step * floor( min( $values ) / $step ) );

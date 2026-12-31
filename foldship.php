@@ -2,14 +2,14 @@
 /**
  * Starts the plugin.
  *
- * @link              https://github.com/Frank-Loong/Notion-to-WordPress
+ * @link              https://github.com/Frank-Loong/Foldship
  * @since             1.0.9
  * @package           Foldship
  * @wordpress-plugin
  * Plugin Name:       Foldship
- * Plugin URI:        https://github.com/Frank-Loong/Notion-to-WordPress
+ * Plugin URI:        https://github.com/Frank-Loong/Foldship
  * Description:       Publishes Notion databases as WordPress posts and keeps them up to date.
- * Version:           2.2.0
+ * Version:           2.2.1
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Frank-Loong
@@ -17,7 +17,7 @@
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.txt
  * Text Domain:       foldship
- * Update URI:        https://github.com/Frank-Loong/Notion-to-WordPress
+ * Update URI:        https://github.com/Frank-Loong/Foldship
  * Domain Path:       /languages
  */
 
@@ -41,7 +41,7 @@ if ( defined( 'FOLDSHIP_FILE' ) || defined( 'NOTION_TO_WORDPRESS_FILE' ) ) {
 }
 
 define( 'FOLDSHIP_FILE', __FILE__ );
-define( 'FOLDSHIP_VERSION', '2.2.0' );
+define( 'FOLDSHIP_VERSION', '2.2.1' );
 
 require_once __DIR__ . '/includes/framework/Autoloader.php';
 Autoloader::register( __DIR__ );
