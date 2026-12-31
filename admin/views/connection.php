@@ -4,20 +4,20 @@ declare(strict_types=1);
 /**
  * Key and databases.
  *
- * @var \NTWP\Admin\Form     $form
+ * @var \Foldship\Admin\Form     $form
  * @var array<string, mixed> $settings
  */
 
-use NTWP\Admin\Form;
+use Foldship\Admin\Form;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$form->open( __( 'Notion 密钥', 'notion-to-wordpress' ) );
-$form->open_row( __( '内部集成的密钥', 'notion-to-wordpress' ), 'notion_api_key', '', true );
+$form->open( __( 'Notion key', 'foldship' ) );
+$form->open_row( __( 'Internal integration secret', 'foldship' ), 'notion_api_key', '', true );
 ?>
-<div class="ntwp-input-group">
+<div class="foldship-input-group">
 	<?php
 	Form::input(
 		array(
@@ -29,14 +29,14 @@ $form->open_row( __( '内部集成的密钥', 'notion-to-wordpress' ), 'notion_a
 		)
 	);
 	Form::icon_button(
-		__( '显示密钥', 'notion-to-wordpress' ),
+		__( 'Show key', 'foldship' ),
 		'eye',
 		array(
-			'id'           => 'ntwp-toggle-key',
+			'id'           => 'foldship-toggle-key',
 			'aria-pressed' => 'false',
 		)
 	);
-	Form::button( __( '移除', 'notion-to-wordpress' ), 'ntwp-remove-key', 'is-danger' );
+	Form::button( __( 'Remove', 'foldship' ), 'foldship-remove-key', 'is-danger' );
 	?>
 </div>
 <input type="checkbox" id="clear_api_key" name="clear_api_key" value="1" hidden>
@@ -44,8 +44,8 @@ $form->open_row( __( '内部集成的密钥', 'notion-to-wordpress' ), 'notion_a
 $form->close_row();
 $form->close();
 ?>
-<p class="ntwp-group-text"><?php esc_html_e( '密钥保存在你的网站上，只用来读取 Notion。', 'notion-to-wordpress' ); ?> <?php Form::link( __( '获取密钥', 'notion-to-wordpress' ), 'https://www.notion.so/my-integrations' ); ?></p>
+<p class="foldship-group-text"><?php esc_html_e( 'The key stays on your site and is only used to read from Notion.', 'foldship' ); ?> <?php Form::link( __( 'Get a key', 'foldship' ), 'https://www.notion.so/my-integrations' ); ?></p>
 <?php
-$form->open( __( 'Notion 数据库', 'notion-to-wordpress' ) );
-$form->repeater( 'databases', array( $form, 'database_row' ), $settings['databases'], __( '添加数据库', 'notion-to-wordpress' ) );
-$form->close( __( '数据库需要先在 Notion 中授权：打开数据库，在“···”菜单的“连接”中选择你的集成。', 'notion-to-wordpress' ) );
+$form->open( __( 'Notion databases', 'foldship' ) );
+$form->repeater( 'databases', array( $form, 'database_row' ), $settings['databases'], __( 'Add database', 'foldship' ) );
+$form->close( __( 'Give access in Notion first: open the database and choose your integration under “Connections” in the “···” menu.', 'foldship' ) );

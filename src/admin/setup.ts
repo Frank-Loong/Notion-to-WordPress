@@ -6,8 +6,8 @@ import { startSync } from './sync';
 
 /** The first steps: check the key and the database, save both, and start. */
 export function initSetup(addDatabase: () => HTMLElement): void {
-  const key = byId<HTMLInputElement>('ntwp-setup-key');
-  const database = byId<HTMLInputElement>('ntwp-setup-database');
+  const key = byId<HTMLInputElement>('foldship-setup-key');
+  const database = byId<HTMLInputElement>('foldship-setup-database');
   [key, database].forEach(input => {
     input.addEventListener('input', () =>
       input.removeAttribute('aria-invalid')
@@ -16,11 +16,11 @@ export function initSetup(addDatabase: () => HTMLElement): void {
       if (event.key !== 'Enter') return;
       event.preventDefault();
       if (input === key) database.focus();
-      else byId('ntwp-setup-start').click();
+      else byId('foldship-setup-start').click();
     });
   });
 
-  onPress('ntwp-setup-start', async () => {
+  onPress('foldship-setup-start', async () => {
     const link = database.value.trim();
     try {
       await readDatabase(link, key.value.trim());
@@ -34,7 +34,7 @@ export function initSetup(addDatabase: () => HTMLElement): void {
     }
     byId<HTMLInputElement>('notion_api_key').value = key.value.trim();
     const row =
-      document.querySelector('#ntwp-databases [data-row]') ?? addDatabase();
+      document.querySelector('#foldship-databases [data-row]') ?? addDatabase();
     row.querySelector<HTMLInputElement>('[data-database]')!.value = link;
     await save();
     key.value = '';

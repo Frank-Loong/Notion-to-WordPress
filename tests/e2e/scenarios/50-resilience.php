@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Handlers\Webhook;
-use NTWP\Services\Sync_Manager;
+use Foldship\Handlers\Webhook;
+use Foldship\Services\Sync_Manager;
 
 E2E::scenario( 'a sync that is cut off continues where it stopped', static function (): void {
 	for ( $i = 0; $i < 130; $i++ ) {
@@ -26,14 +26,14 @@ E2E::scenario( 'a sync that is cut off continues where it stopped', static funct
 E2E::scenario( 'a page that crashes PHP is skipped after a few attempts', static function (): void {
 	$bad  = E2E::add( E2E::page( E2E::id(), 'Crash me' ), array( E2E::p( 'x' ) ) );
 	$good = E2E::add( E2E::page( E2E::id(), 'Good' ), array( E2E::p( 'fine' ) ) );
-	update_option( 'ntwp_e2e_crash', 'Crash me' );
+	update_option( 'foldship_e2e_crash', 'Crash me' );
 	Sync_Manager::start( 'cron', true, true );
 	for ( $i = 0; $i < 4; $i++ ) {
 		try {
 			E2E::sync();
 		} catch ( RuntimeException $crash ) {
 			// Expected: the process died. Its lock expires on its own; here we skip the wait.
-			delete_option( 'ntwp_sync_lock' );
+			delete_option( 'foldship_sync_lock' );
 			unset( $crash );
 		}
 	}
@@ -139,7 +139,7 @@ E2E::scenario( 'webhooks are authenticated and never lost', static function (): 
 	$id   = E2E::add( E2E::page( E2E::id(), 'Hook' ), array( E2E::p( 'v1' ) ) );
 	$send = static function ( array $body, ?string $signature = null, array $server = array() ): int {
 		$raw     = (string) json_encode( $body );
-		$request = new WP_REST_Request( 'POST', '/notion-to-wordpress/v1/webhook/tok3n' );
+		$request = new WP_REST_Request( 'POST', '/foldship/v1/webhook/tok3n' );
 		$request->set_header( 'content-type', 'application/json' );
 		$request->set_header( 'x-notion-signature', $signature ?? 'sha256=' . hash_hmac( 'sha256', $raw, 'key' ) );
 		$request->set_body( $raw );
@@ -165,22 +165,22 @@ E2E::scenario( 'webhooks are authenticated and never lost', static function (): 
 	E2E::same( 'now nobody can replace the signing key', 403, $send( array( 'verification_token' => 'forged' ) ) );
 	E2E::same( 'the same event again is accepted, too', 200, $send( $event ) );
 	global $wpdb;
-	E2E::same( 'stored once', 1, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'ntwp\_evt\_%'" ) );
+	E2E::same( 'stored once', 1, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'foldship\_evt\_%'" ) );
 
-	update_option( 'ntwp_sync_lock', ( time() + 60 ) . '|busy' );
-	do_action( 'ntwp_process_webhook_events' );
-	E2E::same( 'waits for a running sync', 1, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'ntwp\_evt\_%'" ) );
-	delete_option( 'ntwp_sync_lock' );
-	do_action( 'ntwp_process_webhook_events' );
+	update_option( 'foldship_sync_lock', ( time() + 60 ) . '|busy' );
+	do_action( 'foldship_process_webhook_events' );
+	E2E::same( 'waits for a running sync', 1, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'foldship\_evt\_%'" ) );
+	delete_option( 'foldship_sync_lock' );
+	do_action( 'foldship_process_webhook_events' );
 	E2E::check( 'then imports the page', false !== strpos( E2E::content( $id ), 'v1' ) );
-	E2E::same( 'queue empty', 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'ntwp\_evt\_%'" ) );
+	E2E::same( 'queue empty', 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'foldship\_evt\_%'" ) );
 
 	E2E::set_option( 'webhook_ip_whitelist', '203.0.113.0/24, 2001:db8::/32' );
 	E2E::same( 'other address refused', 403, $send( $event, null, array( 'REMOTE_ADDR' => '198.51.100.7' ) ) );
 	E2E::same( 'forged X-Forwarded-For refused', 403, $send( $event, null, array( 'REMOTE_ADDR' => '198.51.100.7', 'HTTP_X_FORWARDED_FOR' => '203.0.113.9' ) ) );
 	E2E::same( 'allowed IPv4 range', 200, $send( $event, null, array( 'REMOTE_ADDR' => '203.0.113.9' ) ) );
 	E2E::same( 'allowed IPv6 range', 200, $send( $event, null, array( 'REMOTE_ADDR' => '2001:db8::7' ) ) );
-	delete_option( 'ntwp_evt_' . md5( $event['id'] ) );
+	delete_option( 'foldship_evt_' . md5( $event['id'] ) );
 } );
 
 E2E::scenario( 'webhooks update exactly what they are about', static function (): void {
@@ -189,14 +189,14 @@ E2E::scenario( 'webhooks update exactly what they are about', static function ()
 	}
 	$source = 'e0000000-0000-4000-8000-0000000000aa';
 	$second = 'd0000000-0000-4000-8000-0000000000aa';
-	$stored = static fn(): int => (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE 'ntwp\_evt\_%'" );
+	$stored = static fn(): int => (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE 'foldship\_evt\_%'" );
 	$event  = static function ( string $type, string $entity, string $id, array $parent = array(), bool $process = true ): int {
-		$request = new WP_REST_Request( 'POST', '/notion-to-wordpress/v1/webhook/tok3n' );
+		$request = new WP_REST_Request( 'POST', '/foldship/v1/webhook/tok3n' );
 		$request->set_header( 'content-type', 'application/json' );
 		$request->set_body( (string) json_encode( array( 'id' => wp_generate_uuid4(), 'timestamp' => gmdate( 'c' ), 'type' => $type, 'entity' => array( 'type' => $entity, 'id' => $id ), 'data' => array( 'parent' => $parent ) ) ) );
 		$status = ( new Webhook() )->handle_webhook( new_request( $request ) )->get_status();
 		if ( $process ) {
-			do_action( 'ntwp_process_webhook_events' );
+			do_action( 'foldship_process_webhook_events' );
 			wp_cache_flush();
 		}
 		return $status;
@@ -235,15 +235,15 @@ E2E::scenario( 'webhooks update exactly what they are about', static function ()
 	E2E::mock( 'fault', array( 'match' => 'databases/', 'status' => 401, 'times' => 20 ) );
 	E2E::mock( 'fault', array( 'match' => 'pages/', 'status' => 401, 'times' => 20 ) );
 	$event( 'data_source.content_updated', 'data_source', $source, array( 'type' => 'database', 'id' => E2E::DB ), false );
-	wp_clear_scheduled_hook( 'ntwp_process_webhook_events' );
-	do_action( 'ntwp_process_webhook_events' );
+	wp_clear_scheduled_hook( 'foldship_process_webhook_events' );
+	do_action( 'foldship_process_webhook_events' );
 	E2E::same( 'an event that fails is kept', 1, $stored() );
-	E2E::check( 'and tried again in five minutes', abs( (int) wp_next_scheduled( 'ntwp_process_webhook_events' ) - time() - 300 ) < 5 );
-	$name = $GLOBALS['wpdb']->get_var( "SELECT option_name FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE 'ntwp\_evt\_%'" );
+	E2E::check( 'and tried again in five minutes', abs( (int) wp_next_scheduled( 'foldship_process_webhook_events' ) - time() - 300 ) < 5 );
+	$name = $GLOBALS['wpdb']->get_var( "SELECT option_name FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE 'foldship\_evt\_%'" );
 	update_option( $name, array_merge( get_option( $name ), array( 'received' => time() - 2 * HOUR_IN_SECONDS ) ) );
-	do_action( 'ntwp_process_webhook_events' );
+	do_action( 'foldship_process_webhook_events' );
 	E2E::same( 'after an hour it is left to the scheduled sync', 0, $stored() );
-	wp_clear_scheduled_hook( 'ntwp_process_webhook_events' );
+	wp_clear_scheduled_hook( 'foldship_process_webhook_events' );
 } );
 
 E2E::scenario( 'embedded databases refresh although Notion reports no change', static function (): void {

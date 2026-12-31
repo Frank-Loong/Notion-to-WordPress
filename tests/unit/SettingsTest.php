@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Core\Settings;
+use Foldship\Core\Settings;
 use PHPUnit\Framework\TestCase;
 
 final class SettingsTest extends TestCase {
@@ -44,7 +44,7 @@ final class SettingsTest extends TestCase {
 
 		$this->assertSame( array(), array_diff_key( $settings, Settings::defaults() ), 'Only known settings are stored' );
 		$this->assertSame( 0, $settings['webhook_enabled'] );
-		$this->assertSame( 'ntwp_ten_minutes', $settings['sync_schedule'] );
+		$this->assertSame( 'foldship_ten_minutes', $settings['sync_schedule'] );
 		$this->assertSame( 1, $settings['debug_level'] );
 		$this->assertSame( Settings::FIELD_NAMES, $settings['field_mapping'] );
 	}
@@ -52,7 +52,7 @@ final class SettingsTest extends TestCase {
 	public function test_only_offered_values_are_accepted(): void {
 		$settings = $this->submit( array( 'sync_schedule' => 'every_second', 'debug_level' => '9', 'log_retention_days' => '7', 'plugin_language' => 'en_US' ) );
 
-		$this->assertSame( array( 'ntwp_ten_minutes', 1, 7, 'en_US' ), array( $settings['sync_schedule'], $settings['debug_level'], $settings['log_retention_days'], $settings['plugin_language'] ) );
+		$this->assertSame( array( 'foldship_ten_minutes', 1, 7, 'en_US' ), array( $settings['sync_schedule'], $settings['debug_level'], $settings['log_retention_days'], $settings['plugin_language'] ) );
 	}
 
 	public function test_the_key_changes_only_when_one_is_entered(): void {

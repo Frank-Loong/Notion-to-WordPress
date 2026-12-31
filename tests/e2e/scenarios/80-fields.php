@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Admin\Site_Health;
-use NTWP\Framework\Installer;
-use NTWP\Handlers\Field_Writer;
-use NTWP\Services\Sync_Manager;
+use Foldship\Admin\Site_Health;
+use Foldship\Framework\Installer;
+use Foldship\Handlers\Field_Writer;
+use Foldship\Services\Sync_Manager;
 
 /** Text property. */
 function e2e_text( string $text ): array {
@@ -135,17 +135,17 @@ E2E::scenario( 'single posts can be updated and protected', static function (): 
 E2E::scenario( 'other plugins can take part', static function (): void {
 	$id   = E2E::add( E2E::page( E2E::id(), 'Hooks' ), array( E2E::p( 'text' ) ) );
 	$code = <<<'PHP'
-add_filter( 'notion_to_wordpress_content', static fn( $content, $page, $blocks ) => $content . '<p>' . count( $blocks ) . ' block, added by a filter</p>', 10, 3 );
-add_filter( 'notion_to_wordpress_metadata', static fn( $metadata, $page, $database ) => array( 'excerpt' => 'From ' . $database, 'managed' => array_merge( $metadata['managed'], array( 'excerpt' ) ) ) + $metadata, 10, 3 );
-add_action( 'notion_to_wordpress_page_imported', static fn( $post_id, $page, $metadata, $is_new ) => add_post_meta( $post_id, 'seen', ( $is_new ? 'new ' : 'known ' ) . $metadata['title'] ), 10, 4 );
-add_action( 'notion_to_wordpress_page_removed', static fn( $post_id, $page_id ) => add_post_meta( $post_id, 'seen', 'removed' ), 10, 2 );
-add_action( 'notion_to_wordpress_sync_finished', static fn( $stats, $status, $trigger ) => update_option( 'ntwp_e2e_finished', "$status $trigger {$stats['imported']}" ), 10, 3 );
+add_filter( 'foldship_content', static fn( $content, $page, $blocks ) => $content . '<p>' . count( $blocks ) . ' block, added by a filter</p>', 10, 3 );
+add_filter( 'foldship_metadata', static fn( $metadata, $page, $database ) => array( 'excerpt' => 'From ' . $database, 'managed' => array_merge( $metadata['managed'], array( 'excerpt' ) ) ) + $metadata, 10, 3 );
+add_action( 'foldship_page_imported', static fn( $post_id, $page, $metadata, $is_new ) => add_post_meta( $post_id, 'seen', ( $is_new ? 'new ' : 'known ' ) . $metadata['title'] ), 10, 4 );
+add_action( 'foldship_page_removed', static fn( $post_id, $page_id ) => add_post_meta( $post_id, 'seen', 'removed' ), 10, 2 );
+add_action( 'foldship_sync_finished', static fn( $stats, $status, $trigger ) => update_option( 'foldship_e2e_finished', "$status $trigger {$stats['imported']}" ), 10, 3 );
 PHP;
 	E2E::sync_with( $code );
 	$post = E2E::post( $id );
 	E2E::check( 'content', false !== strpos( $post->post_content, '1 block, added by a filter' ), $post->post_content );
 	E2E::same( 'metadata', 'From ' . E2E::DB, $post->post_excerpt );
-	E2E::same( 'end of the sync', 'completed cron 1', get_option( 'ntwp_e2e_finished' ) );
+	E2E::same( 'end of the sync', 'completed cron 1', get_option( 'foldship_e2e_finished' ) );
 	E2E::sync_with( $code );
 	E2E::same( 'filters do not cause new imports', array( 'new Hooks' ), get_post_meta( $post->ID, 'seen' ) );
 	E2E::add( E2E::page( $id, 'Hooks', array(), array( 'archived' => true, 'in_trash' => true, 'last_edited_time' => gmdate( 'c' ) ) ) );
@@ -162,7 +162,7 @@ E2E::scenario( 'the history and Site Health tell how it went', static function (
 	E2E::same( 'scheduled syncs without changes are not listed', array( array( 'cron', 'completed', 1 ) ), array_map( static fn( array $entry ): array => array( $entry['trigger'], $entry['status'], $entry['stats']['imported'] ), $history ) );
 	E2E::check( 'but count as the last sync', Sync_Manager::last_success() >= $history[0]['time'] );
 	E2E::same( 'Site Health: fine', 'good', Site_Health::test()['status'] );
-	E2E::same( 'the test is listed', true, isset( Site_Health::add_test( array() )['direct']['notion_to_wordpress'] ) );
+	E2E::same( 'the test is listed', true, isset( Site_Health::add_test( array() )['direct']['foldship'] ) );
 
 	$broken = E2E::add( E2E::page( E2E::id(), 'Broken' ), array( E2E::p( 'x' ) ) );
 	E2E::mock( 'fault', array( 'match' => $broken . '/children', 'status' => 400, 'times' => 20 ) );
@@ -175,7 +175,7 @@ E2E::scenario( 'the history and Site Health tell how it went', static function (
 
 E2E::scenario( 'settings of version 2.0.0-beta.4 are taken over', static function (): void {
 	$second = 'd0000000-0000-4000-8000-000000000002';
-	$old    = get_option( 'notion_to_wordpress_options' );
+	$old    = get_option( 'foldship_options' );
 	unset( $old['databases'] );
 	$old += array(
 		'notion_database_id' => E2E::DB,
@@ -183,10 +183,10 @@ E2E::scenario( 'settings of version 2.0.0-beta.4 are taken over', static functio
 		'field_mapping'      => array( 'title' => 'Name', 'status' => 'Status' ),
 		'field_template'     => 'custom',
 	);
-	update_option( 'notion_to_wordpress_options', $old );
-	update_option( 'ntwp_schema', 1 );
+	update_option( 'foldship_options', $old );
+	update_option( 'foldship_schema', 1 );
 	Installer::maybe_upgrade();
-	$new = get_option( 'notion_to_wordpress_options' );
+	$new = get_option( 'foldship_options' );
 	E2E::same( 'both databases, each once', array( str_replace( '-', '', E2E::DB ), str_replace( '-', '', $second ) ), array_map( static fn( array $database ): string => str_replace( '-', '', $database['id'] ), $new['databases'] ?? array() ) );
 	E2E::same( 'names are kept', array( 'Blog', 'Pages' ), array_column( $new['databases'] ?? array(), 'name' ) );
 	E2E::same( 'so are the fields', 'Name', $new['field_mapping']['title'] );
@@ -195,7 +195,7 @@ E2E::scenario( 'settings of version 2.0.0-beta.4 are taken over', static functio
 } );
 
 E2E::scenario( 'WP-CLI', static function (): void {
-	$wp = trim( (string) ( getenv( 'NTWP_WP_CLI' ) ?: shell_exec( 'command -v wp' ) ) );
+	$wp = trim( (string) ( getenv( 'FOLDSHIP_WP_CLI' ) ?: shell_exec( 'command -v wp' ) ) );
 	if ( '' === $wp ) {
 		E2E::check( 'skipped: "wp" is not installed', true );
 		return;
@@ -257,7 +257,7 @@ E2E::scenario( 'custom fields have the chosen format', static function (): void 
 
 E2E::scenario( 'a featured image can stay on its own website', static function (): void {
 	$id = E2E::add( E2E::page( E2E::id(), 'Cover', array(), array( 'cover' => array( 'type' => 'external', 'external' => array( 'url' => 'https://img.example/cover.png' ) ) ) ), array( E2E::p( 'x' ) ) );
-	E2E::sync_with( "add_filter( 'notion_to_wordpress_use_external_featured_image', '__return_true' );" );
+	E2E::sync_with( "add_filter( 'foldship_use_external_featured_image', '__return_true' );" );
 	$post = E2E::post( $id )->ID;
 	E2E::same( 'nothing is downloaded', 0, count( get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any' ) ) ) );
 	E2E::check( 'themes find an image', has_post_thumbnail( $post ) );

@@ -1,7 +1,7 @@
 // Settings page. Grouped lists, system colours and controls in the style of
 // macOS System Settings; follows the light or dark appearance of the system.
 
-$page: ".toplevel_page_notion-to-wordpress";
+$page: ".toplevel_page_foldship";
 $phone: 782px; // Where WordPress hides its menu.
 
 // ==================== Colours ====================
@@ -83,7 +83,7 @@ body#{$page} {
 
 // ==================== Layout ====================
 
-.ntwp {
+.foldship {
   --admin-bar: var(--wp-admin--admin-bar--height, 32px);
 
   display: grid;
@@ -128,7 +128,7 @@ body#{$page} {
 }
 
 // Undo the styles of WordPress without outweighing the ones below.
-:where(.ntwp) :is(h2, h3, p, ul, ol, dl, dd, li) {
+:where(.foldship) :is(h2, h3, p, ul, ol, dl, dd, li) {
   margin: 0;
   padding: 0;
   color: inherit;
@@ -136,7 +136,7 @@ body#{$page} {
   line-height: inherit;
 }
 
-:where(.ntwp) a {
+:where(.foldship) a {
   color: var(--link);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent);
@@ -147,7 +147,7 @@ body#{$page} {
   }
 }
 
-.ntwp-icon {
+.foldship-icon {
   flex: none;
   width: 18px;
   height: 18px;
@@ -158,7 +158,7 @@ body#{$page} {
   stroke-width: 1.8;
 }
 
-.ntwp-sidebar {
+.foldship-sidebar {
   position: sticky;
   top: var(--admin-bar);
   align-self: start;
@@ -169,7 +169,7 @@ body#{$page} {
   border-inline-end: 1px solid var(--line);
 }
 
-.ntwp-brand {
+.foldship-brand {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -194,12 +194,12 @@ body#{$page} {
   }
 }
 
-.ntwp-tabs {
+.foldship-tabs {
   display: grid;
   gap: 2px;
 }
 
-.ntwp-tab {
+.foldship-tab {
   display: flex;
   gap: 9px;
   align-items: center;
@@ -226,7 +226,7 @@ body#{$page} {
 }
 
 // White line icon on a coloured, rounded square.
-.ntwp-tile {
+.foldship-tile {
   display: grid;
   flex: none;
   place-items: center;
@@ -237,14 +237,14 @@ body#{$page} {
   border-radius: 6.5px;
   box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 30%);
 
-  .ntwp-icon {
+  .foldship-icon {
     width: 16px;
     height: 16px;
   }
 }
 
 // The same, as a circle that shows a state.
-.ntwp-badge {
+.foldship-badge {
   display: grid;
   flex: none;
   place-items: center;
@@ -254,14 +254,14 @@ body#{$page} {
   background: var(--gray);
   border-radius: 50%;
 
-  .ntwp-icon {
+  .foldship-icon {
     width: 30px;
     height: 30px;
     stroke-width: 2.1;
   }
 
-  &.is-spinning .ntwp-icon {
-    animation: ntwp-spin 1.6s linear infinite;
+  &.is-spinning .foldship-icon {
+    animation: foldship-spin 1.6s linear infinite;
   }
 }
 
@@ -273,11 +273,11 @@ body#{$page} {
   }
 }
 
-.ntwp-main {
+.foldship-main {
   min-width: 0;
 }
 
-.ntwp-toolbar {
+.foldship-toolbar {
   position: sticky;
   z-index: 5;
   top: var(--admin-bar);
@@ -296,7 +296,7 @@ body#{$page} {
   }
 }
 
-.ntwp-toolbar-title {
+.foldship-toolbar-title {
   margin-inline-end: auto;
   font-size: 15px;
   font-weight: 600;
@@ -312,29 +312,29 @@ body#{$page} {
   }
 }
 
-.ntwp-save-status {
+.foldship-save-status {
   color: var(--secondary);
   font-size: 13px;
 }
 
 // Nothing to save on these two.
-.ntwp[data-tab="overview"]:not(.has-changes) #ntwp-save,
-.ntwp[data-tab="help"]:not(.has-changes) #ntwp-save {
+.foldship[data-tab="overview"]:not(.has-changes) #foldship-save,
+.foldship[data-tab="help"]:not(.has-changes) #foldship-save {
   visibility: hidden;
 }
 
-.ntwp-content {
+.foldship-content {
   max-width: 760px;
   margin: 0 auto;
   padding: 4px 32px 72px;
 }
 
-.ntwp-panel {
+.foldship-panel {
   display: none;
 
   &.is-active {
     display: block;
-    animation: ntwp-appear 0.25s ease-out;
+    animation: foldship-appear 0.25s ease-out;
   }
 
   &:focus-visible {
@@ -342,7 +342,7 @@ body#{$page} {
   }
 }
 
-.ntwp-pane-header {
+.foldship-pane-header {
   margin-bottom: 24px;
 
   h2 {
@@ -361,7 +361,7 @@ body#{$page} {
 
 // ==================== Groups and rows ====================
 
-.ntwp-group {
+.foldship-group {
   margin-bottom: 28px;
 
   h3 {
@@ -372,7 +372,7 @@ body#{$page} {
   }
 }
 
-.ntwp-group-text {
+.foldship-group-text {
   margin: 8px 4px 0;
   color: var(--secondary);
   font-size: 12px;
@@ -381,27 +381,27 @@ body#{$page} {
     margin: -4px 4px 10px;
   }
 
-  .ntwp-group + & {
+  .foldship-group + & {
     margin: -20px 4px 28px;
   }
 }
 
-.ntwp-rows,
-.ntwp-setup,
-.ntwp-status,
-.ntwp-callout,
-.ntwp-stats > div {
+.foldship-rows,
+.foldship-setup,
+.foldship-status,
+.foldship-callout,
+.foldship-stats > div {
   background: var(--card);
   border-radius: 14px;
   box-shadow: var(--shadow);
 }
 
-.ntwp-rows {
+.foldship-rows {
   overflow: hidden;
 }
 
-.ntwp-row,
-.ntwp-pair {
+.foldship-row,
+.foldship-pair {
   position: relative;
   display: flex;
   gap: 16px;
@@ -410,22 +410,22 @@ body#{$page} {
   padding: 8px 16px;
 }
 
-.ntwp-row.is-wide {
+.foldship-row.is-wide {
   flex-wrap: wrap;
   row-gap: 8px;
   padding-block: 12px;
 
-  > .ntwp-row-text,
-  > .ntwp-control {
+  > .foldship-row-text,
+  > .foldship-control {
     flex: 1 0 100%;
   }
 }
 
 // Hairlines between rows, inset on the leading side.
-.ntwp-row::before,
-.ntwp-pair::before,
-.ntwp-database > summary::before,
-.ntwp-question > summary::before {
+.foldship-row::before,
+.foldship-pair::before,
+.foldship-database > summary::before,
+.foldship-question > summary::before {
   position: absolute;
   inset: 0 0 auto 16px;
   height: 1px;
@@ -437,31 +437,31 @@ body#{$page} {
   }
 }
 
-.ntwp-rows > :first-child,
-.ntwp-rows > .ntwp-list:first-child > :first-child {
+.foldship-rows > :first-child,
+.foldship-rows > .foldship-list:first-child > :first-child {
   &::before,
   > summary::before {
     display: none;
   }
 }
 
-.ntwp-rows > .ntwp-list:first-child:empty ~ .ntwp-row::before {
+.foldship-rows > .foldship-list:first-child:empty ~ .foldship-row::before {
   display: none;
 }
 
-.ntwp-row-text {
+.foldship-row-text {
   flex: 1;
   min-width: 0;
 }
 
-.ntwp-label,
-.ntwp-row label,
-.ntwp-steps label {
+.foldship-label,
+.foldship-row label,
+.foldship-steps label {
   display: block;
   font-weight: 400;
 }
 
-.ntwp-help {
+.foldship-help {
   display: block;
   margin-top: 2px;
   color: var(--secondary);
@@ -477,7 +477,7 @@ body#{$page} {
   }
 }
 
-.ntwp-control {
+.foldship-control {
   display: flex;
   flex: none;
   gap: 8px;
@@ -488,7 +488,7 @@ body#{$page} {
   }
 }
 
-a.ntwp-row {
+a.foldship-row {
   justify-content: space-between;
   color: inherit;
   text-decoration: none;
@@ -497,14 +497,14 @@ a.ntwp-row {
     background: var(--fill);
   }
 
-  .ntwp-icon {
+  .foldship-icon {
     color: var(--secondary);
   }
 }
 
-details.ntwp-database,
-details.ntwp-question,
-.ntwp-errors {
+details.foldship-database,
+details.foldship-question,
+.foldship-errors {
   > summary {
     list-style: none;
     cursor: pointer;
@@ -518,7 +518,7 @@ details.ntwp-question,
       border-radius: 14px;
     }
 
-    > .ntwp-icon {
+    > .foldship-icon {
       color: var(--secondary);
       transition: transform 0.2s;
 
@@ -528,13 +528,13 @@ details.ntwp-question,
     }
   }
 
-  &[open] > summary > .ntwp-icon {
+  &[open] > summary > .foldship-icon {
     transform: rotate(90deg);
   }
 }
 
-.ntwp-database > summary,
-.ntwp-question > summary {
+.foldship-database > summary,
+.foldship-question > summary {
   position: relative;
   display: flex;
   gap: 12px;
@@ -547,7 +547,7 @@ details.ntwp-question,
   }
 }
 
-.ntwp-question {
+.foldship-question {
   > summary {
     justify-content: space-between;
   }
@@ -558,8 +558,8 @@ details.ntwp-question,
   }
 }
 
-.ntwp-database {
-  .ntwp-label {
+.foldship-database {
+  .foldship-label {
     overflow: hidden;
     font-weight: 500;
     text-overflow: ellipsis;
@@ -576,20 +576,20 @@ details.ntwp-question,
 }
 
 // Settings that belong to the row above them.
-.ntwp-subrows {
+.foldship-subrows {
   background: color-mix(in srgb, var(--bg) 55%, transparent);
   border-top: 1px solid var(--line);
 
-  > .ntwp-row:first-child::before {
+  > .foldship-row:first-child::before {
     display: none;
   }
 
-  .ntwp-database + .ntwp-database > summary::before {
+  .foldship-database + .foldship-database > summary::before {
     inset-inline-start: 0;
   }
 }
 
-.ntwp-pair {
+.foldship-pair {
   gap: 8px;
 
   > input {
@@ -597,7 +597,7 @@ details.ntwp-question,
     min-width: 0;
   }
 
-  > .ntwp-icon {
+  > .foldship-icon {
     width: 14px;
     color: var(--secondary);
   }
@@ -605,8 +605,8 @@ details.ntwp-question,
 
 // ==================== Controls ====================
 
-.ntwp-button,
-.ntwp-icon-button {
+.foldship-button,
+.foldship-icon-button {
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -643,10 +643,10 @@ details.ntwp-question,
   }
 }
 
-.ntwp-button {
+.foldship-button {
   padding: 5px 16px;
 
-  .ntwp-icon {
+  .foldship-icon {
     width: 16px;
     height: 16px;
     stroke-width: 2.2;
@@ -693,7 +693,7 @@ details.ntwp-question,
   }
 }
 
-.ntwp-icon-button {
+.foldship-icon-button {
   flex: none;
   width: 32px;
   padding: 0;
@@ -705,7 +705,7 @@ details.ntwp-question,
   }
 }
 
-.ntwp-input-group {
+.foldship-input-group {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -717,7 +717,7 @@ details.ntwp-question,
   }
 }
 
-.ntwp {
+.foldship {
   input:is([type="text"], [type="password"], [type="url"]),
   textarea,
   select {
@@ -799,7 +799,7 @@ details.ntwp-question,
   }
 
   // A switch: the knob shows its state without relying on the colour.
-  input.ntwp-switch {
+  input.foldship-switch {
     position: relative;
     flex: none;
     width: 42px;
@@ -850,7 +850,7 @@ details.ntwp-question,
   }
 }
 
-.ntwp-segments {
+.foldship-segments {
   display: inline-flex;
   padding: 2px;
   background: var(--fill);
@@ -882,7 +882,7 @@ details.ntwp-question,
   }
 }
 
-.ntwp-range {
+.foldship-range {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -947,11 +947,11 @@ details.ntwp-question,
   }
 }
 
-.ntwp-mapping {
+.foldship-mapping {
   width: 300px;
 }
 
-.ntwp-match {
+.foldship-match {
   display: flex;
   gap: 4px;
   align-items: center;
@@ -969,7 +969,7 @@ details.ntwp-question,
     color: var(--success);
   }
 
-  .ntwp-icon {
+  .foldship-icon {
     width: 13px;
     height: 13px;
     stroke-width: 2.6;
@@ -978,13 +978,13 @@ details.ntwp-question,
 
 // ==================== Overview ====================
 
-.ntwp-status,
-.ntwp-setup {
+.foldship-status,
+.foldship-setup {
   margin-bottom: 16px;
   padding: 22px;
 }
 
-.ntwp-hero {
+.foldship-hero {
   display: flex;
   gap: 18px;
   align-items: center;
@@ -1009,17 +1009,17 @@ details.ntwp-question,
   }
 }
 
-.ntwp-actions {
+.foldship-actions {
   display: flex;
   gap: 8px;
 
-  .ntwp-button {
+  .foldship-button {
     min-height: 36px;
     padding-inline: 20px;
   }
 }
 
-.ntwp progress {
+.foldship progress {
   display: block;
   width: 100%;
   height: 6px;
@@ -1053,7 +1053,7 @@ details.ntwp-question,
         transparent
       )
       0 / 40% 100% no-repeat var(--fill);
-    animation: ntwp-slide 1.4s ease-in-out infinite;
+    animation: foldship-slide 1.4s ease-in-out infinite;
 
     &::-moz-progress-bar {
       background: none;
@@ -1061,7 +1061,7 @@ details.ntwp-question,
   }
 }
 
-.ntwp-errors {
+.foldship-errors {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
@@ -1092,11 +1092,11 @@ details.ntwp-question,
   }
 }
 
-#ntwp-webhook .ntwp-steps {
+#foldship-webhook .foldship-steps {
   margin: 16px;
 }
 
-.ntwp-steps {
+.foldship-steps {
   margin: 22px 0;
   list-style: none;
   counter-reset: step;
@@ -1132,37 +1132,37 @@ details.ntwp-question,
     font-size: 15px;
   }
 
-  .ntwp-help {
+  .foldship-help {
     margin: 2px 0 8px;
     font-size: 13px;
   }
 
-  .ntwp-input-group {
+  .foldship-input-group {
     margin-top: 8px;
 
-    + .ntwp-help {
+    + .foldship-help {
       margin: 8px 0 0;
     }
   }
 }
 
-.ntwp-setup .ntwp-button.is-large {
+.foldship-setup .foldship-button.is-large {
   margin-inline-start: 40px;
 }
 
-.ntwp-callout {
+.foldship-callout {
   display: flex;
   gap: 14px;
   align-items: flex-start;
   margin-bottom: 16px;
   padding: 16px;
 
-  .ntwp-badge,
-  .ntwp-row & .ntwp-badge {
+  .foldship-badge,
+  .foldship-row & .foldship-badge {
     width: 28px;
     height: 28px;
 
-    .ntwp-icon {
+    .foldship-icon {
       width: 17px;
       height: 17px;
     }
@@ -1193,7 +1193,7 @@ details.ntwp-question,
   }
 }
 
-.ntwp-stats {
+.foldship-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
@@ -1221,23 +1221,23 @@ details.ntwp-question,
   }
 }
 
-#ntwp-history {
-  .ntwp-badge {
+#foldship-history {
+  .foldship-badge {
     width: 24px;
     height: 24px;
 
-    .ntwp-icon {
+    .foldship-icon {
       width: 15px;
       height: 15px;
       stroke-width: 2.6;
     }
   }
 
-  .ntwp-row {
+  .foldship-row {
     gap: 12px;
   }
 
-  .ntwp-row::before {
+  .foldship-row::before {
     inset-inline-start: 52px;
   }
 
@@ -1247,7 +1247,7 @@ details.ntwp-question,
   }
 }
 
-.ntwp-log {
+.foldship-log {
   max-height: 360px;
   margin: 10px 0 0;
   padding: 12px;
@@ -1264,23 +1264,23 @@ details.ntwp-question,
   overflow-wrap: anywhere;
 }
 
-.ntwp-author {
+.foldship-author {
   img {
     border-radius: 50%;
   }
 
-  .ntwp-label {
+  .foldship-label {
     font-weight: 500;
   }
 
-  .ntwp-control {
+  .foldship-control {
     gap: 16px;
   }
 }
 
 // ==================== Floating ====================
 
-.ntwp-toast {
+.foldship-toast {
   position: fixed;
   z-index: 100000;
   bottom: 28px;
@@ -1310,7 +1310,7 @@ details.ntwp-question,
     transform: translate(-50%, 0);
   }
 
-  .ntwp-icon {
+  .foldship-icon {
     width: 22px;
     height: 22px;
     padding: 4px;
@@ -1319,12 +1319,12 @@ details.ntwp-question,
     stroke-width: 3;
   }
 
-  &.is-error .ntwp-icon {
+  &.is-error .foldship-icon {
     background: #ff9f0a;
   }
 }
 
-.ntwp-dialog {
+.foldship-dialog {
   width: min(340px, calc(100vw - 32px));
   padding: 24px 20px 20px;
   color: var(--text);
@@ -1335,7 +1335,7 @@ details.ntwp-question,
   box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
 
   &[open] {
-    animation: ntwp-pop 0.22s cubic-bezier(0.2, 1.1, 0.4, 1);
+    animation: foldship-pop 0.22s cubic-bezier(0.2, 1.1, 0.4, 1);
   }
 
   &::backdrop {
@@ -1360,20 +1360,20 @@ details.ntwp-question,
     gap: 10px;
   }
 
-  .ntwp-button {
+  .foldship-button {
     min-height: 38px;
   }
 }
 
 // ==================== Motion ====================
 
-@keyframes ntwp-spin {
+@keyframes foldship-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-@keyframes ntwp-slide {
+@keyframes foldship-slide {
   from {
     background-position: -70% 0;
   }
@@ -1383,14 +1383,14 @@ details.ntwp-question,
   }
 }
 
-@keyframes ntwp-appear {
+@keyframes foldship-appear {
   from {
     opacity: 0;
     transform: translateY(6px);
   }
 }
 
-@keyframes ntwp-pop {
+@keyframes foldship-pop {
   from {
     opacity: 0;
     transform: scale(1.06);
@@ -1398,8 +1398,8 @@ details.ntwp-question,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ntwp *,
-  .ntwp ::before {
+  .foldship *,
+  .foldship ::before {
     transition: none !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -1407,30 +1407,30 @@ details.ntwp-question,
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .ntwp-toolbar.is-scrolled {
+  .foldship-toolbar.is-scrolled {
     background: var(--bg);
   }
 }
 
 // High contrast in Windows replaces all colours, and removes shadows and most backgrounds.
 @media (forced-colors: active) {
-  .ntwp-rows,
-  .ntwp-setup,
-  .ntwp-status,
-  .ntwp-callout,
-  .ntwp-stats > div,
-  .ntwp-segments,
-  .ntwp-button,
-  .ntwp-icon-button {
+  .foldship-rows,
+  .foldship-setup,
+  .foldship-status,
+  .foldship-callout,
+  .foldship-stats > div,
+  .foldship-segments,
+  .foldship-button,
+  .foldship-icon-button {
     border: 1px solid;
   }
 
   // These show their state with the background only.
-  .ntwp-tab[aria-selected="true"],
-  .ntwp-segments :checked + span,
-  .ntwp input.ntwp-switch,
-  .ntwp-range input,
-  .ntwp progress {
+  .foldship-tab[aria-selected="true"],
+  .foldship-segments :checked + span,
+  .foldship input.foldship-switch,
+  .foldship-range input,
+  .foldship progress {
     --accent: Highlight;
     --track: CanvasText;
     --fill: CanvasText;
@@ -1439,12 +1439,12 @@ details.ntwp-question,
     forced-color-adjust: none;
   }
 
-  .ntwp-segments :checked + span,
-  .ntwp input.ntwp-switch:checked {
+  .foldship-segments :checked + span,
+  .foldship input.foldship-switch:checked {
     background: Highlight;
   }
 
-  .ntwp input.ntwp-switch::before {
+  .foldship input.foldship-switch::before {
     background: Canvas;
   }
 }
@@ -1452,15 +1452,15 @@ details.ntwp-question,
 // ==================== Small screens ====================
 
 @media (max-width: 1100px) and (min-width: ($phone + 1px)) {
-  .ntwp {
+  .foldship {
     grid-template-columns: 196px minmax(0, 1fr);
   }
 
-  .ntwp-content {
+  .foldship-content {
     padding-inline: 22px;
   }
 
-  .ntwp-mapping {
+  .foldship-mapping {
     width: 240px;
   }
 }
@@ -1477,13 +1477,13 @@ details.ntwp-question,
     }
   }
 
-  .ntwp {
+  .foldship {
     display: block;
     font-size: 15px;
   }
 
   // The sidebar becomes a strip that scrolls sideways.
-  .ntwp-sidebar {
+  .foldship-sidebar {
     position: static;
     height: auto;
     padding: 12px 0 0;
@@ -1492,11 +1492,11 @@ details.ntwp-question,
     border: 0;
   }
 
-  .ntwp-brand {
+  .foldship-brand {
     margin: 0 16px 12px;
   }
 
-  .ntwp-tabs {
+  .foldship-tabs {
     display: flex;
     gap: 6px;
     padding: 2px 16px 6px;
@@ -1504,7 +1504,7 @@ details.ntwp-question,
     scrollbar-width: none;
   }
 
-  .ntwp-tab {
+  .foldship-tab {
     flex: none;
     width: auto;
     padding: 6px 14px 6px 8px;
@@ -1512,7 +1512,7 @@ details.ntwp-question,
     border-radius: 999px;
   }
 
-  .ntwp-toolbar {
+  .foldship-toolbar {
     z-index: 20;
     top: 0;
     height: 0;
@@ -1521,11 +1521,11 @@ details.ntwp-question,
     border: 0;
 
     // Saving is only offered when there is something to save.
-    .ntwp:not(.has-changes) & {
+    .foldship:not(.has-changes) & {
       display: none;
     }
 
-    .ntwp & {
+    .foldship & {
       position: fixed;
       inset: auto 0 0;
       height: 64px;
@@ -1536,71 +1536,72 @@ details.ntwp-question,
     }
   }
 
-  .ntwp-toolbar-title {
+  .foldship-toolbar-title {
     display: none;
   }
 
-  .ntwp-save-status {
+  .foldship-save-status {
     margin-inline-end: auto;
   }
 
-  .ntwp-content {
+  .foldship-content {
     padding: 14px 16px 88px;
   }
 
-  .ntwp-stats {
+  .foldship-stats {
     grid-template-columns: 1fr 1fr;
   }
 
-  .ntwp-hero {
+  .foldship-hero {
     flex-wrap: wrap;
 
-    .ntwp-actions {
+    .foldship-actions {
       flex: 1 0 100%;
 
-      .ntwp-button {
+      .foldship-button {
         flex: 1;
         min-height: 44px;
       }
     }
   }
 
-  .ntwp-setup .ntwp-button.is-large {
+  .foldship-setup .foldship-button.is-large {
     width: 100%;
     margin: 0;
   }
 
-  .ntwp-mapping {
+  .foldship-mapping {
     width: 100%;
   }
 
-  .ntwp-row:has(.ntwp-mapping, .ntwp-range, .ntwp-segments) {
+  .foldship-row:has(.foldship-mapping, .foldship-range, .foldship-segments) {
     flex-wrap: wrap;
     row-gap: 8px;
     padding-block: 12px;
 
-    > .ntwp-row-text,
-    > .ntwp-control {
+    > .foldship-row-text,
+    > .foldship-control {
       flex: 1 0 100%;
     }
   }
 
-  .ntwp-range,
-  .ntwp-range input {
+  .foldship-range,
+  .foldship-range input {
     flex: 1;
   }
 
   // Long choices give way to the label.
-  .ntwp-row:not(.is-wide) > .ntwp-row-text:has(+ .ntwp-control > select) {
+  .foldship-row:not(.is-wide)
+    > .foldship-row-text:has(+ .foldship-control > select) {
     flex: 1 0 min-content;
 
-    + .ntwp-control {
+    + .foldship-control {
       flex: 0 1 auto;
       min-width: 0;
     }
   }
 
-  .ntwp-segments {
+  .foldship-segments {
     display: flex;
     flex: 1;
     text-align: center;
@@ -1610,7 +1611,7 @@ details.ntwp-question,
     }
   }
 
-  .ntwp-pair {
+  .foldship-pair {
     flex-wrap: wrap;
     padding-block: 12px;
 
@@ -1618,7 +1619,7 @@ details.ntwp-question,
       flex: 1 0 100%;
     }
 
-    > .ntwp-icon {
+    > .foldship-icon {
       display: none;
     }
 
@@ -1628,14 +1629,14 @@ details.ntwp-question,
   }
 
   // 16px keeps phones from zooming in on a focused field.
-  .ntwp input:is([type="text"], [type="password"], [type="url"]),
-  .ntwp textarea,
-  .ntwp select {
+  .foldship input:is([type="text"], [type="password"], [type="url"]),
+  .foldship textarea,
+  .foldship select {
     min-height: 40px;
     font-size: 16px;
   }
 
-  .ntwp-input-group {
+  .foldship-input-group {
     flex-wrap: wrap;
 
     > input {
@@ -1643,7 +1644,7 @@ details.ntwp-question,
     }
   }
 
-  .ntwp-toast {
+  .foldship-toast {
     bottom: 80px;
   }
 }

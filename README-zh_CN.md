@@ -50,7 +50,7 @@ Foldship 是一个免费开源的插件，把 Notion 同步到 WordPress：数�
 
 需要 WordPress 6.0 和 PHP 8.0 或更高版本。
 
-1. 在 [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases/latest) 下载 ZIP，在“插件 → 安装插件 → 上传插件”中上传并启用。
+1. 在 [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases/latest) 下载 `foldship-<版本>.zip`，在“插件 → 安装插件 → 上传插件”中上传并启用。
 2. 在 Notion 中创建一个[内部集成](https://www.notion.so/profile/integrations)，并在数据库的“··· → 连接”中添加它。
 3. 在 WordPress 中打开 **Foldship**，粘贴密钥和链接，点击“连接并开始同步”。
 

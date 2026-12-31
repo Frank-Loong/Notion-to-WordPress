@@ -1,20 +1,20 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Handlers;
+namespace Foldship\Handlers;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Security;
-use NTWP\Core\Settings;
-use NTWP\Core\Text_Processor;
-use NTWP\Services\API;
-use NTWP\Services\API_Exception;
-use NTWP\Services\Attachment_Processor;
-use NTWP\Services\Content_Converter;
-use NTWP\Services\Database_Config;
-use NTWP\Services\Incremental_Detector;
-use NTWP\Services\Link_Preview;
-use NTWP\Services\Metadata_Extractor;
+use Foldship\Core\Logger;
+use Foldship\Core\Security;
+use Foldship\Core\Settings;
+use Foldship\Core\Text_Processor;
+use Foldship\Services\API;
+use Foldship\Services\API_Exception;
+use Foldship\Services\Attachment_Processor;
+use Foldship\Services\Content_Converter;
+use Foldship\Services\Database_Config;
+use Foldship\Services\Incremental_Detector;
+use Foldship\Services\Link_Preview;
+use Foldship\Services\Metadata_Extractor;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -167,7 +167,7 @@ class Import_Coordinator {
 				$this->prefetch( $run['queue'], $id );
 				if ( $run['crashes'] > self::MAX_PAGE_CRASHES ) {
 					$this->skip_page( $id );
-					throw new \RuntimeException( __( '处理该页面时进程多次中断（内存或执行时间不足），已跳过。再次编辑该页面或执行完全同步时会重试。', 'notion-to-wordpress' ) );
+					throw new \RuntimeException( __( 'The process stopped several times while handling this page (out of memory or time), so the page was skipped. It is tried again when you edit it or run a full sync.', 'foldship' ) );
 				}
 				$result         = $this->process_page( $id, $parent_id, $run );
 				$run['failing'] = 0;
@@ -177,7 +177,7 @@ class Import_Coordinator {
 			} catch ( Throwable $error ) {
 				++$run['stats']['failed'];
 				self::add_error( $run, $this->page_label( $id ), $error->getMessage() );
-				Logger::error_log( sprintf( '页面 %s 导入失败: %s', $id, $error->getMessage() ), 'Page Import' );
+				Logger::error_log( sprintf( 'Page %s could not be imported: %s', $id, $error->getMessage() ), 'Page Import' );
 				$run['failing'] = $error instanceof API_Exception && $error->is_retryable() ? $run['failing'] + 1 : 0;
 				if ( $run['failing'] >= self::MAX_FAILURES_IN_ROW ) {
 					throw $error;
@@ -390,7 +390,7 @@ class Import_Coordinator {
 		$post = $this->posts()[ $id ] ?? null;
 		if ( $page instanceof API_Exception && $page->is_inaccessible() ) {
 			// Deleted and "no longer shared" look the same from here, so nothing is removed.
-			Logger::warning_log( '无法读取来源页面，保留本地内容: ' . $id, 'Page Import' );
+			Logger::warning_log( 'The page cannot be read, so its post stays as it is: ' . $id, 'Page Import' );
 			return 'unchanged';
 		}
 		if ( $page instanceof Throwable ) {
@@ -417,7 +417,7 @@ class Import_Coordinator {
 		 * @param array<string, mixed> $page    Page as returned by Notion.
 		 * @param array<int, mixed>    $blocks  Its blocks, nested under "children".
 		 */
-		$content = (string) apply_filters( 'notion_to_wordpress_content', $this->render( $page['id'], $blocks ), $page, $blocks );
+		$content = (string) apply_filters( 'foldship_content', $this->render( $page['id'], $blocks ), $page, $blocks );
 		if ( false === strpos( $content, 'notion-breadcrumb' ) && $parent_id > 0 && 'publish' === get_post_status( $parent_id ) ) {
 			$link    = '<nav class="notion-parent-page"><a href="' . esc_url( (string) get_permalink( $parent_id ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $parent_id ) ) ) . '</a></nav>';
 			$content = ( 'gutenberg' === Settings::get( 'output_format' ) ? "<!-- wp:html -->\n{$link}\n<!-- /wp:html -->" : $link ) . $content;
@@ -452,7 +452,7 @@ class Import_Coordinator {
 		 * @param array<string, mixed> $metadata Values taken from its properties.
 		 * @param bool                 $is_new
 		 */
-		do_action( 'notion_to_wordpress_page_imported', $post_id, $page, $metadata, 0 === $existing );
+		do_action( 'foldship_page_imported', $post_id, $page, $metadata, 0 === $existing );
 		return 0 === $existing ? 'imported' : 'updated';
 	}
 
@@ -498,7 +498,7 @@ class Import_Coordinator {
 			$attempts = (int) get_post_meta( $post_id, '_notion_media_attempts', true ) + 1;
 			update_post_meta( $post_id, '_notion_media_attempts', $attempts );
 			$complete = $complete && $attempts >= self::MAX_MEDIA_ATTEMPTS;
-			Logger::warning_log( sprintf( '页面 %s 有 %d 个文件未能保存到媒体库（第 %d 次）', $id, Attachment_Processor::failure_count(), $attempts ), 'Media' );
+			Logger::warning_log( sprintf( 'Page %s has %d files that could not be stored in the media library (attempt %d)', $id, Attachment_Processor::failure_count(), $attempts ), 'Media' );
 		} else {
 			delete_post_meta( $post_id, '_notion_media_attempts' );
 		}
@@ -533,7 +533,7 @@ class Import_Coordinator {
 		 * @param array<string, mixed> $page        Page as returned by Notion.
 		 * @param string               $database_id
 		 */
-		return (array) apply_filters( 'notion_to_wordpress_metadata', $metadata, $page, $this->database_id );
+		return (array) apply_filters( 'foldship_metadata', $metadata, $page, $this->database_id );
 	}
 
 	/**
@@ -629,7 +629,7 @@ class Import_Coordinator {
 		 * @param int    $post_id
 		 * @param string $page_id
 		 */
-		do_action( 'notion_to_wordpress_page_removed', $post_id, $id );
+		do_action( 'foldship_page_removed', $post_id, $id );
 		return true;
 	}
 
@@ -670,7 +670,7 @@ class Import_Coordinator {
 		foreach ( $by_post as $post_id => $meta ) {
 			$id = Database_Config::normalize_hex_id( $meta['_notion_page_id'] ?? '' );
 			if ( '' !== $id && isset( $this->posts[ $id ] ) && 'trash' !== $meta['status'] ) {
-				Logger::warning_log( sprintf( '同一个 Notion 页面有多篇文章：#%d 会继续同步，#%d 不再更新，可手动删除', $this->posts[ $id ]['id'], $post_id ), 'Page Import' );
+				Logger::warning_log( sprintf( 'One Notion page has several posts: #%d stays in sync, #%d is no longer updated and can be deleted', $this->posts[ $id ]['id'], $post_id ), 'Page Import' );
 			}
 			if ( '' !== $id && ! isset( $this->posts[ $id ] ) ) {
 				$this->posts[ $id ] = array(

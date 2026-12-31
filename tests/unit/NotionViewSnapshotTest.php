@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Services\API;
+use Foldship\Services\API;
 
 final class ViewSnapshotApiFixture extends API {
     public array $calls = [];
@@ -34,7 +34,7 @@ final class NotionViewSnapshotTest extends PHPUnit\Framework\TestCase {
     }
 
     public function test_explicit_view_cannot_read_another_database(): void {
-        $GLOBALS['__wp_options']['notion_to_wordpress_options'] = ['embedded_database_view_ids' => ['db' => 'selected']];
+        $GLOBALS['__wp_options']['foldship_options'] = ['embedded_database_view_ids' => ['db' => 'selected']];
         $api = new ViewSnapshotApiFixture();
         $api->responses = [['parent' => ['database_id' => 'other'], 'data_source_id' => 'source']];
         $this->expectException(RuntimeException::class);
@@ -56,7 +56,7 @@ final class NotionViewSnapshotTest extends PHPUnit\Framework\TestCase {
 
     /** @dataProvider viewFilters */
     public function test_quick_filters_stay_within_two_levels(?array $filter, ?array $quick, array $expected): void {
-        $this->assertSame($expected, ntwp_call(API::class, 'view_filter', ['filter' => $filter, 'quick_filters' => $quick]));
+        $this->assertSame($expected, foldship_call(API::class, 'view_filter', ['filter' => $filter, 'quick_filters' => $quick]));
     }
 
     public function viewFilters(): array {

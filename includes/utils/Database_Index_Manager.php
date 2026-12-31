@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Utils;
+namespace Foldship\Utils;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -125,7 +125,7 @@ class Database_Index_Manager {
 
 	private static function quote_column_definition( string $definition ): string {
 		if ( preg_match( '/\A([A-Za-z_][A-Za-z0-9_]*)(\([1-9][0-9]{0,2}\))?\z/', $definition, $m ) !== 1 ) {
-			throw new \InvalidArgumentException( '无效的索引列定义。' );
+			throw new \InvalidArgumentException( 'The definition of the index is not valid.' );
 		}
 		return '`' . $m[1] . '`' . ( $m[2] ?? '' );
 	}

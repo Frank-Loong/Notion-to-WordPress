@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Core\Logger;
-use NTWP\Framework\Installer;
-use NTWP\Services\Sync_Manager;
+use Foldship\Core\Logger;
+use Foldship\Framework\Installer;
+use Foldship\Services\Sync_Manager;
 
 E2E::scenario( 'the block editor format survives saving in WordPress', static function (): void {
 	E2E::set_option( 'output_format', 'gutenberg' );
@@ -126,7 +126,7 @@ E2E::scenario( 'websites that WordPress knows are embedded by WordPress', static
 } );
 
 E2E::scenario( 'the schedule follows the settings', static function (): void {
-	delete_option( 'notion_to_wordpress_options' );
+	delete_option( 'foldship_options' );
 	Installer::deactivate();
 	Installer::activate();
 	$event = wp_get_scheduled_event( Sync_Manager::CRON_HOOK );
@@ -149,14 +149,14 @@ E2E::scenario( 'the schedule follows the settings', static function (): void {
 E2E::scenario( 'data of older versions is taken over', static function (): void {
 	$id   = E2E::add( E2E::page( E2E::id(), 'Old post' ), array( E2E::p( 'new text' ) ) );
 	$post = wp_insert_post( array( 'post_title' => 'Old post', 'post_content' => 'old text', 'post_status' => 'publish', 'meta_input' => array( '_notion_page_id' => str_replace( '-', '', $id ), '_notion_content_hash' => 'x' ) ) );
-	delete_option( 'ntwp_schema' );
+	delete_option( 'foldship_schema' );
 	E2E::set_option( 'webhook_delete_action', 'draft' );
 	E2E::set_option( 'databases', null );
 	E2E::set_option( 'notion_database_id', E2E::DB );
 	E2E::set_option( 'performance_level', 'aggressive' );
 	E2E::set_option( 'database_sync_state', array( 'x' => array( 'last_sync_time' => '2099-01-01 00:00:00' ) ) );
 	Installer::maybe_upgrade();
-	$options = get_option( 'notion_to_wordpress_options' );
+	$options = get_option( 'foldship_options' );
 	E2E::same( 'old posts belong to the only database there was', E2E::DB, get_post_meta( $post, '_notion_database_id', true ) );
 	E2E::same( 'the deletion setting is kept', 'draft', $options['deletion_action'] ?? null );
 	E2E::check( 'settings without effect are gone', ! isset( $options['performance_level'], $options['database_sync_state'] ) && ! isset( $options['webhook_delete_action'] ) );
@@ -167,14 +167,14 @@ E2E::scenario( 'data of older versions is taken over', static function (): void 
 
 E2E::scenario( 'removing the plugin leaves the content, unless told otherwise', static function (): void {
 	global $wpdb;
-	$settings = get_option( 'notion_to_wordpress_options' );
+	$settings = get_option( 'foldship_options' );
 	E2E::mock( 'put', array( 'files' => array( 'own.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 90 ) ) ) ) );
 	$id = E2E::add( E2E::page( E2E::id(), 'Mine' ), array( E2E::block( 'image', array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . '/files/own.png?X-Amz-Algorithm=AWS4' ) ) ) ) );
 	E2E::sync();
 	$post  = E2E::post( $id )->ID;
 	$other = wp_insert_post( array( 'post_title' => 'notion-by-hand', 'post_status' => 'publish' ) );
 	$photo = wp_insert_post( array( 'post_title' => 'notion-photo', 'post_type' => 'attachment', 'post_status' => 'inherit' ) );
-	$left  = static fn(): array => $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'notion\_to\_wordpress%' OR option_name LIKE 'ntwp\_%'" );
+	$left  = static fn(): array => $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'foldship\_%'" );
 
 	Installer::uninstall();
 	wp_cache_flush();
@@ -182,7 +182,7 @@ E2E::scenario( 'removing the plugin leaves the content, unless told otherwise', 
 	E2E::same( 'no scheduled event left', false, wp_next_scheduled( Sync_Manager::CRON_HOOK ) );
 	E2E::same( 'the post is still there', 'publish', get_post_status( $post ) );
 
-	update_option( 'notion_to_wordpress_options', $settings );
+	update_option( 'foldship_options', $settings );
 	E2E::sync();
 	E2E::same( 'a new installation recognizes it', array( 1, $post ), array( E2E::post_count(), E2E::post( $id )->ID ) );
 
@@ -196,8 +196,8 @@ E2E::scenario( 'removing the plugin leaves the content, unless told otherwise', 
 
 E2E::scenario( 'new releases on GitHub are offered as updates', static function (): void {
 	require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
-	$file     = 'notion-to-wordpress/notion-to-wordpress.php';
-	$asset    = static fn( string $version ): array => array( 'browser_download_url' => "https://github.com/Frank-Loong/Notion-to-WordPress/releases/download/v$version/notion-to-wordpress-$version.zip" );
+	$file     = 'foldship/foldship.php';
+	$asset    = static fn( string $version ): array => array( 'name' => "foldship-$version.zip", 'browser_download_url' => "https://github.com/Frank-Loong/Notion-to-WordPress/releases/download/v$version/foldship-$version.zip" );
 	$release  = static fn( string $version, bool $beta, ?array $asset ): array => array( 'tag_name' => "v$version", 'prerelease' => $beta, 'html_url' => "https://github.com/Frank-Loong/Notion-to-WordPress/releases/tag/v$version", 'assets' => $asset ? array( $asset ) : array() );
 	$releases = array();
 	$agents   = array();
@@ -207,7 +207,7 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 			return $reply( 200, '{"plugins":[],"translations":[],"no_update":[]}' );
 		}
 		$agents[] = $request['user-agent'];
-		if ( false !== strpos( $url, 'api.github.com' ) ) {
+		if ( false !== strpos( $url, '/releases?' ) ) {
 			return null === $releases ? $reply( 403, '{"message":"API rate limit exceeded"}' ) : $reply( 200, (string) json_encode( $releases ) );
 		}
 		return $reply( 200, "=== X ===\nRequires at least: 6.0\nTested up to: 9.9\nRequires PHP: 8.0\n\n== Changelog ==\n= 9.0.0 =\n* **Faster** <b>\n* Better\n\n= 1.0 =\n* First\n\n== Other ==\nx" );
@@ -220,18 +220,18 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 	};
 	add_filter( 'pre_http_request', $internet, 10, 3 );
 	try {
-		$foreign  = array( 'browser_download_url' => 'https://github.com/someone/else/releases/download/v9.9.9/notion-to-wordpress-9.9.9.zip' );
+		$foreign  = array( 'name' => 'notion-to-wordpress-9.9.9.zip', 'browser_download_url' => 'https://github.com/x/notion-to-wordpress-9.9.9.zip' );
 		$releases = array( $release( '8.0.0', false, $asset( '8.0.0' ) ), $release( '9.0.0', false, $asset( '9.0.0' ) ), $release( '9.1.0', false, null ), $release( '9.9.9', false, $foreign ) );
 		list( $new ) = $look();
 		E2E::same( 'the newest complete release is offered', array( '9.0.0', $asset( '9.0.0' )['browser_download_url'], '8.0', '9.9' ), $new ? array( $new->new_version, $new->package, $new->requires_php, $new->tested ) : null );
-		E2E::check( 'the plugin describes itself in the language of the site', 0 === strpos( get_plugin_data( NOTION_TO_WORDPRESS_FILE )['Description'], 'Publishes Notion databases' ), get_plugin_data( NOTION_TO_WORDPRESS_FILE )['Description'] );
-		$details = plugins_api( 'plugin_information', array( 'slug' => 'notion-to-wordpress' ) );
+		E2E::check( 'the plugin describes itself in the language of the site', 0 === strpos( get_plugin_data( FOLDSHIP_FILE )['Description'], 'Publishes Notion databases' ), get_plugin_data( FOLDSHIP_FILE )['Description'] );
+		$details = plugins_api( 'plugin_information', array( 'slug' => 'foldship' ) );
 		E2E::check( 'its details list the changes', ! is_wp_error( $details ) && false !== strpos( $details->sections['changelog'], '<h4>9.0.0</h4>' ) && 3 === substr_count( $details->sections['changelog'], '<li>' ) && false !== strpos( $details->sections['changelog'], '<strong>Faster</strong> &lt;b&gt;' ), $details );
 		E2E::same( 'GitHub does not learn the address of the site', array( 'Foldship' ), array_values( array_unique( $agents ) ) );
 
-		$releases = array( $release( NOTION_TO_WORDPRESS_VERSION, str_contains( NOTION_TO_WORDPRESS_VERSION, '-' ), $asset( NOTION_TO_WORDPRESS_VERSION ) ), $release( '1.0.0', false, $asset( '1.0.0' ) ) );
+		$releases = array( $release( FOLDSHIP_VERSION, str_contains( FOLDSHIP_VERSION, '-' ), $asset( FOLDSHIP_VERSION ) ), $release( '1.0.0', false, $asset( '1.0.0' ) ) );
 		list( $new, $same ) = $look();
-		E2E::same( 'nothing is offered when this is the newest', array( null, NOTION_TO_WORDPRESS_VERSION ), array( $new, $same->new_version ?? null ) );
+		E2E::same( 'nothing is offered when this is the newest', array( null, FOLDSHIP_VERSION ), array( $new, $same->new_version ?? null ) );
 		$offer = static fn( string $installed ): ?string => apply_filters( 'update_plugins_github.com', false, array( 'UpdateURI' => 'https://github.com/Frank-Loong/Notion-to-WordPress', 'Version' => $installed ), $file, array() )['version'] ?? null;
 		$releases = array( $release( '9.0.0-beta.1', true, $asset( '9.0.0-beta.1' ) ), $release( '8.0.0', false, $asset( '8.0.0' ) ) );
 		E2E::same( 'beta versions are only for sites that use one', array( '8.0.0', '9.0.0-beta.1' ), array( $offer( '7.0.0' ), $offer( '7.0.0-beta.1' ) ) );
@@ -247,7 +247,7 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 } );
 
 E2E::scenario( 'logs stay readable, small and private', static function (): void {
-	$folder = wp_upload_dir()['basedir'] . '/notion-to-wordpress-logs/';
+	$folder = wp_upload_dir()['basedir'] . '/foldship-logs/';
 	Logger::clear_logs();
 	E2E::set_option( 'debug_level', 3 );
 	Logger::init();
@@ -259,25 +259,26 @@ E2E::scenario( 'logs stay readable, small and private', static function (): void
 	$text = (string) Logger::get_log_content( $name );
 	E2E::check( 'messages of the chosen level, once', 1 === substr_count( $text, 'Test: kept' ) && false === strpos( $text, 'too detailed' ), $text );
 	E2E::check( 'long messages are cut without breaking a character', 10001 > substr_count( $text, '长' ) && mb_check_encoding( $text, 'UTF-8' ), substr_count( $text, '长' ) );
-	E2E::check( 'names cannot be guessed, and the folder is closed', (bool) preg_match( '/^debug-[\d-]{10}-[0-9a-f]{16}\.log$/', $name ) && is_file( $folder . '.htaccess' ) && is_file( $folder . 'index.php' ), $name );
+	E2E::check( 'names cannot be guessed, and the folder is closed', (bool) preg_match( '/^debug-[\d-]{10}-[0-9a-f]{16}-\d{3}\.log$/', $name ) && is_file( $folder . '.htaccess' ) && is_file( $folder . 'index.php' ), $name );
 	E2E::same( 'other files cannot be read', null, Logger::get_log_content( '../../../wp-config.php' ) );
 
 	file_put_contents( $folder . $name, str_repeat( str_repeat( '日志', 50 ) . "\n", 20000 ) );
 	$text = (string) Logger::get_log_content( $name );
 	E2E::check( 'only the end of a large file is shown, from the start of a line', strlen( $text ) <= MB_IN_BYTES && 0 === strpos( $text, '日志' ) && mb_check_encoding( $text, 'UTF-8' ), strlen( $text ) );
 	for ( $i = 0; $i < 12; $i++ ) {
-		file_put_contents( $folder . $name, str_repeat( 'x', 5 * MB_IN_BYTES + 1 ) );
+		file_put_contents( $folder . Logger::get_log_files()[0], str_repeat( 'x', 5 * MB_IN_BYTES + 1 ) );
 		Logger::info_log( "full $i", 'Test' );
 	}
-	E2E::same( 'a full file is replaced, and ten are kept', 11, count( Logger::get_log_files() ) );
-	E2E::check( 'the current one is small again', filesize( $folder . $name ) < 100 );
+	E2E::same( 'a full file is followed by a new one, and ten are kept', 10, count( Logger::get_log_files() ) );
+	$name = Logger::get_log_files()[0];
+	E2E::check( 'the newest is listed first', filesize( $folder . $name ) < 100 );
 	E2E::set_option( 'log_retention_days', 0 );
 	touch( $folder . $name, time() - 8 * DAY_IN_SECONDS );
 	Logger::run_log_cleanup();
-	E2E::same( 'files are kept when asked to', 11, count( Logger::get_log_files() ) );
+	E2E::same( 'files are kept when asked to', 10, count( Logger::get_log_files() ) );
 	E2E::set_option( 'log_retention_days', 7 );
 	Logger::run_log_cleanup();
-	E2E::check( 'otherwise old files are removed', 10 === count( Logger::get_log_files() ) && ! in_array( $name, Logger::get_log_files(), true ) );
+	E2E::check( 'otherwise old files are removed', 9 === count( Logger::get_log_files() ) && ! in_array( $name, Logger::get_log_files(), true ) );
 	E2E::same( 'all can be cleared', array( true, array() ), array( Logger::clear_logs(), Logger::get_log_files() ) );
 } );
 
@@ -286,7 +287,7 @@ E2E::scenario( 'formulas and diagrams can come from a CDN', static function (): 
 		foreach ( array( 'enable_cdn' => 1, 'cdn_provider' => $provider, 'custom_cdn_url' => $custom ) as $key => $value ) {
 			E2E::set_option( $key, $value );
 		}
-		return Closure::bind( static fn(): string => self::library_url( 'katex', 'katex.min.js' ), null, \NTWP\Framework\Frontend::class )();
+		return Closure::bind( static fn(): string => self::library_url( 'katex', 'katex.min.js' ), null, \Foldship\Framework\Frontend::class )();
 	};
 	E2E::check( 'jsDelivr', (bool) preg_match( '#^https://cdn\.jsdelivr\.net/npm/katex@[\d.]+/dist/katex\.min\.js$#', $url( 'jsdelivr' ) ), $url( 'jsdelivr' ) );
 	E2E::check( 'unpkg', (bool) preg_match( '#^https://unpkg\.com/katex@[\d.]+/dist/katex\.min\.js$#', $url( 'unpkg' ) ), $url( 'unpkg' ) );

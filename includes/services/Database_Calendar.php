@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
 use DateTimeImmutable;
 
@@ -102,7 +102,7 @@ class Database_Calendar {
 			}
 			$rows .= '<tr>' . $cells . '</tr>';
 		}
-		return '<table class="notion-calendar-month" data-month="' . $first->format( 'Y-m' ) . '"><caption>' . esc_html( (string) wp_date( __( 'Y年n月', 'notion-to-wordpress' ), $first->getTimestamp() ) ) . '</caption><thead><tr>' . $head . '</tr></thead><tbody>' . $rows . '</tbody></table>';
+		return '<table class="notion-calendar-month" data-month="' . $first->format( 'Y-m' ) . '"><caption>' . esc_html( (string) wp_date( __( 'F Y', 'foldship' ), $first->getTimestamp() ) ) . '</caption><thead><tr>' . $head . '</tr></thead><tbody>' . $rows . '</tbody></table>';
 	}
 
 	/**
@@ -147,7 +147,7 @@ class Database_Calendar {
 			'day'   => 'n/j',
 			'week'  => 'n/j',
 			/* translators: PHP date format of a month with its year, where there is little space. */
-			'month' => _x( 'Y年n月', 'short', 'notion-to-wordpress' ),
+			'month' => _x( 'M Y', 'short', 'foldship' ),
 			'year'  => 'Y',
 		);
 		$starts  = array(
@@ -217,6 +217,6 @@ class Database_Calendar {
 		foreach ( $records as $record ) {
 			$items .= '<li>' . $card( $record ) . '</li>';
 		}
-		return '<details class="notion-group"><summary>' . esc_html__( '没有日期', 'notion-to-wordpress' ) . ' <span class="notion-group-count">' . count( $records ) . '</span></summary><ul class="notion-database-list-items">' . $items . '</ul></details>';
+		return '<details class="notion-group"><summary>' . esc_html__( 'No date', 'foldship' ) . ' <span class="notion-group-count">' . count( $records ) . '</span></summary><ul class="notion-database-list-items">' . $items . '</ul></details>';
 	}
 }

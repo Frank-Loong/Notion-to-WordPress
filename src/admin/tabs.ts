@@ -1,8 +1,8 @@
 import { all, byId } from './dom';
 
-const STORAGE_KEY = 'ntwp_admin_tab';
+const STORAGE_KEY = 'foldship_admin_tab';
 
-const tabs = () => all<HTMLButtonElement>('.ntwp-tab');
+const tabs = () => all<HTMLButtonElement>('.foldship-tab');
 
 /** Show a pane. Its fields stay in the form, so saving always covers all panes. */
 export function showTab(name: string): void {
@@ -11,16 +11,16 @@ export function showTab(name: string): void {
   tabs().forEach(tab => {
     tab.setAttribute('aria-selected', String(tab === active));
     tab.tabIndex = tab === active ? 0 : -1;
-    byId(`ntwp-panel-${tab.dataset.tab}`).classList.toggle(
+    byId(`foldship-panel-${tab.dataset.tab}`).classList.toggle(
       'is-active',
       tab === active
     );
   });
   active.scrollIntoView({ block: 'nearest', inline: 'center' });
-  byId('ntwp-title').textContent = active.textContent.trim();
-  const app = byId('ntwp-app');
+  byId('foldship-title').textContent = active.textContent.trim();
+  const app = byId('foldship-app');
   app.dataset.tab = name;
-  app.dispatchEvent(new CustomEvent('ntwp:tab', { detail: name }));
+  app.dispatchEvent(new CustomEvent('foldship:tab', { detail: name }));
   window.scrollTo(0, 0);
   try {
     window.sessionStorage.setItem(STORAGE_KEY, name);
@@ -56,7 +56,7 @@ export function initTabs(): void {
   });
 
   // The title moves into the toolbar when the large one has been scrolled away.
-  const toolbar = document.querySelector('.ntwp-toolbar');
+  const toolbar = document.querySelector('.foldship-toolbar');
   const update = () =>
     toolbar?.classList.toggle('is-scrolled', window.scrollY > 40);
   window.addEventListener('scroll', update, { passive: true });

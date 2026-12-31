@@ -232,6 +232,6 @@ E2E::scenario( 'the cover of a page is its featured image', static function (): 
 	set_post_thumbnail( E2E::post( $id )->ID, $own );
 	E2E::same( 'an image chosen in WordPress stays', array( 'own', 'own' ), array( $sync( 'b.png' ), $sync( null ) ) );
 	delete_post_thumbnail( E2E::post( $id )->ID );
-	E2E::set_option( 'field_mapping', array_merge( \NTWP\Core\Settings::FIELD_NAMES, array( 'featured_image' => '' ) ) );
+	E2E::set_option( 'field_mapping', array_merge( \Foldship\Core\Settings::FIELD_NAMES, array( 'featured_image' => '' ) ) );
 	E2E::same( 'covers can be turned off', '', $sync( 'b.png' ) );
 } );

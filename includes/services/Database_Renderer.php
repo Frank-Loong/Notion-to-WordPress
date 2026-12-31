@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Settings;
-use NTWP\Core\Text_Processor;
+use Foldship\Core\Logger;
+use Foldship\Core\Settings;
+use Foldship\Core\Text_Processor;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -70,8 +70,8 @@ class Database_Renderer {
 			if ( ! $error->is_inaccessible() ) {
 				throw $error;
 			}
-			Logger::warning_log( sprintf( '内嵌数据库「%s」未授权给集成，仅显示标题。', $title ), 'Database View' );
-			return '<div class="notion-database notion-database-empty">' . esc_html( '' !== $title ? $title : __( '数据库', 'notion-to-wordpress' ) ) . '</div>';
+			Logger::warning_log( sprintf( 'The integration has no access to the inline database “%s”, so only its title is shown.', $title ), 'Database View' );
+			return '<div class="notion-database notion-database-empty">' . esc_html( '' !== $title ? $title : __( 'Database', 'foldship' ) ) . '</div>';
 		}
 		if ( empty( $info['title'] ) && '' !== $title ) {
 			$info['title'] = array( array( 'plain_text' => $title ) );
@@ -104,7 +104,7 @@ class Database_Renderer {
 			if ( $error->is_retryable() || ! empty( Settings::get( 'embedded_database_view_ids' )[ Database_Config::normalize_hex_id( $database_id ) ] ) ) {
 				throw $error;
 			}
-			Logger::warning_log( '视图读取不可用，使用兼容数据库布局: ' . $error->getMessage(), 'Database View' );
+			Logger::warning_log( 'The views cannot be read, so the database appears without them: ' . $error->getMessage(), 'Database View' );
 		}
 		return array(
 			array(
@@ -181,18 +181,18 @@ class Database_Renderer {
 
 	public static function layout_name( string $layout ): string {
 		$names = array(
-			'table'     => __( '表格', 'notion-to-wordpress' ),
-			'board'     => __( '看板', 'notion-to-wordpress' ),
-			'gallery'   => __( '画廊', 'notion-to-wordpress' ),
-			'list'      => __( '列表', 'notion-to-wordpress' ),
-			'calendar'  => __( '日历', 'notion-to-wordpress' ),
-			'timeline'  => __( '时间线', 'notion-to-wordpress' ),
-			'chart'     => __( '图表', 'notion-to-wordpress' ),
-			'map'       => __( '地图', 'notion-to-wordpress' ),
-			'form'      => __( '表单', 'notion-to-wordpress' ),
-			'dashboard' => __( '仪表盘', 'notion-to-wordpress' ),
+			'table'     => __( 'Table', 'foldship' ),
+			'board'     => __( 'Board', 'foldship' ),
+			'gallery'   => __( 'Gallery', 'foldship' ),
+			'list'      => __( 'List', 'foldship' ),
+			'calendar'  => __( 'Calendar', 'foldship' ),
+			'timeline'  => __( 'Timeline', 'foldship' ),
+			'chart'     => __( 'Chart', 'foldship' ),
+			'map'       => __( 'Map', 'foldship' ),
+			'form'      => __( 'Form', 'foldship' ),
+			'dashboard' => __( 'Dashboard', 'foldship' ),
 		);
-		return $names[ $layout ] ?? __( '视图', 'notion-to-wordpress' );
+		return $names[ $layout ] ?? __( 'Database view', 'foldship' );
 	}
 
 	/**
@@ -205,12 +205,12 @@ class Database_Renderer {
 			case 'form':
 				return $self->form();
 			case 'custom':
-				return $self->link_to_notion( __( '在 Notion 中查看', 'notion-to-wordpress' ) );
+				return $self->link_to_notion( __( 'View in Notion', 'foldship' ) );
 			case 'dashboard':
 				return $self->dashboard( $snapshot['widgets'] ?? array(), $schema, $api );
 		}
 		if ( ! $self->records ) {
-			return '<p class="notion-database-note">' . esc_html__( '暂无数据', 'notion-to-wordpress' ) . '</p>';
+			return '<p class="notion-database-note">' . esc_html__( 'No entries', 'foldship' ) . '</p>';
 		}
 		if ( 'chart' === $layout ) {
 			return Database_Chart::render( $self->records, $self->schema, $self->config );
@@ -292,7 +292,7 @@ class Database_Renderer {
 				$title = Property_Formatter::to_text( $property );
 			}
 		}
-		$title = '' === $title ? __( '无标题', 'notion-to-wordpress' ) : $title;
+		$title = '' === $title ? __( 'Untitled', 'foldship' ) : $title;
 		$icon  = Content_Converter::icon( $record['icon'] ?? null );
 		$html  = '' === $icon ? '' : '<span class="notion-icon">' . $icon . '</span>';
 		$local = $this->links[ Database_Config::normalize_hex_id( (string) ( $record['id'] ?? '' ) ) ] ?? '';
@@ -346,7 +346,7 @@ class Database_Renderer {
 		$columns    = array_map( 'strval', array_diff( array_keys( $this->visible ), array( $title_name ) ) );
 		$align      = fn( string $name ): string => 'number' === ( $this->schema[ $name ]['type'] ?? '' ) ? ' class="notion-table-number"' : '';
 
-		$html = '<div class="notion-table-wrap"><table class="notion-table"><thead><tr><th scope="col">' . esc_html( '' !== $title_name ? $title_name : __( '标题', 'notion-to-wordpress' ) ) . '</th>';
+		$html = '<div class="notion-table-wrap"><table class="notion-table"><thead><tr><th scope="col">' . esc_html( '' !== $title_name ? $title_name : __( 'Title', 'foldship' ) ) . '</th>';
 		foreach ( $columns as $name ) {
 			$html .= '<th scope="col"' . $align( $name ) . '>' . esc_html( $name ) . '</th>';
 		}
@@ -412,9 +412,9 @@ class Database_Renderer {
 
 	private function form(): string {
 		if ( ! empty( $this->config['is_form_closed'] ) ) {
-			return '<p class="notion-database-note">' . esc_html__( '表单已关闭', 'notion-to-wordpress' ) . '</p>';
+			return '<p class="notion-database-note">' . esc_html__( 'This form is closed', 'foldship' ) . '</p>';
 		}
-		return $this->link_to_notion( __( '填写表单', 'notion-to-wordpress' ) );
+		return $this->link_to_notion( __( 'Fill in the form', 'foldship' ) );
 	}
 
 	private function link_to_notion( string $label ): string {

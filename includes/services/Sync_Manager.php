@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Settings;
-use NTWP\Handlers\Import_Coordinator;
-use NTWP\Utils\Sync_Lock;
+use Foldship\Core\Logger;
+use Foldship\Core\Settings;
+use Foldship\Handlers\Import_Coordinator;
+use Foldship\Utils\Sync_Lock;
 use Throwable;
 use WP_Error;
 
@@ -24,12 +24,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Sync_Manager {
 
 	public const CRON_HOOK     = 'notion_cron_import';
-	public const CONTINUE_HOOK = 'ntwp_continue_sync';
+	public const CONTINUE_HOOK = 'foldship_continue_sync';
 
-	private const JOB_OPTION     = 'ntwp_sync_job';
-	private const REQUEST_OPTION = 'ntwp_sync_request';
-	private const CANCEL_OPTION  = 'ntwp_sync_cancel';
-	private const HISTORY_OPTION = 'ntwp_sync_history';
+	private const JOB_OPTION     = 'foldship_sync_job';
+	private const REQUEST_OPTION = 'foldship_sync_request';
+	private const CANCEL_OPTION  = 'foldship_sync_cancel';
+	private const HISTORY_OPTION = 'foldship_sync_history';
 	private const HISTORY_LENGTH = 20;
 
 	private const BACKGROUND_SECONDS = 240;
@@ -42,7 +42,7 @@ class Sync_Manager {
 	 */
 	public static function start( string $trigger, bool $incremental, bool $check_deletions ) {
 		if ( ! Settings::is_configured() ) {
-			return new WP_Error( 'not_configured', __( '请先填写 Notion 密钥和数据库。', 'notion-to-wordpress' ) );
+			return new WP_Error( 'not_configured', __( 'Enter the Notion key and a database first.', 'foldship' ) );
 		}
 		delete_option( self::CANCEL_OPTION );
 		update_option(
@@ -80,7 +80,7 @@ class Sync_Manager {
 		if ( $start && ! self::is_running( self::fresh_option( self::JOB_OPTION ) ) ) {
 			$started = self::start( 'cron', (bool) Settings::get( 'cron_incremental_sync' ), (bool) Settings::get( 'cron_check_deletions' ) );
 			if ( is_wp_error( $started ) ) {
-				Logger::warning_log( '定时同步未执行: ' . $started->get_error_message(), 'Sync' );
+				Logger::warning_log( 'The scheduled sync did not start: ' . $started->get_error_message(), 'Sync' );
 				return;
 			}
 		}
@@ -139,7 +139,7 @@ class Sync_Manager {
 			}
 		}
 		if ( ! $pages ) {
-			return new WP_Error( 'not_synced', __( '这些内容不属于已连接的 Notion 数据库。', 'notion-to-wordpress' ) );
+			return new WP_Error( 'not_synced', __( 'These items do not belong to a connected Notion database.', 'foldship' ) );
 		}
 		$api   = new API( (string) Settings::get( 'notion_api_key' ) );
 		$total = array();
@@ -150,7 +150,7 @@ class Sync_Manager {
 				return new WP_Error( 'failed', $error->getMessage() );
 			}
 			if ( null === $stats ) {
-				return new WP_Error( 'busy', __( '另一个同步正在进行，请稍后再试。', 'notion-to-wordpress' ) );
+				return new WP_Error( 'busy', __( 'Another sync is running. Please try again later.', 'foldship' ) );
 			}
 			$total = self::add_stats( $total, $stats );
 		}
@@ -269,7 +269,7 @@ class Sync_Manager {
 			try {
 				$finished = self::coordinator( $api, $database_id )->advance( $run, $checkpoint );
 			} catch ( Throwable $error ) {
-				Logger::error_log( sprintf( '数据库 %s 同步失败: %s', $database_id, $error->getMessage() ), 'Sync' );
+				Logger::error_log( sprintf( 'Database %s could not be synced: %s', $database_id, $error->getMessage() ), 'Sync' );
 				$run['stats']['errors'][] = array(
 					'page'    => self::database_label( $database_id ),
 					'message' => $error->getMessage(),
@@ -307,7 +307,7 @@ class Sync_Manager {
 		delete_option( self::CANCEL_OPTION );
 		wp_clear_scheduled_hook( self::CONTINUE_HOOK );
 		if ( 'completed' === $status && 0 === $job['stats']['aborted'] ) {
-			update_option( 'notion_to_wordpress_last_sync', current_time( 'mysql' ), false );
+			update_option( 'foldship_last_sync', current_time( 'mysql' ), false );
 		}
 		self::record( $job['trigger'], $status, $job['stats'] );
 	}
@@ -329,7 +329,7 @@ class Sync_Manager {
 			$history = array_slice( array_merge( array( $entry ), self::fresh_option( self::HISTORY_OPTION ) ), 0, self::HISTORY_LENGTH );
 			update_option( self::HISTORY_OPTION, $history, false );
 		}
-		Logger::info_log( sprintf( '同步%s (%s): 新增 %d, 更新 %d, 移除 %d, 失败 %d', 'completed' === $status ? '完成' : '已停止', $trigger, $stats['imported'], $stats['updated'], $stats['deleted'], $stats['failed'] ), 'Sync' );
+		Logger::info_log( sprintf( 'Sync %s (%s): %d new, %d updated, %d removed, %d failed', 'completed' === $status ? 'completed' : 'stopped', $trigger, $stats['imported'], $stats['updated'], $stats['deleted'], $stats['failed'] ), 'Sync' );
 
 		/**
 		 * A sync has ended.
@@ -338,12 +338,12 @@ class Sync_Manager {
 		 * @param string               $status  "completed" or "cancelled".
 		 * @param string               $trigger "cron", "manual", "webhook", "post" or "cli".
 		 */
-		do_action( 'notion_to_wordpress_sync_finished', $stats, $status, $trigger );
+		do_action( 'foldship_sync_finished', $stats, $status, $trigger );
 	}
 
 	/** When all databases were last synced without a problem, or 0. */
 	public static function last_success(): int {
-		$time = (string) get_option( 'notion_to_wordpress_last_sync', '' );
+		$time = (string) get_option( 'foldship_last_sync', '' );
 		return '' === $time ? 0 : (int) get_gmt_from_date( $time, 'U' );
 	}
 
@@ -386,7 +386,7 @@ class Sync_Manager {
 	private static function coordinator( API $api, string $database_id ): Import_Coordinator {
 		$database = Database_Config::find( $database_id );
 		if ( null === $database ) {
-			throw new \RuntimeException( esc_html__( '这个数据库已不在设置中。', 'notion-to-wordpress' ) );
+			throw new \RuntimeException( esc_html__( 'This database is no longer in the settings.', 'foldship' ) );
 		}
 		return new Import_Coordinator( $api, $database );
 	}

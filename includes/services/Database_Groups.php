@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
 use DateTimeImmutable;
 
@@ -98,7 +98,7 @@ class Database_Groups {
 			$groups[] = $label + array( 'records' => $rows[ $key ] ?? array() );
 		}
 		if ( $empty ) {
-			$groups[] = self::label( __( '未分类', 'notion-to-wordpress' ), PHP_INT_MAX, 'gray' ) + array( 'records' => $empty );
+			$groups[] = self::label( __( 'Uncategorized', 'foldship' ), PHP_INT_MAX, 'gray' ) + array( 'records' => $empty );
 		}
 		return $groups;
 	}
@@ -135,7 +135,7 @@ class Database_Groups {
 				return array_merge( ...array_map( array( $this, 'labels_of' ), $raw ) );
 			case 'checkbox':
 			case 'boolean':
-				return array( $raw ? self::label( __( '已勾选', 'notion-to-wordpress' ), 1, 'green' ) : self::label( __( '未勾选', 'notion-to-wordpress' ), 0, 'gray' ) );
+				return array( $raw ? self::label( __( 'Checked', 'foldship' ), 1, 'green' ) : self::label( __( 'Unchecked', 'foldship' ), 0, 'gray' ) );
 			case 'select':
 			case 'status':
 				return array( $this->option( $raw ) );
@@ -219,7 +219,7 @@ class Database_Groups {
 			'day'   => 'Y-m-d',
 			'week'  => 'Y-m-d',
 			/* translators: PHP date format of a month with its year, where there is little space. */
-			'month' => _x( 'Y年n月', 'short', 'notion-to-wordpress' ),
+			'month' => _x( 'M Y', 'short', 'foldship' ),
 			'year'  => 'Y',
 		);
 		$label   = (string) wp_date( $formats[ $unit ], $first->getTimestamp() );

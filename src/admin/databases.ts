@@ -6,7 +6,8 @@ import { matchProperty } from './properties';
 /** Databases already read, by what was entered for them. */
 const known = new Map<string, NotionDatabase>();
 
-const inputs = () => all<HTMLInputElement>('#ntwp-databases [data-database]');
+const inputs = () =>
+  all<HTMLInputElement>('#foldship-databases [data-database]');
 
 export async function readDatabase(
   link: string,
@@ -60,7 +61,7 @@ async function check(input: HTMLInputElement): Promise<NotionDatabase | null> {
 
 /** Show which property of the databases each field uses. */
 async function matchFields(): Promise<void> {
-  const status = byId('ntwp-properties-status');
+  const status = byId('foldship-properties-status');
   const databases = inputs().filter(input => input.value.trim());
   if (!databases.length) return;
   status.hidden = false;
@@ -73,7 +74,7 @@ async function matchFields(): Promise<void> {
 
   const properties = found.flatMap(database => database.properties);
   const names = [...new Set(properties.map(property => property.name))];
-  byId('ntwp-properties').replaceChildren(
+  byId('foldship-properties').replaceChildren(
     ...names.map(name => new Option(name, name))
   );
   const update = (input: HTMLInputElement) => {
@@ -97,7 +98,7 @@ async function matchFields(): Promise<void> {
 }
 
 export function initDatabases(): void {
-  const list = byId('ntwp-databases');
+  const list = byId('foldship-databases');
   list.addEventListener('change', event => {
     const row = (event.target as Element).closest('[data-row]');
     const input = row?.querySelector<HTMLInputElement>('[data-database]');
@@ -107,7 +108,7 @@ export function initDatabases(): void {
     inputs().forEach(input => void check(input))
   );
 
-  byId('ntwp-app').addEventListener('ntwp:tab', event => {
+  byId('foldship-app').addEventListener('foldship:tab', event => {
     const tab = (event as CustomEvent<string>).detail;
     if (tab === 'connection') inputs().forEach(input => void check(input));
     if (tab === 'mapping') void matchFields();

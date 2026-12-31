@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Framework;
+namespace Foldship\Framework;
 
-use NTWP\Core\Settings;
-use NTWP\Services\API;
-use NTWP\Services\Database_Config;
-use NTWP\Services\Sync_Manager;
+use Foldship\Core\Settings;
+use Foldship\Services\API;
+use Foldship\Services\Database_Config;
+use Foldship\Services\Sync_Manager;
 use WP_CLI;
 
 if ( ! defined( 'ABSPATH' ) ) {

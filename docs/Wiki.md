@@ -54,12 +54,12 @@ Open the database, add the integration under "Connections" in the "···" menu 
 
 ### 4. Install the plugin
 
-Download the ZIP from [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases). In WordPress, upload it under **Plugins → Add New → Upload Plugin** and activate it.
+Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases). In WordPress, upload it under **Plugins → Add New → Upload Plugin** and activate it.
 
 Or use WP-CLI:
 
 ```bash
-wp plugin install notion-to-wordpress-<version>.zip --activate
+wp plugin install foldship-<version>.zip --activate
 ```
 
 ### 5. Connect and sync
@@ -213,7 +213,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
 - **New versions** appear under **Dashboard → Updates**, like those of other plugins. Beta versions are only offered if you already use one. WordPress asks GitHub twice a day, without telling it the address of your site.
 - **Hooks** for developers are described in the [developer guide](DEVELOPER_GUIDE.md#hooks).
 
-- **Logs** are stored in `wp-content/uploads/notion-to-wordpress-logs/` under names that cannot be guessed, for 30 days by default. The secret is never logged.
+- **Logs** are stored in `wp-content/uploads/foldship-logs/` under names that cannot be guessed, for 30 days by default. The secret is never logged.
 - **Uninstalling** removes settings and logs. Posts and files stay by default, and syncing can continue after a new installation. To remove them too, choose so under **Advanced** first.
 
 ## Getting help

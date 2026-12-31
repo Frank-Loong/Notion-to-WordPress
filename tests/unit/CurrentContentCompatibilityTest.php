@@ -5,8 +5,8 @@
 
 declare(strict_types=1);
 
-use NTWP\Services\API;
-use NTWP\Services\Content_Converter;
+use Foldship\Services\API;
+use Foldship\Services\Content_Converter;
 use PHPUnit\Framework\TestCase;
 
 final class CurrentContentCompatibilityTest extends TestCase {
@@ -24,7 +24,7 @@ final class CurrentContentCompatibilityTest extends TestCase {
 	}
 
 	private function convert( string $format ): string {
-		$GLOBALS['__wp_options']['notion_to_wordpress_options'] = array( 'output_format' => $format );
+		$GLOBALS['__wp_options']['foldship_options'] = array( 'output_format' => $format );
 
 		return Content_Converter::convert_blocks_to_html( $this->blocks, $this->api );
 	}
@@ -54,7 +54,7 @@ final class CurrentContentCompatibilityTest extends TestCase {
 		$this->assertStringContainsString( 'Meeting summary body', $html );
 		$this->assertStringContainsString( 'Legacy transcript', $html );
 		$this->assertStringContainsString( 'data-notion-block-type="button&quot; onclick=&quot;alert(1)"', $html );
-		$this->assertStringNotContainsString( '<!-- 未支持的块类型:', $html );
+		$this->assertStringNotContainsString( '<!-- Unsupported block:', $html );
 		$this->assertStringNotContainsString( 'onclick="alert(1)"', $html );
 	}
 

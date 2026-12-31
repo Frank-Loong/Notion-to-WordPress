@@ -1,18 +1,17 @@
 === Foldship ===
 Contributors: Frank-Loong
-Donate link: https://github.com/Frank-Loong/Notion-to-WordPress
 Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 Write in Notion, publish on WordPress. Pages, databases, images and formulas arrive complete and stay up to date.
 
 == Description ==
-Foldship turns the pages of a Notion database into WordPress posts and keeps them up to date. Paste a key and a link, and your site follows what you write. It was called Notion-to-WordPress until version 2.0.
+Foldship turns the pages of a Notion database into WordPress posts and keeps them up to date. Paste a key and a link, and your site follows what you write. It was called Notion-to-WordPress before.
 
 *Keeping in sync*
 
@@ -52,7 +51,7 @@ Foldship turns the pages of a Notion database into WordPress posts and keeps the
 Foldship is an independent project, not affiliated with or endorsed by Notion Labs, Inc. or the WordPress Foundation.
 
 == Installation ==
-1. Upload the ZIP under **Plugins → Add New → Upload Plugin** and activate it.
+1. Install the plugin under **Plugins → Add New**, or upload its ZIP there, and activate it.
 2. Create an internal integration at https://www.notion.so/profile/integrations and copy its secret.
 3. In Notion, open the database, choose **··· → Connections** and add the integration.
 4. In WordPress, open **Foldship**, paste the secret and the link to the database, and choose **Connect and sync**.
@@ -81,7 +80,7 @@ even then.
 * **OpenStreetMap**, only for the map view of a database: the browsers of your visitors load the map from tile.openstreetmap.org. See the tile usage policy (https://operations.osmfoundation.org/policies/tiles/) and the privacy policy (https://osmfoundation.org/wiki/Privacy_Policy).
 * **Embedded websites**: videos and other embeds in your pages are loaded by the browsers of your visitors from their providers, for example YouTube. This applies to websites that WordPress supports itself, and to those that you allow.
 * **A CDN, only if you choose one**: the browsers of your visitors then load the scripts for formulas and diagrams from it, for example from jsDelivr (https://www.jsdelivr.com/terms/terms-of-use). By default they come from your own site.
-* **GitHub** (https://github.com), where new versions are published. WordPress asks api.github.com and raw.githubusercontent.com for them twice a day, without the address of your site. See the privacy statement (https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+* **GitHub** (https://github.com), where new versions are published. WordPress asks api.github.com for them twice a day, without the address of your site. See the privacy statement (https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
 The plugin does not collect usage data.
 
@@ -89,12 +88,33 @@ The plugin does not collect usage data.
 Settings and logs are removed. Synced posts and files stay unless you ask for
 their removal under **Advanced**.
 
+= Where is the source code? =
+Everything is on GitHub, with the tests and the steps to build it:
+https://github.com/Frank-Loong/Notion-to-WordPress
+
+The files in `assets/dist` are made from `src` with `npm ci && npm run build:assets`. The files in `assets/vendor` are unchanged copies of KaTeX (https://github.com/KaTeX/KaTeX) and Mermaid (https://github.com/mermaid-js/mermaid). Syntax highlighting uses Prism (https://github.com/PrismJS/prism).
+
+== Screenshots ==
+1. Connect a database with a secret and a link.
+2. The overview shows what is published, and what a sync changed.
+3. A database from Notion, with tabs for its views.
+4. A page with a callout, columns, a formula, code and a diagram.
+5. The webhook connects by itself.
+
 == Known limitations ==
 * Notion does not report changes of subpages with their database, so the scheduled sync checks them individually, up to 100 per run. A webhook updates them right away.
 * Multisite: each site has its own settings. There are no settings for the whole network.
 * Forms are filled in on the website of Notion.
 
 == Changelog ==
+= 2.2.0 =
+* The name Foldship is used everywhere now: folder, files, settings, hooks and addresses. Settings, posts and logs of existing sites are taken over by the update.
+* The webhook has a new address. The former one keeps working, so nothing has to be changed in Notion.
+* For developers: hooks begin with `foldship_`. The former names still work, with a deprecation notice.
+* Ready for the plugin directory of WordPress.org. Sites can switch between that edition and the one from GitHub and keep all settings and posts.
+* The texts in the code are English now, so the plugin can be translated into any language. Chinese is included as before.
+* Messages in the log are in English.
+
 = 2.1.0 =
 * New name and icon: Notion-to-WordPress is now Foldship. Settings, addresses and updates stay the same.
 * Databases: calendar, timeline, chart, map, form and dashboard join table, board, gallery and list, with the groups, sums and colors of Notion. Visitors can switch between all views with tabs, if you choose so under **Content**.
@@ -152,6 +172,9 @@ See the commit history:
 https://github.com/Frank-Loong/Notion-to-WordPress/commits
 
 == Upgrade Notice ==
+= 2.2.0 =
+The plugin uses its new name everywhere. Settings, posts and the webhook keep working.
+
 = 2.1.0 =
 All database views of Notion, an easier webhook, and a new name: Foldship. The first sync after the update imports every page once more.
 

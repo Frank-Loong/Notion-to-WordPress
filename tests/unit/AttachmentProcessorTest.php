@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-use NTWP\Services\Attachment_Processor;
+use Foldship\Services\Attachment_Processor;
 use PHPUnit\Framework\TestCase;
 
 final class AttachmentProcessorTest extends TestCase {
@@ -48,9 +48,9 @@ final class AttachmentProcessorTest extends TestCase {
 	}
 
 	public function test_svg_images_of_other_websites_stay_there(): void {
-		$this->assertFalse( ntwp_call( Attachment_Processor::class, 'is_storable', 'https://badges.example/build.svg?branch=main', 'image' ) );
-		$this->assertTrue( ntwp_call( Attachment_Processor::class, 'is_storable', 'https://www.notion.so/icons/pizza_blue.svg', 'image' ) );
-		$this->assertTrue( ntwp_call( Attachment_Processor::class, 'is_storable', 'https://file.notionusercontent.com/f/drawing.svg', 'image' ) );
+		$this->assertFalse( foldship_call( Attachment_Processor::class, 'is_storable', 'https://badges.example/build.svg?branch=main', 'image' ) );
+		$this->assertTrue( foldship_call( Attachment_Processor::class, 'is_storable', 'https://www.notion.so/icons/pizza_blue.svg', 'image' ) );
+		$this->assertTrue( foldship_call( Attachment_Processor::class, 'is_storable', 'https://file.notionusercontent.com/f/drawing.svg', 'image' ) );
 	}
 
 	public function test_only_public_https_addresses_are_downloaded(): void {
@@ -63,22 +63,22 @@ final class AttachmentProcessorTest extends TestCase {
 	public function test_new_signatures_identify_the_same_file(): void {
 		$url = 'https://prod-files-secure.s3.us-west-2.amazonaws.com/a/image.png?X-Amz-Signature=';
 
-		$this->assertSame( ntwp_call( Attachment_Processor::class, 'hash', $url . 'one', 'image' ), ntwp_call( Attachment_Processor::class, 'hash', $url . 'two', 'image' ) );
-		$this->assertNotSame( ntwp_call( Attachment_Processor::class, 'hash', $url . 'one', 'image' ), ntwp_call( Attachment_Processor::class, 'hash', $url . 'one', 'file' ) );
+		$this->assertSame( foldship_call( Attachment_Processor::class, 'hash', $url . 'one', 'image' ), foldship_call( Attachment_Processor::class, 'hash', $url . 'two', 'image' ) );
+		$this->assertNotSame( foldship_call( Attachment_Processor::class, 'hash', $url . 'one', 'image' ), foldship_call( Attachment_Processor::class, 'hash', $url . 'one', 'file' ) );
 	}
 
 	public function test_the_query_of_an_external_image_belongs_to_its_identity(): void {
 		$this->assertNotSame(
-			ntwp_call( Attachment_Processor::class, 'hash', 'https://images.example/resize?image=1', 'image' ),
-			ntwp_call( Attachment_Processor::class, 'hash', 'https://images.example/resize?image=2', 'image' )
+			foldship_call( Attachment_Processor::class, 'hash', 'https://images.example/resize?image=1', 'image' ),
+			foldship_call( Attachment_Processor::class, 'hash', 'https://images.example/resize?image=2', 'image' )
 		);
 	}
 
 	public function test_file_name_has_an_allowed_extension(): void {
 		$mimes = array( 'jpg|jpeg|jpe' => 'image/jpeg', 'pdf' => 'application/pdf' );
 
-		$this->assertSame( 'Quarterly-Report.pdf', ntwp_call( Attachment_Processor::class, 'build_filename', 'Quarterly Report.php', 'https://example.test/payload.php', 'application/pdf', $mimes ) );
-		$this->assertSame( 'photo.jpeg', ntwp_call( Attachment_Processor::class, 'build_filename', '', 'https://example.test/photo.jpeg', '', $mimes ) );
-		$this->assertSame( 'image.jpg', ntwp_call( Attachment_Processor::class, 'build_filename', '', 'https://example.test/image', 'image/jpeg', $mimes ) );
+		$this->assertSame( 'Quarterly-Report.pdf', foldship_call( Attachment_Processor::class, 'build_filename', 'Quarterly Report.php', 'https://example.test/payload.php', 'application/pdf', $mimes ) );
+		$this->assertSame( 'photo.jpeg', foldship_call( Attachment_Processor::class, 'build_filename', '', 'https://example.test/photo.jpeg', '', $mimes ) );
+		$this->assertSame( 'image.jpg', foldship_call( Attachment_Processor::class, 'build_filename', '', 'https://example.test/image', 'image/jpeg', $mimes ) );
 	}
 }

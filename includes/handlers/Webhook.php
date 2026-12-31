@@ -1,13 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Handlers;
+namespace Foldship\Handlers;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Settings;
-use NTWP\Services\API;
-use NTWP\Services\Database_Config;
-use NTWP\Services\Sync_Manager;
+use Foldship\Core\Logger;
+use Foldship\Core\Settings;
+use Foldship\Framework\Former_Name;
+use Foldship\Services\API;
+use Foldship\Services\Database_Config;
+use Foldship\Services\Sync_Manager;
 use Throwable;
 use WP_Error;
 use WP_REST_Request;
@@ -26,11 +27,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Webhook {
 
-	public const PROCESS_HOOK = 'ntwp_process_webhook_events';
+	public const PROCESS_HOOK = 'foldship_process_webhook_events';
 
 	/** Unix times of the last accepted event and the last refusal, and the reason for the latter. */
-	private const LAST_OPTION  = 'ntwp_webhook_last';
-	private const EVENT_PREFIX = 'ntwp_evt_';
+	private const LAST_OPTION  = 'foldship_webhook_last';
+	private const EVENT_PREFIX = 'foldship_evt_';
 	private const BATCH        = 200;
 	/** Notion repeats failed deliveries for about a day. */
 	private const MAX_EVENT_AGE  = 2 * DAY_IN_SECONDS;
@@ -38,7 +39,7 @@ class Webhook {
 
 	/** Address for Notion. The random part keeps it secret. */
 	public static function url(): string {
-		return rest_url( 'notion-to-wordpress/v1/webhook/' . rawurlencode( (string) Settings::get( 'webhook_token' ) ) );
+		return rest_url( 'foldship/v1/webhook/' . rawurlencode( (string) Settings::get( 'webhook_token' ) ) );
 	}
 
 	/** @return array{token: string, event: int, refused: int, reason: string} What the settings page shows. */
@@ -68,7 +69,7 @@ class Webhook {
 			array(
 				'timeout'   => 10,
 				'headers'   => array( 'Content-Type' => 'application/json' ),
-				'body'      => '{"challenge":"ntwp"}',
+				'body'      => '{"challenge":"foldship"}',
 				/** This filter is documented in wp-includes/class-wp-http-streams.php */
 				'sslverify' => apply_filters( 'https_local_ssl_verify', false ),
 			)
@@ -77,7 +78,7 @@ class Webhook {
 			return $response->get_error_message();
 		}
 		$answer = json_decode( wp_remote_retrieve_body( $response ), true );
-		return 'ntwp' === ( $answer['challenge'] ?? '' ) ? '' : 'HTTP ' . wp_remote_retrieve_response_code( $response );
+		return 'foldship' === ( $answer['challenge'] ?? '' ) ? '' : 'HTTP ' . wp_remote_retrieve_response_code( $response );
 	}
 
 	public function register_routes(): void {
@@ -85,16 +86,18 @@ class Webhook {
 		if ( ! $settings['webhook_enabled'] || '' === $settings['webhook_token'] ) {
 			return;
 		}
-		register_rest_route(
-			'notion-to-wordpress/v1',
-			'/webhook/(?P<token>[a-zA-Z0-9]+)',
-			array(
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'handle_webhook' ),
-				// Authentication happens in handle_webhook(): secret address, signature and source IP.
-				'permission_callback' => '__return_true',
-			)
-		);
+		foreach ( array( 'foldship/v1', Former_Name::REST_NAMESPACE ) as $namespace ) {
+			register_rest_route(
+				$namespace,
+				'/webhook/(?P<token>[a-zA-Z0-9]+)',
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'handle_webhook' ),
+					// Authentication happens in handle_webhook(): secret address, signature and source IP.
+					'permission_callback' => '__return_true',
+				)
+			);
+		}
 	}
 
 	public function handle_webhook( WP_REST_Request $request ): WP_REST_Response {
@@ -104,12 +107,12 @@ class Webhook {
 			return self::reject( 'Token mismatch', 403 );
 		}
 		if ( ! self::is_ip_allowed( (string) $settings['webhook_ip_whitelist'] ) ) {
-			return self::refuse( __( '来源 IP 不在允许范围内。', 'notion-to-wordpress' ), 403 );
+			return self::refuse( __( 'The sender’s IP address is not allowed.', 'foldship' ), 403 );
 		}
 
 		$body = $request->get_json_params();
 		if ( ! is_array( $body ) || ! $body ) {
-			return self::refuse( __( '请求内容不是 JSON。', 'notion-to-wordpress' ), 400 );
+			return self::refuse( __( 'The request is not JSON.', 'foldship' ), 400 );
 		}
 		if ( isset( $body['verification_token'] ) && ! isset( $body['type'] ) ) {
 			// Notion sends this when a subscription is created. It is also the signing key, so once events
@@ -117,12 +120,12 @@ class Webhook {
 			$key    = sanitize_text_field( (string) $body['verification_token'] );
 			$stored = (string) $settings['webhook_verify_token'];
 			if ( '' === $key || ( '' !== $stored && self::last()['event'] > 0 && ! hash_equals( $stored, $key ) ) ) {
-				return self::refuse( __( '已在使用另一个验证令牌。要更换令牌，请点击“重新接收”，再在 Notion 中重新发送。', 'notion-to-wordpress' ), 403 );
+				return self::refuse( __( 'Another verification token is in use. To replace it, click “Receive a new one”, then send it again in Notion.', 'foldship' ), 403 );
 			}
 			if ( $key !== $stored ) {
 				self::set_token( $key );
 			}
-			Logger::info_log( 'Webhook 握手成功，已保存 verification_token', 'Notion Webhook' );
+			Logger::info_log( 'The verification token has arrived', 'Notion Webhook' );
 			return new WP_REST_Response( array( 'verification_token' => $body['verification_token'] ), 200 );
 		}
 		if ( isset( $body['challenge'] ) ) {
@@ -137,7 +140,7 @@ class Webhook {
 
 		$type = (string) ( $body['type'] ?? $body['event']['type'] ?? '' );
 		if ( '' === $type ) {
-			return self::refuse( __( '通知没有说明事件类型。', 'notion-to-wordpress' ), 400 );
+			return self::refuse( __( 'The notification does not name its event type.', 'foldship' ), 400 );
 		}
 		if ( ! preg_match( '/^(page|block|database|data_source)\./', $type ) ) {
 			return new WP_REST_Response(
@@ -150,7 +153,7 @@ class Webhook {
 		}
 		$timestamp = $this->parse_event_timestamp( $body['timestamp'] ?? $body['event']['timestamp'] ?? null );
 		if ( null !== $timestamp && ( time() - $timestamp > self::MAX_EVENT_AGE || $timestamp - time() > self::MAX_CLOCK_SKEW ) ) {
-			return self::refuse( __( '通知的时间与服务器时间相差太多。', 'notion-to-wordpress' ), 403 );
+			return self::refuse( __( 'The time of the notification is too far from the time of the server.', 'foldship' ), 403 );
 		}
 		if ( time() - self::last()['event'] >= MINUTE_IN_SECONDS ) {
 			update_option( self::LAST_OPTION, array( 'event' => time() ), false );
@@ -177,7 +180,7 @@ class Webhook {
 	}
 
 	private static function reject( string $message, int $status ): WP_REST_Response {
-		Logger::warning_log( 'Webhook 拒绝: ' . $message, 'Notion Webhook' );
+		Logger::warning_log( 'Notification refused: ' . $message, 'Notion Webhook' );
 		return new WP_REST_Response(
 			array(
 				'status'  => 'error',
@@ -251,7 +254,7 @@ class Webhook {
 					}
 				}
 			} catch ( Throwable $error ) {
-				Logger::error_log( 'Webhook 处理失败，稍后重试: ' . $error->getMessage(), 'Notion Webhook' );
+				Logger::error_log( 'Events could not be processed and will be tried again: ' . $error->getMessage(), 'Notion Webhook' );
 				foreach ( $events as $name => $event ) {
 					if ( time() - $event['received'] > HOUR_IN_SECONDS ) {
 						// The scheduled sync picks the change up.
@@ -313,11 +316,11 @@ class Webhook {
 				try {
 					$database = Database_Config::find( (string) ( $api->get_page( $event['page'] )['parent']['database_id'] ?? '' ) );
 				} catch ( Throwable $error ) {
-					Logger::warning_log( '无法读取 Webhook 页面所属数据库: ' . $error->getMessage(), 'Notion Webhook' );
+					Logger::warning_log( 'The database of a page could not be read: ' . $error->getMessage(), 'Notion Webhook' );
 				}
 			}
 			if ( null === $database ) {
-				Logger::info_log( 'Webhook 事件不属于已配置的数据库，已忽略: ' . $event['page'], 'Notion Webhook' );
+				Logger::info_log( 'Ignored an event for a page outside of the databases in the settings: ' . $event['page'], 'Notion Webhook' );
 				continue;
 			}
 			$known                                      = (int) get_post_meta( Integrator::get_post_by_notion_id( $event['page'] ), '_notion_parent_post_id', true );
@@ -395,11 +398,11 @@ class Webhook {
 	/** @return true|WP_Error */
 	private function verify_signature( WP_REST_Request $request, string $key ) {
 		if ( '' === $key ) {
-			return new WP_Error( 'missing_key', __( '还没有验证令牌，无法验证签名。请在 Notion 中重新发送令牌。', 'notion-to-wordpress' ) );
+			return new WP_Error( 'missing_key', __( 'There is no verification token to check the signature with. Send the token again in Notion.', 'foldship' ) );
 		}
 		$expected = 'sha256=' . hash_hmac( 'sha256', (string) $request->get_body(), $key );
 		if ( ! hash_equals( $expected, (string) $request->get_header( 'x-notion-signature' ) ) ) {
-			return new WP_Error( 'invalid_signature', __( '签名不正确。如果在 Notion 中新建了订阅，请点击“重新接收”。', 'notion-to-wordpress' ) );
+			return new WP_Error( 'invalid_signature', __( 'The signature is wrong. If you created a new subscription in Notion, click “Receive a new one”.', 'foldship' ) );
 		}
 		return true;
 	}

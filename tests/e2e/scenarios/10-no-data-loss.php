@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use NTWP\Services\Sync_Manager;
+use Foldship\Services\Sync_Manager;
 
 E2E::scenario( 'long page keeps every block', static function (): void {
 	$id     = E2E::id();

@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Handlers;
+namespace Foldship\Handlers;
 
-use NTWP\Services\Attachment_Processor;
+use Foldship\Services\Attachment_Processor;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

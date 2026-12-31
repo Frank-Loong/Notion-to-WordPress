@@ -5,8 +5,8 @@
 
 declare(strict_types=1);
 
-use NTWP\Services\API;
-use NTWP\Services\Content_Converter;
+use Foldship\Services\API;
+use Foldship\Services\Content_Converter;
 use PHPUnit\Framework\TestCase;
 
 final class ContentConverterSnapshotTest extends TestCase {
@@ -24,7 +24,7 @@ final class ContentConverterSnapshotTest extends TestCase {
 	}
 
 	private function convert( string $format ): string {
-		$GLOBALS['__wp_options']['notion_to_wordpress_options'] = array( 'output_format' => $format );
+		$GLOBALS['__wp_options']['foldship_options'] = array( 'output_format' => $format );
 
 		return Content_Converter::convert_blocks_to_html( $this->blocks, $this->api );
 	}
@@ -83,7 +83,7 @@ final class ContentConverterSnapshotTest extends TestCase {
 		$this->assertStringContainsString( 'data-expression="E = mc^2"', $html );
 		$this->assertStringContainsString( '<div id="notion-block-block-table" class="notion-table-wrap', $html );
 		$this->assertStringContainsString( '<th scope="col">Name</th><th scope="col">Value</th>', $html );
-		$this->assertStringContainsString( '<!-- 未支持的块类型: future_block -->', $html );
+		$this->assertStringContainsString( '<!-- Unsupported block: future_block -->', $html );
 		$this->assertStringNotContainsString( 'notion-block-block-unsupported', $html );
 	}
 
@@ -103,7 +103,7 @@ final class ContentConverterSnapshotTest extends TestCase {
 	public function test_empty_and_unknown_blocks_degrade_without_throwing(): void {
 		$this->assertSame( '', Content_Converter::convert_blocks_to_html( array(), $this->api ) );
 		$this->assertSame(
-			'<!-- 未支持的块类型: future_block -->',
+			'<!-- Unsupported block: future_block -->',
 			Content_Converter::convert_blocks_to_html(
 				array(
 					array(

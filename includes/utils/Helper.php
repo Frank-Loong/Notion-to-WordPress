@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Utils;
+namespace Foldship\Utils;
 
-use NTWP\Core\Logger;
+use Foldship\Core\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -13,17 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Helper {
 
 	public static function plugin_path( string $path = '' ): string {
-		$plugin_file = defined( 'NOTION_TO_WORDPRESS_FILE' )
-			? constant( 'NOTION_TO_WORDPRESS_FILE' )
-			: dirname( __DIR__, 2 ) . '/notion-to-wordpress.php';
-		return plugin_dir_path( $plugin_file ) . ltrim( $path, '/\\' );
+		return dirname( __DIR__, 2 ) . '/' . ltrim( $path, '/\\' );
 	}
 
 	public static function plugin_url( string $path = '' ): string {
-		$plugin_file = defined( 'NOTION_TO_WORDPRESS_FILE' )
-			? constant( 'NOTION_TO_WORDPRESS_FILE' )
-			: dirname( __DIR__, 2 ) . '/notion-to-wordpress.php';
-		return plugin_dir_url( $plugin_file ) . ltrim( $path, '/\\' );
+		return plugin_dir_url( dirname( __DIR__, 2 ) . '/uninstall.php' ) . ltrim( $path, '/\\' );
 	}
 
 	/**
@@ -78,7 +72,7 @@ class Helper {
 		);
 		$key     = sanitize_key( $aliases[ $key ] ?? $key );
 		if ( '' !== $key && ! post_type_exists( $key ) ) {
-			Logger::warning_log( sprintf( '未注册的 WordPress 文章类型 "%s"，已回落到 post', $key ), 'Metadata Extraction' );
+			Logger::warning_log( sprintf( 'The post type "%s" does not exist, so the page becomes a normal post', $key ), 'Metadata Extraction' );
 			$key = '';
 		}
 		return '' === $key ? 'post' : $key;

@@ -78,7 +78,7 @@ E2E::scenario( 'settings saved during a sync survive it', static function (): vo
 		usleep( 700000 );
 		E2E::set_option( 'iframe_whitelist', 'saved.example' );
 	} );
-	E2E::same( 'new setting kept', 'saved.example', get_option( 'notion_to_wordpress_options' )['iframe_whitelist'] ?? null );
+	E2E::same( 'new setting kept', 'saved.example', get_option( 'foldship_options' )['iframe_whitelist'] ?? null );
 } );
 
 E2E::scenario( 'databases with several data sources sync completely', static function (): void {
@@ -93,10 +93,10 @@ E2E::scenario( 'databases with several data sources sync completely', static fun
 } );
 
 E2E::scenario( 'the lock changes hands only when it has expired', static function (): void {
-	$option = \NTWP\Utils\Sync_Lock::OPTION;
+	$option = \Foldship\Utils\Sync_Lock::OPTION;
 	$expire = static fn( int $seconds ): int => (int) $GLOBALS['wpdb']->update( $GLOBALS['wpdb']->options, array( 'option_value' => ( time() + $seconds ) . '|someone' ), array( 'option_name' => $option ) );
-	$first  = new \NTWP\Utils\Sync_Lock();
-	$second = new \NTWP\Utils\Sync_Lock();
+	$first  = new \Foldship\Utils\Sync_Lock();
+	$second = new \Foldship\Utils\Sync_Lock();
 	E2E::same( 'one at a time', array( true, false ), array( $first->acquire(), $second->acquire() ) );
 	E2E::check( 'the holder keeps it', $first->refresh() );
 	$expire( -1 );
@@ -104,7 +104,7 @@ E2E::scenario( 'the lock changes hands only when it has expired', static functio
 	Closure::bind( static fn() => $first->value = ( time() + 30 ) . '|old', null, $first )();
 	E2E::check( 'the previous holder notices', ! $first->refresh() );
 	$first->release();
-	E2E::check( 'and cannot release what is not its own', ! ( new \NTWP\Utils\Sync_Lock() )->acquire() );
+	E2E::check( 'and cannot release what is not its own', ! ( new \Foldship\Utils\Sync_Lock() )->acquire() );
 	$second->release();
 	E2E::check( 'free again', $first->acquire() );
 	$first->release();

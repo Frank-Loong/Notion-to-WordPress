@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Core;
+namespace Foldship\Core;
 
-use NTWP\Services\Database_Config;
-use NTWP\Utils\Helper;
+use Foldship\Services\Database_Config;
+use Foldship\Utils\Helper;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** The settings: their defaults, the values they allow, and the only place that stores them. */
 class Settings {
 
-	public const OPTION = 'notion_to_wordpress_options';
+	public const OPTION = 'foldship_options';
 
 	/** Fields of a post, and the names their Notion properties usually have. */
 	public const FIELD_NAMES = array(
@@ -48,16 +48,20 @@ class Settings {
 		'webhook_signature_verification',
 		'store_external_images',
 		'embedded_database_tabs',
+		// github:start
 		'enable_cdn',
+		// github:end
 		'delete_on_uninstall',
 	);
 
 	private const CHOICES = array(
-		'sync_schedule'          => array( 'ntwp_ten_minutes', 'hourly', 'twicedaily', 'daily', 'weekly', 'biweekly', 'monthly', 'manual' ),
+		'sync_schedule'          => array( 'foldship_ten_minutes', 'hourly', 'twicedaily', 'daily', 'weekly', 'biweekly', 'monthly', 'manual' ),
 		'deletion_action'        => array( 'trash', 'draft' ),
 		'output_format'          => array( 'classic', 'gutenberg' ),
 		'embedded_database_view' => array( 'auto', 'table', 'board', 'gallery', 'list', 'calendar', 'timeline' ),
+		// github:start
 		'cdn_provider'           => array( 'jsdelivr', 'unpkg', 'cdnjs', 'custom' ),
+		// github:end
 		'plugin_language'        => array( 'auto', 'zh_CN', 'en_US' ),
 		'debug_level'            => array( 0, 1, 2, 3, 4 ),
 		'log_retention_days'     => array( 7, 14, 30, 60, 0 ),
@@ -68,7 +72,7 @@ class Settings {
 		return array(
 			'notion_api_key'                 => '',
 			'databases'                      => array(),
-			'sync_schedule'                  => 'ntwp_ten_minutes',
+			'sync_schedule'                  => 'foldship_ten_minutes',
 			'cron_incremental_sync'          => 1,
 			'cron_check_deletions'           => 1,
 			'deletion_action'                => 'trash',
@@ -88,9 +92,11 @@ class Settings {
 			'embedded_database_views'        => array(),
 			'embedded_database_view_ids'     => array(),
 			'iframe_whitelist'               => implode( ', ', Security::DEFAULT_IFRAME_WHITELIST ),
+			// github:start
 			'enable_cdn'                     => 0,
 			'cdn_provider'                   => 'jsdelivr',
 			'custom_cdn_url'                 => '',
+			// github:end
 			'concurrent_requests'            => 5,
 			'debug_level'                    => Logger::DEBUG_LEVEL_ERROR,
 			'log_retention_days'             => 30,
@@ -143,7 +149,7 @@ class Settings {
 		} elseif ( '' !== $api_key ) {
 			// The page never shows the key, so an empty field means "unchanged".
 			if ( ! self::is_api_key( $api_key ) ) {
-				return new WP_Error( 'invalid', __( '密钥格式不正确。请从 Notion 集成页面完整复制。', 'notion-to-wordpress' ), 'notion_api_key' );
+				return new WP_Error( 'invalid', __( 'This does not look like a key. Copy the complete secret from the Notion integration page.', 'foldship' ), 'notion_api_key' );
 			}
 			$settings['notion_api_key'] = $api_key;
 		}
@@ -169,16 +175,18 @@ class Settings {
 		$settings['concurrent_requests']   = max( 1, min( 10, (int) self::text( $form, 'concurrent_requests' ) ) );
 		$settings['iframe_whitelist']      = sanitize_textarea_field( is_scalar( $form['iframe_whitelist'] ?? null ) ? (string) $form['iframe_whitelist'] : '' );
 		$settings['webhook_ip_whitelist']  = self::text( $form, 'webhook_ip_whitelist' );
-		$settings['custom_cdn_url']        = esc_url_raw( self::text( $form, 'custom_cdn_url' ), array( 'https' ) );
 		$settings['custom_field_mappings'] = self::custom_fields( self::rows( $form, 'custom_field_mappings' ) );
 		$settings['field_mapping']         = array();
 		$names                             = is_array( $form['field_mapping'] ?? null ) ? $form['field_mapping'] : array();
 		foreach ( self::FIELD_NAMES as $field => $default ) {
 			$settings['field_mapping'][ $field ] = isset( $names[ $field ] ) ? self::text( $names, $field ) : $default;
 		}
+		// github:start
+		$settings['custom_cdn_url'] = esc_url_raw( self::text( $form, 'custom_cdn_url' ), array( 'https' ) );
 		if ( 'custom' === $settings['cdn_provider'] && $settings['enable_cdn'] && '' === $settings['custom_cdn_url'] ) {
-			return new WP_Error( 'invalid', __( '请填写以 https:// 开头的自定义 CDN 地址。', 'notion-to-wordpress' ), 'custom_cdn_url' );
+			return new WP_Error( 'invalid', __( 'Enter a custom CDN address that starts with https://.', 'foldship' ), 'custom_cdn_url' );
 		}
+		// github:end
 		return $settings;
 	}
 
@@ -195,7 +203,7 @@ class Settings {
 				continue;
 			}
 			if ( '' === $id ) {
-				return new WP_Error( 'invalid', __( '无法识别数据库。请粘贴 Notion 数据库链接，或 32 位的数据库 ID。', 'notion-to-wordpress' ), 'databases_' . sanitize_key( (string) $index ) . '_id' );
+				return new WP_Error( 'invalid', __( 'That is not a database. Paste a Notion database link or the 32-character database ID.', 'foldship' ), 'databases_' . sanitize_key( (string) $index ) . '_id' );
 			}
 			$databases[ $id ] = array(
 				'id'          => $id,
@@ -228,7 +236,7 @@ class Settings {
 				continue;
 			}
 			if ( '' === $id ) {
-				return new WP_Error( 'invalid', __( '无法识别内嵌数据库的链接。', 'notion-to-wordpress' ), 'embedded_views_' . sanitize_key( (string) $index ) . '_link' );
+				return new WP_Error( 'invalid', __( 'The link of an inline database is not valid.', 'foldship' ), 'embedded_views_' . sanitize_key( (string) $index ) . '_link' );
 			}
 			if ( in_array( $row['view'] ?? '', self::DATABASE_VIEWS, true ) ) {
 				$layouts[ $id ] = $row['view'];

@@ -2,7 +2,7 @@ import type { NotionProperty } from '../shared/types/wordpress';
 
 /**
  * Name of the property a field uses: the first of the entered names that exists.
- * Works like NTWP\Services\Property_Formatter::find().
+ * Works like Foldship\Services\Property_Formatter::find().
  */
 export function matchProperty(
   names: string,

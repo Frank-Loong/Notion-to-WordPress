@@ -4,7 +4,7 @@
  *
  * tests/e2e/run.sh prepares everything and calls this file:
  *
- *   NTWP_TEST_WP_ROOT=/path/to/disposable/wp php tests/e2e/run.php [filter]
+ *   FOLDSHIP_TEST_WP_ROOT=/path/to/disposable/wp php tests/e2e/run.php [filter]
  *   ... php tests/e2e/run.php --shard=1/4   every 4th scenario, for parallel runs
  *   ... php tests/e2e/run.php --showcase    one page with every kind of content
  *   ... php tests/e2e/run.php --demo en     a small blog for the pictures in the documentation
@@ -12,28 +12,28 @@
  *
  * Parallel shards need a database, a mock server and an uploads folder each.
  *
- * Refuses to run unless wp-config.php defines NTWP_INTEGRATION_TEST. Each sync
+ * Refuses to run unless wp-config.php defines FOLDSHIP_INTEGRATION_TEST. Each sync
  * runs in its own PHP process, exactly like WP-Cron, so in-memory caches cannot
  * hide staleness bugs.
  */
 declare(strict_types=1);
 
-$wp_root = rtrim( (string) getenv( 'NTWP_TEST_WP_ROOT' ), '/' );
+$wp_root = rtrim( (string) getenv( 'FOLDSHIP_TEST_WP_ROOT' ), '/' );
 if ( PHP_SAPI !== 'cli' || ! is_file( $wp_root . '/wp-load.php' ) ) {
-	fwrite( STDERR, "NTWP_TEST_WP_ROOT must point at a WordPress installation.\n" );
+	fwrite( STDERR, "FOLDSHIP_TEST_WP_ROOT must point at a WordPress installation.\n" );
 	exit( 2 );
 }
-$_SERVER['HTTP_HOST'] = (string) ( parse_url( (string) getenv( 'NTWP_TEST_BASE_URL' ), PHP_URL_HOST ) ?: '127.0.0.1' );
+$_SERVER['HTTP_HOST'] = (string) ( parse_url( (string) getenv( 'FOLDSHIP_TEST_BASE_URL' ), PHP_URL_HOST ) ?: '127.0.0.1' );
 require $wp_root . '/wp-load.php';
-if ( ! defined( 'NTWP_INTEGRATION_TEST' ) || true !== NTWP_INTEGRATION_TEST ) {
-	fwrite( STDERR, "Refusing to run: this site is not marked NTWP_INTEGRATION_TEST.\n" );
+if ( ! defined( 'FOLDSHIP_INTEGRATION_TEST' ) || true !== FOLDSHIP_INTEGRATION_TEST ) {
+	fwrite( STDERR, "Refusing to run: this site is not marked FOLDSHIP_INTEGRATION_TEST.\n" );
 	exit( 2 );
 }
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
 require_once __DIR__ . '/support.php';
 
-if ( ! is_plugin_active( 'notion-to-wordpress/notion-to-wordpress.php' ) ) {
-	activate_plugin( 'notion-to-wordpress/notion-to-wordpress.php' );
+if ( ! is_plugin_active( 'foldship/foldship.php' ) ) {
+	activate_plugin( 'foldship/foldship.php' );
 }
 
 // Link previews refuse private addresses, so the mock website needs an exception.
@@ -42,7 +42,7 @@ add_filter( 'http_allowed_safe_ports', static fn( array $ports ): array => array
 
 // Child mode: one sync, one process.
 if ( ( $argv[1] ?? '' ) === '--sync' ) {
-	$crash = (string) get_option( 'ntwp_e2e_crash', '' );
+	$crash = (string) get_option( 'foldship_e2e_crash', '' );
 	if ( '' !== $crash ) {
 		// Die the way a fatal error does while this page is being saved.
 		add_filter( 'wp_insert_post_data', static function ( $data ) use ( $crash ) {

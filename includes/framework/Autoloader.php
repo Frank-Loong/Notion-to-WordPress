@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Framework;
+namespace Foldship\Framework;
 
 final class Autoloader {
 
@@ -22,7 +22,7 @@ final class Autoloader {
 	}
 
 	public static function load( string $class_name ): void {
-		$prefix = 'NTWP\\';
+		$prefix = 'Foldship\\';
 		if ( 0 !== strpos( $class_name, $prefix ) ) {
 			return;
 		}

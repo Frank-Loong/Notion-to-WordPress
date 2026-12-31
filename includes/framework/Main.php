@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Framework;
+namespace Foldship\Framework;
 
-use NTWP\Admin\Post_Screens;
-use NTWP\Admin\Settings_Page;
-use NTWP\Admin\Site_Health;
-use NTWP\Core\Logger;
-use NTWP\Handlers\Integrator;
-use NTWP\Handlers\Webhook;
-use NTWP\Services\Sync_Manager;
+use Foldship\Admin\Post_Screens;
+use Foldship\Admin\Settings_Page;
+use Foldship\Admin\Site_Health;
+use Foldship\Core\Logger;
+use Foldship\Handlers\Integrator;
+use Foldship\Handlers\Webhook;
+use Foldship\Services\Sync_Manager;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,8 +33,11 @@ class Main {
 
 		Integrator::init_featured_image_support();
 		Frontend::register();
+		Former_Name::register();
 		Site_Health::register();
+		// github:start
 		Updater::register();
+		// github:end
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'notion', Commands::class );
 		}
@@ -50,27 +53,27 @@ class Main {
 	 */
 	public function add_cron_schedules( $schedules ): array {
 		// WordPress may ask before translations can be loaded.
-		$translate = static fn( string $text ): string => did_action( 'init' ) ? __( $text, 'notion-to-wordpress' ) : $text; // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
+		$translate = static fn( string $text ): string => did_action( 'init' ) ? __( $text, 'foldship' ) : $text; // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
 		return array_merge(
 			array(
 				'weekly'   => array(
 					'interval' => WEEK_IN_SECONDS,
-					'display'  => $translate( '每周一次' ),
+					'display'  => $translate( 'Weekly' ),
 				),
 				'biweekly' => array(
 					'interval' => 2 * WEEK_IN_SECONDS,
-					'display'  => $translate( '每两周一次' ),
+					'display'  => $translate( 'Every two weeks' ),
 				),
 				'monthly'  => array(
 					'interval' => 30 * DAY_IN_SECONDS,
-					'display'  => $translate( '每月一次' ),
+					'display'  => $translate( 'Monthly' ),
 				),
 			),
 			(array) $schedules,
 			array(
-				'ntwp_ten_minutes' => array(
+				'foldship_ten_minutes' => array(
 					'interval' => 10 * MINUTE_IN_SECONDS,
-					'display'  => $translate( '每10分钟' ),
+					'display'  => $translate( 'Every 10 minutes' ),
 				),
 			)
 		);

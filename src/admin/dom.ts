@@ -14,13 +14,13 @@ export const all = <T extends HTMLElement>(selector: string): T[] =>
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-/** One of the icons the page contains, see NTWP\Admin\Form. */
+/** One of the icons the page contains, see Foldship\Admin\Form. */
 export function icon(name: string): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   const use = document.createElementNS(SVG, 'use');
-  svg.classList.add('ntwp-icon');
+  svg.classList.add('foldship-icon');
   svg.setAttribute('aria-hidden', 'true');
-  use.setAttribute('href', `#ntwp-icon-${name}`);
+  use.setAttribute('href', `#foldship-icon-${name}`);
   svg.append(use);
   return svg;
 }
@@ -29,18 +29,18 @@ let toastTimer = 0;
 
 /** Short message that screen readers announce, too. */
 export function toast(message: string, type: 'success' | 'error'): void {
-  let element = document.getElementById('ntwp-toast');
+  let element = document.getElementById('foldship-toast');
   if (!element) {
     element = document.createElement('div');
-    element.id = 'ntwp-toast';
+    element.id = 'foldship-toast';
     element.setAttribute('role', 'status');
-    byId('ntwp-app').append(element);
+    byId('foldship-app').append(element);
     // Lets the first message slide in, and be announced.
     element.getBoundingClientRect();
   }
   const text = document.createElement('span');
   text.textContent = message;
-  element.className = `ntwp-toast is-${type} is-visible`;
+  element.className = `foldship-toast is-${type} is-visible`;
   element.replaceChildren(icon(type === 'error' ? 'alert' : 'check'), text);
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(
@@ -51,10 +51,10 @@ export function toast(message: string, type: 'success' | 'error'): void {
 
 /** Ask before something that cannot be undone. Uses the texts <name>_title, _text and _yes. */
 export function confirm(name: string, danger = false): Promise<boolean> {
-  const dialog = byId<HTMLDialogElement>('ntwp-dialog');
-  const yes = byId('ntwp-dialog-yes');
-  byId('ntwp-dialog-title').textContent = t(`${name}_title`);
-  byId('ntwp-dialog-text').textContent = t(`${name}_text`);
+  const dialog = byId<HTMLDialogElement>('foldship-dialog');
+  const yes = byId('foldship-dialog-yes');
+  byId('foldship-dialog-title').textContent = t(`${name}_title`);
+  byId('foldship-dialog-text').textContent = t(`${name}_text`);
   yes.firstElementChild!.textContent = t(`${name}_yes`);
   yes.classList.toggle('is-destructive', danger);
   dialog.returnValue = '';

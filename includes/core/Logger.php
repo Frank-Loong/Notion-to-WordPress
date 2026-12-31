@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Core;
+namespace Foldship\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -19,7 +19,7 @@ class Logger {
 	private const MAX_MESSAGE = 10000;
 	private const MAX_FILE    = 5 * MB_IN_BYTES;
 	private const MAX_SHOWN   = MB_IN_BYTES;
-	/** Older files of the same day that are kept. */
+	/** Files of one day that are kept. */
 	private const MAX_FILES = 10;
 
 	private static int $level = self::DEBUG_LEVEL_ERROR;
@@ -64,22 +64,36 @@ class Logger {
 			file_put_contents( $folder . '/.htaccess', "Options -Indexes\nRequire all denied" );
 			file_put_contents( $folder . '/index.php', '<?php // Silence is golden.' );
 		}
-		// The suffix keeps the address secret on servers that ignore .htaccess.
-		$file = $folder . '/debug-' . wp_date( 'Y-m-d' ) . '-' . substr( wp_hash( 'ntwp-log' ), 0, 16 );
-		clearstatcache( true, "$file.log" );
-		if ( is_file( "$file.log" ) && (int) filesize( "$file.log" ) > self::MAX_FILE ) {
-			for ( $i = self::MAX_FILES - 1; $i > 0; $i-- ) {
-				if ( is_file( "$file.$i.log" ) ) {
-					rename( "$file.$i.log", $file . '.' . ( $i + 1 ) . '.log' );
-				}
+		// The hash keeps the address secret on servers that ignore .htaccess.
+		$name   = 'debug-' . wp_date( 'Y-m-d' ) . '-' . substr( wp_hash( 'foldship-log' ), 0, 16 ) . '-';
+		$files  = array_values( array_filter( self::get_log_files(), static fn( string $file ): bool => str_starts_with( $file, $name ) ) );
+		$number = $files ? (int) substr( $files[0], strlen( $name ) ) : 1;
+		clearstatcache();
+		if ( $files && (int) filesize( $folder . '/' . $files[0] ) > self::MAX_FILE ) {
+			++$number;
+			foreach ( array_slice( $files, self::MAX_FILES - 1 ) as $file ) {
+				wp_delete_file( $folder . '/' . $file );
 			}
-			rename( "$file.log", "$file.1.log" );
 		}
-		return false !== file_put_contents( "$file.log", wp_date( 'Y-m-d H:i:s' ) . " $source: " . mb_substr( $message, 0, self::MAX_MESSAGE ) . PHP_EOL, FILE_APPEND | LOCK_EX );
+		$file = sprintf( '%s/%s%03d.log', $folder, $name, $number );
+		return false !== file_put_contents( $file, wp_date( 'Y-m-d H:i:s' ) . " $source: " . mb_substr( $message, 0, self::MAX_MESSAGE ) . PHP_EOL, FILE_APPEND | LOCK_EX );
+	}
+
+	/** Continue with the files of a folder that had another name. */
+	public static function move_folder( string $old ): void {
+		if ( is_dir( $old ) && ! is_dir( self::folder() ) ) {
+			self::filesystem()->move( $old, self::folder() );
+		}
+	}
+
+	private static function filesystem(): \WP_Filesystem_Direct {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		return new \WP_Filesystem_Direct( null );
 	}
 
 	private static function folder(): string {
-		return wp_upload_dir()['basedir'] . '/notion-to-wordpress-logs';
+		return wp_upload_dir()['basedir'] . '/foldship-logs';
 	}
 
 	/** @return array<int, string> Names, newest first. */
@@ -102,23 +116,13 @@ class Logger {
 
 	public static function clear_logs(): bool {
 		foreach ( self::get_log_files() as $file ) {
-			if ( is_writable( self::folder() . '/' . $file ) ) {
-				unlink( self::folder() . '/' . $file );
-			}
+			wp_delete_file( self::folder() . '/' . $file );
 		}
 		return ! self::get_log_files();
 	}
 
 	public static function delete_log_directory(): void {
-		self::clear_logs();
-		foreach ( array( '.htaccess', 'index.php' ) as $file ) {
-			if ( file_exists( self::folder() . '/' . $file ) ) {
-				unlink( self::folder() . '/' . $file );
-			}
-		}
-		if ( is_dir( self::folder() ) ) {
-			rmdir( self::folder() );
-		}
+		self::filesystem()->delete( self::folder(), true );
 	}
 
 	/** Remove files that are older than the settings allow. Runs once a day. */
@@ -126,7 +130,7 @@ class Logger {
 		$days = (int) Settings::get( 'log_retention_days' );
 		foreach ( $days > 0 ? self::get_log_files() : array() as $file ) {
 			if ( (int) filemtime( self::folder() . '/' . $file ) < time() - $days * DAY_IN_SECONDS ) {
-				unlink( self::folder() . '/' . $file );
+				wp_delete_file( self::folder() . '/' . $file );
 			}
 		}
 	}

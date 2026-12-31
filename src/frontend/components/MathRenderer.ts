@@ -53,7 +53,7 @@ function renderFormula(element: HTMLElement): void {
   } catch {
     element.textContent = source;
     element.classList.add('katex-error');
-    element.title = window.ntwpRender.formulaError;
+    element.title = window.foldshipRender.formulaError;
     element.dataset.rendered = 'false';
   }
 }
@@ -61,7 +61,7 @@ function renderFormula(element: HTMLElement): void {
 export async function renderFormulas(formulas: HTMLElement[]): Promise<void> {
   if (!libraries.katex) {
     await pageLoaded();
-    if (!libraries.katex) await load(window.ntwpRender.katex);
+    if (!libraries.katex) await load(window.foldshipRender.katex);
   }
   formulas.forEach(renderFormula);
 
@@ -72,14 +72,14 @@ export async function renderFormulas(formulas: HTMLElement[]): Promise<void> {
       CHEMISTRY.test(formulaSource(element))
   );
   if (unknown.length) {
-    await load(window.ntwpRender.mhchem);
+    await load(window.foldshipRender.mhchem);
     unknown.forEach(renderFormula);
   }
   const hidden = document.querySelector('.katex-mathml');
   if (hidden && getComputedStyle(hidden).position !== 'absolute') {
     const styles = document.createElement('link');
     styles.rel = 'stylesheet';
-    styles.href = window.ntwpRender.styles;
+    styles.href = window.foldshipRender.styles;
     document.head.append(styles);
   }
 }
@@ -93,7 +93,7 @@ function isDark(element: Element): boolean {
 
 function showError(element: HTMLElement, source: string, error: unknown): void {
   const title = document.createElement('strong');
-  title.textContent = window.ntwpRender.diagramError;
+  title.textContent = window.foldshipRender.diagramError;
   const message = document.createElement('small');
   message.textContent = error instanceof Error ? error.message : String(error);
   const code = document.createElement('code');
@@ -102,7 +102,7 @@ function showError(element: HTMLElement, source: string, error: unknown): void {
 }
 
 export async function renderDiagrams(diagrams: HTMLElement[]): Promise<void> {
-  for (const url of window.ntwpRender.mermaid) {
+  for (const url of window.foldshipRender.mermaid) {
     if (!libraries.mermaid) await load(url).catch(() => undefined);
   }
   if (!libraries.mermaid) return; // The source stays readable.
@@ -122,7 +122,7 @@ export async function renderDiagrams(diagrams: HTMLElement[]): Promise<void> {
     let state = 'rendered';
     try {
       element.innerHTML = (
-        await libraries.mermaid.render(`ntwp-diagram-${index}`, source)
+        await libraries.mermaid.render(`foldship-diagram-${index}`, source)
       ).svg;
     } catch (error) {
       showError(element, source, error);

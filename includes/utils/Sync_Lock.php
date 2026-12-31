@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Utils;
+namespace Foldship\Utils;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Sync_Lock {
 
-	public const OPTION = 'ntwp_sync_lock';
+	public const OPTION = 'foldship_sync_lock';
 	private const TTL   = 600;
 
 	private string $value = '';

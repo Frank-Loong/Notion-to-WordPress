@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -53,7 +53,7 @@ class Database_Map {
 		 *
 		 * @param string $url
 		 */
-		$tiles = (string) apply_filters( 'notion_to_wordpress_map_tiles', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' );
+		$tiles = (string) apply_filters( 'foldship_map_tiles', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' );
 		if ( ! $points || '' === $tiles ) {
 			return '';
 		}

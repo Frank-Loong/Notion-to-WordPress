@@ -16,7 +16,7 @@ const writeText = vi.fn<(text: string) => Promise<void>>();
 beforeEach(() => {
   writeText.mockReset().mockResolvedValue();
   vi.stubGlobal('navigator', { clipboard: { writeText } });
-  window.ntwpCode = { copy: 'Copy', copied: 'Copied' };
+  window.foldshipCode = { copy: 'Copy', copied: 'Copied' };
 });
 
 describe('highlighting', () => {

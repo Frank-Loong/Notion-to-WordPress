@@ -28,7 +28,7 @@ final class E2E {
 	}
 
 	public static function mock( string $path, array $data = array() ): array {
-		$base     = preg_replace( '#/v1/?$#', '', (string) ( getenv( 'NTWP_NOTION_API_BASE' ) ?: 'http://127.0.0.1:9100/v1/' ) );
+		$base     = preg_replace( '#/v1/?$#', '', (string) ( getenv( 'FOLDSHIP_NOTION_API_BASE' ) ?: 'http://127.0.0.1:9100/v1/' ) );
 		$response = file_get_contents(
 			$base . '/__' . $path,
 			false,
@@ -38,7 +38,7 @@ final class E2E {
 	}
 
 	public static function mock_origin(): string {
-		return (string) preg_replace( '#/v1/?$#', '', (string) ( getenv( 'NTWP_NOTION_API_BASE' ) ?: 'http://127.0.0.1:9100/v1/' ) );
+		return (string) preg_replace( '#/v1/?$#', '', (string) ( getenv( 'FOLDSHIP_NOTION_API_BASE' ) ?: 'http://127.0.0.1:9100/v1/' ) );
 	}
 
 	/** Remove everything this suite owns and restore a clean configuration. */
@@ -51,15 +51,15 @@ final class E2E {
 			$wpdb->query( "DELETE FROM {$wpdb->postmeta}" );
 			$wpdb->query( "DELETE FROM {$wpdb->term_relationships}" );
 		}
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_transient%' OR option_name LIKE 'notion\_to\_wordpress\_%' OR option_name LIKE 'ntwp\_%'" );
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_transient%' OR option_name LIKE 'foldship\_%'" );
 		wp_cache_flush();
 		update_option(
-			'notion_to_wordpress_options',
+			'foldship_options',
 			array_merge(
 				array(
 					'notion_api_key'     => str_repeat( 'k', 40 ),
 					'databases'          => array( array( 'id' => self::DB ) ),
-					'sync_schedule'      => 'ntwp_ten_minutes',
+					'sync_schedule'      => 'foldship_ten_minutes',
 					'debug_level'        => 2,
 				),
 				$options
@@ -70,9 +70,9 @@ final class E2E {
 
 	public static function set_option( string $key, $value ): void {
 		wp_cache_flush();
-		$options         = get_option( 'notion_to_wordpress_options' );
+		$options         = get_option( 'foldship_options' );
 		$options[ $key ] = $value;
-		update_option( 'notion_to_wordpress_options', $options );
+		update_option( 'foldship_options', $options );
 	}
 
 	/**
@@ -97,10 +97,10 @@ final class E2E {
 
 	/** Run a sync with extra code in WordPress, only for this lane. */
 	public static function sync_with( string $code ): void {
-		$lane = (int) getenv( 'NTWP_LANE' );
-		$file = WPMU_PLUGIN_DIR . "/ntwp-e2e-$lane.php";
+		$lane = (int) getenv( 'FOLDSHIP_LANE' );
+		$file = WPMU_PLUGIN_DIR . "/foldship-e2e-$lane.php";
 		wp_mkdir_p( WPMU_PLUGIN_DIR );
-		file_put_contents( $file, "<?php\nif ( '$lane' !== getenv( 'NTWP_LANE' ) ) { return; }\n" . $code );
+		file_put_contents( $file, "<?php\nif ( '$lane' !== getenv( 'FOLDSHIP_LANE' ) ) { return; }\n" . $code );
 		try {
 			self::sync();
 		} finally {

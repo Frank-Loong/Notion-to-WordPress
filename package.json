@@ -1,8 +1,8 @@
 {
-  "name": "notion-to-wordpress",
-  "version": "2.1.0",
+  "name": "foldship",
+  "version": "2.2.0",
   "description": "Foldship: write in Notion, publish on WordPress.",
-  "main": "notion-to-wordpress.php",
+  "main": "foldship.php",
   "scripts": {
     "build": "npm run build:assets && node scripts/build.js",
     "build:assets": "node scripts/vendor.js && node scripts/assets.js",

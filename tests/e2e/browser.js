@@ -2,13 +2,13 @@
 /**
  * Browser checks: the published page and the settings page, as people see them.
  *
- *   NTWP_TEST_WP_ROOT=/path/to/disposable/wp NTWP_TEST_BASE_URL=http://127.0.0.1:8099 \
+ *   FOLDSHIP_TEST_WP_ROOT=/path/to/disposable/wp FOLDSHIP_TEST_BASE_URL=http://127.0.0.1:8099 \
  *     node tests/e2e/browser.js [folder for screenshots]
  *
  * "tests/e2e/run.sh --browser [folder]" prepares all of this.
  *
  * Needs Playwright, axe-core, the mock server, and an administrator "admin" / "admin"
- * (or NTWP_TEST_USER and NTWP_TEST_PASSWORD).
+ * (or FOLDSHIP_TEST_USER and FOLDSHIP_TEST_PASSWORD).
  */
 'use strict';
 
@@ -291,7 +291,7 @@ async function brokenPage(browser, urls) {
       explained: document.querySelector('.katex-error')?.title,
       diagrams: text('pre.mermaid > svg').length,
       diagram: text('.mermaid-error').join(),
-      leftovers: document.querySelectorAll('body > [id*="ntwp-diagram"], [aria-roledescription=error]').length,
+      leftovers: document.querySelectorAll('body > [id*="foldship-diagram"], [aria-roledescription=error]').length,
     };
   });
   report('formulas are drawn without the CDN', seen.failed > 0 && seen.formulas === 4 && seen.styled, JSON.stringify(seen));
@@ -331,8 +331,8 @@ async function signIn(page, origin) {
   await page.goto(`${origin}/wp-login.php`);
   // The login page moves the focus by itself after a moment.
   await page.waitForTimeout(300);
-  await page.fill('#user_login', process.env.NTWP_TEST_USER || 'admin');
-  await page.fill('#user_pass', process.env.NTWP_TEST_PASSWORD || 'admin');
+  await page.fill('#user_login', process.env.FOLDSHIP_TEST_USER || 'admin');
+  await page.fill('#user_pass', process.env.FOLDSHIP_TEST_PASSWORD || 'admin');
   await Promise.all([page.waitForNavigation(), page.click('#wp-submit')]);
 }
 
@@ -351,52 +351,52 @@ async function settingsPage(browser, urls) {
   page.on('dialog', dialog => dialog.accept());
   // Caches that ignore "?ver=" would answer with files of another version.
   const files = [];
-  page.on('request', request => /notion-to-wordpress\/.+\.(css|js)/.test(request.url()) && files.push(request.url()));
+  page.on('request', request => /foldship\/.+\.(css|js)/.test(request.url()) && files.push(request.url()));
   await signIn(page, origin);
   await page.goto(urls.admin);
   check('styles and scripts are part of the page', files.length === 0, files.join(' '));
 
-  const open = tab => page.click(`#ntwp-tab-${tab}`);
+  const open = tab => page.click(`#foldship-tab-${tab}`);
   /** Do something, and return the message it leads to. */
   const toast = async action => {
-    await page.evaluate(() => document.getElementById('ntwp-toast')?.remove());
+    await page.evaluate(() => document.getElementById('foldship-toast')?.remove());
     await action();
-    await page.waitForSelector('#ntwp-toast.is-visible');
-    return page.textContent('#ntwp-toast');
+    await page.waitForSelector('#foldship-toast.is-visible');
+    return page.textContent('#foldship-toast');
   };
-  const save = () => toast(() => page.click('#ntwp-save'));
+  const save = () => toast(() => page.click('#foldship-save'));
   const answer = async button => {
-    await page.waitForSelector('#ntwp-dialog[open]');
+    await page.waitForSelector('#foldship-dialog[open]');
     await page.click(button);
   };
   const invalid = selector => page.getAttribute(selector, 'aria-invalid').then(value => value === 'true');
   const focused = selector => page.evaluate(wanted => document.activeElement.matches(wanted), selector);
-  const synced = () => page.waitForSelector('#ntwp-status[data-result=completed]', { timeout: 60000 });
-  const saveIsOff = () => page.isDisabled('#ntwp-save');
+  const synced = () => page.waitForSelector('#foldship-status[data-result=completed]', { timeout: 60000 });
+  const saveIsOff = () => page.isDisabled('#foldship-save');
 
   await open('overview');
   await page.keyboard.press('ArrowDown');
-  check('arrow keys switch panes', (await page.isVisible('#ntwp-panel-connection')) && !(await page.isVisible('#ntwp-panel-overview')));
+  check('arrow keys switch panes', (await page.isVisible('#foldship-panel-connection')) && !(await page.isVisible('#foldship-panel-overview')));
   await page.reload();
-  check('the pane is kept after a reload', await page.isVisible('#ntwp-panel-connection'));
+  check('the pane is kept after a reload', await page.isVisible('#foldship-panel-connection'));
   check('the API key is not in the page', !(await page.content()).includes('k'.repeat(20)));
 
   await page.waitForSelector('[data-row][data-result=ok]');
   const database = '#databases_0_id';
   const id = await page.inputValue(database);
-  await page.click('.ntwp-database summary');
+  await page.click('.foldship-database summary');
   check('saving waits for a change', await saveIsOff());
   await page.fill(database, 'nonsense');
   await page.waitForTimeout(50);
-  check('unsaved changes are announced', (await page.textContent('#ntwp-save-status')) !== '' && !(await saveIsOff()));
+  check('unsaved changes are announced', (await page.textContent('#foldship-save-status')) !== '' && !(await saveIsOff()));
   await page.press(database, 'Tab');
   await page.waitForSelector('[data-row][data-result=error]');
   check('a wrong database is reported while typing', await invalid(database));
-  await page.click('.ntwp-database summary');
+  await page.click('.foldship-database summary');
   await toast(() => page.keyboard.press('Control+s'));
   check('a wrong database is not saved', (await invalid(database)) && (await focused(database)));
   await page.fill(database, id);
-  check('undoing a change clears the notice', (await page.textContent('#ntwp-save-status')) === '' && (await saveIsOff()));
+  check('undoing a change clears the notice', (await page.textContent('#foldship-save-status')) === '' && (await saveIsOff()));
 
   await open('content');
   await page.check('#enable_cdn');
@@ -408,22 +408,22 @@ async function settingsPage(browser, urls) {
   await page.uncheck('#enable_cdn');
 
   await open('mapping');
-  await page.waitForSelector('.ntwp-match.is-matched');
-  const match = field => page.textContent(`.ntwp-mapping:has(#mapping_${field}) [data-match]`);
+  await page.waitForSelector('.foldship-match.is-matched');
+  const match = field => page.textContent(`.foldship-mapping:has(#mapping_${field}) [data-match]`);
   check('the property used for a field is shown', (await match('categories')) === 'Category', await match('categories'));
   await page.fill('#mapping_categories', 'Reading Time');
   check('and follows the entered name', (await match('categories')) === 'Reading time', await match('categories'));
   await page.fill('#mapping_categories', 'Nothing');
-  check('a missing property is pointed out', !(await page.locator('.ntwp-mapping:has(#mapping_categories) .is-matched').count()));
-  await page.click('#ntwp-reset-mapping');
+  check('a missing property is pointed out', !(await page.locator('.foldship-mapping:has(#mapping_categories) .is-matched').count()));
+  await page.click('#foldship-reset-mapping');
   check('the default names can be restored', (await match('categories')) === 'Category' && (await page.inputValue('#mapping_categories')).startsWith('Categories'));
-  await page.click('#ntwp-custom-fields-add');
+  await page.click('#foldship-custom-fields-add');
   await page.keyboard.type('来源');
   await page.keyboard.press('Tab');
   await page.keyboard.type('source_url');
   await save();
   await page.reload();
-  const customFields = page.locator('#ntwp-custom-fields [data-row]');
+  const customFields = page.locator('#foldship-custom-fields [data-row]');
   check('a custom field is saved', (await customFields.count()) === 1 && (await customFields.locator('input').first().inputValue()) === '来源');
   await customFields.locator('[data-remove]').click();
   await save();
@@ -433,50 +433,50 @@ async function settingsPage(browser, urls) {
   await open('advanced');
   await page.selectOption('#debug_level', '4');
   await save();
-  await page.click('#ntwp-create-index');
-  await page.waitForSelector('#ntwp-remove-index:not([hidden])');
-  await page.click('#ntwp-remove-index');
-  await page.waitForSelector('#ntwp-create-index:not([hidden])');
-  check('the database index can be created and removed', !(await page.isVisible('#ntwp-remove-index')));
+  await page.click('#foldship-create-index');
+  await page.waitForSelector('#foldship-remove-index:not([hidden])');
+  await page.click('#foldship-remove-index');
+  await page.waitForSelector('#foldship-create-index:not([hidden])');
+  check('the database index can be created and removed', !(await page.isVisible('#foldship-remove-index')));
 
   // Start over, the way a new site begins.
   await open('connection');
-  await page.click('#ntwp-remove-key');
-  await page.click('.ntwp-database summary');
-  await page.click('.ntwp-database [data-remove]');
+  await page.click('#foldship-remove-key');
+  await page.click('.foldship-database summary');
+  await page.click('.foldship-database [data-remove]');
   await save();
   await open('overview');
-  check('a site without a connection shows the first steps', (await page.isVisible('#ntwp-setup')) && !(await page.isVisible('#ntwp-status')));
+  check('a site without a connection shows the first steps', (await page.isVisible('#foldship-setup')) && !(await page.isVisible('#foldship-status')));
   await page.waitForTimeout(300);
   await screenshot(page, 'settings-setup');
-  await page.fill('#ntwp-setup-key', `ntn_${'k'.repeat(40)}`);
-  await page.fill('#ntwp-setup-database', 'https://www.notion.so/0123456789abcdef0123456789abcdef');
-  await toast(() => page.click('#ntwp-setup-start'));
-  check('a database without access is explained', (await focused('#ntwp-setup-database')) && (await invalid('#ntwp-setup-database')));
-  await page.fill('#ntwp-setup-database', id);
+  await page.fill('#foldship-setup-key', `ntn_${'k'.repeat(40)}`);
+  await page.fill('#foldship-setup-database', 'https://www.notion.so/0123456789abcdef0123456789abcdef');
+  await toast(() => page.click('#foldship-setup-start'));
+  check('a database without access is explained', (await focused('#foldship-setup-database')) && (await invalid('#foldship-setup-database')));
+  await page.fill('#foldship-setup-database', id);
   await page.keyboard.press('Enter');
   await synced();
-  check('key and database are enough to start', !(await page.isVisible('#ntwp-setup')), await page.textContent('#ntwp-status-title'));
+  check('key and database are enough to start', !(await page.isVisible('#foldship-setup')), await page.textContent('#foldship-status-title'));
   check('nothing is left to save', await saveIsOff());
 
-  await page.click('#ntwp-sync-full');
-  await answer('#ntwp-dialog button:not([value=yes])');
-  check('a full sync can be declined', !(await page.isVisible('#ntwp-progress')));
-  await page.click('#ntwp-sync-full');
-  await answer('#ntwp-dialog-yes');
-  await page.waitForSelector('#ntwp-progress:not([hidden])');
+  await page.click('#foldship-sync-full');
+  await answer('#foldship-dialog button:not([value=yes])');
+  check('a full sync can be declined', !(await page.isVisible('#foldship-progress')));
+  await page.click('#foldship-sync-full');
+  await answer('#foldship-dialog-yes');
+  await page.waitForSelector('#foldship-progress:not([hidden])');
   await synced();
-  check('a full sync reports its result', /2/.test(await page.textContent('#ntwp-status-text')), await page.textContent('#ntwp-status-text'));
-  check('the history lists it', (await page.locator('#ntwp-history li').count()) >= 2);
+  check('a full sync reports its result', /2/.test(await page.textContent('#foldship-status-text')), await page.textContent('#foldship-status-text'));
+  check('the history lists it', (await page.locator('#foldship-history li').count()) >= 2);
 
   await page.reload();
   await open('advanced');
-  await page.click('#ntwp-view-log');
-  await page.waitForSelector('#ntwp-log:not([hidden])');
-  check('the log can be read', /^\d{4}-\d\d-\d\d .+/m.test(await page.textContent('#ntwp-log')), await page.textContent('#ntwp-log'));
-  await page.click('#ntwp-clear-logs');
-  await toast(() => answer('#ntwp-dialog-yes'));
-  check('and cleared', !(await page.isVisible('#ntwp-logs')));
+  await page.click('#foldship-view-log');
+  await page.waitForSelector('#foldship-log:not([hidden])');
+  check('the log can be read', /^\d{4}-\d\d-\d\d .+/m.test(await page.textContent('#foldship-log')), await page.textContent('#foldship-log'));
+  await page.click('#foldship-clear-logs');
+  await toast(() => answer('#foldship-dialog-yes'));
+  check('and cleared', !(await page.isVisible('#foldship-logs')));
 
   await open('sync');
   check('webhook settings appear with the webhook', !(await page.isVisible('#webhook_url')));
@@ -486,7 +486,7 @@ async function settingsPage(browser, urls) {
   await page.waitForSelector('#webhook_enabled:enabled');
   check('the switch needs no saving', (await saveIsOff()) && (await page.isVisible('#webhook_url')));
   const webhook = await page.inputValue('#webhook_url');
-  const status = () => page.textContent('#ntwp-webhook-status');
+  const status = () => page.textContent('#foldship-webhook-status');
   check('and the site can reach its address', /Waiting/.test(await status()), await status());
   await toast(() => page.click('[data-copy=webhook_url]'));
   check('the webhook address is copied', (await page.evaluate(() => navigator.clipboard.readText())) === webhook);
@@ -495,10 +495,10 @@ async function settingsPage(browser, urls) {
   await screenshot(page, 'settings-webhook');
   await page.request.post(webhook, { data: { type: 'comment.created' } });
   await page.request.post(webhook, { data: { type: 'page.content_updated', entity: { type: 'page', id: 'x' } } });
-  await page.waitForFunction(() => document.querySelector('#ntwp-webhook-status.is-success, #ntwp-webhook-status.is-warning'));
+  await page.waitForFunction(() => document.querySelector('#foldship-webhook-status.is-success, #foldship-webhook-status.is-warning'));
   check('and the first event, too', /Connected|refused/i.test(await status()), await status());
-  await page.click('#ntwp-reset-token');
-  await answer('#ntwp-dialog-yes');
+  await page.click('#foldship-reset-token');
+  await answer('#foldship-dialog-yes');
   await page.waitForFunction(() => document.getElementById('verification_token').value === '');
   await page.reload();
   check('the token can be reset', (await page.inputValue('#verification_token')) === '');
@@ -520,12 +520,12 @@ async function settingsPage(browser, urls) {
   const setLanguage = async language => {
     await open('advanced');
     await page.selectOption('#plugin_language', language);
-    await Promise.all([page.waitForNavigation(), page.click('#ntwp-save')]);
+    await Promise.all([page.waitForNavigation(), page.click('#foldship-save')]);
   };
   const readable = async name => {
-    const texts = await page.evaluate(lowContrast, { inside: '#ntwp-app', except: 'svg, :disabled, option, .screen-reader-text' });
+    const texts = await page.evaluate(lowContrast, { inside: '#foldship-app', except: 'svg, :disabled, option, .screen-reader-text' });
     check(`text has enough contrast: ${name}`, texts.length === 0, texts.slice(0, 6).join(' | '));
-    const found = await barriers(page, '#ntwp-app');
+    const found = await barriers(page, '#foldship-app');
     check(`no accessibility barriers: ${name}`, found.length === 0, found.join(' | '));
   };
   for (const [language, unexpected] of [
@@ -534,8 +534,8 @@ async function settingsPage(browser, urls) {
   ]) {
     await setLanguage(language);
     const left = await page.evaluate(pattern => {
-      const app = document.getElementById('ntwp-app').cloneNode(true);
-      app.querySelectorAll('input, textarea, pre, code, h1, .ntwp-author, .ntwp-brand, a, [data-database-title], #ntwp-log-file, #plugin_language').forEach(node => node.remove());
+      const app = document.getElementById('foldship-app').cloneNode(true);
+      app.querySelectorAll('input, textarea, pre, code, h1, .foldship-author, .foldship-brand, a, [data-database-title], #foldship-log-file, #plugin_language').forEach(node => node.remove());
       const lines = `${app.innerText}\n${JSON.stringify(window.notionToWp.i18n)}`.replace(/“[^”]*”/g, '').split('\n').map(line => line.trim());
       return [...new Set(lines.filter(line => new RegExp(pattern).test(line)))];
     }, unexpected);
@@ -580,14 +580,14 @@ async function postScreens(browser, urls, storageState) {
 
   await page.goto(`${origin}/wp-admin/edit.php`);
   const row = page.locator('#the-list tr', { hasText: '我的知识库' });
-  check('the list links to Notion', /^https:\/\/www\.notion\.so\/[0-9a-f]{32}$/.test(await row.locator('.ntwp_open a').getAttribute('href')));
+  check('the list links to Notion', /^https:\/\/www\.notion\.so\/[0-9a-f]{32}$/.test(await row.locator('.foldship_open a').getAttribute('href')));
   await row.hover();
-  await Promise.all([page.waitForNavigation(), row.locator('.ntwp_sync a').click()]);
+  await Promise.all([page.waitForNavigation(), row.locator('.foldship_sync a').click()]);
   check('a post can be updated from the list', /: \d/.test(await notice()), await notice());
   await page.reload();
   check('the message is shown once', (await page.locator('.notice-success').count()) === 0);
   await page.check('#cb-select-all-1');
-  await page.selectOption('#bulk-action-selector-top', 'ntwp_sync_posts');
+  await page.selectOption('#bulk-action-selector-top', 'foldship_sync_posts');
   await Promise.all([page.waitForNavigation(), page.click('#doaction')]);
   check('several at once, too', /: \d/.test(await notice()), await notice());
   await screenshot(page, 'post-list');

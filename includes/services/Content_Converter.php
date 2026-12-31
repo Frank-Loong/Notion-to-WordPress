@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
-use NTWP\Core\Logger;
-use NTWP\Core\Security;
-use NTWP\Core\Settings;
-use NTWP\Core\Text_Processor;
+use Foldship\Core\Logger;
+use Foldship\Core\Security;
+use Foldship\Core\Settings;
+use Foldship\Core\Text_Processor;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -163,7 +163,7 @@ class Content_Converter {
 		$type   = (string) $block['type'];
 		$method = 'block_' . $type;
 		if ( ! method_exists( $this, $method ) ) {
-			return '<!-- 未支持的块类型: ' . esc_html( $type ) . ' -->';
+			return '<!-- Unsupported block: ' . esc_html( $type ) . ' -->';
 		}
 		try {
 			$html = $this->$method( $block[ $type ] ?? array(), $block );
@@ -171,8 +171,8 @@ class Content_Converter {
 			// Incomplete data: keep the published version and try again later.
 			throw $error;
 		} catch ( Throwable $error ) {
-			Logger::error_log( sprintf( '块转换失败 [%s %s]: %s', $type, $block['id'] ?? '', $error->getMessage() ), 'Block Converter' );
-			return '<!-- 块转换失败: ' . esc_html( $type ) . ' -->';
+			Logger::error_log( sprintf( 'A block could not be converted [%s %s]: %s', $type, $block['id'] ?? '', $error->getMessage() ), 'Block Converter' );
+			return '<!-- Failed block: ' . esc_html( $type ) . ' -->';
 		}
 		if ( '' === $html ) {
 			return '';
@@ -455,7 +455,7 @@ class Content_Converter {
 
 	private function block_unsupported( array $data ): string {
 		$type = (string) ( $data['block_type'] ?? 'unknown' );
-		Logger::info_log( sprintf( 'Notion API 不提供此内容块，页面上不会显示: %s', $type ), 'Block Converter' );
+		Logger::info_log( sprintf( 'The Notion API does not provide this block, so it is left out: %s', $type ), 'Block Converter' );
 		return '<div class="notion-unsupported" data-notion-block-type="' . esc_attr( $type ) . '"><!-- Unsupported Notion block: ' . esc_html( $type ) . ' --></div>';
 	}
 
@@ -467,12 +467,12 @@ class Content_Converter {
 		foreach ( $this->headings as $heading ) {
 			$items .= '<li class="notion-toc-level-' . ( $heading['level'] - $first + 1 ) . '"><a href="#notion-block-' . esc_attr( $heading['id'] ) . '">' . $heading['html'] . '</a></li>';
 		}
-		return '<nav class="notion-table-of-contents" aria-label="' . esc_attr__( '目录', 'notion-to-wordpress' ) . '">' . ( '' === $items ? '' : '<ul>' . $items . '</ul>' ) . '</nav>';
+		return '<nav class="notion-table-of-contents" aria-label="' . esc_attr__( 'Table of contents', 'foldship' ) . '">' . ( '' === $items ? '' : '<ul>' . $items . '</ul>' ) . '</nav>';
 	}
 
 	private function block_breadcrumb(): string {
 		// Filled in when the page is shown, because titles and addresses of parent pages may change.
-		return '<nav class="notion-breadcrumb" aria-label="' . esc_attr__( '面包屑导航', 'notion-to-wordpress' ) . '"></nav>';
+		return '<nav class="notion-breadcrumb" aria-label="' . esc_attr__( 'Breadcrumbs', 'foldship' ) . '"></nav>';
 	}
 
 	private function block_child_page( array $data, array $block ): string {
@@ -496,7 +496,7 @@ class Content_Converter {
 				}
 			}
 		}
-		$title = '' === $title ? __( '在 Notion 中查看', 'notion-to-wordpress' ) : $title;
+		$title = '' === $title ? __( 'View in Notion', 'foldship' ) : $title;
 		return '<div class="notion-link-to-page">' . Text_Processor::link( 'https://www.notion.so/' . Database_Config::normalize_hex_id( $id ), esc_html( $title ) ) . '</div>';
 	}
 
@@ -569,7 +569,7 @@ class Content_Converter {
 				return $this->block_embed( array( 'url' => $url ) + $data ); // The page of a video, not a file.
 			}
 			$url    = $hosted ? Attachment_Processor::resolve_url( $url, '', '', 'video' ) : $url;
-			$player = '<video controls><source src="' . esc_url( $url ) . '">' . esc_html__( '你的浏览器无法播放这个视频。', 'notion-to-wordpress' ) . '</video>';
+			$player = '<video controls><source src="' . esc_url( $url ) . '">' . esc_html__( 'Your browser cannot play this video.', 'foldship' ) . '</video>';
 		}
 		return '<div class="notion-video">' . $player . self::caption( $data ) . '</div>';
 	}
@@ -580,7 +580,7 @@ class Content_Converter {
 			return '';
 		}
 		$url = $hosted ? Attachment_Processor::resolve_url( $url, '', '', 'audio' ) : $url;
-		return '<div class="notion-audio"><audio controls preload="metadata" src="' . esc_url( $url ) . '">' . esc_html__( '你的浏览器无法播放这段音频。', 'notion-to-wordpress' ) . '</audio>' . self::caption( $data ) . '</div>';
+		return '<div class="notion-audio"><audio controls preload="metadata" src="' . esc_url( $url ) . '">' . esc_html__( 'Your browser cannot play this audio.', 'foldship' ) . '</audio>' . self::caption( $data ) . '</div>';
 	}
 
 	private function block_file( array $data ): string {
@@ -591,7 +591,7 @@ class Content_Converter {
 		$name = (string) ( $data['name'] ?? '' );
 		$name = '' !== $name ? $name : rawurldecode( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) );
 		$url  = $hosted ? Attachment_Processor::resolve_url( $url, $name, '', 'file' ) : $url;
-		return '<div class="notion-file"><a href="' . esc_url( $url ) . '" download><span class="notion-file-name">' . esc_html( '' !== $name ? $name : __( '下载文件', 'notion-to-wordpress' ) ) . '</span></a>' . self::caption( $data ) . '</div>';
+		return '<div class="notion-file"><a href="' . esc_url( $url ) . '" download><span class="notion-file-name">' . esc_html( '' !== $name ? $name : __( 'Download file', 'foldship' ) ) . '</span></a>' . self::caption( $data ) . '</div>';
 	}
 
 	private function block_pdf( array $data ): string {
@@ -604,7 +604,7 @@ class Content_Converter {
 		$frame = Security::is_iframe_url_allowed( $url )
 			? '<iframe class="notion-pdf-frame" src="' . esc_url( $url ) . '" title="' . esc_attr( $name ) . '" loading="lazy"></iframe>'
 			: '';
-		return '<div class="notion-pdf">' . $frame . '<div class="notion-pdf-fallback"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '查看 PDF 文档', 'notion-to-wordpress' ) . '</a></div>' . self::caption( $data ) . '</div>';
+		return '<div class="notion-pdf">' . $frame . '<div class="notion-pdf-fallback"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'View PDF document', 'foldship' ) . '</a></div>' . self::caption( $data ) . '</div>';
 	}
 
 	private function block_bookmark( array $data ): string {
@@ -647,7 +647,7 @@ class Content_Converter {
 			$html = Attachment_Processor::read_html( $url );
 			// Entities in the file stay entities. Filters that look for lines and shortcodes find neither.
 			$source = str_replace( array( "\r", "\n", '[' ), array( '', '&#10;', '&#91;' ), htmlspecialchars( $html, ENT_QUOTES, 'UTF-8' ) );
-			return '' === $html ? '' : '<div class="notion-embed notion-html"><iframe sandbox="allow-scripts allow-popups allow-forms" srcdoc="' . $source . '" title="' . esc_attr__( '嵌入内容', 'notion-to-wordpress' ) . '" width="100%" height="500" loading="lazy"></iframe>' . self::caption( $data ) . '</div>';
+			return '' === $html ? '' : '<div class="notion-embed notion-html"><iframe sandbox="allow-scripts allow-popups allow-forms" srcdoc="' . $source . '" title="' . esc_attr__( 'Embedded content', 'foldship' ) . '" width="100%" height="500" loading="lazy"></iframe>' . self::caption( $data ) . '</div>';
 		}
 		$file = array(
 			'type' => 'file',
@@ -686,12 +686,12 @@ class Content_Converter {
 		} elseif ( 'bilibili.com' === $host && preg_match( '#^/video/(BV\w+)#i', $path, $match ) ) {
 			$player = 'https://player.bilibili.com/player.html?bvid=' . $match[1] . '&page=' . max( 1, (int) ( $query['p'] ?? 1 ) ) . '&autoplay=0';
 		}
-		return '' === $player || ! Security::is_iframe_url_allowed( $player ) ? '' : '<iframe class="notion-player" src="' . esc_url( $player ) . '" title="' . esc_attr__( '视频播放器', 'notion-to-wordpress' ) . '" width="560" height="315" loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+		return '' === $player || ! Security::is_iframe_url_allowed( $player ) ? '' : '<iframe class="notion-player" src="' . esc_url( $player ) . '" title="' . esc_attr__( 'Video player', 'foldship' ) . '" width="560" height="315" loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
 	}
 
 	/** Whether the website's own headers let it be shown inside this site. */
 	private static function allows_framing( string $url ): bool {
-		$key    = 'ntwp_frame_' . md5( $url );
+		$key    = 'foldship_frame_' . md5( $url );
 		$cached = get_transient( $key );
 		if ( false !== $cached ) {
 			return 'allowed' === $cached;

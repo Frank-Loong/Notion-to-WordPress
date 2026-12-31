@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace NTWP\Services;
+namespace Foldship\Services;
 
-use NTWP\Core\Security;
-use NTWP\Utils\Concurrent_Network_Manager;
+use Foldship\Core\Security;
+use Foldship\Utils\Concurrent_Network_Manager;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,7 +40,6 @@ class Link_Preview {
 						$target,
 						array(
 							'timeout'             => self::TIMEOUT,
-							'redirection'         => 0,
 							'limit_response_size' => self::MAX_SIZE,
 							'headers'             => array( 'Accept' => 'text/html' ),
 						)
@@ -78,7 +77,7 @@ class Link_Preview {
 	}
 
 	private static function cache_key( string $url ): string {
-		return 'ntwp_link_' . md5( $url );
+		return 'foldship_link_' . md5( $url );
 	}
 
 	/** @return array{title: string, description: string, image: string} */

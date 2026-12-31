@@ -10,7 +10,7 @@ declare(strict_types=1);
 const PAGES = 300;
 
 E2E::reset( array( 'debug_level' => 1 ) );
-E2E::mock( 'put', array( 'latency' => (int) ( getenv( 'NTWP_LATENCY' ) ?: 150 ) ) );
+E2E::mock( 'put', array( 'latency' => (int) ( getenv( 'FOLDSHIP_LATENCY' ) ?: 150 ) ) );
 $pages  = array();
 $blocks = array();
 for ( $number = 1; $number <= PAGES; ++$number ) {

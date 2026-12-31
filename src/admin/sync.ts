@@ -99,19 +99,19 @@ function renderStatus(): void {
   }
 
   const [style, glyph] = BADGES[result];
-  const badge = byId('ntwp-status-badge');
+  const badge = byId('foldship-status-badge');
   if (!badge.classList.contains(style.split(' ')[0]) || !running) {
     badge.replaceChildren(icon(glyph));
   }
-  badge.className = `ntwp-badge ${style}`;
-  byId('ntwp-status').dataset.result = result;
-  byId('ntwp-status-title').textContent = t(
+  badge.className = `foldship-badge ${style}`;
+  byId('foldship-status').dataset.result = result;
+  byId('foldship-status-title').textContent = t(
     `status_${result}`,
     number(job.stats.failed)
   );
-  byId('ntwp-status-text').textContent = text;
+  byId('foldship-status-text').textContent = text;
 
-  const bar = byId<HTMLProgressElement>('ntwp-progress');
+  const bar = byId<HTMLProgressElement>('foldship-progress');
   bar.hidden = !running;
   if (running && job.phase === 'import' && job.total > 0) {
     bar.max = job.total;
@@ -119,10 +119,10 @@ function renderStatus(): void {
   } else {
     bar.removeAttribute('value');
   }
-  byId('ntwp-sync-smart').hidden = running;
-  byId('ntwp-sync-cancel').hidden = !running;
+  byId('foldship-sync-smart').hidden = running;
+  byId('foldship-sync-cancel').hidden = !running;
 
-  const errors = byId<HTMLDetailsElement>('ntwp-errors');
+  const errors = byId<HTMLDetailsElement>('foldship-errors');
   errors.hidden = running || result === 'aborted' || !job.stats.errors.length;
   errors.querySelector('ul')!.replaceChildren(
     ...job.stats.errors.map(error => {
@@ -143,13 +143,13 @@ function historyRow(entry: HistoryEntry): HTMLLIElement {
   const label = document.createElement('span');
   const trigger = document.createElement('span');
   const time = document.createElement('time');
-  row.className = 'ntwp-row';
-  badge.className = `ntwp-badge ${style}`;
+  row.className = 'foldship-row';
+  badge.className = `foldship-badge ${style}`;
   badge.append(icon(glyph));
-  text.className = 'ntwp-row-text';
-  label.className = 'ntwp-label';
+  text.className = 'foldship-row-text';
+  label.className = 'foldship-label';
   label.textContent = summary(entry.stats);
-  trigger.className = 'ntwp-help';
+  trigger.className = 'foldship-help';
   trigger.textContent = t(`trigger_${entry.trigger}`);
   text.append(label, trigger);
   time.textContent = relativeTime(entry.time);
@@ -160,11 +160,11 @@ function historyRow(entry: HistoryEntry): HTMLLIElement {
 
 export function render(next: PluginState = state): void {
   state = next;
-  byId('ntwp-setup').hidden = state.configured;
-  byId('ntwp-status').hidden = !state.configured;
-  byId('ntwp-full').hidden = !state.configured;
-  byId('ntwp-schedule-late').hidden = !state.schedule_late;
-  document.querySelector<HTMLElement>('.ntwp-stats')!.hidden =
+  byId('foldship-setup').hidden = state.configured;
+  byId('foldship-status').hidden = !state.configured;
+  byId('foldship-full').hidden = !state.configured;
+  byId('foldship-schedule-late').hidden = !state.schedule_late;
+  document.querySelector<HTMLElement>('.foldship-stats')!.hidden =
     !state.configured && state.imported === 0;
   if (state.configured) renderStatus();
 
@@ -184,7 +184,7 @@ export function render(next: PluginState = state): void {
     element.title = time ? absoluteTime(time) : '';
   });
 
-  const history = byId('ntwp-history');
+  const history = byId('foldship-history');
   history.hidden = state.history.length === 0;
   history
     .querySelector('ul')!
@@ -222,7 +222,7 @@ async function drive(): Promise<void> {
       } catch (error) {
         if (error instanceof RequestError && error.status === 403) throw error;
         // The server cut the request off. The job is stored, so go on from there.
-        byId('ntwp-status-text').textContent = t('waiting');
+        byId('foldship-status-text').textContent = t('waiting');
         await sleep(backoff);
         backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
         continue;
@@ -247,7 +247,7 @@ async function drive(): Promise<void> {
 export async function startSync(full = false): Promise<void> {
   if (driving) return;
   render(await post<PluginState>('manual_sync', { full: full ? '1' : '0' }));
-  byId('ntwp-sync-cancel').focus();
+  byId('foldship-sync-cancel').focus();
   await drive();
 }
 
@@ -258,10 +258,10 @@ export function initSync(hasUnsavedChanges: () => boolean): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     await startSync(full);
   };
-  onPress('ntwp-sync-smart', () => start(false));
-  onPress('ntwp-sync-full', () => start(true));
+  onPress('foldship-sync-smart', () => start(false));
+  onPress('foldship-sync-full', () => start(true));
 
-  const cancel = byId<HTMLButtonElement>('ntwp-sync-cancel');
+  const cancel = byId<HTMLButtonElement>('foldship-sync-cancel');
   cancel.addEventListener('click', () => {
     cancelling = true;
     render();

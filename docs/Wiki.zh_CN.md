@@ -54,12 +54,12 @@
 
 ### 4. 安装插件
 
-在 [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases) 下载 ZIP，在 WordPress 后台的“插件 → 安装插件 → 上传插件”中上传并启用。
+在 [Releases](https://github.com/Frank-Loong/Notion-to-WordPress/releases) 下载 `foldship-<版本>.zip`，在 WordPress 后台的“插件 → 安装插件 → 上传插件”中上传并启用。
 
 也可以使用 WP-CLI：
 
 ```bash
-wp plugin install notion-to-wordpress-<版本>.zip --activate
+wp plugin install foldship-<版本>.zip --activate
 ```
 
 ### 5. 连接并同步
@@ -213,7 +213,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
 - **新版本**：会像其他插件一样出现在 **仪表盘 → 更新** 中。只有已经在使用测试版的网站才会收到测试版。WordPress 每天向 GitHub 查询两次，不会告诉它你的网站地址。
 - **钩子**：供开发者使用，见[开发者指南](DEVELOPER_GUIDE-zh_CN.md#钩子)。
 
-- **日志**保存在 `wp-content/uploads/notion-to-wordpress-logs/`，文件名不可猜测，默认保留 30 天。密钥不会写入日志。
+- **日志**保存在 `wp-content/uploads/foldship-logs/`，文件名不可猜测，默认保留 30 天。密钥不会写入日志。
 - **卸载**：删除插件时会清除设置和日志。文章和附件默认保留，重新安装后可以继续同步。如需一并删除，请先在“高级”中选择。
 
 ## 获取帮助
