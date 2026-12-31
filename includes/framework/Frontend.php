@@ -25,11 +25,13 @@ class Frontend {
 		'mermaid' => '11.17.2',
 	);
 
+	// github:start
 	private const CDN_URLS = array(
 		'jsdelivr' => 'https://cdn.jsdelivr.net/npm/%s@%s/dist/',
 		'unpkg'    => 'https://unpkg.com/%s@%s/dist/',
 		'cdnjs'    => 'https://cdnjs.cloudflare.com/ajax/libs/%s/%s/',
 	);
+	// github:end
 
 	public static function register(): void {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_for_main_query' ) );
@@ -114,8 +116,8 @@ class Frontend {
 				'js/content.js',
 				'ntwpContent',
 				array(
-					'previous' => __( '上个月', 'notion-to-wordpress' ),
-					'next'     => __( '下个月', 'notion-to-wordpress' ),
+					'previous' => __( 'Previous month', 'notion-to-wordpress' ),
+					'next'     => __( 'Next month', 'notion-to-wordpress' ),
 				)
 			);
 		}
@@ -132,8 +134,8 @@ class Frontend {
 				'ntwp-code',
 				'ntwpCode',
 				array(
-					'copy'   => __( '复制', 'notion-to-wordpress' ),
-					'copied' => __( '已复制', 'notion-to-wordpress' ),
+					'copy'   => __( 'Copy', 'notion-to-wordpress' ),
+					'copied' => __( 'Copied', 'notion-to-wordpress' ),
 				)
 			);
 		}
@@ -160,8 +162,8 @@ class Frontend {
 				'katex'        => self::local_url( 'katex', 'katex.min.js' ),
 				'mhchem'       => self::local_url( 'katex', 'mhchem.min.js' ),
 				'styles'       => self::local_url( 'katex', 'katex.min.css' ),
-				'formulaError' => __( '公式无法显示，这里是它的源代码。', 'notion-to-wordpress' ),
-				'diagramError' => __( '图表无法显示', 'notion-to-wordpress' ),
+				'formulaError' => __( 'This formula could not be rendered. Its source is shown.', 'notion-to-wordpress' ),
+				'diagramError' => __( 'This diagram could not be rendered', 'notion-to-wordpress' ),
 			);
 			self::enqueue_inline_script( 'ntwp-render', 'js/katex-mermaid.js', 'ntwpRender', $data );
 		}
@@ -207,19 +209,21 @@ class Frontend {
 
 	/** Address on the chosen CDN, or on this site when none is used. */
 	private static function library_url( string $library, string $file ): string {
+		// github:start
 		$settings = Settings::all();
-		if ( ! $settings['enable_cdn'] ) {
-			return self::local_url( $library, $file );
+		if ( $settings['enable_cdn'] ) {
+			$provider = (string) $settings['cdn_provider'];
+			$custom   = untrailingslashit( (string) $settings['custom_cdn_url'] );
+			$base     = self::CDN_URLS[ $provider ] ?? self::CDN_URLS['jsdelivr'];
+			if ( 'custom' === $provider && '' !== $custom ) {
+				// Mirrors of jsDelivr use the same paths.
+				$base = str_replace( 'https://cdn.jsdelivr.net', $custom, $base );
+			}
+			$name = 'cdnjs' === $provider && 'katex' === $library ? 'KaTeX' : $library;
+			return sprintf( $base, $name, self::VERSIONS[ $library ] ) . $file;
 		}
-		$provider = (string) $settings['cdn_provider'];
-		$custom   = untrailingslashit( (string) $settings['custom_cdn_url'] );
-		$base     = self::CDN_URLS[ $provider ] ?? self::CDN_URLS['jsdelivr'];
-		if ( 'custom' === $provider && '' !== $custom ) {
-			// Mirrors of jsDelivr use the same paths.
-			$base = str_replace( 'https://cdn.jsdelivr.net', $custom, $base );
-		}
-		$name = 'cdnjs' === $provider && 'katex' === $library ? 'KaTeX' : $library;
-		return sprintf( $base, $name, self::VERSIONS[ $library ] ) . $file;
+		// github:end
+		return self::local_url( $library, $file );
 	}
 
 	/** Breadcrumb blocks show the parent pages as they are now, not as they were when imported. */

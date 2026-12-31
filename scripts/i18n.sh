@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Collect the texts of the plugin and compile the translations. Needs GNU gettext.
-# The source texts are Chinese. Translate the empty entries of the .po files, then run this again.
+# Translate the empty entries of the .po files, then run this again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 name=languages/notion-to-wordpress
@@ -17,12 +17,9 @@ version=$(sed -n "s/^ \* Version: *//p" notion-to-wordpress.php)
 printf '\n#: notion-to-wordpress.php\nmsgid "%s"\nmsgstr ""\n' "$(sed -n 's/^ \* Description: *//p' notion-to-wordpress.php)" >> "$name.pot"
 sed -i -e 's/charset=CHARSET/charset=UTF-8/' -e '/^"POT-Creation-Date/d' "$name.pot"
 
-for locale in en_US zh_CN; do
+for locale in zh_CN; do
   msgmerge --quiet --update --backup=none --no-fuzzy-matching --sort-by-file "$name-$locale.po" "$name.pot"
   msgattrib --no-obsolete --sort-by-file -o "$name-$locale.po" "$name-$locale.po"
-  if [ "$locale" = zh_CN ]; then # Same as the source.
-    msgen --sort-by-file -o "$name-$locale.po" "$name-$locale.po"
-  fi
   sed -i "s/^\(\"Project-Id-Version: Foldship \)[^\\\\]*/\1$version/" "$name-$locale.po"
   msgfmt --check --statistics -o "$name-$locale.mo" "$name-$locale.po"
 done

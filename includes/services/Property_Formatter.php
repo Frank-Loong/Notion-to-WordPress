@@ -295,7 +295,7 @@ class Property_Formatter {
 	}
 
 	private static function checkbox( bool $checked ): string {
-		return '<span class="notion-checkbox' . ( $checked ? ' is-checked' : '' ) . '" role="img" aria-label="' . ( $checked ? esc_attr__( '已勾选', 'notion-to-wordpress' ) : esc_attr__( '未勾选', 'notion-to-wordpress' ) ) . '"></span>';
+		return '<span class="notion-checkbox' . ( $checked ? ' is-checked' : '' ) . '" role="img" aria-label="' . ( $checked ? esc_attr__( 'Checked', 'notion-to-wordpress' ) : esc_attr__( 'Unchecked', 'notion-to-wordpress' ) ) . '"></span>';
 	}
 
 	/**

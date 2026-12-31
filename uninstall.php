@@ -1,24 +1,18 @@
 <?php
 declare(strict_types=1);
 
+use NTWP\Framework\Autoloader;
+use NTWP\Framework\Installer;
+
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/includes/framework/Autoloader.php';
-\NTWP\Framework\Autoloader::register( __DIR__ );
-
-if ( is_multisite() ) {
-	foreach ( get_sites(
-		array(
-			'number' => 0,
-			'fields' => 'ids',
-		)
-	) as $ntwp_site_id ) {
-		switch_to_blog( (int) $ntwp_site_id );
-		\NTWP\Framework\Installer::uninstall();
-		restore_current_blog();
-	}
-} else {
-	\NTWP\Framework\Installer::uninstall();
+// Keep everything when the other edition, from GitHub or from WordPress.org, is installed as well: it uses the same data.
+if ( count( array_filter( get_plugins(), static fn( array $plugin ): bool => 'Foldship' === $plugin['Name'] ) ) > 1 ) {
+	return;
 }
+
+require_once __DIR__ . '/includes/framework/Autoloader.php';
+Autoloader::register( __DIR__ );
+Installer::run_for_sites( array( Installer::class, 'uninstall' ), true );

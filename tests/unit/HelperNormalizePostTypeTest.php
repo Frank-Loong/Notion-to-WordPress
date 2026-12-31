@@ -7,8 +7,7 @@ use PHPUnit\Framework\TestCase;
 require_once dirname( __DIR__, 2 ) . '/includes/utils/Helper.php';
 
 /**
- * Notion 的 select 值是展示文案（首字母常大写、中英混用），WordPress 的 post_type
- * 是区分大小写的注册键；wp_insert_post() 不做校验，写入 'Post' 会产生后台不可见的坏数据。
+ * People write "Post" or "文章" in Notion. WordPress needs the exact key: it stores any other one, but never shows the post.
  */
 final class HelperNormalizePostTypeTest extends TestCase {
 
@@ -45,7 +44,7 @@ final class HelperNormalizePostTypeTest extends TestCase {
 	public function test_registered_custom_type_is_preserved_after_sanitizing(): void {
 		$GLOBALS['__wp_registered_post_types'][] = 'mytype';
 
-		// 与 sanitize_key() 同字符集：空格与感叹号被剔除。
+		// Like sanitize_key(): no spaces and exclamation marks.
 		self::assertSame( 'mytype', Helper::normalize_post_type( 'My Type!' ) );
 	}
 

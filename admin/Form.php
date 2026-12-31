@@ -237,14 +237,14 @@ final class Form {
 			<summary>
 				<span class="ntwp-tile is-gray"><?php self::icon( 'database' ); ?></span>
 				<span class="ntwp-row-text">
-					<span class="ntwp-label" data-database-title><?php echo esc_html( ( $database['name'] ?? '' ) ? $database['name'] : ( $database['id'] ?? __( '新数据库', 'notion-to-wordpress' ) ) ); ?></span>
+					<span class="ntwp-label" data-database-title><?php echo esc_html( ( $database['name'] ?? '' ) ? $database['name'] : ( $database['id'] ?? __( 'New database', 'notion-to-wordpress' ) ) ); ?></span>
 					<span class="ntwp-help" data-database-status role="status"></span>
 				</span>
 				<?php self::icon( 'chevron' ); ?>
 			</summary>
 			<div class="ntwp-subrows">
 				<?php
-				$this->open_row( __( '数据库链接', 'notion-to-wordpress' ), $id . '_id', '', true );
+				$this->open_row( __( 'Database link', 'notion-to-wordpress' ), $id . '_id', '', true );
 				self::input(
 					array(
 						'type'          => 'text',
@@ -256,7 +256,7 @@ final class Form {
 					)
 				);
 				$this->close_row();
-				$this->open_row( __( '名称', 'notion-to-wordpress' ), $id . '_name', __( '留空时使用 Notion 中的名称。', 'notion-to-wordpress' ), true );
+				$this->open_row( __( 'Name', 'notion-to-wordpress' ), $id . '_name', __( 'Leave empty to use the name in Notion.', 'notion-to-wordpress' ), true );
 				self::input(
 					array(
 						'type'               => 'text',
@@ -267,22 +267,22 @@ final class Form {
 					)
 				);
 				$this->close_row();
-				$this->open_row( __( '默认类型', 'notion-to-wordpress' ), $id . '_post_type', __( '页面没有类型属性时使用。', 'notion-to-wordpress' ) );
+				$this->open_row( __( 'Default type', 'notion-to-wordpress' ), $id . '_post_type', __( 'Used when a page has no type property.', 'notion-to-wordpress' ) );
 				self::options( $name . '[post_type]', $id . '_post_type', $types, $database['post_type'] ?? 'post' );
 				$this->close_row();
-				$this->open_row( __( '默认状态', 'notion-to-wordpress' ), $id . '_post_status', __( '数据库没有状态属性时使用。', 'notion-to-wordpress' ) );
+				$this->open_row( __( 'Default status', 'notion-to-wordpress' ), $id . '_post_status', __( 'Used when the database has no status property.', 'notion-to-wordpress' ) );
 				self::options(
 					$name . '[post_status]',
 					$id . '_post_status',
 					array(
-						'draft'   => __( '草稿', 'notion-to-wordpress' ),
-						'publish' => __( '已发布', 'notion-to-wordpress' ),
+						'draft'   => __( 'Draft', 'notion-to-wordpress' ),
+						'publish' => __( 'Published', 'notion-to-wordpress' ),
 					),
 					$database['post_status'] ?? 'draft'
 				);
 				$this->close_row();
 				?>
-				<div class="ntwp-row"><?php self::button( __( '移除此数据库', 'notion-to-wordpress' ), '', 'is-plain is-danger', '', array( 'data-remove' => '' ) ); ?></div>
+				<div class="ntwp-row"><?php self::button( __( 'Remove this database', 'notion-to-wordpress' ), '', 'is-plain is-danger', '', array( 'data-remove' => '' ) ); ?></div>
 			</div>
 		</details>
 		<?php
@@ -293,14 +293,14 @@ final class Form {
 		$name   = "custom_field_mappings[$index]";
 		$id     = "custom_field_$index";
 		$labels = array(
-			'text'         => __( '文本', 'notion-to-wordpress' ),
-			'number'       => __( '数字', 'notion-to-wordpress' ),
-			'date'         => __( '日期', 'notion-to-wordpress' ),
-			'checkbox'     => __( '复选框', 'notion-to-wordpress' ),
-			'multi_select' => __( '多选', 'notion-to-wordpress' ),
-			'rich_text'    => __( '带格式的文本', 'notion-to-wordpress' ),
-			'file'         => __( '图片或文件', 'notion-to-wordpress' ),
-			'taxonomy'     => __( '分类法', 'notion-to-wordpress' ),
+			'text'         => __( 'Text', 'notion-to-wordpress' ),
+			'number'       => __( 'Number', 'notion-to-wordpress' ),
+			'date'         => __( 'Date', 'notion-to-wordpress' ),
+			'checkbox'     => __( 'Checkbox', 'notion-to-wordpress' ),
+			'multi_select' => __( 'Multi-select', 'notion-to-wordpress' ),
+			'rich_text'    => __( 'Formatted text', 'notion-to-wordpress' ),
+			'file'         => __( 'Image or file', 'notion-to-wordpress' ),
+			'taxonomy'     => __( 'Taxonomy', 'notion-to-wordpress' ),
 		);
 		?>
 		<div class="ntwp-pair ntwp-custom-field" data-row>
@@ -311,8 +311,8 @@ final class Form {
 					'name'        => $name . '[notion_property]',
 					'value'       => $field['notion_property'] ?? '',
 					'list'        => 'ntwp-properties',
-					'placeholder' => __( 'Notion 属性', 'notion-to-wordpress' ),
-					'aria-label'  => __( 'Notion 属性', 'notion-to-wordpress' ),
+					'placeholder' => __( 'Notion property', 'notion-to-wordpress' ),
+					'aria-label'  => __( 'Notion property', 'notion-to-wordpress' ),
 				)
 			);
 			self::icon( 'chevron' );
@@ -321,12 +321,12 @@ final class Form {
 					'type'        => 'text',
 					'name'        => $name . '[wp_field]',
 					'value'       => $field['wp_field'] ?? '',
-					'placeholder' => __( 'WordPress 字段', 'notion-to-wordpress' ),
-					'aria-label'  => __( 'WordPress 字段', 'notion-to-wordpress' ),
+					'placeholder' => __( 'WordPress field', 'notion-to-wordpress' ),
+					'aria-label'  => __( 'WordPress field', 'notion-to-wordpress' ),
 				)
 			);
 			self::options( $name . '[field_type]', $id . '_type', $labels, in_array( $field['field_type'] ?? '', Settings::FIELD_TYPES, true ) ? $field['field_type'] : 'text' );
-			self::icon_button( __( '删除此字段', 'notion-to-wordpress' ), 'trash', array( 'data-remove' => '' ) );
+			self::icon_button( __( 'Remove this field', 'notion-to-wordpress' ), 'trash', array( 'data-remove' => '' ) );
 			?>
 		</div>
 		<?php
@@ -345,11 +345,11 @@ final class Form {
 					'name'        => $name . '[link]',
 					'value'       => $view['link'] ?? '',
 					'placeholder' => 'https://www.notion.so/…?v=…',
-					'aria-label'  => __( '视图链接', 'notion-to-wordpress' ),
+					'aria-label'  => __( 'View link', 'notion-to-wordpress' ),
 				)
 			);
-			self::options( $name . '[view]', "embedded_views_{$index}_view", array( '' => __( '跟随 Notion', 'notion-to-wordpress' ) ) + self::database_views(), $view['view'] ?? '' );
-			self::icon_button( __( '删除', 'notion-to-wordpress' ), 'trash', array( 'data-remove' => '' ) );
+			self::options( $name . '[view]', "embedded_views_{$index}_view", array( '' => __( 'Same as Notion', 'notion-to-wordpress' ) ) + self::database_views(), $view['view'] ?? '' );
+			self::icon_button( __( 'Delete', 'notion-to-wordpress' ), 'trash', array( 'data-remove' => '' ) );
 			?>
 		</div>
 		<?php

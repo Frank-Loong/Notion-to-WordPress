@@ -88,6 +88,9 @@ jobs:
       - name: With Advanced Custom Fields
         if: ${{ !cancelled() && matrix.wordpress == 'latest' }}
         run: tests/e2e/run.sh --acf
+      - name: The edition for WordPress.org, with Plugin Check
+        if: ${{ !cancelled() && matrix.wordpress == 'latest' }}
+        run: npm ci && npm run build && tests/e2e/run.sh --directory
       - name: Install Chromium
         if: ${{ !cancelled() && matrix.browser }}
         run: npm install --global playwright axe-core && playwright install --with-deps chromium

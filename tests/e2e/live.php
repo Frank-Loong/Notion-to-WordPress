@@ -77,7 +77,7 @@ if ( true === $connected ) {
 	$check( 'with a title', ! in_array( '', wp_list_pluck( $posts, 'post_title' ), true ) );
 	$check( 'and content', false !== strpos( $all, 'id="notion-block-' ) );
 	$check( 'files are stored on the site', ! preg_match( '/X-Amz-|prod-files-secure/', $all ) );
-	preg_match_all( '/(?:data-notion-block-type="|<!-- 未支持的块类型: )([\w-]+)/u', $all, $unknown );
+	preg_match_all( '/(?:data-notion-block-type="|<!-- Unsupported block: )([\w-]+)/u', $all, $unknown );
 	$check( 'every kind of block is known', ! $unknown[1], implode( ', ', array_unique( $unknown[1] ) ) );
 
 	$again  = $sync()['stats'];

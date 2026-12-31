@@ -167,7 +167,7 @@ class Import_Coordinator {
 				$this->prefetch( $run['queue'], $id );
 				if ( $run['crashes'] > self::MAX_PAGE_CRASHES ) {
 					$this->skip_page( $id );
-					throw new \RuntimeException( __( '处理该页面时进程多次中断（内存或执行时间不足），已跳过。再次编辑该页面或执行完全同步时会重试。', 'notion-to-wordpress' ) );
+					throw new \RuntimeException( __( 'The process stopped several times while handling this page (out of memory or time), so the page was skipped. It is tried again when you edit it or run a full sync.', 'notion-to-wordpress' ) );
 				}
 				$result         = $this->process_page( $id, $parent_id, $run );
 				$run['failing'] = 0;
@@ -177,7 +177,7 @@ class Import_Coordinator {
 			} catch ( Throwable $error ) {
 				++$run['stats']['failed'];
 				self::add_error( $run, $this->page_label( $id ), $error->getMessage() );
-				Logger::error_log( sprintf( '页面 %s 导入失败: %s', $id, $error->getMessage() ), 'Page Import' );
+				Logger::error_log( sprintf( 'Page %s could not be imported: %s', $id, $error->getMessage() ), 'Page Import' );
 				$run['failing'] = $error instanceof API_Exception && $error->is_retryable() ? $run['failing'] + 1 : 0;
 				if ( $run['failing'] >= self::MAX_FAILURES_IN_ROW ) {
 					throw $error;
@@ -390,7 +390,7 @@ class Import_Coordinator {
 		$post = $this->posts()[ $id ] ?? null;
 		if ( $page instanceof API_Exception && $page->is_inaccessible() ) {
 			// Deleted and "no longer shared" look the same from here, so nothing is removed.
-			Logger::warning_log( '无法读取来源页面，保留本地内容: ' . $id, 'Page Import' );
+			Logger::warning_log( 'The page cannot be read, so its post stays as it is: ' . $id, 'Page Import' );
 			return 'unchanged';
 		}
 		if ( $page instanceof Throwable ) {
@@ -498,7 +498,7 @@ class Import_Coordinator {
 			$attempts = (int) get_post_meta( $post_id, '_notion_media_attempts', true ) + 1;
 			update_post_meta( $post_id, '_notion_media_attempts', $attempts );
 			$complete = $complete && $attempts >= self::MAX_MEDIA_ATTEMPTS;
-			Logger::warning_log( sprintf( '页面 %s 有 %d 个文件未能保存到媒体库（第 %d 次）', $id, Attachment_Processor::failure_count(), $attempts ), 'Media' );
+			Logger::warning_log( sprintf( 'Page %s has %d files that could not be stored in the media library (attempt %d)', $id, Attachment_Processor::failure_count(), $attempts ), 'Media' );
 		} else {
 			delete_post_meta( $post_id, '_notion_media_attempts' );
 		}
@@ -670,7 +670,7 @@ class Import_Coordinator {
 		foreach ( $by_post as $post_id => $meta ) {
 			$id = Database_Config::normalize_hex_id( $meta['_notion_page_id'] ?? '' );
 			if ( '' !== $id && isset( $this->posts[ $id ] ) && 'trash' !== $meta['status'] ) {
-				Logger::warning_log( sprintf( '同一个 Notion 页面有多篇文章：#%d 会继续同步，#%d 不再更新，可手动删除', $this->posts[ $id ]['id'], $post_id ), 'Page Import' );
+				Logger::warning_log( sprintf( 'One Notion page has several posts: #%d stays in sync, #%d is no longer updated and can be deleted', $this->posts[ $id ]['id'], $post_id ), 'Page Import' );
 			}
 			if ( '' !== $id && ! isset( $this->posts[ $id ] ) ) {
 				$this->posts[ $id ] = array(

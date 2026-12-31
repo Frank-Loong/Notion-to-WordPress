@@ -40,7 +40,6 @@ class Link_Preview {
 						$target,
 						array(
 							'timeout'             => self::TIMEOUT,
-							'redirection'         => 0,
 							'limit_response_size' => self::MAX_SIZE,
 							'headers'             => array( 'Accept' => 'text/html' ),
 						)

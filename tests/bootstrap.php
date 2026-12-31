@@ -1,16 +1,12 @@
 <?php
 /**
- * PHPUnit 测试引导文件
- *
- * 为单元测试提供最小的 WordPress 函数桩（stub），
- * 使核心纯逻辑类（如 Incremental_Detector）可在无完整 WordPress 环境下测试。
+ * Just enough of WordPress to test classes without it. tests/e2e uses the real one.
  *
  * @since 2.0.0
  */
 
 declare(strict_types=1);
 
-// 防止直接访问
 if (!defined('ABSPATH')) {
     define('ABSPATH', __DIR__ . '/');
 }
@@ -39,8 +35,6 @@ if (!defined('NOTION_TO_WORDPRESS_VERSION')) {
     define('NOTION_TO_WORDPRESS_VERSION', '2.0.0-beta.1');
 }
 
-// ==================== 最小 WordPress 全局函数桩 ====================
-
 // Unit tests must never use the network. tests/e2e exercises the actual
 // WordPress transport, MIME validation and media persistence.
 foreach (['wp_remote_get', 'wp_safe_remote_get', 'wp_remote_request'] as $network_function) {
@@ -66,11 +60,10 @@ function ntwp_call($target, string $method, ...$arguments) {
     return Closure::bind($call, null, is_object($target) ? get_class($target) : $target)();
 }
 
-// 全局 post meta 存储（模拟数据库）
+// What WordPress keeps in its database.
 $GLOBALS['__wp_post_meta'] = [];
 $GLOBALS['__wp_options'] = [];
 $GLOBALS['__wp_posts'] = [];
-// 模拟 WordPress 已注册的文章类型；单测可在用例内增删以覆盖回落分支。
 $GLOBALS['__wp_registered_post_types'] = ['post', 'page'];
 
 if (!class_exists('WP_Error')) {
@@ -296,18 +289,6 @@ if (!function_exists('post_type_exists')) {
     }
 }
 
-if (!function_exists('get_post_statuses')) {
-    function get_post_statuses(): array {
-        return [ 'draft' => 'Draft', 'publish' => 'Published' ];
-    }
-}
-
-if (!function_exists('plugin_dir_path')) {
-    function plugin_dir_path($file) {
-        return rtrim(dirname((string) $file), '/\\') . DIRECTORY_SEPARATOR;
-    }
-}
-
 if (!function_exists('wp_parse_url')) {
     function wp_parse_url($url, $component = -1) {
         return parse_url($url, $component);
@@ -380,43 +361,4 @@ if (!function_exists('sanitize_file_name')) {
     }
 }
 
-if (!function_exists('wp_convert_hr_to_bytes')) {
-    function wp_convert_hr_to_bytes($value): int {
-        $value = strtolower(trim((string) $value));
-        $bytes = (int) $value;
-        if (str_ends_with($value, 'g')) {
-            $bytes *= 1024 * 1024 * 1024;
-        } elseif (str_ends_with($value, 'm')) {
-            $bytes *= 1024 * 1024;
-        } elseif (str_ends_with($value, 'k')) {
-            $bytes *= 1024;
-        }
-        return $bytes;
-    }
-}
-
-// 载入 Composer 自动加载（若存在）
-$autoload = __DIR__ . '/../vendor/autoload.php';
-if (file_exists($autoload)) {
-    require_once $autoload;
-} else {
-    // 无 composer autoload 时的最小 PSR-4 自动加载
-    spl_autoload_register(function ($class) {
-        $prefix = 'NTWP\\';
-        if (strpos($class, $prefix) !== 0) {
-            return;
-        }
-        $relative = substr($class, strlen($prefix));
-        $parts = explode('\\', $relative);
-        // NTWP\Core\Foo -> includes/core/Foo.php
-        // NTWP\Services\Foo -> includes/services/Foo.php
-        // NTWP\Handlers\Foo -> includes/handlers/Foo.php
-        // NTWP\Utils\Foo -> includes/utils/Foo.php
-        $top = strtolower($parts[0]);
-        $rest = implode('/', array_slice($parts, 1));
-        $path = __DIR__ . "/../includes/{$top}/{$rest}.php";
-        if (file_exists($path)) {
-            require_once $path;
-        }
-    });
-}
+require_once __DIR__ . '/../vendor/autoload.php';

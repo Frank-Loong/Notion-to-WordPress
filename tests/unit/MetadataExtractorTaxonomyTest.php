@@ -7,9 +7,7 @@ use PHPUnit\Framework\TestCase;
 require_once dirname( __DIR__, 2 ) . '/includes/utils/Helper.php';
 
 /**
- * 回归：Notion database 的页面 object 恒为 'page'，
- * extract_page_metadata() 走 extract_page_type_metadata() 分支，
- * 修复前该分支从不调用 extract_taxonomies()，分类与标签全部丢失。
+ * Categories and tags of a page in a database are not lost.
  */
 final class MetadataExtractorTaxonomyTest extends TestCase {
 
@@ -28,7 +26,7 @@ final class MetadataExtractorTaxonomyTest extends TestCase {
 
 		$metadata = Metadata_Extractor::extract_page_metadata( $page );
 
-		// 未桩化 get_term_by()/wp_create_term() 时按名称回落，仍然必须非空。
+		// Without terms in WordPress, the names remain.
 		self::assertSame( array( 'Tech', 'News' ), array_values( $metadata['categories'] ) );
 		self::assertSame( array( 'alpha', 'beta' ), $metadata['tags'] );
 	}
@@ -65,7 +63,7 @@ final class MetadataExtractorTaxonomyTest extends TestCase {
 			)
 		);
 
-		// 显式留空的键必须保持留空：用户关掉了分类/标签映射，不能被默认值救回来。
+		// An empty name switches the field off. The default must not bring it back.
 		self::assertSame( array(), $metadata['categories'] );
 		self::assertSame( array(), $metadata['tags'] );
 	}

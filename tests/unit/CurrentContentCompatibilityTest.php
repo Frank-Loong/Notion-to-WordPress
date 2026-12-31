@@ -54,7 +54,7 @@ final class CurrentContentCompatibilityTest extends TestCase {
 		$this->assertStringContainsString( 'Meeting summary body', $html );
 		$this->assertStringContainsString( 'Legacy transcript', $html );
 		$this->assertStringContainsString( 'data-notion-block-type="button&quot; onclick=&quot;alert(1)"', $html );
-		$this->assertStringNotContainsString( '<!-- 未支持的块类型:', $html );
+		$this->assertStringNotContainsString( '<!-- Unsupported block:', $html );
 		$this->assertStringNotContainsString( 'onclick="alert(1)"', $html );
 	}
 

@@ -15,17 +15,23 @@ class I18n {
 
 	public static function load(): void {
 		$locale = self::locale();
-		unload_textdomain( 'notion-to-wordpress' );
-		load_textdomain( 'notion-to-wordpress', Helper::plugin_path( "languages/notion-to-wordpress-{$locale}.mo" ), $locale );
+		if ( 'en_US' !== $locale || 'auto' !== Settings::get( 'plugin_language' ) ) {
+			unload_textdomain( 'notion-to-wordpress' );
+			load_textdomain( 'notion-to-wordpress', self::file( $locale ), $locale );
+		}
 	}
 
-	/** The source texts are Chinese, so languages without a translation get the English one. */
+	/** The language of the texts in this plugin: Chinese, or the English of the source. */
 	public static function locale(): string {
 		$locale = (string) Settings::get( 'plugin_language' );
 		$locale = 'auto' === $locale ? determine_locale() : $locale;
-		if ( is_readable( Helper::plugin_path( "languages/notion-to-wordpress-{$locale}.mo" ) ) ) {
+		if ( is_readable( self::file( $locale ) ) ) {
 			return $locale;
 		}
 		return 0 === strpos( $locale, 'zh' ) ? 'zh_CN' : 'en_US';
+	}
+
+	private static function file( string $locale ): string {
+		return Helper::plugin_path( "languages/notion-to-wordpress-{$locale}.mo" );
 	}
 }

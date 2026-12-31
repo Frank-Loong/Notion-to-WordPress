@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-/** Check the archive in build: one version everywhere, the right files, and the same bytes when packed again. */
+/** Check the archives in build: one version everywhere, the right files, and the same bytes when packed again. */
 const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { unzipSync } = require('fflate');
-const { name, pack } = require('./build');
+const { name, pack, packForDirectory } = require('./build');
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -45,13 +45,24 @@ try {
     'assets/vendor/mermaid/mermaid.min.js',
     'assets/vendor/prismjs/LICENSE',
     'includes/framework/Autoloader.php',
-    'languages/notion-to-wordpress-en_US.mo',
+    'languages/notion-to-wordpress-zh_CN.mo',
   ]) {
     assert.ok(entries.includes(`${name}/${required}`), `${required} is missing in the archive`);
   }
   const unexpected = entries.filter(entry => !/\.(php|txt|js|css|woff2|svg|png|jpe?g|webp|pot?|mo)$|\/LICENSE$/.test(entry));
   assert.deepEqual(unexpected, [], 'the archive must only contain files that WordPress needs');
-  console.log(`Verified ${path.basename(file)}: ${entries.length} files`);
+
+  const directory = packForDirectory();
+  const packed = path.join(root, 'build', 'wordpress-org', `${directory.slug}.zip`);
+  assert.ok(fs.readFileSync(packed).equals(directory.archive), 'packing the edition for WordPress.org again gives another archive');
+  const files = Object.entries(unzipSync(directory.archive)).filter(([entry]) => !entry.includes('/assets/vendor/'));
+  assert.equal(files.length, entries.filter(entry => !entry.includes('/assets/vendor/')).length - 1, 'only the updater is left out');
+  for (const [entry, bytes] of files) {
+    const text = Buffer.from(bytes).toString();
+    const forbidden = text.match(/Update URI|Updater|github:(start|end)|jsdelivr|unpkg|cdnjs/i);
+    assert.ok(!forbidden || entry.endsWith('.pot') || entry.endsWith('.po') || entry.endsWith('.mo'), `${entry} still has "${forbidden?.[0]}"`);
+  }
+  console.log(`Verified ${path.basename(file)} and wordpress-org/${directory.slug}.zip: ${entries.length} and ${Object.keys(unzipSync(directory.archive)).length} files`);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

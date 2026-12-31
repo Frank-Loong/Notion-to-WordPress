@@ -5,6 +5,7 @@
 #   tests/e2e/run.sh webhook              scenarios whose name contains "webhook"
 #   tests/e2e/run.sh --network            a network of sites; also part of the first line
 #   tests/e2e/run.sh --acf                with the real Advanced Custom Fields, from WordPress.org
+#   tests/e2e/run.sh --directory          the edition for WordPress.org, with its Plugin Check
 #   tests/e2e/run.sh --live               one database in the real Notion, see live.php
 #   tests/e2e/run.sh --benchmark          time, requests and memory for a large database
 #   tests/e2e/run.sh --browser [folder]   published page and settings in Chromium,
@@ -18,7 +19,7 @@
 #
 # --browser also needs Playwright with Chromium.
 #
-# Only touches that folder and the databases ntwp_e2e_1 to ntwp_e2e_7, which it recreates.
+# Only touches that folder and the databases ntwp_e2e_1 to ntwp_e2e_8, which it recreates.
 set -euo pipefail
 
 export NTWP_DB_HOST="${NTWP_DB_HOST:-127.0.0.1}" NTWP_DB_USER="${NTWP_DB_USER:-root}" NTWP_DB_PASSWORD="${NTWP_DB_PASSWORD:-}"
@@ -54,6 +55,10 @@ if ( 6 !== $lane ) {
 	define( 'PATH_CURRENT_SITE', '/' );
 	define( 'SITE_ID_CURRENT_SITE', 1 );
 	define( 'BLOG_ID_CURRENT_SITE', 1 );
+}
+if ( 8 === $lane ) { // Both editions side by side.
+	define( 'WP_PLUGIN_DIR', __DIR__ . '/wp-content/plugins-8' );
+	define( 'WP_PLUGIN_URL', WP_HOME . '/wp-content/plugins-8' );
 }
 define( 'NTWP_INTEGRATION_TEST', true );
 define( 'WP_DEBUG', true );
@@ -149,6 +154,28 @@ if [ "${1:-}" = '--network' ]; then
   serve 6
   lane_env 6 php "$root/tests/e2e/network.php"
   clean_log 6
+  exit
+fi
+if [ "${1:-}" = '--directory' ]; then
+  plugins="$NTWP_TEST_WP_ROOT/wp-content/plugins-8"
+  mkdir -p "$plugins"
+  ln -sfn "$root" "$plugins/notion-to-wordpress"
+  if [ ! -d "$plugins/plugin-check" ]; then
+    curl -fsSL https://downloads.wordpress.org/plugin/plugin-check.latest-stable.zip -o "$folder/plugin-check.zip"
+    unzip -q "$folder/plugin-check.zip" -d "$plugins"
+  fi
+  rm -rf "$plugins/foldship"
+  unzip -q "$root/build/wordpress-org/foldship.zip" -d "$plugins"
+  install 8
+  serve 8
+  lane_env 8 php "$root/tests/e2e/directory.php"
+  clean_log 8
+  wp() { lane_env 8 "${NTWP_WP_CLI:-wp}" --path="$NTWP_TEST_WP_ROOT" --allow-root "$@"; }
+  wp plugin activate plugin-check
+  # WordPress.org refuses plugins with errors. The warnings are about its own style.
+  report="$(wp plugin check foldship --ignore-warnings || true)"
+  grep -q '^Success: Checks complete' <<< "$report" || { printf '%s\n' "$report"; exit 1; }
+  echo 'Plugin Check: no errors'
   exit
 fi
 if [ "${1:-}" = '--live' ]; then

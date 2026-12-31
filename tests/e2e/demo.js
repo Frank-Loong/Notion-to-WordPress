@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * The pictures of the documentation, taken from the real plugin in English and Chinese.
+ * The pictures of the documentation, taken from the real plugin in English and Chinese,
+ * and those for WordPress.org, in the folder .wordpress-org next to them.
  *
  *   tests/e2e/run.sh --demo images
  *
@@ -17,6 +18,7 @@ const { chromium } = require('playwright');
 const site = process.env.NTWP_TEST_BASE_URL;
 const root = path.resolve(__dirname, '../..');
 const images = path.resolve(process.argv[2] || 'images');
+const directory = '../.wordpress-org';
 const languages = { en: '', zh: '-zh_CN' };
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -112,7 +114,7 @@ async function settle(page) {
 }
 
 /** Screenshots in frames of a browser, on the color of the icon. */
-function composition(windows, { width, height, title = '', text = '' }) {
+function composition(windows, { width, height, title = '', text = '', header = '' }) {
   const frame = ({ image, style }) =>
     `<div class="window" style="${style}"><i></i><i></i><i></i><img src="data:image/png;base64,${image.toString('base64')}"></div>`;
   const icon = fs.readFileSync(path.join(root, 'assets/icon.svg'), 'utf8');
@@ -128,7 +130,7 @@ function composition(windows, { width, height, title = '', text = '' }) {
     header svg { width: 104px; filter: drop-shadow(0 10px 20px rgb(120 30 10 / 25%)); }
     h1 { margin: 22px 0 10px; font-size: 74px; letter-spacing: -0.035em; line-height: 1; }
     p { margin: 0; font-size: 29px; line-height: 1.35; }
-  </style>${title && `<header>${icon}<h1>${title}</h1><p>${text}</p></header>`}${windows.map(frame).join('')}`;
+  </style>${title && `<header style="${header}">${icon}<h1>${title}</h1><p>${text}</p></header>`}${windows.map(frame).join('')}`;
 }
 
 async function take(browser, language) {
@@ -174,7 +176,8 @@ async function take(browser, language) {
   await still(`settings-overview${suffix}.png`, overview);
   await page.click('#ntwp-tab-connection');
   await pause(300);
-  await still(`settings-connection${suffix}.png`, await page.screenshot({ clip: await area() }));
+  const connection = await page.screenshot({ clip: await area() });
+  await still(`settings-connection${suffix}.png`, connection);
 
   // The webhook connects by itself. A real site has a public address with HTTPS.
   await page.click('#ntwp-tab-sync');
@@ -202,6 +205,8 @@ async function take(browser, language) {
   await live.play(5, 60);
   await live.hold(2600);
   live.save(`demo-webhook${suffix}`, 1200);
+  await page.addStyleTag({ content: '#demo-pointer, #ntwp-toast { display: none !important }' });
+  const connected = await page.screenshot({ clip: live.clip });
   await page.setViewportSize({ width: 1280, height: 760 });
 
   // The published pages. Themes differ in width; this one is a little wider than the default.
@@ -224,6 +229,7 @@ async function take(browser, language) {
   await database.evaluate(node => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 24));
   await pause(200);
   const place = await database.boundingBox();
+  const board = await plan.screenshot({ clip: { x: 0, y: 0, width: 1280, height: 760 } });
   const views = new Recording(plan, { x: Math.floor(place.x - 24), y: 0, width: Math.ceil(place.width + 48), height: 620 });
   await views.draw();
   await views.hold(1500);
@@ -244,6 +250,18 @@ async function take(browser, language) {
   await compose(`hero${suffix}.webp`, [{ image: top, style: 'left: 70px; top: 60px; width: 760px' }, { image: overview, style: 'right: 60px; bottom: 60px; width: 660px' }], { width: 1280, height: 720 });
   if (language === 'en') {
     await compose('social-preview.png', [{ image: top, style: 'left: 640px; top: 70px; width: 720px' }], { width: 1280, height: 640, scale: 1, title: 'Foldship', text: 'Write in Notion.<br>Publish on WordPress.' });
+
+    fs.mkdirSync(path.join(images, directory), { recursive: true });
+    fs.copyFileSync(path.join(root, 'assets/icon.svg'), path.join(images, directory, 'icon.svg'));
+    await canvas.setViewportSize({ width: 256, height: 256 });
+    await canvas.setContent(`<body style="margin:0"><style>svg{display:block;width:256px}</style>${fs.readFileSync(path.join(root, 'assets/icon.svg'), 'utf8')}`);
+    const icon = await canvas.screenshot({ omitBackground: true });
+    for (const size of [128, 256]) await still(`${directory}/icon-${size}x${size}.png`, icon, size);
+    for (const scale of [1, 2]) {
+      await compose(`${directory}/banner-${772 * scale}x${250 * scale}.png`, [{ image: top, style: 'left: 400px; top: 34px; width: 420px' }], { width: 772, height: 250, scale, title: 'Foldship', text: 'Write in Notion.<br>Publish on WordPress.', header: 'zoom: .5; top: 116px' });
+    }
+    const screenshots = [connection, overview, board, published, connected];
+    for (const [index, image] of screenshots.entries()) await still(`${directory}/screenshot-${index + 1}.png`, image, 1600);
   }
   await reader.close();
   await context.close();

@@ -70,7 +70,7 @@ class Attachment_Processor {
 				$pending[ $hash ] = $file;
 			}
 		}
-		if ( ! function_exists( 'curl_multi_init' ) || count( $pending ) < 2 ) {
+		if ( count( $pending ) < 2 ) {
 			return;
 		}
 
@@ -78,7 +78,7 @@ class Attachment_Processor {
 		$paths   = array();
 		foreach ( $pending as $hash => $file ) {
 			$paths[ $hash ] = self::temporary_file();
-			$manager->add_request( $hash, $file['url'], array_merge( self::request_args( $paths[ $hash ] ), array( 'redirection' => 0 ) ) );
+			$manager->add_request( $hash, $file['url'], self::request_args( $paths[ $hash ] ) );
 		}
 		$responses = $manager->execute();
 		foreach ( $pending as $hash => $file ) {
@@ -140,7 +140,7 @@ class Attachment_Processor {
 		$response = self::is_safe_download_url( $url ) ? wp_remote_get( $url, self::request_args( '', self::MAX_HTML_SIZE ) ) : array();
 		$html     = 200 === wp_remote_retrieve_response_code( $response ) ? wp_remote_retrieve_body( $response ) : '';
 		if ( '' === $html || strlen( $html ) > self::MAX_HTML_SIZE ) {
-			Logger::warning_log( sprintf( 'HTML 文件无法读取，或超过 %d KB: %s', self::MAX_HTML_SIZE / 1024, self::stable_url( $url ) ), 'Media' );
+			Logger::warning_log( sprintf( 'The HTML file cannot be read, or is larger than %d KB: %s', self::MAX_HTML_SIZE / 1024, self::stable_url( $url ) ), 'Media' );
 			self::$failures += '' === $html ? 1 : 0;
 			return '';
 		}
@@ -219,7 +219,7 @@ class Attachment_Processor {
 			$status = is_wp_error( $response ) ? $response->get_error_message() : (int) wp_remote_retrieve_response_code( $response );
 			$size   = is_file( $path ) ? (int) filesize( $path ) : 0;
 			if ( 200 !== $status || 0 === $size || $size > self::MAX_ATTACHMENT_SIZE ) {
-				Logger::warning_log( sprintf( '文件下载失败: %s (%s, %d 字节)', self::stable_url( $url ), $status, $size ), 'Media' );
+				Logger::warning_log( sprintf( 'The file could not be downloaded: %s (%s, %d bytes)', self::stable_url( $url ), $status, $size ), 'Media' );
 				return 0;
 			}
 
@@ -236,7 +236,7 @@ class Attachment_Processor {
 				// phpcs:disable WordPress.WP.AlternativeFunctions -- A temporary file on this machine.
 				$svg = $size <= self::MAX_SVG_SIZE ? Svg_Cleaner::clean( (string) file_get_contents( $path ) ) : '';
 				if ( '' === $svg || false === file_put_contents( $path, $svg ) ) {
-					Logger::warning_log( sprintf( 'SVG 图片无效或过大: %s', self::stable_url( $url ) ), 'Media' );
+					Logger::warning_log( sprintf( 'The SVG image is not valid, or too large: %s', self::stable_url( $url ) ), 'Media' );
 					return 0;
 				}
 				// phpcs:enable
@@ -262,7 +262,7 @@ class Attachment_Processor {
 			);
 			remove_filter( 'upload_mimes', $allow );
 			if ( isset( $upload['error'] ) ) {
-				Logger::warning_log( sprintf( '文件未能保存到媒体库: %s (%s)', self::stable_url( $url ), $upload['error'] ), 'Media' );
+				Logger::warning_log( sprintf( 'The file could not be stored in the media library: %s (%s)', self::stable_url( $url ), $upload['error'] ), 'Media' );
 				return 0;
 			}
 

@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$form->open( __( 'Notion 密钥', 'notion-to-wordpress' ) );
-$form->open_row( __( '内部集成的密钥', 'notion-to-wordpress' ), 'notion_api_key', '', true );
+$form->open( __( 'Notion key', 'notion-to-wordpress' ) );
+$form->open_row( __( 'Internal integration secret', 'notion-to-wordpress' ), 'notion_api_key', '', true );
 ?>
 <div class="ntwp-input-group">
 	<?php
@@ -29,14 +29,14 @@ $form->open_row( __( '内部集成的密钥', 'notion-to-wordpress' ), 'notion_a
 		)
 	);
 	Form::icon_button(
-		__( '显示密钥', 'notion-to-wordpress' ),
+		__( 'Show key', 'notion-to-wordpress' ),
 		'eye',
 		array(
 			'id'           => 'ntwp-toggle-key',
 			'aria-pressed' => 'false',
 		)
 	);
-	Form::button( __( '移除', 'notion-to-wordpress' ), 'ntwp-remove-key', 'is-danger' );
+	Form::button( __( 'Remove', 'notion-to-wordpress' ), 'ntwp-remove-key', 'is-danger' );
 	?>
 </div>
 <input type="checkbox" id="clear_api_key" name="clear_api_key" value="1" hidden>
@@ -44,8 +44,8 @@ $form->open_row( __( '内部集成的密钥', 'notion-to-wordpress' ), 'notion_a
 $form->close_row();
 $form->close();
 ?>
-<p class="ntwp-group-text"><?php esc_html_e( '密钥保存在你的网站上，只用来读取 Notion。', 'notion-to-wordpress' ); ?> <?php Form::link( __( '获取密钥', 'notion-to-wordpress' ), 'https://www.notion.so/my-integrations' ); ?></p>
+<p class="ntwp-group-text"><?php esc_html_e( 'The key stays on your site and is only used to read from Notion.', 'notion-to-wordpress' ); ?> <?php Form::link( __( 'Get a key', 'notion-to-wordpress' ), 'https://www.notion.so/my-integrations' ); ?></p>
 <?php
-$form->open( __( 'Notion 数据库', 'notion-to-wordpress' ) );
-$form->repeater( 'databases', array( $form, 'database_row' ), $settings['databases'], __( '添加数据库', 'notion-to-wordpress' ) );
-$form->close( __( '数据库需要先在 Notion 中授权：打开数据库，在“···”菜单的“连接”中选择你的集成。', 'notion-to-wordpress' ) );
+$form->open( __( 'Notion databases', 'notion-to-wordpress' ) );
+$form->repeater( 'databases', array( $form, 'database_row' ), $settings['databases'], __( 'Add database', 'notion-to-wordpress' ) );
+$form->close( __( 'Give access in Notion first: open the database and choose your integration under “Connections” in the “···” menu.', 'notion-to-wordpress' ) );

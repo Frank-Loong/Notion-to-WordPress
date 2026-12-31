@@ -34,7 +34,9 @@ class Main {
 		Integrator::init_featured_image_support();
 		Frontend::register();
 		Site_Health::register();
+		// github:start
 		Updater::register();
+		// github:end
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'notion', Commands::class );
 		}
@@ -55,22 +57,22 @@ class Main {
 			array(
 				'weekly'   => array(
 					'interval' => WEEK_IN_SECONDS,
-					'display'  => $translate( '每周一次' ),
+					'display'  => $translate( 'Weekly' ),
 				),
 				'biweekly' => array(
 					'interval' => 2 * WEEK_IN_SECONDS,
-					'display'  => $translate( '每两周一次' ),
+					'display'  => $translate( 'Every two weeks' ),
 				),
 				'monthly'  => array(
 					'interval' => 30 * DAY_IN_SECONDS,
-					'display'  => $translate( '每月一次' ),
+					'display'  => $translate( 'Monthly' ),
 				),
 			),
 			(array) $schedules,
 			array(
 				'ntwp_ten_minutes' => array(
 					'interval' => 10 * MINUTE_IN_SECONDS,
-					'display'  => $translate( '每10分钟' ),
+					'display'  => $translate( 'Every 10 minutes' ),
 				),
 			)
 		);

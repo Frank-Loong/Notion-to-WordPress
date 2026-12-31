@@ -140,7 +140,7 @@ class Security {
 				return preg_match( '/\ssrc=["\']([^"\']+)["\']/i', $matches[1], $source ) && self::is_iframe_url_allowed( $source[1] ) ? $matches[0] : '';
 			},
 			$html
-		) ?? throw new \RuntimeException( esc_html__( '正文过长，无法检查其中的嵌入内容。', 'notion-to-wordpress' ) );
+		) ?? throw new \RuntimeException( esc_html__( 'The text is too long to check its embeds.', 'notion-to-wordpress' ) );
 	}
 
 	private static function get_allowed_iframe_hosts( string $whitelist_string ): array {

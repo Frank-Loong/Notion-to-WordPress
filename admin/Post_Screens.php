@@ -41,8 +41,8 @@ final class Post_Screens {
 		return array_merge(
 			$actions,
 			array(
-				'ntwp_open' => '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( '在 Notion 中打开', 'notion-to-wordpress' ) . '</a>',
-				'ntwp_sync' => '<a href="' . esc_url( self::sync_url( $post->ID ) ) . '">' . esc_html__( '从 Notion 更新', 'notion-to-wordpress' ) . '</a>',
+				'ntwp_open' => '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open in Notion', 'notion-to-wordpress' ) . '</a>',
+				'ntwp_sync' => '<a href="' . esc_url( self::sync_url( $post->ID ) ) . '">' . esc_html__( 'Update from Notion', 'notion-to-wordpress' ) . '</a>',
 			)
 		);
 	}
@@ -59,7 +59,7 @@ final class Post_Screens {
 	 * @return array<string, string>
 	 */
 	public function add_bulk_action( $actions ): array {
-		$actions[ self::ACTION ] = __( '从 Notion 更新', 'notion-to-wordpress' );
+		$actions[ self::ACTION ] = __( 'Update from Notion', 'notion-to-wordpress' );
 		return $actions;
 	}
 
@@ -82,7 +82,7 @@ final class Post_Screens {
 		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
 		check_admin_referer( self::ACTION . $post_id );
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			wp_die( esc_html__( '权限不足', 'notion-to-wordpress' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You do not have permission to do this', 'notion-to-wordpress' ), '', array( 'response' => 403 ) );
 		}
 		self::sync( array( $post_id ) );
 		$back = wp_get_referer();
@@ -101,8 +101,8 @@ final class Post_Screens {
 			$changed = $result['imported'] + $result['updated'] + $result['deleted'];
 			$notice  = $changed > 0
 				/* translators: %d: number of posts. */
-				? array( 'success', sprintf( __( '已从 Notion 更新 %d 篇内容。', 'notion-to-wordpress' ), $changed ) )
-				: array( 'warning', __( '无法读取 Notion 页面，内容保持不变。', 'notion-to-wordpress' ) );
+				? array( 'success', sprintf( __( 'Items updated from Notion: %d.', 'notion-to-wordpress' ), $changed ) )
+				: array( 'warning', __( 'The Notion page could not be read. The content was left as it is.', 'notion-to-wordpress' ) );
 		}
 		set_transient( 'ntwp_notice_' . get_current_user_id(), $notice, MINUTE_IN_SECONDS );
 	}
@@ -131,12 +131,12 @@ final class Post_Screens {
 	public function print_meta_box( $post ): void {
 		wp_nonce_field( self::NONCE, self::NONCE, false );
 		?>
-		<p><?php esc_html_e( '这篇内容来自 Notion。请在 Notion 中编辑，下次更新会覆盖这里的修改。', 'notion-to-wordpress' ); ?></p>
+		<p><?php esc_html_e( 'This content comes from Notion. Edit it there: the next update overwrites changes made here.', 'notion-to-wordpress' ); ?></p>
 		<p>
-			<a class="button button-primary" href="<?php echo esc_url( self::notion_url( $post->ID ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( '在 Notion 中编辑', 'notion-to-wordpress' ); ?></a>
-			<a class="button" href="<?php echo esc_url( self::sync_url( $post->ID ) ); ?>"><?php esc_html_e( '立即更新', 'notion-to-wordpress' ); ?></a>
+			<a class="button button-primary" href="<?php echo esc_url( self::notion_url( $post->ID ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Edit in Notion', 'notion-to-wordpress' ); ?></a>
+			<a class="button" href="<?php echo esc_url( self::sync_url( $post->ID ) ); ?>"><?php esc_html_e( 'Update now', 'notion-to-wordpress' ); ?></a>
 		</p>
-		<p><label><input type="checkbox" name="<?php echo esc_attr( self::KEEP_KEY ); ?>" value="yes"<?php checked( get_post_meta( $post->ID, self::KEEP_KEY, true ), 'yes' ); ?>> <?php esc_html_e( '在 Notion 中删除后仍保留', 'notion-to-wordpress' ); ?></label></p>
+		<p><label><input type="checkbox" name="<?php echo esc_attr( self::KEEP_KEY ); ?>" value="yes"<?php checked( get_post_meta( $post->ID, self::KEEP_KEY, true ), 'yes' ); ?>> <?php esc_html_e( 'Keep when deleted in Notion', 'notion-to-wordpress' ); ?></label></p>
 		<?php
 	}
 

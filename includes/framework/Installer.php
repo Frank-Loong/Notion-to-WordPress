@@ -54,6 +54,24 @@ class Installer {
 		'notion_databases',
 	);
 
+	/** Run $callback on this site, or on all sites of the network. */
+	public static function run_for_sites( callable $callback, bool $network_wide ): void {
+		if ( ! $network_wide || ! is_multisite() ) {
+			$callback();
+			return;
+		}
+		foreach ( get_sites(
+			array(
+				'number' => 0,
+				'fields' => 'ids',
+			)
+		) as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			$callback();
+			restore_current_blog();
+		}
+	}
+
 	public static function activate(): void {
 		self::maybe_upgrade();
 		Settings::update( Settings::all() );

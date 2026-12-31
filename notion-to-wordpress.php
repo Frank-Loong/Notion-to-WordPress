@@ -8,8 +8,8 @@
  * @wordpress-plugin
  * Plugin Name:       Foldship
  * Plugin URI:        https://github.com/Frank-Loong/Notion-to-WordPress
- * Description:       把 Notion 数据库发布为 WordPress 文章，并自动保持更新。
- * Version:           2.1.0
+ * Description:       Publishes Notion databases as WordPress posts and keeps them up to date.
+ * Version:           2.2.0
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Frank-Loong
@@ -31,31 +31,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( defined( 'NOTION_TO_WORDPRESS_FILE' ) ) {
+	// The other edition is active: one comes from GitHub, one from WordPress.org. They share their data, so the new one takes over.
+	register_activation_hook( __FILE__, static fn( $network_wide ) => deactivate_plugins( plugin_basename( NOTION_TO_WORDPRESS_FILE ), false, (bool) $network_wide ) );
+	return;
+}
+
 define( 'NOTION_TO_WORDPRESS_FILE', __FILE__ );
-define( 'NOTION_TO_WORDPRESS_VERSION', '2.1.0' );
+define( 'NOTION_TO_WORDPRESS_VERSION', '2.2.0' );
 
 require_once __DIR__ . '/includes/framework/Autoloader.php';
 Autoloader::register( __DIR__ );
 
-/** Run $callback on this site, or on all sites when the plugin is switched for the whole network. */
-function ntwp_run_for_sites( callable $callback, bool $network_wide ): void {
-	if ( ! $network_wide || ! is_multisite() ) {
-		$callback();
-		return;
-	}
-	foreach ( get_sites(
-		array(
-			'number' => 0,
-			'fields' => 'ids',
-		)
-	) as $site_id ) {
-		switch_to_blog( (int) $site_id );
-		$callback();
-		restore_current_blog();
-	}
-}
-
-register_activation_hook( __FILE__, static fn( $network_wide ) => ntwp_run_for_sites( array( Installer::class, 'activate' ), (bool) $network_wide ) );
-register_deactivation_hook( __FILE__, static fn( $network_wide ) => ntwp_run_for_sites( array( Installer::class, 'deactivate' ), (bool) $network_wide ) );
+register_activation_hook( __FILE__, static fn( $network_wide ) => Installer::run_for_sites( array( Installer::class, 'activate' ), (bool) $network_wide ) );
+register_deactivation_hook( __FILE__, static fn( $network_wide ) => Installer::run_for_sites( array( Installer::class, 'deactivate' ), (bool) $network_wide ) );
 
 ( new Main() )->run();

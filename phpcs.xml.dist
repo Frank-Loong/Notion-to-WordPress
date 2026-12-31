@@ -15,9 +15,9 @@
         <!-- Classes are loaded by their namespace (PSR-4), so files are named like them. -->
         <exclude name="WordPress.Files.FileName"/>
     </rule>
-    <!-- Requests that run side by side and a log with a lock need PHP's own functions. -->
+    <!-- WordPress has no function that appends to a file, or keeps connections open. -->
     <rule ref="WordPress.WP.AlternativeFunctions">
-        <exclude-pattern>includes/utils/Concurrent_Network_Manager.php</exclude-pattern>
         <exclude-pattern>includes/core/Logger.php</exclude-pattern>
+        <exclude-pattern>includes/utils/Concurrent_Network_Manager.php</exclude-pattern>
     </rule>
 </ruleset>

@@ -34,7 +34,7 @@ coding standards) and PHPStan (level 8, with the WordPress stubs). CI runs all o
 
 ## Tests in WordPress
 
-`tests/e2e/run.sh` downloads WordPress, creates databases named `ntwp_e2e_1` to `ntwp_e2e_7`, starts a simulated Notion
+`tests/e2e/run.sh` downloads WordPress, creates databases named `ntwp_e2e_1` to `ntwp_e2e_8`, starts a simulated Notion
 API, and runs all scenarios in parallel in less than a minute. It **deletes these databases on every run**; the user
 needs permission to create them.
 
@@ -47,6 +47,7 @@ NTWP_DB_USER=root NTWP_DB_PASSWORD=secret composer test:e2e
 | `tests/e2e/run.sh "links between"` | Only the scenarios whose name contains the text |
 | `tests/e2e/run.sh --browser screenshots` | Browser checks (needs Playwright), with screenshots in this existing folder |
 | `tests/e2e/run.sh --acf` | Fields with the real Advanced Custom Fields from WordPress.org |
+| `tests/e2e/run.sh --directory` | The edition for WordPress.org: switching between the editions, and the official Plugin Check. Run `npm run build` first; needs WP-CLI |
 | `tests/e2e/run.sh --live` | One database of the real Notion, see below |
 | `tests/e2e/run.sh --demo images` | Take the pictures of the documentation again, in both languages (needs ffmpeg) |
 | `NTWP_WP_VERSION=6.0 tests/e2e/run.sh` | Another version of WordPress; the default is the latest |
@@ -111,21 +112,34 @@ npm install --save-dev --save-exact katex@<version>
 
 ## Translations
 
-The texts in the code are Chinese. After changing one, run the script, translate the new entries in
-`languages/notion-to-wordpress-en_US.po`, and run it again:
+The texts in the code are English. After changing one, run the script, translate the new entries in
+`languages/notion-to-wordpress-zh_CN.po`, and run it again:
 
 ```bash
 bash scripts/i18n.sh
 ```
 
-## Build a ZIP
+## Build the ZIPs
 
 ```bash
 npm run build && npm run build:verify
 ```
 
-The result is `build/notion-to-wordpress-<version>.zip`. The check compares all version numbers and the content of the
-archive, and makes sure that packing the same files again gives the same archive.
+This makes `build/notion-to-wordpress-<version>.zip` for GitHub and `build/wordpress-org/foldship.zip` for the plugin
+directory. The check compares all version numbers and the content of the archives, and makes sure that packing the same
+files again gives the same archives.
+
+### The edition for WordPress.org
+
+`scripts/build.js` makes it from the same files, because the directory has its own rules:
+
+- The folder, main file and text domain are called `foldship`, since names there must not start with a trademark.
+- WordPress.org delivers the updates, so `Updater.php` and the `Update URI` header are left out.
+- Scripts must not come from a CDN, and cURL functions are not accepted. That code stands between `// github:start` and
+  `// github:end`, and is removed.
+
+Both editions use the same settings, posts, hooks and webhook address. Activating one switches the other off, and
+deleting one keeps the data as long as the other is installed.
 
 ## Release
 
@@ -133,3 +147,23 @@ archive, and makes sure that packing the same files again gives the same archive
    `package-lock.json` and `readme.txt`, and describe the changes in `readme.txt`.
 2. Run `bash scripts/i18n.sh` and `npm run build`, and commit the result.
 3. Push the tag `v<version>`. The release workflow repeats the checks and creates a GitHub release; a failed check stops it.
+
+### Publish on WordPress.org
+
+The first time, upload `build/wordpress-org/foldship.zip` at https://wordpress.org/plugins/developers/add/ with the
+account named under `Contributors` in `readme.txt`. People review it, which can take some weeks. After the approval,
+WordPress.org provides a Subversion repository. For every version, from a folder next to this one:
+
+```bash
+svn checkout https://plugins.svn.wordpress.org/foldship foldship-svn
+```
+
+```bash
+unzip -o Notion-to-WordPress/build/wordpress-org/foldship.zip -d <version> && rsync -a --delete <version>/foldship/ foldship-svn/trunk/ && rsync -a Notion-to-WordPress/.wordpress-org/ foldship-svn/assets/
+```
+
+```bash
+cd foldship-svn && svn add --force trunk assets && svn status | sed -n 's/^! *//p' | xargs -r svn delete && svn copy trunk tags/<version> && svn commit -m "<version>"
+```
+
+The pictures of the directory page are in `.wordpress-org`; `tests/e2e/run.sh --demo images` takes them again.

@@ -1,8 +1,7 @@
 # Translations
 
-The source texts are Chinese, the English translation is complete. Sites in any other language get
-the English one until a translation exists. The language can also be chosen in the settings
-(**Advanced → Plugin language**).
+The texts in the code are English. The plugin comes with a Chinese translation, and the language can
+also be chosen in the settings (**Advanced → Plugin language**).
 
 | File | Content |
 | --- | --- |
@@ -13,8 +12,8 @@ the English one until a translation exists. The language can also be chosen in t
 ## After changing texts in the code
 
 `scripts/i18n.sh` collects the texts, updates the `.po` files and compiles them (needs GNU gettext).
-Fill in the entries it reports as untranslated in `notion-to-wordpress-en_US.po`, for example with
-[Poedit](https://poedit.net/), and run it again:
+Fill in the entries it reports as untranslated, for example with [Poedit](https://poedit.net/), and
+run it again:
 
 ```bash
 bash scripts/i18n.sh

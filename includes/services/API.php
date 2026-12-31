@@ -47,7 +47,7 @@ class API {
 			if ( Settings::is_api_key( $api_key ) ) {
 				$this->api_key = $api_key;
 			} else {
-				Logger::warning_log( 'Notion API Key 格式无效，插件以未配置状态启动。', 'API Configuration' );
+				Logger::warning_log( 'The Notion secret is not valid.', 'API Configuration' );
 			}
 		}
 		$this->concurrency = max( 1, min( 10, (int) Settings::get( 'concurrent_requests' ) ) );
@@ -94,7 +94,7 @@ class API {
 	 */
 	private function request_all( array $requests ): array {
 		if ( ! $this->is_api_key_set() ) {
-			throw new \InvalidArgumentException( esc_html( __( '还没有填写有效的 Notion 密钥。', 'notion-to-wordpress' ) ) );
+			throw new \InvalidArgumentException( esc_html( __( 'There is no valid Notion key yet.', 'notion-to-wordpress' ) ) );
 		}
 
 		$results = array();
@@ -114,7 +114,7 @@ class API {
 				unset( $requests[ $key ] );
 			}
 			if ( $requests ) {
-				Logger::debug_log( sprintf( '%d 个 Notion 请求将在 %.1f 秒后重试（第 %d 次）', count( $requests ), $wait, $attempt ), 'API Retry' );
+				Logger::debug_log( sprintf( '%d requests to Notion will be repeated in %.1f seconds (attempt %d)', count( $requests ), $wait, $attempt ), 'API Retry' );
 				usleep( (int) ( $wait * 1000000 ) );
 			}
 		}
@@ -130,17 +130,15 @@ class API {
 		foreach ( $requests as $key => $request ) {
 			list( $endpoint, $method, $data ) = $request;
 			$default_version                  = preg_match( '#^(views|data_sources)(?:[/?]|$)#', $endpoint ) ? self::DATA_SOURCES_VERSION : self::VERSION;
-			$args                             = array(
-				'method'      => $method,
-				'headers'     => array(
+			// Redirects are not followed, so the token stays with Notion.
+			$args = array(
+				'method'  => $method,
+				'headers' => array(
 					'Authorization'  => 'Bearer ' . $this->api_key,
 					'Content-Type'   => 'application/json',
 					'Notion-Version' => $request[3] ?? $default_version,
 				),
-				'timeout'     => 45,
-				'user-agent'  => 'Foldship/' . NOTION_TO_WORDPRESS_VERSION,
-				// The token must never follow a redirect to another host.
-				'redirection' => 0,
+				'timeout' => 45,
 			);
 			if ( 'GET' !== $method ) {
 				$args['body'] = (string) wp_json_encode( (object) $data );
@@ -156,7 +154,7 @@ class API {
 	 */
 	private static function interpret( $response ) {
 		if ( is_wp_error( $response ) ) {
-			return new API_Exception( esc_html__( '无法连接 Notion：', 'notion-to-wordpress' ) . $response->get_error_message() );
+			return new API_Exception( esc_html__( 'Could not connect to Notion: ', 'notion-to-wordpress' ) . $response->get_error_message() );
 		}
 		$status = (int) wp_remote_retrieve_response_code( $response );
 		$body   = json_decode( (string) wp_remote_retrieve_body( $response ), true );
@@ -167,7 +165,7 @@ class API {
 		$body        = is_array( $body ) ? $body : array();
 		$retry_after = wp_remote_retrieve_header( $response, 'retry-after' );
 		/* translators: %1$d: HTTP status code, %2$s: error message returned by Notion. */
-		$message = sprintf( __( 'Notion API 错误 (%1$d): %2$s', 'notion-to-wordpress' ), $status, (string) ( $body['message'] ?? __( '响应无法解析', 'notion-to-wordpress' ) ) );
+		$message = sprintf( __( 'Notion API error (%1$d): %2$s', 'notion-to-wordpress' ), $status, (string) ( $body['message'] ?? __( 'The response could not be read', 'notion-to-wordpress' ) ) );
 		return new API_Exception( $message, $status >= 200 && $status < 300 ? 502 : $status, $body, is_numeric( $retry_after ) ? max( 0.0, (float) $retry_after ) : null );
 	}
 
@@ -226,7 +224,7 @@ class API {
 			return $this->query_database( $database_id, array( 'sources' => $this->get_data_source_ids( $database_id ) ), $since );
 		}
 		if ( ! isset( $response['results'] ) || ! is_array( $response['results'] ) ) {
-			throw new API_Exception( esc_html__( 'Notion 返回的页面列表不完整。', 'notion-to-wordpress' ), 502 );
+			throw new API_Exception( esc_html__( 'Notion returned an incomplete list of pages.', 'notion-to-wordpress' ), 502 );
 		}
 
 		$rows = $response['results'];
@@ -237,7 +235,7 @@ class API {
 		} elseif ( 'incomplete' === ( $response['request_status']['type'] ?? '' ) ) {
 			// Notion caps how many rows one query may walk through: continue with a new query from the last row.
 			if ( '' === $last || $last === $after ) {
-				throw new API_Exception( esc_html__( 'Notion 数据库过大，无法完整列出页面。', 'notion-to-wordpress' ), 502 );
+				throw new API_Exception( esc_html__( 'The Notion database is too large to list all of its pages.', 'notion-to-wordpress' ), 502 );
 			}
 			$next = array_filter(
 				array(
@@ -274,7 +272,7 @@ class API {
 	private static function next_cursor( array $response, ?string $current ): string {
 		$next = (string) ( $response['next_cursor'] ?? '' );
 		if ( '' === $next || $next === $current ) {
-			throw new API_Exception( esc_html__( 'Notion 返回的分页信息有误，已停止，以免内容不完整。', 'notion-to-wordpress' ), 502 );
+			throw new API_Exception( esc_html__( 'Notion returned wrong page cursors. Stopped to avoid incomplete content.', 'notion-to-wordpress' ), 502 );
 		}
 		return $next;
 	}
@@ -284,7 +282,7 @@ class API {
 		$database = self::unwrap( $this->request_all( array( array( 'databases/' . $database_id, 'GET', array(), self::DATA_SOURCES_VERSION ) ) )[0] );
 		$ids      = array_values( array_filter( array_column( $database['data_sources'] ?? array(), 'id' ) ) );
 		if ( ! $ids ) {
-			throw new API_Exception( esc_html__( '无法访问这个 Notion 数据库的数据源。', 'notion-to-wordpress' ), 404 );
+			throw new API_Exception( esc_html__( 'The data source of this Notion database cannot be accessed.', 'notion-to-wordpress' ), 404 );
 		}
 		return $ids;
 	}
@@ -429,7 +427,7 @@ class API {
 			throw $error;
 		}
 		$this->get_page( $page_id );
-		Logger::warning_log( '嵌套内容不可访问，已跳过：' . $block_id, 'Page Content' );
+		Logger::warning_log( 'Skipped nested content that cannot be read: ' . $block_id, 'Page Content' );
 		return array();
 	}
 
@@ -466,7 +464,7 @@ class API {
 				try {
 					$response = self::unwrap( $response );
 					if ( ! isset( $response['results'] ) || ! is_array( $response['results'] ) ) {
-						throw new API_Exception( esc_html__( 'Notion 返回的块列表不完整。', 'notion-to-wordpress' ), 502 );
+						throw new API_Exception( esc_html__( 'Notion returned an incomplete list of blocks.', 'notion-to-wordpress' ), 502 );
 					}
 					$next                = empty( $response['has_more'] ) ? null : self::next_cursor( $response, $cursors[ $block_id ] );
 					$blocks[ $block_id ] = array_merge( $blocks[ $block_id ], $response['results'] );
@@ -524,7 +522,7 @@ class API {
 		foreach ( $view_ids as $view_id ) {
 			$view = $this->send_request( 'views/' . rawurlencode( $view_id ) );
 			if ( Database_Config::normalize_hex_id( (string) ( $view['parent']['database_id'] ?? '' ) ) !== $key ) {
-				throw new \RuntimeException( esc_html__( '所选视图不属于当前内嵌数据库。', 'notion-to-wordpress' ) );
+				throw new \RuntimeException( esc_html__( 'The chosen view does not belong to this inline database.', 'notion-to-wordpress' ) );
 			}
 			if ( ! empty( $view['data_source_id'] ) || in_array( $view['type'] ?? '', self::VIEWS_WITHOUT_RECORDS, true ) ) {
 				$snapshots[] = $this->get_view_snapshot( $view );
@@ -590,7 +588,7 @@ class API {
 			}
 		} while ( null !== $cursor );
 		if ( 'incomplete' === ( $page['request_status']['type'] ?? '' ) ) {
-			Logger::warning_log( sprintf( '视图「%s」的记录过多，Notion 只提供了前 %d 条。', $view['name'] ?? '', count( $records ) ), 'Database View' );
+			Logger::warning_log( sprintf( 'The view “%s” has too many rows. Notion only provides the first %d.', $view['name'] ?? '', count( $records ) ), 'Database View' );
 		}
 		return $records;
 	}

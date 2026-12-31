@@ -40,15 +40,15 @@ final class Site_Health {
 	public static function test(): array {
 		$job      = Sync_Manager::status();
 		$next_run = (int) wp_next_scheduled( Sync_Manager::CRON_HOOK );
-		$label    = __( 'Notion 内容正常同步', 'notion-to-wordpress' );
-		$text     = __( '上次同步没有出现问题。', 'notion-to-wordpress' );
+		$label    = __( 'Notion content is syncing', 'notion-to-wordpress' );
+		$text     = __( 'The last sync had no problems.', 'notion-to-wordpress' );
 		$status   = 'good';
 		if ( $next_run > 0 && $next_run < time() - HOUR_IN_SECONDS ) {
-			$label  = __( 'Notion 定时同步没有按时运行', 'notion-to-wordpress' );
-			$text   = __( 'WordPress 的定时任务依赖网站访问。访问量较少，或设置了 DISABLE_WP_CRON 时，请让服务器定期请求 wp-cron.php。', 'notion-to-wordpress' );
+			$label  = __( 'The scheduled Notion sync is late', 'notion-to-wordpress' );
+			$text   = __( 'WordPress runs scheduled tasks when someone visits the site. If there are few visits, or DISABLE_WP_CRON is set, let the server request wp-cron.php regularly.', 'notion-to-wordpress' );
 			$status = 'recommended';
 		} elseif ( $job['stats']['aborted'] + $job['stats']['failed'] > 0 ) {
-			$label  = __( '有 Notion 内容未能同步', 'notion-to-wordpress' );
+			$label  = __( 'Some Notion content could not be synced', 'notion-to-wordpress' );
 			$text   = implode( ' ', array_unique( array_column( array_slice( $job['stats']['errors'], 0, 5 ), 'message' ) ) );
 			$status = 'recommended';
 		}
@@ -60,7 +60,7 @@ final class Site_Health {
 				'color' => 'blue',
 			),
 			'description' => '<p>' . esc_html( $text ) . '</p>',
-			'actions'     => '<p><a href="' . esc_url( Settings_Page::url() ) . '">' . esc_html__( '打开 Foldship', 'notion-to-wordpress' ) . '</a></p>',
+			'actions'     => '<p><a href="' . esc_url( Settings_Page::url() ) . '">' . esc_html__( 'Open Foldship', 'notion-to-wordpress' ) . '</a></p>',
 			'test'        => 'notion_to_wordpress',
 		);
 	}
@@ -72,14 +72,14 @@ final class Site_Health {
 	public static function add_debug_information( $sections ): array {
 		$settings = Settings::all();
 		$values   = array(
-			'version'     => array( __( '版本', 'notion-to-wordpress' ), NOTION_TO_WORDPRESS_VERSION ),
-			'databases'   => array( __( 'Notion 数据库', 'notion-to-wordpress' ), (string) count( Database_Config::all() ) ),
-			'schedule'    => array( __( '频率', 'notion-to-wordpress' ), (string) $settings['sync_schedule'] ),
-			'last_sync'   => array( __( '上次同步', 'notion-to-wordpress' ), Sync_Manager::last_success() > 0 ? gmdate( 'c', Sync_Manager::last_success() ) : '-' ),
+			'version'     => array( __( 'Version', 'notion-to-wordpress' ), NOTION_TO_WORDPRESS_VERSION ),
+			'databases'   => array( __( 'Notion databases', 'notion-to-wordpress' ), (string) count( Database_Config::all() ) ),
+			'schedule'    => array( __( 'Frequency', 'notion-to-wordpress' ), (string) $settings['sync_schedule'] ),
+			'last_sync'   => array( __( 'Last sync', 'notion-to-wordpress' ), Sync_Manager::last_success() > 0 ? gmdate( 'c', Sync_Manager::last_success() ) : '-' ),
 			'webhook'     => array( 'Webhook', $settings['webhook_enabled'] ? 'on' : 'off' ),
-			'format'      => array( __( '保存格式', 'notion-to-wordpress' ), (string) $settings['output_format'] ),
-			'concurrency' => array( __( '同时进行的请求', 'notion-to-wordpress' ), (string) $settings['concurrent_requests'] ),
-			'index'       => array( __( '数据库索引', 'notion-to-wordpress' ), Database_Index_Manager::has_recommended_indexes() ? 'yes' : 'no' ),
+			'format'      => array( __( 'Save as', 'notion-to-wordpress' ), (string) $settings['output_format'] ),
+			'concurrency' => array( __( 'Simultaneous requests', 'notion-to-wordpress' ), (string) $settings['concurrent_requests'] ),
+			'index'       => array( __( 'Database index', 'notion-to-wordpress' ), Database_Index_Manager::has_recommended_indexes() ? 'yes' : 'no' ),
 			'seo'         => array( 'SEO', Field_Writer::seo_plugin()['name'] ?? '-' ),
 		);
 
@@ -99,7 +99,7 @@ final class Site_Health {
 	public static function add_privacy_text(): void {
 		wp_add_privacy_policy_content(
 			'Foldship',
-			'<p>' . esc_html__( '本插件把网站所有者的 Notion 内容发布到本站，不收集访客数据，也不使用 Cookie。上传到 Notion 的图片和附件保存在本站。文章中的外链图片、嵌入的第三方内容（例如视频）和来自 OpenStreetMap 的地图由对应的网站提供，适用它们自己的隐私政策。如果在设置中选择从 CDN 加载公式和图表，访客的浏览器会连接到该 CDN。', 'notion-to-wordpress' ) . '</p>'
+			'<p>' . esc_html__( 'This plugin publishes the site owner’s Notion content on this site. It collects no visitor data and sets no cookies. Images and attachments uploaded to Notion are stored on this site. Images from other websites, embedded content such as videos, and maps from OpenStreetMap come from the respective websites, and their privacy policies apply. If formulas and diagrams are set to load from a CDN, visitors’ browsers connect to that CDN.', 'notion-to-wordpress' ) . '</p>'
 		);
 	}
 }

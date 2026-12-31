@@ -113,7 +113,7 @@ class Integrator {
 			}
 		}
 		if ( is_wp_error( $post_id ) ) {
-			Logger::error_log( '文章保存失败: ' . $post_id->get_error_message(), 'WordPress Integration' );
+			Logger::error_log( 'The post could not be saved: ' . $post_id->get_error_message(), 'WordPress Integration' );
 		}
 		return $post_id;
 	}

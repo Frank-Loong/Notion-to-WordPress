@@ -42,7 +42,7 @@ class Sync_Manager {
 	 */
 	public static function start( string $trigger, bool $incremental, bool $check_deletions ) {
 		if ( ! Settings::is_configured() ) {
-			return new WP_Error( 'not_configured', __( '请先填写 Notion 密钥和数据库。', 'notion-to-wordpress' ) );
+			return new WP_Error( 'not_configured', __( 'Enter the Notion key and a database first.', 'notion-to-wordpress' ) );
 		}
 		delete_option( self::CANCEL_OPTION );
 		update_option(
@@ -80,7 +80,7 @@ class Sync_Manager {
 		if ( $start && ! self::is_running( self::fresh_option( self::JOB_OPTION ) ) ) {
 			$started = self::start( 'cron', (bool) Settings::get( 'cron_incremental_sync' ), (bool) Settings::get( 'cron_check_deletions' ) );
 			if ( is_wp_error( $started ) ) {
-				Logger::warning_log( '定时同步未执行: ' . $started->get_error_message(), 'Sync' );
+				Logger::warning_log( 'The scheduled sync did not start: ' . $started->get_error_message(), 'Sync' );
 				return;
 			}
 		}
@@ -139,7 +139,7 @@ class Sync_Manager {
 			}
 		}
 		if ( ! $pages ) {
-			return new WP_Error( 'not_synced', __( '这些内容不属于已连接的 Notion 数据库。', 'notion-to-wordpress' ) );
+			return new WP_Error( 'not_synced', __( 'These items do not belong to a connected Notion database.', 'notion-to-wordpress' ) );
 		}
 		$api   = new API( (string) Settings::get( 'notion_api_key' ) );
 		$total = array();
@@ -150,7 +150,7 @@ class Sync_Manager {
 				return new WP_Error( 'failed', $error->getMessage() );
 			}
 			if ( null === $stats ) {
-				return new WP_Error( 'busy', __( '另一个同步正在进行，请稍后再试。', 'notion-to-wordpress' ) );
+				return new WP_Error( 'busy', __( 'Another sync is running. Please try again later.', 'notion-to-wordpress' ) );
 			}
 			$total = self::add_stats( $total, $stats );
 		}
@@ -269,7 +269,7 @@ class Sync_Manager {
 			try {
 				$finished = self::coordinator( $api, $database_id )->advance( $run, $checkpoint );
 			} catch ( Throwable $error ) {
-				Logger::error_log( sprintf( '数据库 %s 同步失败: %s', $database_id, $error->getMessage() ), 'Sync' );
+				Logger::error_log( sprintf( 'Database %s could not be synced: %s', $database_id, $error->getMessage() ), 'Sync' );
 				$run['stats']['errors'][] = array(
 					'page'    => self::database_label( $database_id ),
 					'message' => $error->getMessage(),
@@ -329,7 +329,7 @@ class Sync_Manager {
 			$history = array_slice( array_merge( array( $entry ), self::fresh_option( self::HISTORY_OPTION ) ), 0, self::HISTORY_LENGTH );
 			update_option( self::HISTORY_OPTION, $history, false );
 		}
-		Logger::info_log( sprintf( '同步%s (%s): 新增 %d, 更新 %d, 移除 %d, 失败 %d', 'completed' === $status ? '完成' : '已停止', $trigger, $stats['imported'], $stats['updated'], $stats['deleted'], $stats['failed'] ), 'Sync' );
+		Logger::info_log( sprintf( 'Sync %s (%s): %d new, %d updated, %d removed, %d failed', 'completed' === $status ? 'completed' : 'stopped', $trigger, $stats['imported'], $stats['updated'], $stats['deleted'], $stats['failed'] ), 'Sync' );
 
 		/**
 		 * A sync has ended.
@@ -386,7 +386,7 @@ class Sync_Manager {
 	private static function coordinator( API $api, string $database_id ): Import_Coordinator {
 		$database = Database_Config::find( $database_id );
 		if ( null === $database ) {
-			throw new \RuntimeException( esc_html__( '这个数据库已不在设置中。', 'notion-to-wordpress' ) );
+			throw new \RuntimeException( esc_html__( 'This database is no longer in the settings.', 'notion-to-wordpress' ) );
 		}
 		return new Import_Coordinator( $api, $database );
 	}

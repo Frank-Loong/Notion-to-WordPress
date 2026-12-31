@@ -129,9 +129,12 @@ function initDependencies(): void {
   const update = () => {
     const checked = (id: string) => byId<HTMLInputElement>(id).checked;
     byId('ntwp-webhook').hidden = !checked('webhook_enabled');
-    byId('ntwp-cdn').hidden = !checked('enable_cdn');
-    byId('ntwp-custom-cdn').hidden =
-      byId<HTMLSelectElement>('cdn_provider').value !== 'custom';
+    // The edition for WordPress.org has no CDN.
+    if (document.getElementById('ntwp-cdn')) {
+      byId('ntwp-cdn').hidden = !checked('enable_cdn');
+      byId('ntwp-custom-cdn').hidden =
+        byId<HTMLSelectElement>('cdn_provider').value !== 'custom';
+    }
   };
   form.addEventListener('change', update);
   update();

@@ -189,6 +189,6 @@ class Metadata_Extractor {
 			}
 		}
 		/* translators: %s: last characters of the Notion page ID. */
-		return sprintf( __( '无标题 %s', 'notion-to-wordpress' ), substr( Database_Config::normalize_hex_id( (string) ( $page['id'] ?? '' ) ), -8 ) );
+		return sprintf( __( 'Untitled %s', 'notion-to-wordpress' ), substr( Database_Config::normalize_hex_id( (string) ( $page['id'] ?? '' ) ), -8 ) );
 	}
 }

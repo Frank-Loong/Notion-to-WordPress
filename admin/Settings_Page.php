@@ -77,7 +77,7 @@ final class Settings_Page {
 	 */
 	public function add_settings_link( $links ): array {
 		return array_merge(
-			array( 'settings' => '<a href="' . esc_url( self::url() ) . '">' . esc_html__( '设置', 'notion-to-wordpress' ) . '</a>' ),
+			array( 'settings' => '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Settings', 'notion-to-wordpress' ) . '</a>' ),
 			(array) $links
 		);
 	}
@@ -122,10 +122,10 @@ final class Settings_Page {
 	private function answer( string $method ): void {
 		$is_form = 'save_settings' === $method;
 		if ( ! check_ajax_referer( $is_form ? self::SETTINGS_NONCE : self::NONCE, $is_form ? 'notion_to_wordpress_options_nonce' : 'nonce', false ) ) {
-			wp_send_json_error( array( 'message' => __( '登录状态已过期，请刷新页面。', 'notion-to-wordpress' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Your session has expired. Reload the page.', 'notion-to-wordpress' ) ), 403 );
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( '权限不足', 'notion-to-wordpress' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'You do not have permission to do this', 'notion-to-wordpress' ) ), 403 );
 		}
 		try {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above; every method sanitizes what it reads.
@@ -172,19 +172,19 @@ final class Settings_Page {
 		$api_key = '' !== $api_key ? $api_key : (string) Settings::get( 'notion_api_key' );
 		$id      = Database_Config::parse_id( self::text( $request, 'database_id' ) );
 		if ( ! Settings::is_api_key( $api_key ) ) {
-			return new WP_Error( 'invalid', __( '请先填写有效的 Notion 密钥。', 'notion-to-wordpress' ), 'notion_api_key' );
+			return new WP_Error( 'invalid', __( 'Enter a valid Notion key first.', 'notion-to-wordpress' ), 'notion_api_key' );
 		}
 		if ( '' === $id ) {
-			return new WP_Error( 'invalid', __( '无法识别数据库。请粘贴 Notion 数据库链接，或 32 位的数据库 ID。', 'notion-to-wordpress' ), 'database' );
+			return new WP_Error( 'invalid', __( 'That is not a database. Paste a Notion database link or the 32-character database ID.', 'notion-to-wordpress' ), 'database' );
 		}
 		try {
 			$database = ( new API( $api_key ) )->get_database( $id );
 		} catch ( API_Exception $error ) {
 			if ( 401 === $error->getCode() ) {
-				return new WP_Error( 'invalid', __( 'Notion 不接受这个密钥，请重新复制。', 'notion-to-wordpress' ), 'notion_api_key' );
+				return new WP_Error( 'invalid', __( 'Notion does not accept this key. Please copy it again.', 'notion-to-wordpress' ), 'notion_api_key' );
 			}
 			if ( $error->is_inaccessible() ) {
-				return new WP_Error( 'invalid', __( '找不到数据库。请在 Notion 中打开它，在“···”菜单的“连接”中选择你的集成。', 'notion-to-wordpress' ), 'database' );
+				return new WP_Error( 'invalid', __( 'Database not found. Open it in Notion and choose your integration under “Connections” in the “···” menu.', 'notion-to-wordpress' ), 'database' );
 			}
 			throw $error;
 		}
@@ -259,28 +259,28 @@ final class Settings_Page {
 	 */
 	private function view_log( array $request ) {
 		$content = Logger::get_log_content( self::text( $request, 'file' ) );
-		return null === $content ? new WP_Error( 'missing', __( '日志文件不存在。', 'notion-to-wordpress' ) ) : array( 'content' => $content );
+		return null === $content ? new WP_Error( 'missing', __( 'The log file does not exist.', 'notion-to-wordpress' ) ) : array( 'content' => $content );
 	}
 
 	/** @return array{message: string}|WP_Error */
 	private function clear_logs() {
 		return Logger::clear_logs()
-			? array( 'message' => __( '日志已清除', 'notion-to-wordpress' ) )
-			: new WP_Error( 'failed', __( '有日志文件无法删除。', 'notion-to-wordpress' ) );
+			? array( 'message' => __( 'Logs cleared', 'notion-to-wordpress' ) )
+			: new WP_Error( 'failed', __( 'A log file could not be deleted.', 'notion-to-wordpress' ) );
 	}
 
 	/** @return array{message: string}|WP_Error */
 	private function create_index() {
 		return Database_Index_Manager::create_recommended_indexes()
-			? array( 'message' => __( '索引已创建', 'notion-to-wordpress' ) )
-			: new WP_Error( 'failed', __( '创建索引失败，数据库用户可能缺少 INDEX 权限。', 'notion-to-wordpress' ) );
+			? array( 'message' => __( 'Index created', 'notion-to-wordpress' ) )
+			: new WP_Error( 'failed', __( 'The index could not be created. The database user may lack the INDEX privilege.', 'notion-to-wordpress' ) );
 	}
 
 	/** @return array{message: string}|WP_Error */
 	private function remove_index() {
 		return Database_Index_Manager::drop_recommended_indexes()
-			? array( 'message' => __( '索引已删除', 'notion-to-wordpress' ) )
-			: new WP_Error( 'failed', __( '删除索引失败，数据库用户可能缺少 INDEX 权限。', 'notion-to-wordpress' ) );
+			? array( 'message' => __( 'Index removed', 'notion-to-wordpress' ) )
+			: new WP_Error( 'failed', __( 'The index could not be removed. The database user may lack the INDEX privilege.', 'notion-to-wordpress' ) );
 	}
 
 	/** @param array<string, mixed> $request */
@@ -328,84 +328,84 @@ final class Settings_Page {
 	/** @return array<string, string> */
 	private static function script_texts(): array {
 		return array(
-			'request_failed'    => __( '请求失败，请检查网络后重试。', 'notion-to-wordpress' ),
-			'session_expired'   => __( '登录状态已过期，请刷新页面。', 'notion-to-wordpress' ),
-			'saved'             => __( '设置已保存', 'notion-to-wordpress' ),
-			'unsaved'           => __( '有未保存的更改', 'notion-to-wordpress' ),
-			'save_first'        => __( '请先保存设置，再开始同步。', 'notion-to-wordpress' ),
-			'copied'            => __( '已复制', 'notion-to-wordpress' ),
-			'copy_failed'       => __( '复制失败，请手动复制。', 'notion-to-wordpress' ),
+			'request_failed'    => __( 'The request failed. Check your connection and try again.', 'notion-to-wordpress' ),
+			'session_expired'   => __( 'Your session has expired. Reload the page.', 'notion-to-wordpress' ),
+			'saved'             => __( 'Settings saved', 'notion-to-wordpress' ),
+			'unsaved'           => __( 'You have unsaved changes', 'notion-to-wordpress' ),
+			'save_first'        => __( 'Save the settings before starting a sync.', 'notion-to-wordpress' ),
+			'copied'            => __( 'Copied', 'notion-to-wordpress' ),
+			'copy_failed'       => __( 'Copying failed. Please copy the text yourself.', 'notion-to-wordpress' ),
 			/* translators: %1$s: last characters of the saved key. */
-			'key_saved'         => __( '已保存，尾号 %1$s', 'notion-to-wordpress' ),
-			'key_removed'       => __( '保存后移除', 'notion-to-wordpress' ),
-			'webhook_waiting'   => __( '等待 Notion 发送令牌…', 'notion-to-wordpress' ),
-			'webhook_token'     => __( '已收到令牌。把它粘贴到 Notion 的验证窗口。', 'notion-to-wordpress' ),
+			'key_saved'         => __( 'Saved, ends in %1$s', 'notion-to-wordpress' ),
+			'key_removed'       => __( 'Removed when you save', 'notion-to-wordpress' ),
+			'webhook_waiting'   => __( 'Waiting for Notion to send the token…', 'notion-to-wordpress' ),
+			'webhook_token'     => __( 'The token is here. Paste it into the verification window in Notion.', 'notion-to-wordpress' ),
 			/* translators: %1$s: relative time, such as "3 minutes ago". */
-			'webhook_connected' => __( '已连接，上次通知：%1$s', 'notion-to-wordpress' ),
+			'webhook_connected' => __( 'Connected. Last notification: %1$s', 'notion-to-wordpress' ),
 			/* translators: 1: relative time, such as "3 minutes ago". 2: reason. */
-			'webhook_refused'   => __( '%1$s拒绝了一次请求：%2$s', 'notion-to-wordpress' ),
+			'webhook_refused'   => __( '%1$s, a request was refused: %2$s', 'notion-to-wordpress' ),
 			/* translators: %1$s: technical reason, such as "HTTP 403". */
-			'webhook_obstacle'  => __( '网站自己也访问不到这个地址（%1$s）。请检查安全插件、防火墙或 CDN 是否拦截了 /wp-json/。', 'notion-to-wordpress' ),
-			'log_empty'         => __( '（空）', 'notion-to-wordpress' ),
-			'close'             => __( '关闭', 'notion-to-wordpress' ),
+			'webhook_obstacle'  => __( 'Even the site itself cannot reach this address (%1$s). Check whether a security plugin, firewall or CDN blocks /wp-json/.', 'notion-to-wordpress' ),
+			'log_empty'         => __( '(empty)', 'notion-to-wordpress' ),
+			'close'             => __( 'Close', 'notion-to-wordpress' ),
 			// Dialogs.
-			'full_title'        => __( '重新导入全部内容？', 'notion-to-wordpress' ),
-			'full_text'         => __( '所有页面都会重新读取并更新，页面较多时需要较长时间。', 'notion-to-wordpress' ),
-			'full_yes'          => __( '完全同步', 'notion-to-wordpress' ),
-			'clear_title'       => __( '清除所有日志？', 'notion-to-wordpress' ),
-			'clear_text'        => __( '此操作无法撤销。', 'notion-to-wordpress' ),
-			'clear_yes'         => __( '清除', 'notion-to-wordpress' ),
-			'reset_title'       => __( '重新接收令牌？', 'notion-to-wordpress' ),
-			'reset_text'        => __( '当前令牌会失效。收到新令牌之前，不接收变更通知。', 'notion-to-wordpress' ),
-			'reset_yes'         => __( '重新接收', 'notion-to-wordpress' ),
+			'full_title'        => __( 'Import everything again?', 'notion-to-wordpress' ),
+			'full_text'         => __( 'Every page is read and updated again. This takes a while when there are many.', 'notion-to-wordpress' ),
+			'full_yes'          => __( 'Full sync', 'notion-to-wordpress' ),
+			'clear_title'       => __( 'Clear all logs?', 'notion-to-wordpress' ),
+			'clear_text'        => __( 'This cannot be undone.', 'notion-to-wordpress' ),
+			'clear_yes'         => __( 'Clear', 'notion-to-wordpress' ),
+			'reset_title'       => __( 'Receive a new token?', 'notion-to-wordpress' ),
+			'reset_text'        => __( 'The current token stops working. Until a new one arrives, change notifications are not accepted.', 'notion-to-wordpress' ),
+			'reset_yes'         => __( 'Receive a new one', 'notion-to-wordpress' ),
 			// Status.
-			'never'             => __( '从未', 'notion-to-wordpress' ),
-			'off'               => __( '已关闭', 'notion-to-wordpress' ),
-			'just_now'          => __( '刚刚', 'notion-to-wordpress' ),
-			'soon'              => __( '即将', 'notion-to-wordpress' ),
-			'status_ready'      => __( '准备就绪', 'notion-to-wordpress' ),
-			'status_ready_text' => __( '开始同步，把 Notion 中的内容发布到这里。', 'notion-to-wordpress' ),
-			'status_running'    => __( '正在同步', 'notion-to-wordpress' ),
-			'status_completed'  => __( '内容已是最新', 'notion-to-wordpress' ),
+			'never'             => __( 'Never', 'notion-to-wordpress' ),
+			'off'               => __( 'Off', 'notion-to-wordpress' ),
+			'just_now'          => __( 'Just now', 'notion-to-wordpress' ),
+			'soon'              => __( 'Any moment', 'notion-to-wordpress' ),
+			'status_ready'      => __( 'Ready to sync', 'notion-to-wordpress' ),
+			'status_ready_text' => __( 'Start a sync to publish your Notion content here.', 'notion-to-wordpress' ),
+			'status_running'    => __( 'Syncing', 'notion-to-wordpress' ),
+			'status_completed'  => __( 'Everything is up to date', 'notion-to-wordpress' ),
 			/* translators: %1$s: number of pages. */
-			'status_errors'     => __( '%1$s 个页面未能同步', 'notion-to-wordpress' ),
-			'status_aborted'    => __( '同步未能完成', 'notion-to-wordpress' ),
-			'status_cancelled'  => __( '同步已停止', 'notion-to-wordpress' ),
-			'status_retry'      => __( '下次同步时会自动重试。', 'notion-to-wordpress' ),
-			'listing'           => __( '正在读取页面列表…', 'notion-to-wordpress' ),
+			'status_errors'     => __( 'Pages that could not be synced: %1$s', 'notion-to-wordpress' ),
+			'status_aborted'    => __( 'Sync could not finish', 'notion-to-wordpress' ),
+			'status_cancelled'  => __( 'Sync stopped', 'notion-to-wordpress' ),
+			'status_retry'      => __( 'The next sync tries them again.', 'notion-to-wordpress' ),
+			'listing'           => __( 'Reading the list of pages…', 'notion-to-wordpress' ),
 			/* translators: 1: number of finished pages, 2: number of pages. */
-			'progress'          => __( '第 %1$s 个页面，共 %2$s 个', 'notion-to-wordpress' ),
+			'progress'          => __( 'Page %1$s of %2$s', 'notion-to-wordpress' ),
 			/* translators: 1: number of the current database, 2: number of databases. */
-			'database'          => __( '第 %1$s 个数据库，共 %2$s 个', 'notion-to-wordpress' ),
-			'background'        => __( '可以离开此页面，同步会在后台继续。', 'notion-to-wordpress' ),
-			'waiting'           => __( '连接中断，正在重试…', 'notion-to-wordpress' ),
-			'cancelling'        => __( '正在停止…', 'notion-to-wordpress' ),
+			'database'          => __( 'Database %1$s of %2$s', 'notion-to-wordpress' ),
+			'background'        => __( 'You can leave this page. The sync continues in the background.', 'notion-to-wordpress' ),
+			'waiting'           => __( 'Connection lost, trying again…', 'notion-to-wordpress' ),
+			'cancelling'        => __( 'Stopping…', 'notion-to-wordpress' ),
 			// Results.
-			'no_changes'        => __( '没有变化', 'notion-to-wordpress' ),
+			'no_changes'        => __( 'No changes', 'notion-to-wordpress' ),
 			/* translators: %1$s: number of pages. */
-			'imported'          => __( '新增 %1$s', 'notion-to-wordpress' ),
+			'imported'          => __( '%1$s new', 'notion-to-wordpress' ),
 			/* translators: %1$s: number of pages. */
-			'updated'           => __( '更新 %1$s', 'notion-to-wordpress' ),
+			'updated'           => __( '%1$s updated', 'notion-to-wordpress' ),
 			/* translators: %1$s: number of pages. */
-			'deleted'           => __( '移除 %1$s', 'notion-to-wordpress' ),
+			'deleted'           => __( '%1$s removed', 'notion-to-wordpress' ),
 			/* translators: %1$s: number of pages. */
-			'failed'            => __( '失败 %1$s', 'notion-to-wordpress' ),
-			'aborted'           => __( '未能完成', 'notion-to-wordpress' ),
-			'cancelled'         => __( '已停止', 'notion-to-wordpress' ),
-			'trigger_manual'    => __( '手动同步', 'notion-to-wordpress' ),
-			'trigger_cron'      => __( '定时同步', 'notion-to-wordpress' ),
-			'trigger_webhook'   => __( '变更通知', 'notion-to-wordpress' ),
-			'trigger_post'      => __( '单篇更新', 'notion-to-wordpress' ),
-			'trigger_cli'       => __( '命令行', 'notion-to-wordpress' ),
+			'failed'            => __( '%1$s failed', 'notion-to-wordpress' ),
+			'aborted'           => __( 'Not completed', 'notion-to-wordpress' ),
+			'cancelled'         => __( 'Stopped', 'notion-to-wordpress' ),
+			'trigger_manual'    => __( 'Manual sync', 'notion-to-wordpress' ),
+			'trigger_cron'      => __( 'Scheduled sync', 'notion-to-wordpress' ),
+			'trigger_webhook'   => __( 'Change notification', 'notion-to-wordpress' ),
+			'trigger_post'      => __( 'Single update', 'notion-to-wordpress' ),
+			'trigger_cli'       => __( 'Command line', 'notion-to-wordpress' ),
 			// Databases and properties.
-			'checking'          => __( '正在连接…', 'notion-to-wordpress' ),
+			'checking'          => __( 'Connecting…', 'notion-to-wordpress' ),
 			/* translators: %1$s: number of properties. */
-			'connected'         => __( '已连接，%1$s 个属性', 'notion-to-wordpress' ),
-			'new_database'      => __( '新数据库', 'notion-to-wordpress' ),
-			'reading'           => __( '正在读取属性…', 'notion-to-wordpress' ),
-			'no_properties'     => __( '无法读取数据库的属性，请检查“连接”。', 'notion-to-wordpress' ),
-			'no_match'          => __( '数据库中没有', 'notion-to-wordpress' ),
-			'not_synced'        => __( '不同步', 'notion-to-wordpress' ),
+			'connected'         => __( 'Connected, %1$s properties', 'notion-to-wordpress' ),
+			'new_database'      => __( 'New database', 'notion-to-wordpress' ),
+			'reading'           => __( 'Reading properties…', 'notion-to-wordpress' ),
+			'no_properties'     => __( 'The properties of the database could not be read. Check the Connection page.', 'notion-to-wordpress' ),
+			'no_match'          => __( 'Not in the database', 'notion-to-wordpress' ),
+			'not_synced'        => __( 'Not synced', 'notion-to-wordpress' ),
 		);
 	}
 }
