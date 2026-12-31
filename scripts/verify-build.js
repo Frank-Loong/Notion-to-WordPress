@@ -39,6 +39,7 @@ try {
     'admin/views/page.php',
     'assets/dist/css/admin.css',
     'assets/dist/css/frontend.css',
+    'assets/dist/css/database.css',
     'assets/dist/js/admin.js',
     'assets/dist/js/code.js',
     'assets/dist/js/katex-mermaid.js',

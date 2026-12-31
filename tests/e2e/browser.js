@@ -409,13 +409,16 @@ async function settingsPage(browser, urls) {
 
   await open('mapping');
   await page.waitForSelector('.foldship-match.is-matched');
-  const match = field => page.textContent(`.foldship-mapping:has(#mapping_${field}) [data-match]`);
+  const match = (field, kind = 'mapping') => page.textContent(`.foldship-mapping:has(#${kind}_${field}) [data-match]`);
   check('the property used for a field is shown', (await match('categories')) === 'Category', await match('categories'));
   await page.fill('#mapping_categories', 'Reading Time');
   check('and follows the entered name', (await match('categories')) === 'Reading time', await match('categories'));
   await page.fill('#mapping_categories', 'Nothing');
   check('a missing property is pointed out', !(await page.locator('.foldship-mapping:has(#mapping_categories) .is-matched').count()));
+  await page.fill('#status_publish', 'Published, 已完成');
+  check('words for a status are found in Notion', (await match('publish', 'status')).includes('已完成'), await match('publish', 'status'));
   await page.click('#foldship-reset-mapping');
+  check('or pointed out as missing', !(await match('publish', 'status')).includes('已完成') && (await match('publish', 'status')) !== '');
   check('the default names can be restored', (await match('categories')) === 'Category' && (await page.inputValue('#mapping_categories')).startsWith('Categories'));
   await page.click('#foldship-custom-fields-add');
   await page.keyboard.type('来源');
@@ -591,6 +594,18 @@ async function postScreens(browser, urls, storageState) {
   await Promise.all([page.waitForNavigation(), page.click('#doaction')]);
   check('several at once, too', /: \d/.test(await notice()), await notice());
   await screenshot(page, 'post-list');
+
+  await page.goto(urls.page);
+  const bar = page.locator('#wp-admin-bar-foldship');
+  check('the page itself leads to Notion', /^https:\/\/www\.notion\.so\/[0-9a-f]{32}$/.test(await bar.locator('> a').getAttribute('href')));
+  await bar.hover();
+  await screenshot(page, 'admin-bar');
+  const [updated] = await Promise.all([page.waitForNavigation(), bar.locator('#wp-admin-bar-foldship-sync a').click()]);
+  check('and can be updated there', updated.status() === 200 && page.url().startsWith(origin) && !page.url().includes('wp-admin') && (await bar.count()) === 1, page.url());
+  const visitor = await browser.newPage();
+  await visitor.goto(urls.page);
+  check('visitors see none of it', (await visitor.locator('#wp-admin-bar-foldship').count()) === 0);
+  await visitor.close();
 
   const keep = 'input[name=_notion_protect_from_deletion]';
   const id = new URL(urls.page).searchParams.get('p');

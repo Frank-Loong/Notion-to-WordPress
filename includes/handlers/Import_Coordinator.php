@@ -199,10 +199,9 @@ class Import_Coordinator {
 
 	/** @param array<string, mixed> $run */
 	private function list_pages( array &$run, callable $checkpoint ): bool {
-		$settings = $this->settings_hash();
 		if ( null === $run['position'] && ! $run['full'] ) {
 			$state = Database_Config::get_sync_state( $this->database_id );
-			if ( '' !== $state['cursor'] && $state['settings'] === $settings ) {
+			if ( '' !== $state['cursor'] && $state['settings'] === $this->listing_hash() ) {
 				$run['since'] = gmdate( 'Y-m-d\TH:i:s\Z', (int) strtotime( $state['cursor'] ) - 2 * MINUTE_IN_SECONDS );
 			}
 		}
@@ -312,7 +311,7 @@ class Import_Coordinator {
 		}
 		$post = $this->posts()[ $id ] ?? null;
 		if ( null === $post ) {
-			return true;
+			return 'skip' !== Settings::get( 'unpublished_pages' ) || ! self::is_unfinished( $this->metadata( $page, $parent_id ) );
 		}
 		if ( 'trash' === $post['status'] && ! $post['trashed'] ) {
 			// Someone trashed it in WordPress: respect that until the page is edited again.
@@ -320,6 +319,15 @@ class Import_Coordinator {
 		}
 		return $run['force'] || $post['trashed'] || ( $run['fresh'] && $post['volatile'] )
 			|| $post['fingerprint'] !== $this->fingerprint( $page, $this->metadata( $page, $parent_id ), $parent_id, $post['volatile'] );
+	}
+
+	/**
+	 * Whether the status of a page, not the default of its database, makes it a draft.
+	 *
+	 * @param array<string, mixed> $metadata
+	 */
+	private static function is_unfinished( array $metadata ): bool {
+		return 'draft' === $metadata['status'] && in_array( 'status', $metadata['managed'], true );
 	}
 
 	// ==================== Single page ====================
@@ -432,11 +440,7 @@ class Import_Coordinator {
 		}
 		Integrator::apply_featured_image( $post_id, $metadata );
 		Field_Writer::write( $post_id, $metadata );
-		if ( $parent_id > 0 ) {
-			update_post_meta( $post_id, '_notion_parent_post_id', $parent_id );
-		} else {
-			delete_post_meta( $post_id, '_notion_parent_post_id' );
-		}
+		Field_Writer::write_meta( $post_id, '_notion_parent_post_id', $parent_id > 0 ? $parent_id : '' );
 
 		$this->remember_import( $id, $page, $parent_id, $metadata, $blocks, $post_id );
 		foreach ( self::child_page_ids( $blocks ) as $child_id ) {
@@ -481,7 +485,7 @@ class Import_Coordinator {
 	private function remember_import( string $id, array $page, int $parent_id, array $metadata, array $blocks, int $post_id ): void {
 		// Notion does not report changes of these with the page.
 		$volatile = self::contains( $blocks, static fn( array $block ): bool => 'child_database' === $block['type'] || ! empty( $block['synced_block']['synced_from'] ) );
-		$volatile ? update_post_meta( $post_id, '_notion_volatile', 1 ) : delete_post_meta( $post_id, '_notion_volatile' );
+		Field_Writer::write_meta( $post_id, '_notion_volatile', $volatile ? 1 : '' );
 
 		$edited   = (string) ( $page['last_edited_time'] ?? '' );
 		$record   = array(
@@ -500,7 +504,7 @@ class Import_Coordinator {
 			$complete = $complete && $attempts >= self::MAX_MEDIA_ATTEMPTS;
 			Logger::warning_log( sprintf( 'Page %s has %d files that could not be stored in the media library (attempt %d)', $id, Attachment_Processor::failure_count(), $attempts ), 'Media' );
 		} else {
-			delete_post_meta( $post_id, '_notion_media_attempts' );
+			Field_Writer::write_meta( $post_id, '_notion_media_attempts', '' );
 		}
 		$record['fingerprint'] = $complete ? $this->fingerprint( $page, $metadata, $parent_id, $volatile ) : '';
 		update_post_meta( $post_id, '_notion_last_edited_time', $edited );
@@ -515,7 +519,7 @@ class Import_Coordinator {
 	private function metadata( array $page, int $parent_id ): array {
 		$settings    = Settings::all();
 		$mapping     = $this->database['field_mapping'] ? $this->database['field_mapping'] : (array) $settings['field_mapping'];
-		$metadata    = Metadata_Extractor::extract_page_metadata( $page, $mapping, (array) $settings['custom_field_mappings'], $this->database );
+		$metadata    = Metadata_Extractor::extract_page_metadata( $page, $mapping, (array) $settings['custom_field_mappings'], $this->database, (array) $settings['status_names'] );
 		$parent_post = $parent_id > 0 ? get_post( $parent_id ) : null;
 		if ( $parent_id > 0 ) {
 			// Child pages have no properties of their own: they are as visible as their parent.
@@ -561,6 +565,11 @@ class Import_Coordinator {
 		$used     = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'store_external_images', 'embedded_database_view', 'embedded_database_tabs', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
 		$database = array_diff_key( $this->database, array( 'name' => true ) );
 		return md5( (string) wp_json_encode( array( $database, array_intersect_key( Settings::all(), array_flip( $used ) ) ) ) );
+	}
+
+	/** Settings that decide which pages are imported. After a change, unchanged pages have to be looked at again. */
+	private function listing_hash(): string {
+		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ) ) ) );
 	}
 
 	/**
@@ -742,7 +751,7 @@ class Import_Coordinator {
 				$this->database_id,
 				array(
 					'cursor'   => gmdate( 'Y-m-d\TH:i:s\Z', $run['started'] ),
-					'settings' => $this->settings_hash(),
+					'settings' => $this->listing_hash(),
 					'round'    => Database_Config::get_sync_state( $this->database_id )['round'] + 1,
 				)
 			);

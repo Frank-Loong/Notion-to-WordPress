@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.2.1
+Stable tag: 2.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -38,9 +38,11 @@ Foldship turns the pages of a Notion database into WordPress posts and keeps the
 
 *Control*
 
-* Update single posts from the post list, or keep them when their page is deleted
+* Decide which status publishes a page, and whether unfinished pages become drafts or stay in Notion
+* Open or update the Notion page of a post from the toolbar of your site, the post list or the editor
+* Keep single posts even when their page is deleted
 * WP-CLI: `wp notion sync`, with `--dry-run` to see what would happen, `wp notion update` and `wp notion status`
-* Site Health tells you when the connection or the schedule has a problem
+* Site Health tells you when the connection or the schedule has a problem, and an email when syncing stops working
 
 *Safety*
 
@@ -62,8 +64,9 @@ https://github.com/Frank-Loong/Foldship/blob/main/docs/Wiki.md
 == Frequently Asked Questions ==
 = Why does a page not appear? =
 Only pages whose status is "Published", "Public", "Live" or a Chinese
-equivalent become public. All others are saved as drafts. Pages that failed are
-listed in the overview together with the reason.
+equivalent become public. All others are saved as drafts. You can choose other
+values under **Fields**. Pages that failed are listed in the overview together
+with the reason.
 
 = What happens to edits I make in WordPress? =
 The next update from Notion replaces the text and all mapped fields. Comments,
@@ -107,6 +110,14 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 * Forms are filled in on the website of Notion.
 
 == Changelog ==
+= 2.3.0 =
+* New: choose which values of the status property publish a page or make it private, for example "Done". The settings show which of them exist in your database. A checkbox works as status, too.
+* New: pages that are not finished can stay in Notion instead of becoming drafts. See **All other pages** under **Fields**.
+* New: when you look at a post on your site, the toolbar has **Edit in Notion** and **Update from Notion**.
+* New: one email when Notion could not be read for a day, for example because the key was removed. It can be turned off under **Sync**.
+* Syncs need a third fewer database queries. On a site with 10,000 posts, saving 300 new pages takes about half as long.
+* Posts without a Notion database load half as many styles.
+
 = 2.2.1 =
 * The project has a new address: https://github.com/Frank-Loong/Foldship. Version 2.1 and older no longer find updates by themselves. Upload `notion-to-wordpress-2.2.1.zip` once under **Plugins > Add New > Upload Plugin**.
 * Formulas and rollups that Notion cannot calculate, because they depend on too many pages, no longer count as empty. The post keeps its status, date and other fields.
@@ -178,6 +189,9 @@ See the commit history:
 https://github.com/Frank-Loong/Foldship/commits
 
 == Upgrade Notice ==
+= 2.3.0 =
+Choose which status publishes a page, leave unfinished pages in Notion, and open Notion from any post. Faster on large sites.
+
 = 2.2.1 =
 Repairs charts with gaps and posts whose status comes from a large formula, and makes diagrams readable on dark pages.
 

@@ -83,11 +83,13 @@ Add more databases under **Connection**. Each one can have its own post type, an
 | --- | --- |
 | **Sync now** | Only processes changed pages. For everyday use |
 | **Full sync** | Imports every page again. For when you suspect that something is out of step |
-| **Single posts** | **Update from Notion** in the post list, for one post or for several through the bulk actions |
+| **Single posts** | **Update from Notion** in the post list, for one post or for several through the bulk actions. Also in the toolbar when you look at the post on your site |
 | **Scheduled sync** | Every 10 minutes by default. Can be set from hourly to monthly, or to manual only |
 | **Webhook** | Updates a page shortly after it changes in Notion, without waiting for the schedule |
 
 Only one sync runs at a time. It works in short steps and continues where it stopped after a timeout or crash. Rate limits and temporary errors of Notion are retried; pages that still fail are tried again by the next sync.
+
+If Notion cannot be read for a day, for example because the integration was removed, the administrator of the site gets one email with the reason. Turn it off with **Email when syncing stops working** under **Sync**.
 
 ### Scheduled syncs do not run on time
 
@@ -118,7 +120,7 @@ Keep the scheduled sync enabled as well: notifications can be late or get lost, 
 | WordPress field | Default property names | Notion property type | Notes |
 | --- | --- | --- | --- |
 | Title | `Title`, `标题` | Title | Falls back to the title property of the database |
-| Status | `Status`, `状态` | Select, status | See below |
+| Status | `Status`, `状态` | Status, select, checkbox | See below |
 | Post type | `Type`, `类型` | Select | `Post`, `Page`, or the name of a custom post type. Without one, the choice for the database applies |
 | Publish date | `Date`, `日期` | Date | A date without a time means midnight in the time zone of the site; future dates are scheduled |
 | Slug | `Slug`, `别名` | Text | The end of the address. If empty, WordPress derives it from the title |
@@ -132,10 +134,12 @@ Keep the scheduled sync enabled as well: notifications can be late or get lost, 
 
 | Notion status | WordPress |
 | --- | --- |
-| `Published`, `Publish`, `Public`, `Live`, `已发布`, `公开`, `上线` | Published |
+| `Published`, `Publish`, `Public`, `Live`, `已发布`, `公开`, `上线`, or a checked box | Published |
 | `Private`, `私密` | Private |
 | Any other value | Draft |
 | No status property | As chosen for the database; draft by default |
+
+**What the status means** under **Fields** changes these values, for example to `Done`. The page shows which of them your database has. With **All other pages** set to **Do not import**, unfinished pages stay in Notion: they need no requests, and their images are not stored. If such a page has a post already, it becomes a draft.
 
 **Who wins?** Notion is the only source of content. The text, and every mapped field that exists in the database, always match Notion; clearing one there clears it in WordPress. Fields that the database does not have, comments, and data of other plugins are left alone. An emptied slug is an exception: the address stays, so that links keep working.
 
@@ -179,7 +183,7 @@ Look at the reasons in the overview first, then at the log under **Advanced**. *
 | --- | --- |
 | The secret is not valid | Copy it again and make sure that the integration still exists |
 | The database is not found | Add the integration to the "Connections" of that database in Notion. Use the link to the original database, not to a page that contains it |
-| Pages end up as drafts | Check the name and value of the status property, see [Field mapping](#field-mapping) |
+| Pages end up as drafts, or do not appear | Check the name and value of the status property, see [Field mapping](#field-mapping) |
 | Subpages update slowly | Notion does not report changes of subpages with their database. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly |
 | An image uploaded to Notion is missing | The server could not download the file, its type is not allowed, or it exceeds 50 MB. The log has the reason, and the next sync tries again |
 | An image from another website is missing | That website may refuse to show its images elsewhere. Store them on your site instead, see [How content is shown](#how-content-is-shown) |

@@ -24,9 +24,10 @@ class Metadata_Extractor {
 	 * @param array<string, string>             $field_mapping Names of the properties by field; none uses the common names.
 	 * @param array<int, array<string, string>> $custom_field_mappings
 	 * @param array<string, string>             $defaults      `post_type` and `post_status` of pages without such a property.
+	 * @param array<string, string>             $status_names  Values of the status property by WordPress status.
 	 * @return array<string, mixed>
 	 */
-	public static function extract_page_metadata( array $page, array $field_mapping = array(), array $custom_field_mappings = array(), array $defaults = array() ): array {
+	public static function extract_page_metadata( array $page, array $field_mapping = array(), array $custom_field_mappings = array(), array $defaults = array(), array $status_names = Settings::STATUS_NAMES ): array {
 		$properties = $page['properties'] ?? array();
 		$found      = array();
 		$mapping    = self::resolve_field_mapping( $field_mapping );
@@ -45,7 +46,7 @@ class Metadata_Extractor {
 		$title    = $text( 'title' );
 		$metadata = array(
 			'title'          => '' !== $title ? $title : self::extract_page_title( $page ),
-			'status'         => isset( $found['status'] ) ? Helper::normalize_post_status( $text( 'status' ) ) : ( $defaults['post_status'] ?? 'draft' ),
+			'status'         => isset( $found['status'] ) ? self::status( $found['status'], $status_names ) : ( $defaults['post_status'] ?? 'draft' ),
 			'post_type'      => Helper::normalize_post_type( '' !== $text( 'post_type' ) ? $text( 'post_type' ) : ( $defaults['post_type'] ?? '' ) ),
 			'date'           => isset( $found['date'] ) ? Property_Formatter::to_iso_date( $found['date'] ) : '',
 			'modified'       => (string) ( $page['last_edited_time'] ?? '' ),
@@ -95,6 +96,24 @@ class Metadata_Extractor {
 			static fn( $names ): array => array_map( 'trim', is_array( $names ) ? $names : explode( ',', (string) $names ) ),
 			array_merge( Settings::FIELD_NAMES, array_intersect_key( $field_mapping, Settings::FIELD_NAMES ) )
 		);
+	}
+
+	/**
+	 * @param array<string, mixed>  $property A checked box publishes the page.
+	 * @param array<string, string> $names
+	 */
+	private static function status( array $property, array $names ): string {
+		$checked = $property['checkbox'] ?? $property['formula']['boolean'] ?? null;
+		if ( null !== $checked ) {
+			return $checked ? 'publish' : 'draft';
+		}
+		$value = mb_strtolower( trim( Property_Formatter::to_text( $property ) ) );
+		foreach ( $names as $status => $values ) {
+			if ( '' !== $value && in_array( $value, array_map( 'trim', explode( ',', str_replace( '，', ',', mb_strtolower( $values ) ) ) ), true ) ) {
+				return $status;
+			}
+		}
+		return 'draft';
 	}
 
 	/**

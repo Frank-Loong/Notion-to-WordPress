@@ -31,6 +31,12 @@ $form->select(
 	)
 );
 $form->toggle( 'cron_incremental_sync', __( 'Only process changed pages', 'foldship' ), __( 'Best left on. When off, every sync imports all pages again.', 'foldship' ) );
+$form->toggle(
+	'failure_mail',
+	__( 'Email when syncing stops working', 'foldship' ),
+	/* translators: %s: email address. */
+	sprintf( __( 'One message to %s when Notion could not be read for a day.', 'foldship' ), (string) get_option( 'admin_email' ) )
+);
 $form->close();
 
 $form->open( __( 'Deletions', 'foldship' ) );

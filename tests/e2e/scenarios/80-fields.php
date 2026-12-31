@@ -28,6 +28,93 @@ E2E::scenario( 'every database has its own type and status', static function ():
 	E2E::same( 'properties of the page come first', array( 'post', 'private' ), $seen( $own['id'] ) );
 } );
 
+E2E::scenario( 'the words for a status can be chosen, and unfinished pages left out', static function (): void {
+	$status = static fn( string $name ): array => array( 'Status' => E2E::select( $name ) );
+	$now    = static fn(): array => array( 'last_edited_time' => gmdate( 'c' ) );
+	$ready  = E2E::add( E2E::page( E2E::id(), 'Ready', $status( 'done' ) ), array( E2E::p( 'x' ) ) );
+	$idea   = E2E::add( E2E::page( E2E::id(), 'Idea', $status( 'Idea' ) ), array( E2E::p( 'x' ) ) );
+	E2E::set_option( 'status_names', array( 'publish' => 'Published, Done', 'private' => 'Team' ) );
+	E2E::set_option( 'unpublished_pages', 'skip' );
+	E2E::sync();
+	E2E::same( 'own word, in any case', 'publish', E2E::post( $ready )->post_status );
+	E2E::same( 'an unfinished page is not imported', null, E2E::post( $idea ) );
+	E2E::mock( 'stats' );
+	E2E::sync();
+	E2E::check( 'and costs nothing', E2E::mock( 'stats' )['total'] <= 2 );
+
+	E2E::add( E2E::page( $idea, 'Idea', $status( 'Team' ), $now() ), array( E2E::p( 'x' ) ) );
+	E2E::add( E2E::page( $ready, 'Ready', $status( 'Idea' ), $now() ), array( E2E::p( 'x' ) ) );
+	E2E::sync();
+	E2E::same( 'it arrives when it is ready', 'private', E2E::post( $idea )->post_status );
+	E2E::same( 'a post that needs more work becomes a draft', 'draft', E2E::post( $ready )->post_status );
+
+	$old = E2E::add( E2E::page( E2E::id(), 'Old idea', $status( 'Idea' ) ), array( E2E::p( 'x' ) ) );
+	E2E::sync();
+	E2E::same( 'still left out', null, E2E::post( $old ) );
+	E2E::set_option( 'unpublished_pages', 'draft' );
+	E2E::sync();
+	E2E::same( 'a changed setting reaches pages that were not edited', 'draft', E2E::post( $old )->post_status ?? '' );
+	$before = E2E::post( $idea )->post_modified_gmt;
+	E2E::mock( 'stats' );
+	E2E::set_option( 'status_names', array( 'publish' => 'Team', 'private' => '' ) );
+	E2E::sync();
+	E2E::same( 'so does a changed word', 'publish', E2E::post( $idea )->post_status );
+	E2E::check( 'without reading the other pages again', E2E::mock( 'stats' )['total'] <= 5 );
+	E2E::same( 'and the date stays that of the edit', $before, E2E::post( $idea )->post_modified_gmt );
+} );
+
+E2E::scenario( 'a page without a status property is never left out', static function (): void {
+	E2E::set_option( 'unpublished_pages', 'skip' );
+	$page = E2E::page( E2E::id(), 'Plain' );
+	unset( $page['properties']['Status'] );
+	E2E::add( $page );
+	E2E::sync();
+	E2E::same( 'it follows the database', 'draft', E2E::post( $page['id'] )->post_status ?? '' );
+} );
+
+E2E::scenario( 'categories know how many posts they have', static function (): void {
+	$category = static fn( string $name ): array => array( 'Category' => E2E::select( $name ) );
+	$count    = static function ( string $name ): int {
+		wp_cache_flush();
+		$term = get_term_by( 'name', $name, 'category' );
+		return $term ? $term->count : -1;
+	};
+	$first = E2E::add( E2E::page( E2E::id(), 'One', $category( 'Tea' ) ) );
+	E2E::add( E2E::page( E2E::id(), 'Two', $category( 'Tea' ) ) );
+	E2E::sync();
+	E2E::same( 'after a sync', 2, $count( 'Tea' ) );
+	E2E::add( E2E::page( $first, 'One', $category( 'Coffee' ), array( 'last_edited_time' => gmdate( 'c' ) ) ) );
+	E2E::sync();
+	E2E::same( 'after a change', array( 1, 1 ), array( $count( 'Tea' ), $count( 'Coffee' ) ) );
+	E2E::add( E2E::page( $first, 'One', $category( 'Tea' ), array( 'last_edited_time' => gmdate( 'c' ) ) ) );
+	Sync_Manager::sync_posts( array( E2E::post( $first )->ID ) );
+	E2E::same( 'after a single update', array( 2, 0 ), array( $count( 'Tea' ), $count( 'Coffee' ) ) );
+} );
+
+E2E::scenario( 'the owner gets one message when syncing stops working', static function (): void {
+	$watch = 'add_filter( "pre_wp_mail", function ( $sent, $mail ) { update_option( "foldship_e2e_mails", array_merge( get_option( "foldship_e2e_mails", array() ), array( $mail ) ) ); return true; }, 10, 2 );';
+	$mails = static function (): array {
+		wp_cache_flush();
+		return get_option( 'foldship_e2e_mails', array() );
+	};
+	$break = static fn( int $times ): array => E2E::mock( 'fault', array( 'match' => '/databases/', 'status' => 401, 'times' => $times ) );
+	E2E::add( E2E::page( E2E::id(), 'Fine' ) );
+	E2E::sync_with( $watch );
+	$break( 50 );
+	E2E::sync_with( $watch );
+	E2E::same( 'not at once', 0, count( $mails() ) );
+	update_option( 'foldship_last_sync', wp_date( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) );
+	E2E::sync_with( $watch );
+	E2E::sync_with( $watch );
+	$sent = $mails();
+	E2E::same( 'once after a day', array( 'admin@example.test' ), array_column( $sent, 'to' ) );
+	E2E::check( 'with the reason and the way to the settings', false !== strpos( $sent[0]['message'] ?? '', 'page=foldship' ) && false !== strpos( $sent[0]['message'] ?? '', E2E::DB ), $sent );
+	update_option( 'foldship_last_sync', wp_date( 'Y-m-d H:i:s', time() - 3 * DAY_IN_SECONDS ) );
+	E2E::set_option( 'failure_mail', 0 );
+	E2E::sync_with( $watch );
+	E2E::same( 'unless it is turned off', 1, count( $mails() ) );
+} );
+
 E2E::scenario( 'slug and author follow Notion', static function (): void {
 	$writer = username_exists( 'columnist' ) ? get_user_by( 'login', 'columnist' )->ID : wp_insert_user( array( 'user_login' => 'columnist', 'user_pass' => 'x', 'user_email' => 'writer@example.test', 'display_name' => '小王', 'role' => 'author' ) );
 	$author = static fn( string $name, string $email = '' ): array => array( 'Author' => array( 'type' => 'people', 'people' => array( array_filter( array( 'object' => 'user', 'name' => $name, 'person' => array_filter( array( 'email' => $email ) ) ) ) ) ) );

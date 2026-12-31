@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.2.1\n"
+"Project-Id-Version: Foldship 2.3.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "POT-Creation-Date: 2025-01-08 17:30+0800\n"
 "PO-Revision-Date: 2025-07-09 20:15+0800\n"
@@ -78,7 +78,7 @@ msgstr "Notion 属性"
 msgid "Number"
 msgstr "数字"
 
-#: admin/Form.php admin/views/overview.php
+#: admin/Form.php admin/views/mapping.php admin/views/overview.php
 msgid "Published"
 msgstr "已发布"
 
@@ -480,6 +480,10 @@ msgid "Waiting for Notion to send the token…"
 msgstr "等待 Notion 发送令牌…"
 
 #: admin/Settings_Page.php
+msgid "When checked"
+msgstr "勾选时"
+
+#: admin/Settings_Page.php
 msgid "You can leave this page. The sync continues in the background."
 msgstr "可以离开此页面，同步会在后台继续。"
 
@@ -494,6 +498,14 @@ msgstr "登录状态已过期，请刷新页面。"
 #: admin/Site_Health.php admin/views/advanced.php
 msgid "Database index"
 msgstr "数据库索引"
+
+#. translators: 1: name of the site, 2: date and time.
+#: admin/Site_Health.php
+#, php-format
+msgid ""
+"Foldship has not been able to update %1$s from Notion since %2$s. The "
+"published posts stay as they are."
+msgstr "自 %2$s 起，Foldship 无法从 Notion 更新“%1$s”。已发布的文章保持不变。"
 
 #: admin/Site_Health.php admin/views/sync.php
 msgid "Frequency"
@@ -561,6 +573,18 @@ msgid ""
 msgstr ""
 "WordPress 的定时任务依赖网站访问。访问量较少，或设置了 DISABLE_WP_CRON 时，请"
 "让服务器定期请求 wp-cron.php。"
+
+#: admin/Site_Health.php
+msgid ""
+"You will not get another message about this until syncing works again. You "
+"can turn these messages off under Sync."
+msgstr "同步恢复之前不会再发送提醒。可以在“同步”中关闭这类邮件。"
+
+#. translators: %s: name of the site.
+#: admin/Site_Health.php
+#, php-format
+msgid "[%s] Notion content is no longer updated"
+msgstr "[%s] Notion 内容已停止更新"
 
 #: admin/views/advanced.php
 msgid "14 days"
@@ -918,8 +942,20 @@ msgid "Why does a page not appear in WordPress?"
 msgstr "页面没有出现在 WordPress 中"
 
 #: admin/views/mapping.php
+msgid "A post that exists already becomes a draft either way."
+msgstr "已有的文章在两种情况下都会变为草稿。"
+
+#: admin/views/mapping.php
+msgid "A status, select or checkbox. A checked box publishes the page."
+msgstr "可以是状态、选择或复选框。勾选复选框即发布。"
+
+#: admin/views/mapping.php
 msgid "Add field"
 msgstr "添加字段"
+
+#: admin/views/mapping.php
+msgid "All other pages"
+msgstr "其他页面"
 
 #: admin/views/mapping.php
 msgid "Author"
@@ -932,6 +968,10 @@ msgstr "分类"
 #: admin/views/mapping.php
 msgid "Custom fields"
 msgstr "自定义字段"
+
+#: admin/views/mapping.php
+msgid "Do not import"
+msgstr "不导入"
 
 #: admin/views/mapping.php
 msgid ""
@@ -978,6 +1018,10 @@ msgid "Presentation and organization"
 msgstr "展示和归类"
 
 #: admin/views/mapping.php
+msgid "Private"
+msgstr "私密"
+
+#: admin/views/mapping.php
 msgid "Publish date"
 msgstr "发布日期"
 
@@ -992,6 +1036,10 @@ msgstr "SEO 描述"
 #: admin/views/mapping.php
 msgid "SEO title"
 msgstr "SEO 标题"
+
+#: admin/views/mapping.php
+msgid "Save as draft"
+msgstr "存为草稿"
 
 #: admin/views/mapping.php
 msgid ""
@@ -1032,16 +1080,22 @@ msgid "Type"
 msgstr "类型"
 
 #: admin/views/mapping.php
+msgid "Values that make it private."
+msgstr "使页面变为私密的值。"
+
+#: admin/views/mapping.php
+msgid "Values that publish the page, separated by commas."
+msgstr "使页面发布的值，用逗号分隔。"
+
+#: admin/views/mapping.php
+msgid "What the status means"
+msgstr "状态的含义"
+
+#: admin/views/mapping.php
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
 "neither."
 msgstr "没有图片时使用页面的封面。清空名称则两者都不使用。"
-
-#: admin/views/mapping.php
-msgid ""
-"“Published” publishes the page and “Private” makes it private. Any other "
-"value saves a draft."
-msgstr "“Published”“已发布”会发布，“Private”“私密”设为私密，其他值保存为草稿。"
 
 #: admin/views/overview.php
 msgid "All content"
@@ -1233,6 +1287,10 @@ msgid "Deletions"
 msgstr "删除内容"
 
 #: admin/views/sync.php
+msgid "Email when syncing stops working"
+msgstr "同步中断时发邮件"
+
+#: admin/views/sync.php
 msgid "Every 10 minutes"
 msgstr "每 10 分钟"
 
@@ -1287,6 +1345,12 @@ msgid ""
 "Notion sends a verification token right away, and it appears here by itself. "
 "Paste it back into Notion:"
 msgstr "Notion 会立即发来验证令牌，收到后自动显示在这里。把它粘贴回 Notion："
+
+#. translators: %s: email address.
+#: admin/views/sync.php
+#, php-format
+msgid "One message to %s when Notion could not be read for a day."
+msgstr "一天都读取不到 Notion 时，给 %s 发一封邮件。"
 
 #: admin/views/sync.php
 msgid "Only process changed pages"

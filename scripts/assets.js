@@ -30,6 +30,7 @@ const options = {
     'js/katex-mermaid': 'src/frontend/components/MathRenderer.ts',
     'css/admin': 'src/styles/admin/admin.scss',
     'css/frontend': 'src/styles/frontend/frontend.scss',
+    'css/database': 'src/styles/frontend/database.scss',
   },
   outdir: 'assets/dist',
   bundle: true,

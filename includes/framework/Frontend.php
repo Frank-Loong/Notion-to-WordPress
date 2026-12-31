@@ -49,7 +49,7 @@ class Frontend {
 				self::enqueue_for_content( $post->post_content );
 			} else {
 				// Most lists only show excerpts. Scripts follow if this one shows more, see prepare_content().
-				self::enqueue_style();
+				self::enqueue_styles( $post->post_content );
 			}
 		}
 	}
@@ -109,7 +109,7 @@ class Frontend {
 	}
 
 	private static function enqueue_for_content( string $content ): void {
-		self::enqueue_style();
+		self::enqueue_styles( $content );
 		if ( preg_match( '/<details|class="[^"]*notion-(?:tabs|calendar)\b/', $content ) && ! wp_script_is( 'foldship-content' ) ) {
 			self::enqueue_inline_script(
 				'foldship-content',
@@ -169,11 +169,18 @@ class Frontend {
 		}
 	}
 
-	private static function enqueue_style(): void {
-		if ( ! wp_style_is( 'foldship-content' ) ) {
-			wp_register_style( 'foldship-content', false, array(), FOLDSHIP_VERSION );
-			wp_enqueue_style( 'foldship-content' );
-			wp_add_inline_style( 'foldship-content', Helper::asset( 'css/frontend.css' ) );
+	private static function enqueue_styles( string $content ): void {
+		self::enqueue_style( 'foldship-content', 'css/frontend.css' );
+		if ( false !== strpos( $content, 'notion-database' ) ) {
+			self::enqueue_style( 'foldship-database', 'css/database.css' );
+		}
+	}
+
+	private static function enqueue_style( string $handle, string $file ): void {
+		if ( ! wp_style_is( $handle ) ) {
+			wp_register_style( $handle, false, array(), FOLDSHIP_VERSION );
+			wp_enqueue_style( $handle );
+			wp_add_inline_style( $handle, Helper::asset( $file ) );
 		}
 	}
 

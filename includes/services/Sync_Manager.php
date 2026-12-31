@@ -6,6 +6,7 @@ namespace Foldship\Services;
 use Foldship\Core\Logger;
 use Foldship\Core\Settings;
 use Foldship\Handlers\Import_Coordinator;
+use Foldship\Handlers\Integrator;
 use Foldship\Utils\Sync_Lock;
 use Throwable;
 use WP_Error;
@@ -63,13 +64,14 @@ class Sync_Manager {
 		if ( ! $lock->acquire() ) {
 			return false;
 		}
-		self::allow_long_run();
+		self::prepare_long_run();
 		try {
 			$job = self::take_request( self::fresh_option( self::JOB_OPTION ) );
 			if ( self::is_running( $job ) ) {
 				self::advance( $job, $lock, microtime( true ) + $seconds );
 			}
 		} finally {
+			self::end_long_run();
 			$lock->release();
 		}
 		return true;
@@ -175,11 +177,12 @@ class Sync_Manager {
 		if ( ! $lock->acquire() ) {
 			return null;
 		}
-		self::allow_long_run();
+		self::prepare_long_run();
 		try {
 			self::coordinator( $api, $database_id )->advance( $run, static fn(): bool => $lock->refresh() );
 			self::record( $trigger, 'completed', self::add_stats( array(), $run['stats'] ) );
 		} finally {
+			self::end_long_run();
 			$lock->release();
 		}
 		return $run['stats'];
@@ -246,7 +249,11 @@ class Sync_Manager {
 			$cancelled = false;
 			$saved_at  = 0.0;
 			// After a crash every step is stored, which identifies the page that causes it.
-			$interval   = '' !== $job['run']['current'] ? 0.0 : 1.0;
+			$interval = 1.0;
+			if ( '' !== $job['run']['current'] ) {
+				$interval = 0.0;
+				self::recount_terms();
+			}
 			$checkpoint = static function ( array $run ) use ( &$job, &$owned, &$cancelled, &$saved_at, $interval, $lock, $deadline ): bool {
 				$now = microtime( true );
 				if ( $now >= $deadline ) {
@@ -408,11 +415,35 @@ class Sync_Manager {
 		return null === $value ? array() : (array) maybe_unserialize( $value );
 	}
 
-	private static function allow_long_run(): void {
+	/** The process that crashed took its list of categories to count with it. */
+	private static function recount_terms(): void {
+		foreach ( get_taxonomies( array( 'show_ui' => true ) ) as $taxonomy ) {
+			$ids = get_terms(
+				array(
+					'taxonomy'   => $taxonomy,
+					'hide_empty' => false,
+					'fields'     => 'tt_ids',
+				)
+			);
+			if ( is_array( $ids ) && $ids ) {
+				wp_update_term_count( $ids, $taxonomy );
+			}
+		}
+	}
+
+	private static function prepare_long_run(): void {
 		ignore_user_abort( true );
 		if ( function_exists( 'set_time_limit' ) ) {
 			set_time_limit( 0 );
 		}
 		wp_raise_memory_limit( 'admin' );
+		// Count the posts of each category once at the end, not after every post.
+		wp_defer_term_counting( true );
+		Integrator::use_index( true );
+	}
+
+	private static function end_long_run(): void {
+		wp_defer_term_counting( false );
+		Integrator::use_index( false );
 	}
 }

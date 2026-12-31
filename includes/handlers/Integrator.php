@@ -16,6 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Writes imported pages into WordPress. */
 class Integrator {
 
+	private static bool $has_index = false;
+	/** @var array<string, int>|null */
+	private static ?array $index = null;
+
 	/**
 	 * Create or update the post of a Notion page.
 	 *
@@ -69,7 +73,7 @@ class Integrator {
 		}
 
 		if ( $existing ) {
-			delete_post_meta( $existing->ID, '_notion_trashed' );
+			Field_Writer::write_meta( $existing->ID, '_notion_trashed', '' );
 			if ( ! self::has_changes( $existing, $data ) ) {
 				if ( '' !== $database_id ) {
 					update_post_meta( $existing->ID, Database_Config::META_DATABASE_ID, $database_id );
@@ -114,6 +118,8 @@ class Integrator {
 		}
 		if ( is_wp_error( $post_id ) ) {
 			Logger::error_log( 'The post could not be saved: ' . $post_id->get_error_message(), 'WordPress Integration' );
+		} elseif ( null !== self::$index ) {
+			self::$index[ Database_Config::normalize_hex_id( $page_id ) ] = $post_id;
 		}
 		return $post_id;
 	}
@@ -169,7 +175,7 @@ class Integrator {
 		$url = (string) ( $metadata['featured_image'] ?? '' );
 		if ( '' !== $url ) {
 			self::set_featured_image( $post_id, $url, (string) ( $metadata['title'] ?? '' ) );
-			delete_post_meta( $post_id, '_notion_cover_id' );
+			Field_Writer::write_meta( $post_id, '_notion_cover_id', '' );
 			return;
 		}
 
@@ -187,8 +193,8 @@ class Integrator {
 			update_post_meta( $post_id, '_notion_cover_id', (int) get_post_thumbnail_id( $post_id ) );
 			return;
 		}
-		delete_post_meta( $post_id, '_notion_cover_id' );
-		delete_post_meta( $post_id, '_notion_featured_image_url' );
+		Field_Writer::write_meta( $post_id, '_notion_cover_id', '' );
+		Field_Writer::write_meta( $post_id, '_notion_featured_image_url', '' );
 		if ( $thumbnail > 0 ) {
 			delete_post_thumbnail( $post_id );
 		}
@@ -206,45 +212,60 @@ class Integrator {
 			if ( (int) get_post_thumbnail_id( $post_id ) !== $attachment_id ) {
 				set_post_thumbnail( $post_id, $attachment_id );
 			}
-			delete_post_meta( $post_id, '_notion_featured_image_url' );
-			delete_post_meta( $post_id, '_notion_featured_image_placeholder' );
+			Field_Writer::write_meta( $post_id, '_notion_featured_image_url', '' );
+			Field_Writer::write_meta( $post_id, '_notion_featured_image_placeholder', '' );
 		} elseif ( ! $is_expiring ) {
 			update_post_meta( $post_id, '_notion_featured_image_url', esc_url_raw( $image_url ) );
 		}
 	}
 
 	/** Post of a Notion page, preferring live posts over trashed ones. IDs match with or without hyphens. */
-	public static function get_post_by_notion_id( string $notion_id, string $database_id = '', string $status = '' ): int {
+	public static function get_post_by_notion_id( string $notion_id ): int {
 		global $wpdb;
-		$ids   = Database_Config::id_variants( $notion_id );
-		$join  = '';
-		$where = '';
-		$args  = array();
+		$ids = Database_Config::id_variants( $notion_id );
 		if ( ! $ids ) {
 			return 0;
 		}
-		if ( '' !== $database_id ) {
-			$sources = Database_Config::id_variants( $database_id );
-			$join    = "INNER JOIN {$wpdb->postmeta} source ON source.post_id = page.post_id AND source.meta_key = %s AND source.meta_value IN (" . implode( ',', array_fill( 0, count( $sources ), '%s' ) ) . ')';
-			$args    = array_merge( array( Database_Config::META_DATABASE_ID ), $sources );
+		if ( self::$has_index ) {
+			return self::index()[ Database_Config::normalize_hex_id( $notion_id ) ] ?? 0;
 		}
-		$args = array_merge( $args, array( '_notion_page_id' ), $ids );
-		if ( '' !== $status ) {
-			$where  = 'AND p.post_status = %s';
-			$args[] = $status;
-		}
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%s' ) );
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The parts above contain only placeholders.
-		$query = $wpdb->prepare(
-			"SELECT p.ID FROM {$wpdb->postmeta} page
-			INNER JOIN {$wpdb->posts} p ON p.ID = page.post_id
-			{$join}
-			WHERE page.meta_key = %s AND page.meta_value IN ({$placeholders}) {$where}
-			ORDER BY (p.post_status = 'trash'), p.ID LIMIT 1",
-			...$args
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT p.ID FROM {$wpdb->postmeta} page
+				INNER JOIN {$wpdb->posts} p ON p.ID = page.post_id
+				WHERE page.meta_key = '_notion_page_id' AND page.meta_value IN (" . implode( ',', array_fill( 0, count( $ids ), '%s' ) ) . ")
+				ORDER BY (p.post_status = 'trash'), p.ID LIMIT 1",
+				...$ids
+			)
 		);
-		// phpcs:enable
-		return (int) $wpdb->get_var( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
+	}
+
+	/**
+	 * Look up posts in memory while a sync is running. WordPress has no index for the values of
+	 * custom fields, so on a large site every single query would take longer than reading all once.
+	 */
+	public static function use_index( bool $on ): void {
+		self::$has_index = $on;
+		self::$index     = null;
+	}
+
+	/** @return array<string, int> Post ID by Notion ID. */
+	private static function index(): array {
+		global $wpdb;
+		if ( null === self::$index ) {
+			$rows = $wpdb->get_results(
+				"SELECT page.meta_value AS notion_id, p.ID FROM {$wpdb->postmeta} page
+				INNER JOIN {$wpdb->posts} p ON p.ID = page.post_id
+				WHERE page.meta_key = '_notion_page_id'
+				ORDER BY (p.post_status = 'trash') DESC, p.ID DESC"
+			);
+			// The last one of several posts wins.
+			self::$index = array();
+			foreach ( $rows as $row ) {
+				self::$index[ Database_Config::normalize_hex_id( $row->notion_id ) ] = (int) $row->ID;
+			}
+		}
+		return self::$index;
 	}
 
 	/**

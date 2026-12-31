@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.2.1\n"
+"Project-Id-Version: Foldship 2.3.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -52,7 +52,7 @@ msgstr ""
 msgid "Draft"
 msgstr ""
 
-#: admin/Form.php admin/views/overview.php
+#: admin/Form.php admin/views/mapping.php admin/views/overview.php
 msgid "Published"
 msgstr ""
 
@@ -139,13 +139,13 @@ msgid "The Notion page could not be read. The content was left as it is."
 msgstr ""
 
 #: admin/Post_Screens.php
-msgid ""
-"This content comes from Notion. Edit it there: the next update overwrites "
-"changes made here."
+msgid "Edit in Notion"
 msgstr ""
 
 #: admin/Post_Screens.php
-msgid "Edit in Notion"
+msgid ""
+"This content comes from Notion. Edit it there: the next update overwrites "
+"changes made here."
 msgstr ""
 
 #: admin/Post_Screens.php
@@ -484,6 +484,30 @@ msgstr ""
 
 #: admin/Settings_Page.php
 msgid "Not synced"
+msgstr ""
+
+#: admin/Settings_Page.php
+msgid "When checked"
+msgstr ""
+
+#. translators: %s: name of the site.
+#: admin/Site_Health.php
+#, php-format
+msgid "[%s] Notion content is no longer updated"
+msgstr ""
+
+#. translators: 1: name of the site, 2: date and time.
+#: admin/Site_Health.php
+#, php-format
+msgid ""
+"Foldship has not been able to update %1$s from Notion since %2$s. The "
+"published posts stay as they are."
+msgstr ""
+
+#: admin/Site_Health.php
+msgid ""
+"You will not get another message about this until syncing works again. You "
+"can turn these messages off under Sync."
 msgstr ""
 
 #: admin/Site_Health.php
@@ -896,13 +920,11 @@ msgid "Title"
 msgstr ""
 
 #: admin/views/mapping.php
-msgid "Status"
+msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr ""
 
 #: admin/views/mapping.php
-msgid ""
-"“Published” publishes the page and “Private” makes it private. Any other "
-"value saves a draft."
+msgid "Status"
 msgstr ""
 
 #: admin/views/mapping.php
@@ -986,9 +1008,41 @@ msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
 msgstr ""
 
 #: admin/views/mapping.php
+msgid "Values that publish the page, separated by commas."
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Private"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Values that make it private."
+msgstr ""
+
+#: admin/views/mapping.php
 msgid ""
 "Enter property names. Separate alternatives with commas: the first one that "
 "exists is used. Leave a field empty to manage it in WordPress."
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "What the status means"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "All other pages"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Save as draft"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Do not import"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "A post that exists already becomes a draft either way."
 msgstr ""
 
 #: admin/views/mapping.php
@@ -1203,6 +1257,16 @@ msgstr ""
 
 #: admin/views/sync.php
 msgid "Only process changed pages"
+msgstr ""
+
+#: admin/views/sync.php
+msgid "Email when syncing stops working"
+msgstr ""
+
+#. translators: %s: email address.
+#: admin/views/sync.php
+#, php-format
+msgid "One message to %s when Notion could not be read for a day."
 msgstr ""
 
 #: admin/views/sync.php

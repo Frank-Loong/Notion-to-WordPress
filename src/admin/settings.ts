@@ -188,8 +188,8 @@ export function initSettings(): () => HTMLElement {
   initList('embedded-views', updateSaveStatus);
   const addDatabase = initList('databases', updateSaveStatus);
   byId('foldship-reset-mapping').addEventListener('click', () => {
-    all<HTMLInputElement>('[data-mapping]').forEach(input => {
-      input.value = input.dataset.mapping!;
+    all<HTMLInputElement>('[data-default]').forEach(input => {
+      input.value = input.dataset.default!;
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
   });

@@ -137,9 +137,12 @@ class Field_Writer {
 	}
 
 	/** @param mixed $value An empty string removes the field. */
-	private static function write_meta( int $post_id, string $name, $value ): void {
+	public static function write_meta( int $post_id, string $name, $value ): void {
 		if ( '' === $value ) {
-			delete_post_meta( $post_id, $name );
+			// WordPress would search the database even for a field it knows to be missing.
+			if ( metadata_exists( 'post', $post_id, $name ) ) {
+				delete_post_meta( $post_id, $name );
+			}
 		} else {
 			update_post_meta( $post_id, $name, wp_slash( $value ) );
 		}
