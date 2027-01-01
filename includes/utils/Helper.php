@@ -51,12 +51,15 @@ class Helper {
 	public static function find_post_type( string $notion_post_type ): string {
 		$key     = strtolower( trim( $notion_post_type ) );
 		$aliases = array(
-			'文章'    => 'post',
-			'帖子'    => 'post',
-			'博客'    => 'post',
-			'posts' => 'post',
-			'页面'    => 'page',
-			'pages' => 'page',
+			'文章'       => 'post',
+			'帖子'       => 'post',
+			'博客'       => 'post',
+			'posts'    => 'post',
+			'页面'       => 'page',
+			'pages'    => 'page',
+			'商品'       => 'product',
+			'产品'       => 'product',
+			'products' => 'product',
 		);
 		$key     = sanitize_key( $aliases[ $key ] ?? $key );
 		return '' !== $key && post_type_exists( $key ) ? $key : '';

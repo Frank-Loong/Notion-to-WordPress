@@ -111,9 +111,10 @@ final class MetadataExtractorTaxonomyTest extends TestCase {
 	}
 
 	public function test_products_get_prices_stock_and_images(): void {
+		$GLOBALS['__wp_registered_post_types'] = array( 'post', 'page', 'product' );
 		$file       = static fn( string $url ): array => array( 'external' => array( 'url' => $url ) );
 		$properties = array(
-			'Type'    => array( 'type' => 'select', 'select' => array( 'name' => 'product' ) ),
+			'Type'    => array( 'type' => 'select', 'select' => array( 'name' => '商品' ) ),
 			'Price'   => array( 'type' => 'number', 'number' => 24.5 ),
 			'促销价'  => array( 'type' => 'number', 'number' => null ),
 			'SKU'     => array( 'type' => 'unique_id', 'unique_id' => array( 'prefix' => 'BOAT', 'number' => 7 ) ),
