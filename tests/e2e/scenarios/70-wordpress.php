@@ -4,6 +4,8 @@ declare(strict_types=1);
 use Foldship\Core\Logger;
 use Foldship\Framework\I18n;
 use Foldship\Framework\Installer;
+use Foldship\Framework\Old_Addresses;
+use Foldship\Framework\Updater;
 use Foldship\Services\Sync_Manager;
 
 E2E::scenario( 'the block editor format survives saving in WordPress', static function (): void {
@@ -182,12 +184,20 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 	$release  = static fn( string $version, bool $beta, ?array $asset ): array => array( 'tag_name' => "v$version", 'prerelease' => $beta, 'html_url' => "https://github.com/Frank-Loong/Foldship/releases/tag/v$version", 'assets' => $asset ? array( $asset ) : array() );
 	$releases = array();
 	$agents   = array();
-	$internet = static function ( $answer, array $request, string $url ) use ( &$releases, &$agents ) {
+	$blocked  = array();
+	$checksums = false;
+	$internet = static function ( $answer, array $request, string $url ) use ( &$releases, &$agents, &$blocked, &$checksums ) {
 		$reply = static fn( int $code, string $body ): array => array( 'headers' => array(), 'body' => $body, 'response' => array( 'code' => $code, 'message' => '' ), 'cookies' => array(), 'filename' => null );
+		if ( in_array( wp_parse_url( $url, PHP_URL_HOST ), $blocked, true ) ) {
+			return new WP_Error( 'http_request_failed', 'cURL error 28: Connection timed out' );
+		}
 		if ( false !== strpos( $url, 'api.wordpress.org' ) ) {
 			return $reply( 200, '{"plugins":[],"translations":[],"no_update":[]}' );
 		}
 		$agents[] = $request['user-agent'];
+		if ( false !== strpos( $url, 'checksums.txt' ) ) {
+			return $checksums ? $reply( 200, str_repeat( 'a', 64 ) . "  foldship-9.2.0.zip\n" ) : $reply( 404, 'Not Found' );
+		}
 		if ( false !== strpos( $url, '/releases?' ) ) {
 			return null === $releases ? $reply( 403, '{"message":"API rate limit exceeded"}' ) : $reply( 200, (string) json_encode( $releases ) );
 		}
@@ -221,6 +231,29 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 		E2E::same( 'other plugins from GitHub are left alone', 'theirs', apply_filters( 'update_plugins_github.com', 'theirs', array( 'UpdateURI' => 'https://github.com/someone/else', 'Version' => '1' ), 'x/x.php', array() ) );
 		$releases = null;
 		E2E::same( 'nothing happens when GitHub does not answer', array( null, null ), $look() );
+		$failure = Updater::check();
+		E2E::check( 'and the administrator learns why', is_wp_error( $failure ) && false !== strpos( $failure->get_error_message(), '(HTTP 404)' ), $failure );
+
+		wp_set_current_user( 1 );
+		$checksums = true;
+		$found     = Updater::check();
+		E2E::same( 'a file without a limit answers when the API refuses', '9.2.0', $found['version'] ?? null );
+		$update = get_site_transient( 'update_plugins' )->response[ $file ] ?? null;
+		E2E::same( 'and names the archive', $asset( '9.2.0' )['browser_download_url'], $update->package ?? null );
+		$checksums = false;
+		$releases  = array( $release( '9.0.0', false, $asset( '9.0.0' ) ) );
+		$blocked   = array( 'api.wordpress.org' );
+		delete_site_transient( 'update_plugins' );
+		$found = Updater::check();
+		E2E::check( 'a server that cannot reach WordPress.org can update, too', '9.0.0' === ( $found['version'] ?? '' ) && false !== strpos( $found['url'], 'upgrade-plugin' ), $found );
+		$off = static fn() => (object) array( 'last_checked' => time(), 'response' => array() );
+		add_filter( 'pre_site_transient_update_plugins', $off );
+		$found = Updater::check();
+		remove_filter( 'pre_site_transient_update_plugins', $off );
+		E2E::same( 'when another plugin has switched updates off, the release page helps', array( 'version' => '9.0.0', 'url' => 'https://github.com/Frank-Loong/Foldship/releases/tag/v9.0.0' ), $found );
+		$blocked = array( 'api.github.com', 'github.com' );
+		E2E::check( 'the reason is shown', false !== strpos( Updater::check()->get_error_message(), '(cURL error 28: Connection timed out)' ), Updater::check() );
+		E2E::same( 'an update that is known stays known', '9.0.0', Updater::available()['version'] );
 	} finally {
 		remove_filter( 'pre_http_request', $internet );
 		delete_site_transient( 'update_plugins' );
@@ -302,4 +335,44 @@ E2E::scenario( 'the settings speak the chosen language, whatever else the site l
 	remove_filter( 'locale', $site );
 	E2E::set_option( 'plugin_language', 'auto' );
 	unload_textdomain( 'foldship' );
+} );
+
+E2E::scenario( 'former addresses of pages lead to the present ones', static function (): void {
+	$slug = static fn( string $slug ): array => array( 'Slug' => array( 'type' => 'rich_text', 'rich_text' => E2E::rich( $slug ) ) );
+	$id   = E2E::id();
+	$sub  = E2E::block( 'child_page', array( 'title' => 'Chapter' ) );
+	$put  = static function ( string $name, int $age ) use ( $id, $sub, $slug ): void {
+		E2E::add( E2E::page( $id, 'Guide', $slug( $name ), array( 'last_edited_time' => gmdate( 'c', time() - $age ) ) ), array( $sub ) );
+	};
+	$former = (string) get_option( 'permalink_structure' );
+	E2E::set_option( 'databases', array( array( 'id' => E2E::DB, 'post_type' => 'page' ) ) );
+	try {
+		$GLOBALS['wp_rewrite']->set_permalink_structure( '/%postname%/' );
+		E2E::add( E2E::page( $sub['id'], 'Chapter', array(), array( 'parent' => array( 'type' => 'page_id', 'page_id' => $id ) ) ), array( E2E::p( 'text' ) ) );
+		$put( 'guide', 7200 );
+		E2E::sync();
+		$old = array( get_permalink( E2E::post( $id ) ), get_permalink( E2E::post( $sub['id'] ) ) );
+		E2E::check( 'the addresses are readable', '/guide/' === substr( $old[0], -7 ) && '/guide/chapter/' === substr( $old[1], -15 ), $old );
+		E2E::same( 'an address that never existed leads nowhere', '', Old_Addresses::find( home_url( '/guidebook/' ) ) );
+		$put( '手册', 600 );
+		E2E::sync();
+		$new = array( get_permalink( E2E::post( $id ) ), get_permalink( E2E::post( $sub['id'] ) ) );
+		E2E::check( 'the page has moved', $new[0] !== $old[0] && $new[1] !== $old[1], $new );
+		E2E::same( 'its former address leads to it', $new, array_map( array( Old_Addresses::class, 'find' ), $old ) );
+		$answer = wp_remote_get( $old[1], array( 'redirection' => 0 ) );
+		E2E::same( 'and visitors are sent there', array( 301, $new[1] ), array( wp_remote_retrieve_response_code( $answer ), wp_remote_retrieve_header( $answer, 'location' ) ) );
+		E2E::same( 'whatever follows it', $new[0], Old_Addresses::find( strtoupper( $old[0] ) . '?utm=1' ) );
+		E2E::same( 'but nothing is made up below it', '', Old_Addresses::find( $old[0] . 'missing/' ) );
+		$put( 'manual', 300 );
+		E2E::sync();
+		$last = get_permalink( E2E::post( $id ) );
+		E2E::same( 'also after another move', array( $last, $last ), array( Old_Addresses::find( $old[0] ), Old_Addresses::find( $new[0] ) ) );
+		$put( 'guide', 200 );
+		E2E::sync();
+		E2E::same( 'an address in use again is no former one', '', Old_Addresses::find( $old[0] ) );
+		wp_update_post( array( 'ID' => E2E::post( $id )->ID, 'post_status' => 'draft' ) );
+		E2E::same( 'drafts stay hidden', '', Old_Addresses::find( $last ) );
+	} finally {
+		$GLOBALS['wp_rewrite']->set_permalink_structure( $former );
+	}
 } );

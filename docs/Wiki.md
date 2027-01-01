@@ -80,6 +80,20 @@ Add more databases and pages under **Connection**. Those that are not in use yet
 
 <img src="../images/settings-connection.png" alt="Key and databases" width="720">
 
+### Publishing only some pages of a database
+
+Open the database under **Connection**, and enter a property and a value under **Only some pages**. Some examples:
+
+| Property | Value | Published are |
+| --- | --- | --- |
+| `Site` | `Blog` | Pages with the option "Blog", even if they have others, too. Another site can use the same database with the value `Shop` |
+| `Category` | `News, Events` | Pages with at least one of the two |
+| `Publish` | | Pages on which the box is checked. For other types of properties: pages on which it is filled in |
+
+Everything else stays in Notion. A page that no longer has the value becomes a draft. If the property is renamed or deleted in Notion, the sync stops with a message, and your posts stay as they are.
+
+### Keeping the key out of the database
+
 To keep the key out of the WordPress database, put it in `wp-config.php`:
 
 ```php
@@ -95,6 +109,7 @@ Normally, every Notion page creates a new post. If a post already exists in Word
 | Way | Description |
 | --- | --- |
 | **Sync now** | Only processes changed pages. For everyday use |
+| **Preview** | Lists the pages that **Sync now** would add or update, and their status. Changes nothing |
 | **Full sync** | Imports every page again. For when you suspect that something is out of step |
 | **Single posts** | **Update from Notion** in the post list, for one post or for several through the bulk actions. Also in the toolbar when you look at the post on your site |
 | **Scheduled sync** | Every 10 minutes by default. Can be set from hourly to monthly, or to manual only |
@@ -166,6 +181,8 @@ Keep the scheduled sync enabled as well: notifications can be late or get lost, 
 
 **Who wins?** Notion is the only source of content. The text, and every mapped field that exists in the database, always match Notion; clearing one there clears it in WordPress. Fields that the database does not have, comments, and data of other plugins are left alone. An emptied slug is an exception: the address stays, so that links keep working.
 
+**What if an address changes?** WordPress leads visitors from the former address of a post to the new one. The plugin does the same for pages from Notion, and for the subpages that move with them.
+
 ### Custom fields
 
 Any Notion property can be saved as a WordPress custom field for your theme or other plugins, for example "Reading time" (number) as `reading_time`.
@@ -232,6 +249,7 @@ Look at the reasons in the overview first, then at the log under **Advanced**. *
 | No notifications arrive at all | Compare the address in Notion with the one in the settings. They must be the same |
 | Notifications are refused | The reason is below the token in the settings. After creating a new subscription, choose **Receive a new one** and verify again |
 | Visitors see old content | Clear the cache of your caching plugin or CDN |
+| "GitHub did not answer" when checking for updates | The server cannot reach GitHub; the reason is in brackets. Download the ZIP file from the [releases](https://github.com/Frank-Loong/Foldship/releases) and upload it under **Plugins → Add New Plugin**. The settings stay |
 
 Check whether your server can reach Notion:
 

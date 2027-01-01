@@ -26,6 +26,17 @@ export interface SyncJob {
   };
 }
 
+/** What a sync would do. */
+export interface SyncPreview {
+  /** Whether all pages were looked at. */
+  complete: boolean;
+  create: number;
+  update: number;
+  check: number;
+  /** The first new and changed pages. */
+  pages: { title: string; action: 'create' | 'update'; status: string }[];
+}
+
 export interface HistoryEntry {
   time: number;
   trigger: 'manual' | 'cron' | 'webhook' | 'post' | 'cli';

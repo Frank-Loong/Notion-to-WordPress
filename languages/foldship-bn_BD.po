@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.6.1\n"
+"Project-Id-Version: Foldship 2.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: bn_BD\n"
 "MIME-Version: 1.0\n"
@@ -39,6 +39,24 @@ msgstr "খসড়া"
 msgid "Published"
 msgstr "প্রকাশিত"
 
+msgid "Only some pages"
+msgstr "শুধু কিছু পাতা"
+
+msgid ""
+"Publish only the pages whose property has this value, for example when "
+"several sites share a database. Separate values with commas. A checkbox "
+"needs no value. Leave both empty for all pages."
+msgstr ""
+"শুধু সেই পাতাগুলো প্রকাশ হবে যাদের প্রপার্টিতে এই মান আছে, যেমন যখন কয়েকটি সাইট "
+"একই ডেটাবেস ব্যবহার করে। একাধিক মান কমা দিয়ে আলাদা করুন। চেকবক্সের জন্য মান লাগে "
+"না। সব পাতার জন্য দুটিই খালি রাখুন।"
+
+msgid "Notion property"
+msgstr "Notion প্রপার্টি"
+
+msgid "Value"
+msgstr "মান"
+
 msgid "Remove from the list"
 msgstr "তালিকা থেকে সরান"
 
@@ -65,9 +83,6 @@ msgstr "ছবি বা ফাইল"
 
 msgid "Taxonomy"
 msgstr "ট্যাক্সোনমি"
-
-msgid "Notion property"
-msgstr "Notion প্রপার্টি"
 
 msgid "WordPress field"
 msgstr "WordPress ফিল্ড"
@@ -142,6 +157,12 @@ msgid ""
 msgstr ""
 "এটি Notion লিংক নয়। কোনো ডেটাবেস বা পাতার লিংক, অথবা তার ৩২ অক্ষরের ID পেস্ট "
 "করুন।"
+
+msgid "Pending review"
+msgstr "পর্যালোচনার অপেক্ষায়"
+
+msgid "Private"
+msgstr "ব্যক্তিগত"
 
 msgid "The log file does not exist."
 msgstr "লগ ফাইলটি নেই।"
@@ -364,6 +385,33 @@ msgstr "সম্পূর্ণ হয়নি"
 
 msgid "Stopped"
 msgstr "থামানো হয়েছে"
+
+msgid "A sync would change nothing."
+msgstr "সিঙ্ক করলে কিছুই বদলাবে না।"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to update"
+msgstr "%1$sটি হালনাগাদ হবে"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to check"
+msgstr "%1$sটি যাচাই হবে"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "and %1$s more"
+msgstr "এবং আরও %1$sটি"
+
+msgid "Only the first pages were looked at, because there are many."
+msgstr "পাতা অনেক, তাই শুধু প্রথম দিকেরগুলো দেখা হয়েছে।"
+
+msgid "New"
+msgstr "নতুন"
+
+msgid "Update"
+msgstr "হালনাগাদ করুন"
 
 msgid "Manual sync"
 msgstr "নিজে চালানো সিঙ্ক"
@@ -797,9 +845,6 @@ msgstr "WordPress দিনে দুবার নতুন সংস্কর�
 msgid "Check for updates"
 msgstr "হালনাগাদ আছে কি দেখুন"
 
-msgid "Update"
-msgstr "হালনাগাদ করুন"
-
 msgid "Just someone who likes to tinker and vibe code things."
 msgstr "নিতান্ত সাধারণ একজন, নাড়াচাড়া আর ভাইব কোডিং করতে ভালোবাসে।"
 
@@ -915,14 +960,8 @@ msgstr ""
 msgid "Values that publish the page, separated by commas."
 msgstr "যেসব মান পাতা প্রকাশ করে, কমা দিয়ে আলাদা।"
 
-msgid "Pending review"
-msgstr "পর্যালোচনার অপেক্ষায়"
-
 msgid "Values that wait for approval in WordPress."
 msgstr "যেসব মান WordPress-এ অনুমোদনের অপেক্ষায় থাকে।"
-
-msgid "Private"
-msgstr "ব্যক্তিগত"
 
 msgid "Values that make it private."
 msgstr "যেসব মান এটিকে ব্যক্তিগত করে।"
@@ -1057,6 +1096,15 @@ msgstr "সাম্প্রতিক সিঙ্ক"
 
 msgid "Scheduled syncs without changes are not listed."
 msgstr "পরিবর্তনহীন নির্ধারিত সিঙ্ক তালিকায় আসে না।"
+
+msgid "Lists new and changed pages. Nothing is changed yet."
+msgstr "নতুন ও পরিবর্তিত পাতার তালিকা দেখায়। এখনও কিছু বদলায় না।"
+
+msgid "See what a sync would do"
+msgstr "সিঙ্ক করলে কী হবে দেখুন"
+
+msgid "Preview"
+msgstr "প্রিভিউ"
 
 msgid "Import everything again"
 msgstr "সবকিছু আবার আমদানি করুন"
@@ -1282,6 +1330,15 @@ msgid ""
 msgstr ""
 "এই পাতায় কাজ কয়েকবার থেমে গেছে (মেমরি বা সময় শেষ), তাই পাতাটি বাদ দেওয়া "
 "হয়েছে। সম্পাদনা করলে বা সম্পূর্ণ সিঙ্ক চালালে আবার চেষ্টা হবে।"
+
+#. translators: %s: name of a property in Notion.
+#, php-format
+msgid ""
+"The property “%s”, which decides which pages are published, does not exist "
+"in the database. Nothing was changed."
+msgstr ""
+"কোন পাতা প্রকাশ হবে তা যে প্রপার্টি ঠিক করে, সেই “%s” ডেটাবেসে নেই। কিছুই বদলানো "
+"হয়নি।"
 
 msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "

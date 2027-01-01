@@ -35,12 +35,16 @@ final class Settings_Page {
 	private const NONCE          = 'foldship_nonce';
 	private const SETTINGS_NONCE = 'foldship_options_update';
 
+	/** Pages that a preview names. */
+	private const MAX_PREVIEWS = 100;
+
 	/** Requests of the page: action suffix => method. */
 	private const ACTIONS = array(
 		'save_settings'       => 'save_settings',
 		'find_sources'        => 'find_sources',
 		'read_database'       => 'read_database',
 		'manual_sync'         => 'start_sync',
+		'preview_sync'        => 'preview_sync',
 		'sync_step'           => 'continue_sync',
 		'cancel_sync'         => 'cancel_sync',
 		'get_state'           => 'state',
@@ -276,6 +280,39 @@ final class Settings_Page {
 		return $this->state();
 	}
 
+	/**
+	 * What "Sync now" would do.
+	 *
+	 * @return array{complete: bool, create: int, update: int, check: int, pages: array<int, array{title: string, action: string, status: string}>}
+	 */
+	private function preview_sync(): array {
+		$preview = Sync_Manager::preview( true, true, Sync_Manager::INTERACTIVE_SECONDS );
+		$counts  = array_count_values( array_column( $preview['pages'], 'action' ) );
+		$labels  = array(
+			'publish' => __( 'Published', 'foldship' ),
+			'pending' => __( 'Pending review', 'foldship' ),
+			'private' => __( 'Private', 'foldship' ),
+			'draft'   => __( 'Draft', 'foldship' ),
+		);
+		$pages   = array();
+		foreach ( $preview['pages'] as $page ) {
+			if ( 'check' !== $page['action'] && count( $pages ) < self::MAX_PREVIEWS ) {
+				$pages[] = array(
+					'title'  => $page['title'],
+					'action' => $page['action'],
+					'status' => $labels[ $page['status'] ] ?? '',
+				);
+			}
+		}
+		return array(
+			'complete' => $preview['complete'],
+			'create'   => $counts['create'] ?? 0,
+			'update'   => $counts['update'] ?? 0,
+			'check'    => $counts['check'] ?? 0,
+			'pages'    => $pages,
+		);
+	}
+
 	/** @return array<string, mixed> */
 	private function continue_sync(): array {
 		$worked = Sync_Manager::step( Sync_Manager::INTERACTIVE_SECONDS );
@@ -469,6 +506,16 @@ final class Settings_Page {
 			'failed'            => __( '%1$s failed', 'foldship' ),
 			'aborted'           => __( 'Not completed', 'foldship' ),
 			'cancelled'         => __( 'Stopped', 'foldship' ),
+			'preview_none'      => __( 'A sync would change nothing.', 'foldship' ),
+			/* translators: %1$s: number of pages. */
+			'preview_updates'   => __( '%1$s to update', 'foldship' ),
+			/* translators: %1$s: number of pages. */
+			'preview_checks'    => __( '%1$s to check', 'foldship' ),
+			/* translators: %1$s: number of pages. */
+			'preview_more'      => __( 'and %1$s more', 'foldship' ),
+			'preview_partial'   => __( 'Only the first pages were looked at, because there are many.', 'foldship' ),
+			'preview_create'    => __( 'New', 'foldship' ),
+			'preview_update'    => __( 'Update', 'foldship' ),
 			'trigger_manual'    => __( 'Manual sync', 'foldship' ),
 			'trigger_cron'      => __( 'Scheduled sync', 'foldship' ),
 			'trigger_webhook'   => __( 'Change notification', 'foldship' ),

@@ -281,6 +281,37 @@ final class Form {
 					$database['post_status'] ?? 'draft'
 				);
 				$this->close_row();
+				echo '<div data-database-filter>';
+				$this->open_row( __( 'Only some pages', 'foldship' ), $id . '_filter_property', __( 'Publish only the pages whose property has this value, for example when several sites share a database. Separate values with commas. A checkbox needs no value. Leave both empty for all pages.', 'foldship' ), true );
+				echo '<div class="foldship-pair">';
+				self::input(
+					array(
+						'type'                 => 'text',
+						'id'                   => $id . '_filter_property',
+						'name'                 => $name . '[filter_property]',
+						'value'                => $database['filter_property'] ?? '',
+						'list'                 => $id . '_properties',
+						'placeholder'          => __( 'Notion property', 'foldship' ),
+						'data-filter-property' => '',
+					)
+				);
+				self::icon( 'chevron' );
+				self::input(
+					array(
+						'type'              => 'text',
+						'id'                => $id . '_filter_value',
+						'name'              => $name . '[filter_value]',
+						'value'             => $database['filter_value'] ?? '',
+						'list'              => $id . '_values',
+						'placeholder'       => __( 'Value', 'foldship' ),
+						'aria-label'        => __( 'Value', 'foldship' ),
+						'data-filter-value' => '',
+					)
+				);
+				echo '</div><span class="foldship-match" data-match></span>';
+				echo '<datalist id="' . esc_attr( $id ) . '_properties"></datalist><datalist id="' . esc_attr( $id ) . '_values"></datalist>';
+				$this->close_row();
+				echo '</div>';
 				?>
 				<div class="foldship-row"><?php self::button( __( 'Remove from the list', 'foldship' ), '', 'is-plain is-danger', '', array( 'data-remove' => '' ) ); ?></div>
 			</div>

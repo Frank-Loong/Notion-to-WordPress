@@ -108,10 +108,12 @@ final class SettingsTest extends TestCase {
 		$this->assertSame(
 			array(
 				array(
-					'id'          => self::DATABASE,
-					'name'        => 'Blog again',
-					'post_type'   => 'post',
-					'post_status' => 'draft',
+					'id'              => self::DATABASE,
+					'name'            => 'Blog again',
+					'post_type'       => 'post',
+					'post_status'     => 'draft',
+					'filter_property' => '',
+					'filter_value'    => '',
 				),
 			),
 			$this->submit( array( 'databases' => $rows ) )['databases']

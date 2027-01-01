@@ -2,6 +2,7 @@ import type {
   HistoryEntry,
   PluginState,
   SyncJob,
+  SyncPreview,
 } from '../shared/types/wordpress';
 import { post, RequestError, t } from '../shared/utils/ajax';
 import { all, busy, byId, confirm, icon, onPress, toast } from './dom';
@@ -190,6 +191,42 @@ export function render(next: PluginState = state): void {
     .replaceChildren(...state.history.slice(0, 6).map(historyRow));
 }
 
+/** List what the next sync would do. */
+function renderPreview(preview: SyncPreview): void {
+  const { create, update, check, pages } = preview;
+  const box = byId('foldship-preview');
+  const parts = [
+    create > 0 ? t('imported', number(create)) : '',
+    update > 0 ? t('preview_updates', number(update)) : '',
+    check > 0 ? t('preview_checks', number(check)) : '',
+  ].filter(Boolean);
+  const summary = [
+    create + update > 0 || !preview.complete ? '' : t('preview_none'),
+    parts.join(' · '),
+    preview.complete ? '' : t('preview_partial'),
+  ];
+  box.hidden = false;
+  box.querySelector('p')!.textContent = summary.filter(Boolean).join(' ');
+  const rows = pages.map(({ title, action, status }) => {
+    const row = document.createElement('li');
+    const name = document.createElement('span');
+    const result = document.createElement('span');
+    name.textContent = title;
+    result.textContent = [t(`preview_${action}`), status]
+      .filter(Boolean)
+      .join(' · ');
+    row.append(name, result);
+    return row;
+  });
+  const more = create + update - pages.length;
+  if (more > 0) {
+    const row = document.createElement('li');
+    row.textContent = t('preview_more', number(more));
+    rows.push(row);
+  }
+  box.querySelector('ul')!.replaceChildren(...rows);
+}
+
 // ==================== Running a sync ====================
 
 /** Show progress while a step runs. */
@@ -245,6 +282,7 @@ async function drive(): Promise<void> {
 /** Start a sync and stay with it until it is done. */
 export async function startSync(full = false): Promise<void> {
   if (driving) return;
+  byId('foldship-preview').hidden = true;
   render(await post<PluginState>('manual_sync', { full: full ? '1' : '0' }));
   byId('foldship-sync-cancel').focus();
   await drive();
@@ -259,6 +297,11 @@ export function initSync(hasUnsavedChanges: () => boolean): void {
   };
   onPress('foldship-sync-smart', () => start(false));
   onPress('foldship-sync-full', () => start(true));
+
+  onPress('foldship-sync-preview', async () => {
+    if (hasUnsavedChanges()) throw new Error(t('save_first'));
+    renderPreview(await post<SyncPreview>('preview_sync', {}, STEP_TIMEOUT_MS));
+  });
 
   const cancel = byId<HTMLButtonElement>('foldship-sync-cancel');
   cancel.addEventListener('click', () => {

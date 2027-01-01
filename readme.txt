@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.6.1
+Stable tag: 2.7.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -36,11 +36,14 @@ Foldship turns the pages of a Notion database into WordPress posts and keeps the
 * Title, description and keyword of Yoast SEO, All in One SEO, Rank Math, SEOPress and The SEO Framework
 * Languages and translations for Polylang and WPML
 * Several databases and pages, each with its own post type
+* All pages of a database, or only those with a value you choose, so several sites can share one
 
 *Control*
 
 * Decide which status publishes a page or sends it to review, and whether unfinished pages become drafts or stay in Notion
+* Preview what a sync would do
 * Open or update the Notion page of a post from the toolbar of your site, the post list or the editor
+* Former addresses of pages lead to the new ones
 * Keep single posts even when their page is deleted
 * Take over posts that already exist, by their slug
 * Publish with a button in Notion
@@ -120,6 +123,12 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 * Forms are filled in on the website of Notion.
 
 == Changelog ==
+= 2.7.0 =
+* New: publish only some pages of a database, chosen by any property. This way, several sites can share one database.
+* New: **Preview** in the overview lists what a sync would do, before anything changes.
+* New: when the slug or the parent of a page changes, its former address and those of its subpages lead to the new ones.
+* **Check for updates** asks GitHub directly. Before, it failed on servers that cannot reach WordPress.org quickly, and when GitHub limits the requests of a server. If another plugin has switched updates off, it leads to the release on GitHub. If it does fail, the message names the reason.
+
 = 2.6.1 =
 * The language chosen under **Advanced** works on every site. Before, the settings appeared in English as soon as another plugin loaded its own translation.
 * Choosing a language for this plugin no longer affects the language of other plugins.
@@ -170,6 +179,9 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 Earlier versions: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
+= 2.7.0 =
+Publish only some pages of a database, preview a sync, and keep old addresses of pages working. Checking for updates works on more servers.
+
 = 2.6.1 =
 Fixes the choice of language in the settings.
 

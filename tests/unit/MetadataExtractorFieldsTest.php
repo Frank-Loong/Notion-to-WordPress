@@ -65,6 +65,41 @@ final class MetadataExtractorFieldsTest extends TestCase {
 		self::assertContains( 'status', $metadata['managed'] );
 	}
 
+	public function test_pages_can_be_chosen_by_any_property(): void {
+		$select = array(
+			'type'   => 'select',
+			'select' => array( 'name' => 'Blog' ),
+		);
+		$none   = array(
+			'type'   => 'select',
+			'select' => null,
+		);
+		self::assertTrue( Metadata_Extractor::matches( $select, 'News, BLOG' ) );
+		self::assertTrue( Metadata_Extractor::matches( $select, '' ) );
+		self::assertFalse( Metadata_Extractor::matches( $select, 'Shop' ) );
+		self::assertFalse( Metadata_Extractor::matches( $none, '' ) );
+		self::assertFalse( Metadata_Extractor::matches( $none, 'Blog' ) );
+		self::assertTrue( Metadata_Extractor::matches( self::text( ' Blog ' ), 'blog' ) );
+		self::assertFalse(
+			Metadata_Extractor::matches(
+				array(
+					'type'     => 'checkbox',
+					'checkbox' => false,
+				),
+				'yes'
+			)
+		);
+		self::assertNull(
+			Metadata_Extractor::matches(
+				array(
+					'type'    => 'formula',
+					'formula' => array( 'type' => 'unsupported' ),
+				),
+				''
+			)
+		);
+	}
+
 	/** @return array<string, array<int, mixed>> */
 	public function statuses(): array {
 		$select = static fn( string $name ): array => array(

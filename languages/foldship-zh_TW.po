@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.6.1\n"
+"Project-Id-Version: Foldship 2.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
@@ -39,6 +39,23 @@ msgstr "草稿"
 msgid "Published"
 msgstr "已發布"
 
+msgid "Only some pages"
+msgstr "只發布部分頁面"
+
+msgid ""
+"Publish only the pages whose property has this value, for example when "
+"several sites share a database. Separate values with commas. A checkbox "
+"needs no value. Leave both empty for all pages."
+msgstr ""
+"只發布屬性為這個值的頁面，適合幾個網站共用一個資料庫等情況。多個值用逗號分"
+"隔，核取方塊不用填值。兩項都留空則發布全部頁面。"
+
+msgid "Notion property"
+msgstr "Notion 屬性"
+
+msgid "Value"
+msgstr "值"
+
 msgid "Remove from the list"
 msgstr "從清單中移除"
 
@@ -65,9 +82,6 @@ msgstr "圖片或檔案"
 
 msgid "Taxonomy"
 msgstr "分類法"
-
-msgid "Notion property"
-msgstr "Notion 屬性"
 
 msgid "WordPress field"
 msgstr "WordPress 欄位"
@@ -138,6 +152,12 @@ msgid ""
 "This is not a Notion link. Paste the link of a database or page, or its 32-"
 "character ID."
 msgstr "這不是 Notion 連結。請貼上資料庫或頁面的連結，或它的 32 位 ID。"
+
+msgid "Pending review"
+msgstr "待審"
+
+msgid "Private"
+msgstr "私密"
 
 msgid "The log file does not exist."
 msgstr "記錄檔不存在。"
@@ -358,6 +378,33 @@ msgstr "未能完成"
 
 msgid "Stopped"
 msgstr "已停止"
+
+msgid "A sync would change nothing."
+msgstr "同步不會帶來任何變化。"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to update"
+msgstr "待更新 %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to check"
+msgstr "待檢查 %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "and %1$s more"
+msgstr "還有 %1$s 個"
+
+msgid "Only the first pages were looked at, because there are many."
+msgstr "頁面較多，只查看了前面一部分。"
+
+msgid "New"
+msgstr "新增"
+
+msgid "Update"
+msgstr "更新"
 
 msgid "Manual sync"
 msgstr "手動同步"
@@ -780,9 +827,6 @@ msgstr "WordPress 每天會自動檢查兩次。"
 msgid "Check for updates"
 msgstr "檢查更新"
 
-msgid "Update"
-msgstr "更新"
-
 msgid "Just someone who likes to tinker and vibe code things."
 msgstr "愛折騰的普通人，喜歡 vibe coding 做點東西。"
 
@@ -898,14 +942,8 @@ msgstr ""
 msgid "Values that publish the page, separated by commas."
 msgstr "使頁面發布的值，用逗號分隔。"
 
-msgid "Pending review"
-msgstr "待審"
-
 msgid "Values that wait for approval in WordPress."
 msgstr "填寫這些值的頁面，在 WordPress 中等待審核。"
-
-msgid "Private"
-msgstr "私密"
 
 msgid "Values that make it private."
 msgstr "使頁面變為私密的值。"
@@ -1038,6 +1076,15 @@ msgstr "最近的同步"
 
 msgid "Scheduled syncs without changes are not listed."
 msgstr "沒有變化的排程同步不會列出。"
+
+msgid "Lists new and changed pages. Nothing is changed yet."
+msgstr "列出新增和有變化的頁面，此時不會改動任何內容。"
+
+msgid "See what a sync would do"
+msgstr "看看同步會改什麼"
+
+msgid "Preview"
+msgstr "預覽"
 
 msgid "Import everything again"
 msgstr "重新匯入全部內容"
@@ -1253,6 +1300,13 @@ msgid ""
 msgstr ""
 "處理這個頁面時多次中斷（記憶體或執行時間不足），已略過。再次編輯頁面或執行完"
 "全同步時會重試。"
+
+#. translators: %s: name of a property in Notion.
+#, php-format
+msgid ""
+"The property “%s”, which decides which pages are published, does not exist "
+"in the database. Nothing was changed."
+msgstr "資料庫中沒有用來篩選頁面的屬性「%s」，因此沒有改動任何內容。"
 
 msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "

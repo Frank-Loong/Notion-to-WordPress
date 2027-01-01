@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.6.1\n"
+"Project-Id-Version: Foldship 2.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: jv_ID\n"
 "MIME-Version: 1.0\n"
@@ -39,6 +39,24 @@ msgstr "Konsep"
 msgid "Published"
 msgstr "Diterbitake"
 
+msgid "Only some pages"
+msgstr "Mung sawetara kaca"
+
+msgid ""
+"Publish only the pages whose property has this value, for example when "
+"several sites share a database. Separate values with commas. A checkbox "
+"needs no value. Leave both empty for all pages."
+msgstr ""
+"Mung nerbitake kaca sing propertine nduweni nilai iki, contone yen sawetara "
+"situs nganggo basis data sing padha. Pisahna nilai nganggo koma. Kothak "
+"centhang ora perlu nilai. Kosongna loro-lorone kanggo kabeh kaca."
+
+msgid "Notion property"
+msgstr "Properti Notion"
+
+msgid "Value"
+msgstr "Nilai"
+
 msgid "Remove from the list"
 msgstr "Busak saka dhaptar"
 
@@ -65,9 +83,6 @@ msgstr "Gambar utawa berkas"
 
 msgid "Taxonomy"
 msgstr "Taksonomi"
-
-msgid "Notion property"
-msgstr "Properti Notion"
 
 msgid "WordPress field"
 msgstr "Kolom WordPress"
@@ -142,6 +157,12 @@ msgid ""
 msgstr ""
 "Iki dudu pranala Notion. Tèmplèkna pranala basis data utawa kaca, utawa ID "
 "32 karaktere."
+
+msgid "Pending review"
+msgstr "Ngenteni dipriksa"
+
+msgid "Private"
+msgstr "Pribadi"
 
 msgid "The log file does not exist."
 msgstr "Berkas log ora ana."
@@ -368,6 +389,33 @@ msgstr "Ora rampung"
 
 msgid "Stopped"
 msgstr "Dimandhegake"
+
+msgid "A sync would change nothing."
+msgstr "Sinkronisasi ora bakal ngowahi apa-apa."
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to update"
+msgstr "%1$s bakal dianyari"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to check"
+msgstr "%1$s bakal dipriksa"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "and %1$s more"
+msgstr "lan %1$s liyane"
+
+msgid "Only the first pages were looked at, because there are many."
+msgstr "Mung kaca-kaca wiwitan sing dideleng, amarga cacahe akeh."
+
+msgid "New"
+msgstr "Anyar"
+
+msgid "Update"
+msgstr "Anyari"
 
 msgid "Manual sync"
 msgstr "Sinkronisasi manual"
@@ -814,9 +862,6 @@ msgstr "WordPress nggoleki versi anyar kaping pindho sedina."
 msgid "Check for updates"
 msgstr "Priksa versi anyar"
 
-msgid "Update"
-msgstr "Anyari"
-
 msgid "Just someone who likes to tinker and vibe code things."
 msgstr "Mung wong lumrah sing seneng ngulik lan vibe coding."
 
@@ -940,14 +985,8 @@ msgstr ""
 msgid "Values that publish the page, separated by commas."
 msgstr "Nilai sing nerbitake kaca, dipisah nganggo koma."
 
-msgid "Pending review"
-msgstr "Ngenteni dipriksa"
-
 msgid "Values that wait for approval in WordPress."
 msgstr "Nilai sing ngenteni sarujuk ing WordPress."
-
-msgid "Private"
-msgstr "Pribadi"
 
 msgid "Values that make it private."
 msgstr "Nilai sing ndadekake pribadi."
@@ -1087,6 +1126,15 @@ msgstr "Sinkronisasi paling anyar"
 
 msgid "Scheduled syncs without changes are not listed."
 msgstr "Sinkronisasi miturut jadwal tanpa owah-owahan ora didhaptar."
+
+msgid "Lists new and changed pages. Nothing is changed yet."
+msgstr "Nampilake kaca anyar lan sing owah. Durung ana sing diowahi."
+
+msgid "See what a sync would do"
+msgstr "Delengen apa sing bakal ditindakake sinkronisasi"
+
+msgid "Preview"
+msgstr "Pratinjau"
 
 msgid "Import everything again"
 msgstr "Impor maneh kabeh"
@@ -1322,6 +1370,15 @@ msgstr ""
 "Proses mandheg kaping pirang-pirang nalika ngolah kaca iki (kentekan memori "
 "utawa wektu), mula kaca iki dilewati. Bakal dicoba maneh yen panjenengan "
 "mbesut utawa nglakokake sinkronisasi wutuh."
+
+#. translators: %s: name of a property in Notion.
+#, php-format
+msgid ""
+"The property “%s”, which decides which pages are published, does not exist "
+"in the database. Nothing was changed."
+msgstr ""
+"Properti “%s”, sing nemtokake kaca endi sing diterbitake, ora ana ing basis "
+"data. Ora ana sing diowahi."
 
 msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "

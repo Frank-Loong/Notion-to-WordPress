@@ -131,11 +131,32 @@ class Metadata_Extractor {
 		}
 		$value = mb_strtolower( trim( Property_Formatter::to_text( $property ) ) );
 		foreach ( $names as $status => $values ) {
-			if ( '' !== $value && in_array( $value, array_map( 'trim', explode( ',', str_replace( '，', ',', mb_strtolower( $values ) ) ) ), true ) ) {
+			if ( '' !== $value && in_array( $value, self::words( $values ), true ) ) {
 				return $status;
 			}
 		}
 		return 'draft';
+	}
+
+	/** @return array<int, string> Values entered with commas between them, in lower case. */
+	private static function words( string $values ): array {
+		return array_values( array_filter( array_map( 'trim', explode( ',', str_replace( '，', ',', mb_strtolower( $values ) ) ) ), static fn( string $word ): bool => '' !== $word ) );
+	}
+
+	/**
+	 * Whether a property has one of the values. Without values, it only has to be filled in. A checkbox has to be checked.
+	 *
+	 * @param array<string, mixed> $property
+	 * @return bool|null Null if Notion could not provide the value.
+	 */
+	public static function matches( array $property, string $values ): ?bool {
+		if ( ! Property_Formatter::is_available( $property ) ) {
+			return null;
+		}
+		$words   = self::words( $values );
+		$checked = self::is_checked( $property );
+		$found   = array_map( 'mb_strtolower', self::option_names( $property ) );
+		return $checked ?? ( $words ? array() !== array_intersect( $found, $words ) : array() !== $found );
 	}
 
 	/** @param array<string, mixed>|null $property */

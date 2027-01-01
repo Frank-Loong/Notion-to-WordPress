@@ -1131,6 +1131,49 @@ details.foldship-question,
   }
 }
 
+.foldship-preview {
+  padding: 0 16px 12px;
+
+  > p {
+    color: var(--secondary);
+  }
+
+  > ul {
+    max-height: 320px;
+    margin: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    margin: 0;
+    padding: 6px 0;
+  }
+
+  li > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  li > :nth-child(2) {
+    flex: none;
+    color: var(--secondary);
+  }
+}
+
+// Inside of a row.
+.foldship-control > .foldship-pair {
+  min-height: 0;
+  padding: 0;
+
+  &::before {
+    display: none;
+  }
+}
+
 .foldship-errors {
   margin-top: 14px;
   padding-top: 12px;

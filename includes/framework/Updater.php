@@ -17,11 +17,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Updater {
 
-	private const REPOSITORY = 'Frank-Loong/Foldship';
-	private const SLUG       = 'foldship';
+	// GitHub redirects these if the repository gets another name.
+	private const WEBSITE = 'https://github.com/Frank-Loong/Foldship';
+	private const API     = 'https://api.github.com/repos/Frank-Loong/Foldship';
+	private const SLUG    = 'foldship';
+
+	/** Why GitHub could not be asked, for the administrator. Null as long as nobody has tried. */
+	private static ?string $problem = null;
 
 	public static function register(): void {
 		add_filter( 'update_plugins_github.com', array( self::class, 'find_update' ), 10, 3 );
+		add_action( 'wp_update_plugins', array( self::class, 'check_if_skipped' ), 20 );
 		add_filter( 'upgrader_source_selection', array( self::class, 'keep_folder' ), 10, 4 );
 		add_filter( 'plugins_api', array( self::class, 'describe' ), 10, 3 );
 	}
@@ -31,30 +37,42 @@ final class Updater {
 	 * sites that use one.
 	 *
 	 * @param array<string, mixed>|false $update
-	 * @param array<string, string>      $plugin Plugin header.
+	 * @param array<string, mixed>       $plugin Plugin header.
 	 * @return array<string, mixed>|false
 	 */
 	public static function find_update( $update, array $plugin, string $file ) {
 		if ( plugin_basename( FOLDSHIP_FILE ) !== $file ) {
 			return $update; // Another plugin from GitHub.
 		}
-		$beta   = str_contains( $plugin['Version'], '-' );
+		$beta   = str_contains( (string) $plugin['Version'], '-' );
 		$newest = null;
-		foreach ( (array) json_decode( self::get( '/releases?per_page=20' ), true ) as $release ) {
+		foreach ( (array) json_decode( self::get( self::API . '/releases?per_page=10' ), true ) as $release ) {
 			$version  = ltrim( (string) ( $release['tag_name'] ?? '' ), 'v' );
 			$packages = array_column( $release['assets'] ?? array(), 'browser_download_url', 'name' );
 			$package  = $packages[ self::SLUG . "-$version.zip" ] ?? '';
 			if ( '' !== $package && ( $beta || empty( $release['prerelease'] ) ) && ( null === $newest || version_compare( $version, $newest['version'], '>' ) ) ) {
-				$newest = array(
-					'slug'    => self::SLUG,
-					'version' => $version,
-					'url'     => (string) $release['html_url'],
-					'package' => $package,
-					'icons'   => array( 'default' => Helper::plugin_url( 'assets/icon.svg' ) ),
-				);
+				$newest = self::release( $version, $package );
 			}
 		}
+		if ( null === $newest ) {
+			// The API answers only 60 questions an hour for all sites on a server. This file has no such limit.
+			$files  = self::get( self::WEBSITE . '/releases/latest/download/checksums.txt' );
+			$newest = preg_match( '/ ' . self::SLUG . '-([\d.]+)\.zip$/m', $files, $match )
+				? self::release( $match[1], self::WEBSITE . "/releases/download/v{$match[1]}/" . self::SLUG . "-{$match[1]}.zip" )
+				: null;
+		}
 		return null === $newest ? $update : $newest + self::readme( $newest['version'] );
+	}
+
+	/** @return array<string, mixed> */
+	private static function release( string $version, string $package ): array {
+		return array(
+			'slug'    => self::SLUG,
+			'version' => $version,
+			'url'     => self::WEBSITE . '/releases/tag/v' . $version,
+			'package' => $package,
+			'icons'   => array( 'default' => Helper::plugin_url( 'assets/icon.svg' ) ),
+		);
 	}
 
 	/**
@@ -95,7 +113,7 @@ final class Updater {
 			'slug'          => self::SLUG,
 			'version'       => $update->new_version,
 			'author'        => '<a href="https://github.com/Frank-Loong">Frank-Loong</a>',
-			'homepage'      => 'https://github.com/' . self::REPOSITORY,
+			'homepage'      => self::WEBSITE,
 			'requires'      => $update->requires ?? '',
 			'requires_php'  => $update->requires_php ?? '',
 			'tested'        => $update->tested ?? '',
@@ -110,7 +128,7 @@ final class Updater {
 	 * @return array<string, string>
 	 */
 	private static function readme( string $version ): array {
-		$text  = self::get( "/contents/readme.txt?ref=v$version" );
+		$text  = self::get( self::API . "/contents/readme.txt?ref=v$version" );
 		$facts = array();
 		foreach ( array(
 			'requires'     => 'Requires at least',
@@ -127,20 +145,50 @@ final class Updater {
 	}
 
 	/**
-	 * Ask GitHub now, instead of with the next of the two daily checks.
+	 * Ask GitHub now, instead of with the next of the two daily checks. WordPress would ask WordPress.org first,
+	 * and nobody else if that does not answer within three seconds.
 	 *
 	 * @return array{version: string, url: string}|\WP_Error Empty when this is the newest version.
 	 */
 	public static function check() {
-		require_once ABSPATH . 'wp-admin/includes/update.php';
-		delete_site_transient( 'update_plugins' );
-		wp_update_plugins();
-		$known  = get_site_transient( 'update_plugins' );
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		$plugin = plugin_basename( FOLDSHIP_FILE );
-		if ( ! isset( $known->response[ $plugin ] ) && ! isset( $known->no_update[ $plugin ] ) ) {
-			return new \WP_Error( 'unreachable', __( 'GitHub did not answer. Please try again later.', 'foldship' ) );
+		$header = get_plugin_data( FOLDSHIP_FILE, false, false );
+		$newest = self::find_update( false, $header, $plugin );
+		if ( false === $newest ) {
+			return new \WP_Error( 'unreachable', __( 'GitHub did not answer. Please try again later.', 'foldship' ) . ( '' === (string) self::$problem ? '' : ' (' . self::$problem . ')' ) );
 		}
-		return self::available();
+		// As wp_update_plugins() stores it.
+		$newest += array(
+			'id'          => $header['UpdateURI'],
+			'plugin'      => $plugin,
+			'new_version' => $newest['version'],
+		);
+		$known   = get_site_transient( 'update_plugins' );
+		$known   = $known instanceof \stdClass ? $known : new \stdClass();
+		unset( $known->response[ $plugin ], $known->no_update[ $plugin ] );
+		if ( version_compare( $newest['version'], FOLDSHIP_VERSION, '>' ) ) {
+			$known->response[ $plugin ] = (object) $newest;
+		} else {
+			$known->no_update[ $plugin ] = (object) $newest;
+		}
+		set_site_transient( 'update_plugins', $known );
+		$update = self::available();
+		if ( '' === $update['version'] && isset( $known->response[ $plugin ] ) ) {
+			// Another plugin has switched updates off, so WordPress would not install it.
+			return array(
+				'version' => $newest['version'],
+				'url'     => $newest['url'],
+			);
+		}
+		return $update;
+	}
+
+	/** The daily check of a server that cannot reach WordPress.org. */
+	public static function check_if_skipped(): void {
+		if ( null === self::$problem ) {
+			self::check();
+		}
 	}
 
 	/**
@@ -160,16 +208,21 @@ final class Updater {
 	}
 
 	/** The site stays unknown to GitHub: WordPress would send its address as the user agent. */
-	private static function get( string $path ): string {
+	private static function get( string $address ): string {
 		$response = wp_remote_get(
-			// GitHub redirects this if the repository gets another name.
-			'https://api.github.com/repos/' . self::REPOSITORY . $path,
+			$address,
 			array(
-				'timeout'    => 8,
-				'headers'    => array( 'Accept' => 'application/vnd.github.raw+json' ),
+				'timeout'    => 10,
+				'headers'    => array( 'Accept' => str_starts_with( $address, self::API ) ? 'application/vnd.github.raw+json' : '*/*' ),
 				'user-agent' => 'Foldship',
 			)
 		);
-		return 200 === wp_remote_retrieve_response_code( $response ) ? wp_remote_retrieve_body( $response ) : '';
+		if ( is_wp_error( $response ) ) {
+			self::$problem = $response->get_error_message();
+			return '';
+		}
+		$status        = (int) wp_remote_retrieve_response_code( $response );
+		self::$problem = 200 === $status ? '' : 'HTTP ' . $status;
+		return 200 === $status ? wp_remote_retrieve_body( $response ) : '';
 	}
 }

@@ -244,10 +244,12 @@ class Settings {
 				return new WP_Error( 'invalid', __( 'This is not a Notion link. Paste the link of a database or page, or its 32-character ID.', 'foldship' ), 'databases_' . sanitize_key( (string) $index ) . '_id' );
 			}
 			$databases[ $id ] = array(
-				'id'          => $id,
-				'name'        => self::text( $row, 'name' ),
-				'post_type'   => Helper::normalize_post_type( self::text( $row, 'post_type' ) ),
-				'post_status' => 'publish' === self::text( $row, 'post_status' ) ? 'publish' : 'draft',
+				'id'              => $id,
+				'name'            => self::text( $row, 'name' ),
+				'post_type'       => Helper::normalize_post_type( self::text( $row, 'post_type' ) ),
+				'post_status'     => 'publish' === self::text( $row, 'post_status' ) ? 'publish' : 'draft',
+				'filter_property' => self::text( $row, 'filter_property' ),
+				'filter_value'    => self::text( $row, 'filter_value' ),
 			);
 			// A database may have a field mapping of its own, which the form does not show.
 			$mapping = Database_Config::find( $id )['field_mapping'] ?? array();
