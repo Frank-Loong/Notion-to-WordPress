@@ -29,7 +29,14 @@ let latency = 0;
 let queryLimit = 0;
 
 function reset() {
-  db = { databases: {}, pages: {}, blocks: {}, views: {}, sources: {}, files: {} };
+  db = {
+    databases: {},
+    pages: {},
+    blocks: {},
+    views: {},
+    sources: {},
+    files: {},
+  };
   faults = [];
   stats = {};
   rateWindow = [];
@@ -61,7 +68,9 @@ function paginate(items, size, cursor) {
       object: 'list',
       results,
       has_more: hasMore,
-      next_cursor: hasMore ? Buffer.from(String(next)).toString('base64') : null,
+      next_cursor: hasMore
+        ? Buffer.from(String(next)).toString('base64')
+        : null,
     },
   };
 }
@@ -88,7 +97,9 @@ const depth = filter => {
 function narrow(answer, ids) {
   if (!ids.length || !answer.body.results) return answer;
   for (const page of answer.body.results) {
-    const wanted = Object.entries(page.properties).filter(([, value]) => ids.includes(decodeURIComponent(value.id)));
+    const wanted = Object.entries(page.properties).filter(([, value]) =>
+      ids.includes(decodeURIComponent(value.id))
+    );
     page.properties = Object.fromEntries(wanted);
   }
   return answer;
@@ -96,7 +107,11 @@ function narrow(answer, ids) {
 
 function query(sourceKey, body, field) {
   if (depth(body.filter) > 2) {
-    return error(400, 'validation_error', 'Compound filters can only be nested up to two levels deep.');
+    return error(
+      400,
+      'validation_error',
+      'Compound filters can only be nested up to two levels deep.'
+    );
   }
   const pages = Object.values(db.pages).filter(
     page =>
@@ -112,9 +127,16 @@ function query(sourceKey, body, field) {
   if (queryLimit === 0 || pages.length <= queryLimit) {
     return paginate(pages.map(strip), body.page_size, body.start_cursor);
   }
-  const answer = paginate(pages.slice(0, queryLimit).map(strip), body.page_size, body.start_cursor);
+  const answer = paginate(
+    pages.slice(0, queryLimit).map(strip),
+    body.page_size,
+    body.start_cursor
+  );
   if (!answer.body.has_more) {
-    answer.body.request_status = { type: 'incomplete', incomplete_reason: 'query_result_limit_reached' };
+    answer.body.request_status = {
+      type: 'incomplete',
+      incomplete_reason: 'query_result_limit_reached',
+    };
   }
   return answer;
 }
@@ -128,7 +150,11 @@ function strip(page) {
 /** What Notion answers when the ID belongs to a page or to nothing. */
 const noDatabase = id =>
   db.pages[id] && !db.pages[id].__hidden
-    ? error(400, 'validation_error', `Provided ID ${db.pages[id].id} is a page, not a database. Use the retrieve page API instead`)
+    ? error(
+        400,
+        'validation_error',
+        `Provided ID ${db.pages[id].id} is a page, not a database. Use the retrieve page API instead`
+      )
     : error(404, 'object_not_found', 'Could not find database');
 
 function route(method, url, body, version) {
@@ -139,11 +165,16 @@ function route(method, url, body, version) {
     const type = body.filter?.value;
     const items = [
       ...(type === 'page' ? [] : Object.values(db.databases)),
-      ...(type === 'database' ? [] : Object.values(db.pages).filter(page => !page.__hidden).map(strip)),
+      ...(type === 'database'
+        ? []
+        : Object.values(db.pages)
+            .filter(page => !page.__hidden)
+            .map(strip)),
     ];
     return paginate(items, body.page_size, body.start_cursor);
   }
-  if (path === 'users/me') return { status: 200, body: { object: 'user', type: 'bot', name: 'mock' } };
+  if (path === 'users/me')
+    return { status: 200, body: { object: 'user', type: 'bot', name: 'mock' } };
 
   if ((m = path.match(/^databases\/([^/]+)\/query$/)) && method === 'POST') {
     const database = db.databases[key(m[1])];
@@ -164,42 +195,80 @@ function route(method, url, body, version) {
         }
       );
     }
-    return narrow(query(key(m[1]), body, 'database_id'), url.searchParams.getAll('filter_properties'));
+    return narrow(
+      query(key(m[1]), body, 'database_id'),
+      url.searchParams.getAll('filter_properties')
+    );
   }
   if ((m = path.match(/^databases\/([^/]+)$/)) && method === 'GET') {
     const database = db.databases[key(m[1])];
     return database ? { status: 200, body: database } : noDatabase(key(m[1]));
   }
   if ((m = path.match(/^data_sources\/([^/]+)\/query$/)) && method === 'POST') {
-    if (version < '2025-09-03') return error(400, 'invalid_request_url', 'Invalid request URL.');
-    return narrow(query(key(m[1]), body, 'data_source_id'), url.searchParams.getAll('filter_properties'));
+    if (version < '2025-09-03')
+      return error(400, 'invalid_request_url', 'Invalid request URL.');
+    return narrow(
+      query(key(m[1]), body, 'data_source_id'),
+      url.searchParams.getAll('filter_properties')
+    );
   }
   if ((m = path.match(/^data_sources\/([^/]+)$/)) && method === 'GET') {
     const source = db.sources[key(m[1])];
-    return source ? { status: 200, body: source } : error(404, 'object_not_found', 'Could not find data source');
+    return source
+      ? { status: 200, body: source }
+      : error(404, 'object_not_found', 'Could not find data source');
   }
   if (path === 'views' && method === 'GET') {
     const id = key(url.searchParams.get('database_id') || '');
-    const views = Object.values(db.views).filter(view => key(view.parent.database_id) === id && !view.dashboard_view_id);
+    const views = Object.values(db.views).filter(
+      view => key(view.parent.database_id) === id && !view.dashboard_view_id
+    );
     return views.length
-      ? { status: 200, body: { object: 'list', results: views.map(view => ({ object: 'view', id: view.id })), has_more: false } }
+      ? {
+          status: 200,
+          body: {
+            object: 'list',
+            results: views.map(view => ({ object: 'view', id: view.id })),
+            has_more: false,
+          },
+        }
       : error(400, 'invalid_request_url', 'Invalid request URL.');
   }
   if ((m = path.match(/^views\/([^/]+)$/)) && method === 'GET') {
     const view = db.views[key(m[1])];
-    return view ? { status: 200, body: view } : error(404, 'object_not_found', 'Could not find view');
+    return view
+      ? { status: 200, body: view }
+      : error(404, 'object_not_found', 'Could not find view');
   }
   if ((m = path.match(/^pages\/([^/]+)$/)) && method === 'GET') {
     const page = db.pages[key(m[1])];
-    if (!page && db.databases[key(m[1])]) return error(400, 'validation_error', 'Provided ID is a database, not a page.');
-    return page && !page.__hidden ? { status: 200, body: strip(page) } : error(404, 'object_not_found', 'Could not find page');
+    if (!page && db.databases[key(m[1])])
+      return error(
+        400,
+        'validation_error',
+        'Provided ID is a database, not a page.'
+      );
+    return page && !page.__hidden
+      ? { status: 200, body: strip(page) }
+      : error(404, 'object_not_found', 'Could not find page');
   }
   if ((m = path.match(/^pages\/([^/]+)$/)) && method === 'PATCH') {
     const page = db.pages[key(m[1])];
-    if (!page || page.__hidden) return error(404, 'object_not_found', 'Could not find page');
-    if (page.in_trash) return error(400, 'validation_error', "Can't edit block that is archived. You must unarchive the block before editing.");
+    if (!page || page.__hidden)
+      return error(404, 'object_not_found', 'Could not find page');
+    if (page.in_trash)
+      return error(
+        400,
+        'validation_error',
+        "Can't edit block that is archived. You must unarchive the block before editing."
+      );
     for (const [name, value] of Object.entries(body.properties || {})) {
-      if (!page.properties[name]) return error(400, 'validation_error', `${name} is not a property that exists.`);
+      if (!page.properties[name])
+        return error(
+          400,
+          'validation_error',
+          `${name} is not a property that exists.`
+        );
       page.properties[name] = { type: page.properties[name].type, ...value };
     }
     page.last_edited_time = toMinute(new Date());
@@ -208,9 +277,13 @@ function route(method, url, body, version) {
   if ((m = path.match(/^blocks\/([^/]+)\/children$/)) && method === 'GET') {
     const id = key(m[1]);
     const page = db.pages[id];
-    if (page && page.__hidden) return error(404, 'object_not_found', 'Could not find block');
+    if (page && page.__hidden)
+      return error(404, 'object_not_found', 'Could not find block');
     const children = db.blocks[id];
-    if (!children) return page ? paginate([], 100, null) : error(404, 'object_not_found', 'Could not find block');
+    if (!children)
+      return page
+        ? paginate([], 100, null)
+        : error(404, 'object_not_found', 'Could not find block');
     return paginate(
       // Notion only tells that there are children.
       children.map(child => ({ ...child, children: undefined })),
@@ -239,15 +312,18 @@ function put(data) {
   for (const item of data.databases || []) db.databases[key(item.id)] = item;
   for (const item of data.views || []) db.views[key(item.id)] = item;
   for (const item of data.sources || []) db.sources[key(item.id)] = item;
-  for (const [name, file] of Object.entries(data.files || {})) db.files[name] = file;
+  for (const [name, file] of Object.entries(data.files || {}))
+    db.files[name] = file;
   for (const item of data.pages || []) {
     const previous = db.pages[key(item.id)] || {};
     const merged = { object: 'page', ...previous, ...item };
     merged.last_edited_time = toMinute(merged.last_edited_time || new Date());
-    for (const [name, value] of Object.entries(merged.properties || {})) value.id ||= encodeURIComponent(name);
+    for (const [name, value] of Object.entries(merged.properties || {}))
+      value.id ||= encodeURIComponent(name);
     db.pages[key(item.id)] = merged;
   }
-  for (const [parent, blocks] of Object.entries(data.blocks || {})) indexBlocks(parent, blocks);
+  for (const [parent, blocks] of Object.entries(data.blocks || {}))
+    indexBlocks(parent, blocks);
 }
 
 let connections = 0;
@@ -263,11 +339,24 @@ const server = http.createServer((req, res) => {
       res.end(JSON.stringify(payload));
     };
 
-    if (url.pathname === '/__reset') { reset(); return send(200, {}); }
-    if (url.pathname === '/__put') { put(body); return send(200, {}); }
-    if (url.pathname === '/__fault') { faults.push({ times: 1, ...body }); return send(200, {}); }
+    if (url.pathname === '/__reset') {
+      reset();
+      return send(200, {});
+    }
+    if (url.pathname === '/__put') {
+      put(body);
+      return send(200, {});
+    }
+    if (url.pathname === '/__fault') {
+      faults.push({ times: 1, ...body });
+      return send(200, {});
+    }
     if (url.pathname === '/__stats') {
-      const answer = { requests: stats, total: Object.values(stats).reduce((a, b) => a + b, 0), connections };
+      const answer = {
+        requests: stats,
+        total: Object.values(stats).reduce((a, b) => a + b, 0),
+        connections,
+      };
       stats = {};
       connections = 0;
       return send(200, answer);
@@ -291,39 +380,80 @@ const server = http.createServer((req, res) => {
       }
       if (name.startsWith('refused')) return send(507, {});
       const path = `00000000-0000-4000-8000-${String(Object.keys(db.files).length).padStart(12, '0')}/${name}`;
-      db.files[path] = { type: req.headers['content-type'], base64: Buffer.concat(chunks).toString('base64') };
+      db.files[path] = {
+        type: req.headers['content-type'],
+        base64: Buffer.concat(chunks).toString('base64'),
+      };
       return send(200, { url: `http://127.0.0.1:${port}/files/${path}` });
     }
     if (url.pathname.startsWith('/files/')) {
       const file = db.files[url.pathname.slice(7)];
       if (!file) return send(404, {});
       res.writeHead(200, { 'Content-Type': file.type });
-      return res.end(Buffer.concat([Buffer.from(file.base64, 'base64'), Buffer.alloc(file.padding || 0)]));
+      return res.end(
+        Buffer.concat([
+          Buffer.from(file.base64, 'base64'),
+          Buffer.alloc(file.padding || 0),
+        ])
+      );
     }
 
     const name = `${req.method} ${url.pathname
       .replace(/^\/v1\//, '')
-      .replace(/[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/gi, ':id')}`;
+      .replace(
+        /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/gi,
+        ':id'
+      )}`;
     stats[name] = (stats[name] || 0) + 1;
 
-    const fault = faults.find(item => item.times > 0 && `${req.method} ${req.url}`.includes(item.match));
+    const fault = faults.find(
+      item => item.times > 0 && `${req.method} ${req.url}`.includes(item.match)
+    );
     if (fault) {
       fault.times -= 1;
-      const headers = fault.retryAfter === undefined ? {} : { 'Retry-After': String(fault.retryAfter) };
-      return send(fault.status, { object: 'error', status: fault.status, code: 'mock_fault', message: fault.message || `mock fault ${fault.status}` }, headers);
+      const headers =
+        fault.retryAfter === undefined
+          ? {}
+          : { 'Retry-After': String(fault.retryAfter) };
+      return send(
+        fault.status,
+        {
+          object: 'error',
+          status: fault.status,
+          code: 'mock_fault',
+          message: fault.message || `mock fault ${fault.status}`,
+        },
+        headers
+      );
     }
     if (rateLimit > 0) {
       const now = Date.now();
       rateWindow = rateWindow.filter(time => now - time < 1000);
       if (rateWindow.length >= rateLimit) {
         stats['429'] = (stats['429'] || 0) + 1;
-        return send(429, { object: 'error', status: 429, code: 'rate_limited', message: 'You have been rate limited.' }, { 'Retry-After': '1' });
+        return send(
+          429,
+          {
+            object: 'error',
+            status: 429,
+            code: 'rate_limited',
+            message: 'You have been rate limited.',
+          },
+          { 'Retry-After': '1' }
+        );
       }
       rateWindow.push(now);
     }
-    const result = route(req.method, url, body, req.headers['notion-version'] || '');
+    const result = route(
+      req.method,
+      url,
+      body,
+      req.headers['notion-version'] || ''
+    );
     return setTimeout(() => send(result.status, result.body), latency);
   });
 });
 server.on('connection', () => (connections += 1));
-server.listen(port, '127.0.0.1', () => console.log(`mock Notion API on ${port}`));
+server.listen(port, '127.0.0.1', () =>
+  console.log(`mock Notion API on ${port}`)
+);

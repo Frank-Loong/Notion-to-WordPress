@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.14.0\n"
+"Project-Id-Version: Foldship 2.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: pl_PL\n"
 "MIME-Version: 1.0\n"
@@ -1212,6 +1212,9 @@ msgstr ""
 msgid "Look again"
 msgstr "Szukaj ponownie"
 
+msgid "No database yet? Copy the template"
+msgstr "Nie masz jeszcze bazy danych? Skopiuj szablon"
+
 msgid "Connect and sync"
 msgstr "Połącz i synchronizuj"
 
@@ -1223,6 +1226,20 @@ msgstr "Zatrzymaj"
 
 msgid "Show details"
 msgstr "Pokaż szczegóły"
+
+msgid "Nothing is public yet"
+msgstr "Nic nie jest jeszcze publiczne"
+
+msgid ""
+"All pages were saved as drafts, because none has a status that publishes it. "
+"Choose your statuses under Fields, then sync again."
+msgstr ""
+"Wszystkie strony zapisano jako szkice, bo żadna nie ma statusu, który ją "
+"publikuje. Wybierz swoje statusy w sekcji „Pola”, a potem zsynchronizuj "
+"ponownie."
+
+msgid "Fields"
+msgstr "Pola"
 
 msgid "Scheduled tasks are late"
 msgstr "Zaplanowane zadania się spóźniają"
@@ -1241,6 +1258,9 @@ msgstr "Cała treść"
 
 msgid "Next sync"
 msgstr "Następna synchronizacja"
+
+msgid "Recently updated"
+msgstr "Ostatnio zaktualizowane"
 
 msgid "Recent syncs"
 msgstr "Ostatnie synchronizacje"
@@ -1285,9 +1305,6 @@ msgstr "Synchronizacja"
 msgid "When to update, and what happens when something is deleted in Notion."
 msgstr ""
 "Kiedy aktualizować i co się dzieje, gdy coś zostanie usunięte w Notion."
-
-msgid "Fields"
-msgstr "Pola"
 
 msgid "Which Notion property fills which WordPress field."
 msgstr "Która właściwość Notion wypełnia które pole WordPress."

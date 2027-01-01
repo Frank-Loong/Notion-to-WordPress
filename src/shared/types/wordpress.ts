@@ -44,6 +44,16 @@ export interface HistoryEntry {
   stats: Omit<SyncJob['stats'], 'errors'>;
 }
 
+/** A post that came from Notion. */
+export interface RecentPost {
+  title: string;
+  url: string;
+  notion: string;
+  /** Empty for a public post. */
+  status: string;
+  time: number;
+}
+
 /** Times are Unix timestamps, 0 for none. */
 export interface PluginState {
   configured: boolean;
@@ -53,6 +63,8 @@ export interface PluginState {
   key_hint: string;
   imported: number;
   published: number;
+  drafts: number;
+  recent: RecentPost[];
   last_sync: number;
   next_run: number;
   schedule_late: boolean;

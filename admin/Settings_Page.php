@@ -25,6 +25,7 @@ use Foldship\Utils\Database_Index;
 use Foldship\Utils\Helper;
 use Throwable;
 use WP_Error;
+use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -432,12 +433,13 @@ final class Settings_Page {
 				// WP-Cron only runs when someone visits the site, or not at all if it is disabled without a replacement.
 				'schedule_late' => $next_run > 0 && $next_run < time() - 30 * MINUTE_IN_SECONDS,
 				'job'           => Sync_Manager::status(),
+				'recent'        => self::recent_posts(),
 				'history'       => Sync_Manager::history(),
 			)
 		);
 	}
 
-	/** @return array{imported: int, published: int} */
+	/** @return array{imported: int, published: int, drafts: int} */
 	private static function count_posts(): array {
 		global $wpdb;
 		$rows   = $wpdb->get_results(
@@ -451,6 +453,33 @@ final class Settings_Page {
 		return array(
 			'imported'  => array_sum( $counts ),
 			'published' => $counts['publish'] ?? 0,
+			'drafts'    => $counts['draft'] ?? 0,
+		);
+	}
+
+	/** @return array<int, array{title: string, url: string, notion: string, status: string, time: int}> What was updated last. */
+	private static function recent_posts(): array {
+		$posts = get_posts(
+			array(
+				'post_type'      => 'any',
+				'post_status'    => array( 'publish', 'future', 'private', 'pending', 'draft' ),
+				'meta_key'       => '_notion_page_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The key is indexed.
+				'orderby'        => 'modified',
+				'posts_per_page' => 5,
+			)
+		);
+		return array_map(
+			static function ( WP_Post $post ): array {
+				$status = get_post_status_object( (string) $post->post_status );
+				return array(
+					'title'  => html_entity_decode( $post->post_title, ENT_QUOTES, 'UTF-8' ),
+					'url'    => (string) ( 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post ) ),
+					'notion' => Post_Screens::notion_url( $post->ID ),
+					'status' => 'publish' === $post->post_status || null === $status ? '' : (string) $status->label,
+					'time'   => (int) get_post_modified_time( 'U', true, $post ),
+				);
+			},
+			$posts
 		);
 	}
 
@@ -553,6 +582,7 @@ final class Settings_Page {
 			'source_database'   => __( 'Database', 'foldship' ),
 			'source_page'       => __( 'Page with its subpages', 'foldship' ),
 			'untitled'          => __( 'Untitled', 'foldship' ),
+			'open_in_notion'    => __( 'Open in Notion', 'foldship' ),
 			'finding'           => __( 'Looking for what the key can read…', 'foldship' ),
 			'nothing_shared'    => __( 'The key works, but nothing is shared with it yet. In Notion, open the database or page and choose your integration under “Connections” in the “···” menu.', 'foldship' ),
 			'pages_only'        => __( 'Pages without a database have no properties. Their title and cover are used.', 'foldship' ),

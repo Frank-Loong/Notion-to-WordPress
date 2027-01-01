@@ -12,25 +12,28 @@
 
 [下载安装包](https://github.com/Frank-Loong/Foldship/releases/latest) · [在线演示](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint-zh_CN.json) · [使用指南](docs/Wiki.zh_CN.md) · [支持的内容](docs/CONTENT_COMPATIBILITY-zh_CN.md) · [更新日志](https://github.com/Frank-Loong/Foldship/releases) · [English](README.md)
 
-<img src="images/hero-zh_CN.webp" alt="在 Notion 写作并同步至 WordPress 的文章效果，以及 Foldship 插件设置界面" width="100%">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="images/hero-still-zh_CN.webp">
+  <img src="images/hero-zh_CN.webp" alt="在 Notion 里依次加入文字、图片和数据库，一只纸船把每次改动送到 WordPress 文章里" width="100%">
+</picture>
 
 </div>
 
 Foldship 是一款免费开源的 WordPress 插件。它既能把 Notion 数据库同步成 WordPress 文章，也能把单个 Notion 页面连同所有子页面同步成结构化的手册或知识库。平时只管在 Notion 里专心写作，WordPress 站点会自动保持更新——不用复制粘贴，不经过任何第三方中转服务，也没有付费墙。
 
-想先看看效果，可以打开[在线演示](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint-zh_CN.json)：它会在浏览器里启动一个带示例文章的 WordPress，不用安装，关掉页面就没了。
+想先看看效果，可以打开[在线演示](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint-zh_CN.json)：它会在浏览器里打开“纸船笔记”，一个用 Notion 写成的小博客，不用安装，关掉页面就没了。
 
 ## 两步即可上手
 
 粘贴 Notion 内部集成密钥，从列表里勾选数据库或页面即可开始同步。其余配置都已设好默认值，不改也能直接用。
 
-<img src="images/demo-setup-zh_CN.webp" alt="演示：粘贴集成密钥并一键同步十篇 Notion 页面" width="100%">
+<img src="images/demo-setup-zh_CN.webp" alt="演示：粘贴集成密钥并一键同步十一个 Notion 页面" width="100%">
 
 ## 原汁原味的数据库视图
 
 内嵌数据库支持表格、看板、画廊、列表、日历、时间线、图表、地图、表单和仪表盘，完整还原你在 Notion 里配好的筛选、排序、分组与配色。访客可以点击表头排序、在较长的数据库里搜索；开启**显示全部视图**后，还能像 Notion 一样用标签页切换视图。用 `[foldship_database]` 短代码，也可以把数据库放进站内任意页面。
 
-<img src="images/demo-views-zh_CN.webp" alt="演示：同一个内嵌数据库以表格、看板、日历、时间线、图表和仪表盘视图呈现" width="100%">
+<img src="images/demo-views-zh_CN.webp" alt="演示：同一个内嵌数据库以画廊、看板、表格、日历、时间线、图表和仪表盘视图呈现" width="100%">
 
 ## 页面里的所有区块同样完整保留
 

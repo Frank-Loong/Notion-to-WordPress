@@ -37,7 +37,9 @@
 - [英文模板](https://frankloong.notion.site/22a7544376be80799930fc75da738a5b?v=22a7544376be819793c8000cc2623ae3&source=copy_link)
 - [NotionNext 中文模板](https://tanghh.notion.site/02ab3b8678004aa69e9e415905ef32a5?v=b7eb215720224ca5827bfaa5ef82cf2d)——字段名称完全兼容，同一个数据库可以同时喂给两个站点
 
-<img src="../images/template-zh_CN.png" alt="Foldship 中文 Notion 数据库模板" width="600">
+Foldship 模板是一个写纸船的小博客，几乎用到了 Foldship 能发布的所有内容：分栏、公式、代码、流程图、PDF、视频、密码、子页面，还有一个带十种视图的数据库。
+
+<img src="../images/template-zh_CN.webp" alt="Notion 里的 Foldship 模板：每行一个页面，带有类型、状态、摘要、分类、标签、密码和日期" width="720">
 
 数据库唯一必需的只有标题属性。如果没有“状态”属性，同步后的页面默认存为草稿（可在数据源里修改默认状态）。
 
@@ -49,13 +51,13 @@
 2. 权限只需要勾选**读取内容**。如果希望通过 Notion 人员属性匹配 WordPress 作者，再额外勾选“读取用户信息（含邮箱）”。除非开启了[把文章网址写回 Notion](#把文章网址写回-notion)，否则插件绝不会改动 Notion 中的任何内容。
 3. 复制生成的集成密钥（以 `ntn_` 或 `secret_` 开头）。
 
-<img src="../images/notion-internal-integration-key-zh_CN.png" alt="复制 Notion 内部集成密钥" width="600">
-
 ### 3. 将数据库或页面授权给集成
 
 打开目标 Notion 数据库或页面，点击右上角「**···**」菜单，在**连接（Connections）**中勾选刚才创建的集成。
 
-<img src="../images/notion-database-id-zh_CN.png" alt="在 Notion 中为数据库添加集成连接" width="600">
+<img src="../images/notion-connect-zh_CN.webp" alt="演示：新建集成、复制密钥，再到“连接”里选中它" width="600">
+
+*第 2、3 步的简化示意，实际界面以 Notion 为准。*
 
 ### 4. 安装插件
 
@@ -72,7 +74,7 @@ wp plugin install foldship-<版本>.zip --activate
 1. 在 WordPress 后台打开 **Foldship**，粘贴集成密钥。下方会自动列出该密钥有权限读取的数据库和顶层页面，直接点选即可。刚授权的内容可能需要等几秒才出现在 Notion 搜索索引中，可以点一下**重新查找**，或直接粘贴其 Notion 链接。
 2. 点击**连接并开始同步**。如果密钥或权限有问题，报错原因会直接提示在输入框下方。
 
-同步启动后可以随时离开页面，任务会在后台继续运行。完成后，**概览**会展示新增、更新、移除与失败的统计数量，以及每条失败记录的具体原因。
+同步启动后可以随时离开页面，任务会在后台继续运行。完成后，**概览**会展示新增、更新、移除与失败的统计数量，以及每条失败记录的具体原因。下面列出最近更新的文章，并附上对应的 Notion 页面链接。如果全部存成了草稿，概览会说明原因和修改的位置。
 
 <img src="../images/settings-overview-zh_CN.png" alt="Foldship 概览界面" width="720">
 

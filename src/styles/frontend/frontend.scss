@@ -319,6 +319,12 @@ $tokens: (
   > :last-child {
     margin-bottom: 0;
   }
+
+  /* Four stand in one row, or two by two, but never three and one. */
+  &:first-child:nth-last-child(4),
+  &:first-child:nth-last-child(4) ~ & {
+    min-width: max(min(10em, 100%), min(45%, (46em - 100%) * 999));
+  }
 }
 
 .notion-tabs {

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.14.0\n"
+"Project-Id-Version: Foldship 2.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ko_KR\n"
 "MIME-Version: 1.0\n"
@@ -1204,6 +1204,9 @@ msgstr ""
 msgid "Look again"
 msgstr "다시 찾기"
 
+msgid "No database yet? Copy the template"
+msgstr "아직 데이터베이스가 없나요? 템플릿을 복제하세요"
+
 msgid "Connect and sync"
 msgstr "연결하고 동기화"
 
@@ -1215,6 +1218,19 @@ msgstr "중지"
 
 msgid "Show details"
 msgstr "자세히 보기"
+
+msgid "Nothing is public yet"
+msgstr "아직 공개된 글이 없습니다"
+
+msgid ""
+"All pages were saved as drafts, because none has a status that publishes it. "
+"Choose your statuses under Fields, then sync again."
+msgstr ""
+"공개로 지정된 상태를 가진 페이지가 없어 모두 초안으로 저장했습니다. ‘필드’에"
+"서 상태를 선택한 뒤 다시 동기화하세요."
+
+msgid "Fields"
+msgstr "필드"
 
 msgid "Scheduled tasks are late"
 msgstr "예약 작업이 늦어지고 있습니다"
@@ -1232,6 +1248,9 @@ msgstr "모든 콘텐츠"
 
 msgid "Next sync"
 msgstr "다음 동기화"
+
+msgid "Recently updated"
+msgstr "최근 업데이트"
 
 msgid "Recent syncs"
 msgstr "최근 동기화"
@@ -1276,9 +1295,6 @@ msgstr "동기화"
 
 msgid "When to update, and what happens when something is deleted in Notion."
 msgstr "언제 업데이트할지, Notion에서 삭제하면 어떻게 할지 정합니다."
-
-msgid "Fields"
-msgstr "필드"
 
 msgid "Which Notion property fills which WordPress field."
 msgstr "어떤 Notion 속성이 어떤 WordPress 필드를 채우는지 정합니다."

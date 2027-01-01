@@ -12,25 +12,28 @@
 
 [Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [Live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) · [User Guide](docs/Wiki.md) · [Supported Content](docs/CONTENT_COMPATIBILITY.md) · [Changelog](https://github.com/Frank-Loong/Foldship/releases) · [中文](README-zh_CN.md)
 
-<img src="images/hero.webp" alt="A WordPress post synced from Notion alongside the Foldship settings screen" width="100%">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="images/hero-still.webp">
+  <img src="images/hero.webp" alt="Text, a picture, and a database are added in Notion, and a paper boat carries each change to the WordPress post" width="100%">
+</picture>
 
 </div>
 
 Foldship is a free, open-source WordPress plugin that turns Notion databases into WordPress posts, or turns any Notion page with subpages into a structured handbook or knowledge base. Edit in Notion and your WordPress site stays in sync automatically. No copy-pasting, no third-party middleware, no paywalls.
 
-Want a look first? The [live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) opens a WordPress site with sample posts in your browser. Nothing to install, and it is gone when you close the tab.
+Want a look first? The [live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) opens *Paper Boat* in your browser, a small blog that was written in Notion. Nothing to install, and it is gone when you close the tab.
 
 ## Up and running in two steps
 
 Paste your Notion integration secret, pick a database or page from the list, and sync. Everything else works out of the box with sensible defaults.
 
-<img src="images/demo-setup.webp" alt="Demo: pasting an integration secret and syncing ten pages" width="100%">
+<img src="images/demo-setup.webp" alt="Demo: pasting an integration secret and syncing eleven pages" width="100%">
 
 ## Database views, just like Notion
 
 Inline databases render as tables, boards, galleries, lists, calendars, timelines, charts, maps, forms, and dashboards, keeping your Notion filters, sorts, groups, and colors. Visitors can sort table columns, search longer databases, and, with **Show all views** turned on, switch between views with tabs. You can also place a database on any page of your site with `[foldship_database]`.
 
-<img src="images/demo-views.webp" alt="Demo: an inline Notion database rendered as table, board, calendar, timeline, chart, and dashboard" width="100%">
+<img src="images/demo-views.webp" alt="Demo: an inline Notion database rendered as gallery, board, table, calendar, timeline, chart, and dashboard" width="100%">
 
 ## Full fidelity for the rest of the page
 

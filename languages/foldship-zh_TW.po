@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.14.0\n"
+"Project-Id-Version: Foldship 2.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
@@ -1155,6 +1155,9 @@ msgstr ""
 msgid "Look again"
 msgstr "重新尋找"
 
+msgid "No database yet? Copy the template"
+msgstr "還沒有資料庫？可以複製範本"
+
 msgid "Connect and sync"
 msgstr "連線並開始同步"
 
@@ -1166,6 +1169,19 @@ msgstr "停止"
 
 msgid "Show details"
 msgstr "檢視原因"
+
+msgid "Nothing is public yet"
+msgstr "還沒有公開的內容"
+
+msgid ""
+"All pages were saved as drafts, because none has a status that publishes it. "
+"Choose your statuses under Fields, then sync again."
+msgstr ""
+"所有頁面都存成了草稿，因為沒有一個頁面的狀態是用來發佈的。在「欄位」中選好你"
+"的狀態，再同步一次。"
+
+msgid "Fields"
+msgstr "欄位"
 
 msgid "Scheduled tasks are late"
 msgstr "排程工作沒有按時執行"
@@ -1183,6 +1199,9 @@ msgstr "全部內容"
 
 msgid "Next sync"
 msgstr "下次同步"
+
+msgid "Recently updated"
+msgstr "最近更新"
 
 msgid "Recent syncs"
 msgstr "最近的同步"
@@ -1224,9 +1243,6 @@ msgstr "同步"
 
 msgid "When to update, and what happens when something is deleted in Notion."
 msgstr "決定何時更新，以及 Notion 中的內容被刪除後怎麼辦。"
-
-msgid "Fields"
-msgstr "欄位"
 
 msgid "Which Notion property fills which WordPress field."
 msgstr "把 Notion 屬性對應到 WordPress 的欄位。"

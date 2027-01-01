@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Foldship\Admin\Form;
 use Foldship\Core\Settings;
+use Foldship\Framework\I18n;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -52,6 +53,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				)
 			);
 			?>
+			<p class="foldship-help"><?php Form::link( __( 'No database yet? Copy the template', 'foldship' ), 0 === strpos( I18n::locale(), 'zh' ) ? 'https://frankloong.notion.site/22a7544376be808abbadc3d09fde153d' : 'https://frankloong.notion.site/22a7544376be80799930fc75da738a5b' ); ?></p>
 		</li>
 	</ol>
 	<?php Form::button( __( 'Connect and sync', 'foldship' ), 'foldship-setup-start', 'is-primary is-large' ); ?>
@@ -71,11 +73,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 			?>
 		</div>
 	</div>
-	<progress id="foldship-progress" aria-labelledby="foldship-status-title" hidden></progress>
+	<div class="foldship-voyage" id="foldship-voyage" hidden>
+		<svg viewBox="8 22 112 80" aria-hidden="true"><path fill="#ff8f75" d="M64 26 39 71l25 9.5Z"/><path fill="#ea3f2b" d="M64 26v54.5L89 71Z"/><path fill="#f4553e" d="m12 58 52 20v20H38.2a6 6 0 0 1-5.1-2.8Z"/><path fill="#ff7a5c" d="M116 58 64 78v20h25.8a6 6 0 0 0 5.1-2.8Z"/></svg>
+		<progress id="foldship-progress" aria-labelledby="foldship-status-title"></progress>
+	</div>
 	<details class="foldship-errors" id="foldship-errors" hidden>
 		<summary><?php Form::icon( 'chevron' ); ?><?php esc_html_e( 'Show details', 'foldship' ); ?></summary>
 		<ul></ul>
 	</details>
+</div>
+
+<div class="foldship-callout" id="foldship-drafts" hidden>
+	<span class="foldship-badge is-orange"><?php Form::icon( 'alert' ); ?></span>
+	<div>
+		<strong><?php esc_html_e( 'Nothing is public yet', 'foldship' ); ?></strong>
+		<p><?php esc_html_e( 'All pages were saved as drafts, because none has a status that publishes it. Choose your statuses under Fields, then sync again.', 'foldship' ); ?></p>
+		<?php Form::button( __( 'Fields', 'foldship' ), 'foldship-open-fields' ); ?>
+	</div>
 </div>
 
 <div class="foldship-callout" id="foldship-schedule-late" hidden>
@@ -93,6 +107,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div><dt><?php esc_html_e( 'Last sync', 'foldship' ); ?></dt><dd data-time="last_sync"></dd></div>
 	<div><dt><?php esc_html_e( 'Next sync', 'foldship' ); ?></dt><dd data-time="next_run"></dd></div>
 </dl>
+
+<section class="foldship-group" id="foldship-recent" hidden>
+	<h3><?php esc_html_e( 'Recently updated', 'foldship' ); ?></h3>
+	<ul class="foldship-rows"></ul>
+</section>
 
 <section class="foldship-group" id="foldship-history" hidden>
 	<h3><?php esc_html_e( 'Recent syncs', 'foldship' ); ?></h3>

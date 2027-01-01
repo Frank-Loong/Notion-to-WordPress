@@ -1,6 +1,6 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
-  "landingPage": "/a-field-guide-to-paper-boats/",
+  "landingPage": "/paper-boats/",
   "preferredVersions": {
     "php": "8.3",
     "wp": "latest"

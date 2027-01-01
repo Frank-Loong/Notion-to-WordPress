@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.15.0
+Stable tag: 2.16.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -111,7 +111,7 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 == Screenshots ==
 1. Paste your integration secret and pick a Notion database or page.
 2. Overview showing sync status, counts, and recent runs.
-3. An inline Notion database rendered with multi-view tabs.
+3. An inline Notion database with a tab for each view.
 4. A synced post featuring callouts, columns, KaTeX math, highlighted code, and a Mermaid diagram.
 5. Automatic webhook verification token capture.
 
@@ -121,6 +121,13 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.16.0 =
+* New: The overview lists the posts that changed last, with links to the post and to its page in Notion.
+* New: When a sync has saved everything as drafts, the overview says why, and leads to the setting.
+* New: A link to the Notion template in the first steps. The template is new as well: a small blog about paper boats that shows nearly everything Foldship can publish.
+* Changed: A paper boat shows how far a sync has come.
+* Fixed: Four columns could appear as three and one. They now stand in one row, or two by two.
+
 = 2.15.0 =
 * New: A REST endpoint takes pages from a program on another machine, for servers that cannot reach Notion. See the developer guide.
 * Fixed: HTML entities written in Notion, such as `&lt;` in an article about HTML, appeared as the characters they stand for.
@@ -202,6 +209,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 Earlier releases: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
+= 2.16.0 =
+Shows recently updated posts, and explains why a first sync has made drafts.
+
 = 2.15.0 =
 Fixes HTML entities in text and code. Posts are refreshed once.
 

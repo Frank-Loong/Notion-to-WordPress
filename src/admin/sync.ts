@@ -1,11 +1,13 @@
 import type {
   HistoryEntry,
   PluginState,
+  RecentPost,
   SyncJob,
   SyncPreview,
 } from '../shared/types/wordpress';
 import { post, RequestError, t } from '../shared/utils/ajax';
 import { all, busy, byId, confirm, icon, onPress, toast } from './dom';
+import { showTab } from './tabs';
 
 const POLL_MS = 1500;
 const MAX_BACKOFF_MS = 30000;
@@ -112,8 +114,14 @@ function renderStatus(): void {
   byId('foldship-status-text').textContent = text;
 
   const bar = byId<HTMLProgressElement>('foldship-progress');
-  bar.hidden = !running;
-  if (running && job.phase === 'import' && job.total > 0) {
+  const voyage = byId('foldship-voyage');
+  const importing = running && job.phase === 'import' && job.total > 0;
+  voyage.hidden = !running;
+  voyage.style.setProperty(
+    '--done',
+    String(importing ? job.processed / job.total : 0)
+  );
+  if (importing) {
     bar.max = job.total;
     bar.value = job.processed;
   } else {
@@ -133,6 +141,35 @@ function renderStatus(): void {
       return item;
     })
   );
+}
+
+function recentRow(post: RecentPost): HTMLLIElement {
+  const row = document.createElement('li');
+  const text = document.createElement('span');
+  const title = document.createElement('a');
+  const details = document.createElement('span');
+  const notion = document.createElement('a');
+  row.className = 'foldship-row';
+  text.className = 'foldship-row-text';
+  title.className = 'foldship-label';
+  title.href = post.url;
+  title.textContent = post.title || t('untitled');
+  details.className = 'foldship-help';
+  details.textContent = [post.status, relativeTime(post.time)]
+    .filter(Boolean)
+    .join(' · ');
+  notion.className = 'foldship-icon-button';
+  notion.href = post.notion;
+  notion.title = t('open_in_notion');
+  notion.setAttribute('aria-label', `${t('open_in_notion')}: ${post.title}`);
+  notion.append(icon('external'));
+  [title, notion].forEach(link => {
+    link.target = '_blank';
+    link.rel = 'noopener';
+  });
+  text.append(title, details);
+  row.append(text, notion);
+  return row;
 }
 
 function historyRow(entry: HistoryEntry): HTMLLIElement {
@@ -183,6 +220,16 @@ export function render(next: PluginState = state): void {
       : t(name === 'next_run' ? 'off' : 'never');
     element.title = time ? absoluteTime(time) : '';
   });
+
+  byId('foldship-drafts').hidden =
+    !state.configured ||
+    state.job.status === 'running' ||
+    state.imported === 0 ||
+    state.drafts < state.imported;
+
+  const recent = byId('foldship-recent');
+  recent.hidden = state.recent.length === 0;
+  recent.querySelector('ul')!.replaceChildren(...state.recent.map(recentRow));
 
   const history = byId('foldship-history');
   history.hidden = state.history.length === 0;
@@ -297,6 +344,9 @@ export function initSync(hasUnsavedChanges: () => boolean): void {
   };
   onPress('foldship-sync-smart', () => start(false));
   onPress('foldship-sync-full', () => start(true));
+  byId('foldship-open-fields').addEventListener('click', () =>
+    showTab('mapping')
+  );
 
   onPress('foldship-sync-preview', async () => {
     if (hasUnsavedChanges()) throw new Error(t('save_first'));
