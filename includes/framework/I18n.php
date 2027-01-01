@@ -43,12 +43,22 @@ class I18n {
 
 	private const RIGHT_TO_LEFT = array( 'ar', 'fa_IR', 'he_IL', 'ur' );
 
+	/**
+	 * WordPress looks for texts only in its current language, and every plugin that loads its own texts sets that.
+	 * So the chosen file is loaded in place of the one for the current language.
+	 */
 	public static function load(): void {
 		$locale = self::locale();
-		if ( 'en_US' !== $locale || 'auto' !== Settings::get( 'plugin_language' ) ) {
-			unload_textdomain( 'foldship' );
-			load_textdomain( 'foldship', Helper::plugin_path( "languages/foldship-{$locale}.mo" ), $locale );
+		if ( 'en_US' === $locale && 'auto' === Settings::get( 'plugin_language' ) ) {
+			return;
 		}
+		unload_textdomain( 'foldship' );
+		if ( 'en_US' === $locale ) {
+			// Otherwise WordPress loads the texts in the language of the site.
+			$GLOBALS['l10n']['foldship'] = new \NOOP_Translations(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Only the entry of this plugin.
+			return;
+		}
+		load_textdomain( 'foldship', Helper::plugin_path( "languages/foldship-{$locale}.mo" ), determine_locale() );
 	}
 
 	/** The language of the texts in this plugin. */

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use Foldship\Core\Logger;
+use Foldship\Framework\I18n;
 use Foldship\Framework\Installer;
 use Foldship\Services\Sync_Manager;
 
@@ -273,4 +274,32 @@ E2E::scenario( 'formulas and diagrams can come from a CDN', static function (): 
 	E2E::check( 'unpkg', (bool) preg_match( '#^https://unpkg\.com/katex@[\d.]+/dist/katex\.min\.js$#', $url( 'unpkg' ) ), $url( 'unpkg' ) );
 	E2E::check( 'cdnjs', (bool) preg_match( '#^https://cdnjs\.cloudflare\.com/ajax/libs/KaTeX/[\d.]+/katex\.min\.js$#', $url( 'cdnjs' ) ), $url( 'cdnjs' ) );
 	E2E::check( 'a mirror', (bool) preg_match( '#^https://cdn\.example/npm/katex@[\d.]+/dist/katex\.min\.js$#', $url( 'custom', 'https://cdn.example/' ) ), $url( 'custom', 'https://cdn.example/' ) );
+} );
+
+E2E::scenario( 'the settings speak the chosen language, whatever else the site loads', static function (): void {
+	$file  = dirname( __DIR__, 3 ) . '/languages/foldship-zh_CN.mo';
+	$site  = static fn(): string => 'zh_CN';
+	$other = static function () use ( $file ): string {
+		load_textdomain( 'another-plugin', $file, 'zh_CN' );
+		return __( 'Overview', 'another-plugin' );
+	};
+	add_filter( 'locale', $site );
+	$other();
+	$seen = array();
+	foreach ( array( 'auto', 'de_DE', 'ar', 'en_US', 'ja' ) as $language ) {
+		E2E::set_option( 'plugin_language', $language );
+		I18n::load();
+		$others = __( 'Overview', 'another-plugin' );
+		$other();
+		$seen[ $language ] = array( __( 'Overview', 'foldship' ), $others );
+	}
+	E2E::same( 'with a plugin in the language of the site', array( '概览', 'Übersicht', 'نظرة عامة', 'Overview', '概要' ), array_column( $seen, 0 ) );
+	E2E::same( 'which stays in its own', array( '概览' ), array_values( array_unique( array_column( $seen, 1 ) ) ) );
+	// What switch_to_locale() does, for example to write an email.
+	unload_textdomain( 'foldship', true );
+	do_action( 'change_locale', 'zh_CN' );
+	E2E::same( 'also after WordPress has changed the language', '概要', __( 'Overview', 'foldship' ) );
+	remove_filter( 'locale', $site );
+	E2E::set_option( 'plugin_language', 'auto' );
+	unload_textdomain( 'foldship' );
 } );
