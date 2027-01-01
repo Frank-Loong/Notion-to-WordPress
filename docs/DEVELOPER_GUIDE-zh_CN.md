@@ -73,6 +73,7 @@ NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 FOLDSHIP_DB_USER=root FOLDS
 | `foldship_highlight_code` | `( true )` — 返回 `false` 可禁用内置 Prism 语法高亮（例如改用其他高亮插件） |
 | `foldship_map_tiles` | `( $url )` — 自定义地图瓦片地址模板（须包含 `{z}`、`{x}`、`{y}`）；返回空字符串可隐藏地图只保留地点列表 |
 | `foldship_use_external_featured_image` | `( false )` — 返回 `true` 时，外部网站的特色图片仅保存链接到 `_notion_featured_image_url`，不下载至媒体库 |
+| `foldship_image_width` | `( 1920, $attachment_id )` — 打开**压缩新图片**时允许的最大宽度（像素）；返回 `0` 则不缩小尺寸 |
 | `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — 返回 `false` 可关闭同步后的自动页面缓存清理，改由自定义逻辑接管 |
 | `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — 自定义 `[foldship_nav]` 知识库目录树短代码的输出 HTML |
 

@@ -73,6 +73,7 @@ NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=url FOLDSHIP_DB_USER=root FOLDSHIP
 | `foldship_highlight_code` | `( true )` — Return `false` to disable Prism syntax highlighting (e.g., if another plugin handles it) |
 | `foldship_map_tiles` | `( $url )` — Override the map tile URL template (must include `{z}`, `{x}`, and `{y}`); return `''` to hide map tiles while keeping the place list |
 | `foldship_use_external_featured_image` | `( false )` — Return `true` to store external featured image URLs in `_notion_featured_image_url` instead of downloading them |
+| `foldship_image_width` | `( 1920, $attachment_id )` — Largest width, in pixels, when **Reduce the size of new images** is on; return `0` to keep the width |
 | `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — Return `false` to disable automatic page cache purging after syncs |
 | `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — Customize the rendered HTML of the `[foldship_nav]` shortcode |
 

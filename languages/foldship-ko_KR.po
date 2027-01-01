@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ko_KR\n"
 "MIME-Version: 1.0\n"
@@ -39,26 +39,105 @@ msgstr "임시글"
 msgid "Published"
 msgstr "발행됨"
 
+msgid "Remove from the list"
+msgstr "목록에서 제거"
+
 msgid "Only some pages"
 msgstr "일부 페이지만"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"속성이 이 값인 페이지만 게시합니다. 여러 사이트가 데이터베이스 하나를 함께 "
-"쓸 때 유용합니다. 값이 여러 개면 쉼표로 구분하세요. 체크박스에는 값이 필요 없"
-"습니다. 모든 페이지를 게시하려면 둘 다 비워 두세요."
+"모든 조건을 만족하는 페이지만 게시합니다. 여러 사이트가 데이터베이스 하나를 "
+"함께 쓸 때 유용합니다. 여러 값 중 하나만 맞아도 되면 쉼표로 구분하세요. 체크"
+"박스에는 값이 필요 없습니다."
+
+msgid "Add condition"
+msgstr "조건 추가"
 
 msgid "Notion property"
 msgstr "Notion 속성"
 
+msgid "Condition"
+msgstr "조건"
+
+msgid "is"
+msgstr "일치"
+
+msgid "is not"
+msgstr "불일치"
+
 msgid "Value"
 msgstr "값"
 
-msgid "Remove from the list"
-msgstr "목록에서 제거"
+msgid "Remove this condition"
+msgstr "이 조건 제거"
+
+msgid "Different property names"
+msgstr "다른 속성 이름"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"이 데이터베이스에서 이름이 다른 것만 입력하세요. 나머지는 “필드” 설정을 따릅"
+"니다."
+
+msgid "Title"
+msgstr "제목"
+
+msgid "Status"
+msgstr "상태"
+
+msgid "Type"
+msgstr "유형"
+
+msgid "Publish date"
+msgstr "발행일"
+
+msgid "Slug"
+msgstr "슬러그"
+
+msgid "Author"
+msgstr "글쓴이"
+
+msgid "Password"
+msgstr "비밀번호"
+
+msgid "Stick to the top of the blog"
+msgstr "블로그 상단에 고정"
+
+msgid "Allow comments"
+msgstr "댓글 허용"
+
+msgid "Excerpt"
+msgstr "요약"
+
+msgid "Featured image"
+msgstr "특성 이미지"
+
+msgid "Categories"
+msgstr "카테고리"
+
+msgid "Tags"
+msgstr "태그"
+
+msgid "Language"
+msgstr "언어"
+
+msgid "Translations"
+msgstr "번역"
+
+msgid "SEO title"
+msgstr "SEO 제목"
+
+msgid "SEO description"
+msgstr "SEO 설명"
+
+msgid "Focus keyword"
+msgstr "초점 키워드"
 
 msgid "Text"
 msgstr "텍스트"
@@ -711,6 +790,17 @@ msgid "Store images from other websites, too"
 msgstr "다른 사이트의 이미지도 저장"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"JPEG와 PNG를 WebP로 변환하고 너비를 1920픽셀로 제한합니다. 원본은 보관하지 않"
+"습니다. 이미 미디어 라이브러리에 있는 이미지는 그대로 둡니다."
+
+msgid "Reduce the size of new images"
+msgstr "새 이미지 크기 줄이기"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -867,53 +957,20 @@ msgstr ""
 msgid "Post"
 msgstr "글"
 
-msgid "Title"
-msgstr "제목"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr "상태, 선택 또는 체크박스. 체크하면 페이지를 발행합니다."
-
-msgid "Status"
-msgstr "상태"
 
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post, Page 또는 사용자 정의 글 유형의 이름."
 
-msgid "Type"
-msgstr "유형"
-
-msgid "Publish date"
-msgstr "발행일"
-
-msgid "Slug"
-msgstr "슬러그"
-
-msgid "Author"
-msgstr "글쓴이"
-
 msgid "Finds the WordPress user by email, username or display name."
 msgstr "이메일, 사용자명 또는 표시 이름으로 WordPress 사용자를 찾습니다."
-
-msgid "Password"
-msgstr "비밀번호"
 
 msgid "A checkbox."
 msgstr "체크박스."
 
-msgid "Stick to the top of the blog"
-msgstr "블로그 상단에 고정"
-
-msgid "Allow comments"
-msgstr "댓글 허용"
-
 msgid "Presentation and organization"
 msgstr "표시와 분류"
-
-msgid "Excerpt"
-msgstr "요약"
-
-msgid "Featured image"
-msgstr "특성 이미지"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -922,19 +979,10 @@ msgstr ""
 "이미지가 없으면 페이지 커버를 사용합니다. 둘 다 쓰지 않으려면 이름을 비워 두"
 "세요."
 
-msgid "Categories"
-msgstr "카테고리"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "“레시피 > 케이크”는 “레시피” 안의 카테고리 “케이크”입니다."
 
-msgid "Tags"
-msgstr "태그"
-
 msgid "Languages"
-msgstr "언어"
-
-msgid "Language"
 msgstr "언어"
 
 msgid "The name or code of a language, for example “English” or “en”."
@@ -942,9 +990,6 @@ msgstr "언어의 이름이나 코드(예: “한국어” 또는 “ko”)."
 
 msgid "A relation to the same page in other languages."
 msgstr "다른 언어로 된 같은 페이지와의 관계형 속성."
-
-msgid "Translations"
-msgstr "번역"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -956,15 +1001,6 @@ msgstr "Polylang 또는 WPML이 필요합니다."
 
 msgid "Search engines"
 msgstr "검색 엔진"
-
-msgid "SEO title"
-msgstr "SEO 제목"
-
-msgid "SEO description"
-msgstr "SEO 설명"
-
-msgid "Focus keyword"
-msgstr "초점 키워드"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

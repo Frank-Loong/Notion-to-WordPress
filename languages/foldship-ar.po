@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -39,26 +39,104 @@ msgstr "مسودة"
 msgid "Published"
 msgstr "منشور"
 
+msgid "Remove from the list"
+msgstr "إزالة من القائمة"
+
 msgid "Only some pages"
 msgstr "بعض الصفحات فقط"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"تُنشر الصفحات التي تحمل خاصيتها هذه القيمة فقط، مثلًا عندما تتشارك عدة مواقع "
-"قاعدة بيانات واحدة. افصل بين القيم بفواصل. لا يحتاج مربع الاختيار إلى قيمة. "
-"اترك الحقلين فارغين لنشر كل الصفحات."
+"تُنشر الصفحات التي تستوفي كل الشروط فقط، مثلًا عندما تتشارك عدة مواقع قاعدة "
+"بيانات واحدة. افصل بين القيم بفواصل إذا كانت واحدة منها تكفي. لا يحتاج مربع "
+"الاختيار إلى قيمة."
+
+msgid "Add condition"
+msgstr "إضافة شرط"
 
 msgid "Notion property"
 msgstr "خاصية Notion"
 
+msgid "Condition"
+msgstr "الشرط"
+
+msgid "is"
+msgstr "هو"
+
+msgid "is not"
+msgstr "ليس"
+
 msgid "Value"
 msgstr "القيمة"
 
-msgid "Remove from the list"
-msgstr "إزالة من القائمة"
+msgid "Remove this condition"
+msgstr "إزالة هذا الشرط"
+
+msgid "Different property names"
+msgstr "أسماء خصائص مختلفة"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"املأ فقط ما يحمل اسمًا آخر في قاعدة البيانات هذه. يؤخذ الباقي من «الحقول»."
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Type"
+msgstr "النوع"
+
+msgid "Publish date"
+msgstr "تاريخ النشر"
+
+msgid "Slug"
+msgstr "الاسم اللطيف"
+
+msgid "Author"
+msgstr "الكاتب"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Stick to the top of the blog"
+msgstr "تثبيت في أعلى المدونة"
+
+msgid "Allow comments"
+msgstr "السماح بالتعليقات"
+
+msgid "Excerpt"
+msgstr "المقتطف"
+
+msgid "Featured image"
+msgstr "الصورة البارزة"
+
+msgid "Categories"
+msgstr "التصنيفات"
+
+msgid "Tags"
+msgstr "الوسوم"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Translations"
+msgstr "الترجمات"
+
+msgid "SEO title"
+msgstr "عنوان SEO"
+
+msgid "SEO description"
+msgstr "وصف SEO"
+
+msgid "Focus keyword"
+msgstr "الكلمة المفتاحية الرئيسية"
 
 msgid "Text"
 msgstr "نص"
@@ -703,6 +781,17 @@ msgid "Store images from other websites, too"
 msgstr "تخزين صور المواقع الأخرى أيضًا"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"يحوّل صور JPEG وPNG إلى WebP، ويحد العرض بـ 1920 بكسل. لا يُحتفظ بالصورة "
+"الأصلية. تبقى الصور الموجودة في مكتبة الوسائط كما هي."
+
+msgid "Reduce the size of new images"
+msgstr "تصغير حجم الصور الجديدة"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -859,55 +948,22 @@ msgstr "برنامج حر برخصة GPL. لا صلة له بـ Notion أو Word
 msgid "Post"
 msgstr "مقالة"
 
-msgid "Title"
-msgstr "العنوان"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr "حالة أو اختيار أو خانة اختيار. الخانة المحددة تنشر الصفحة."
 
-msgid "Status"
-msgstr "الحالة"
-
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post أو Page أو اسم نوع محتوى مخصص."
-
-msgid "Type"
-msgstr "النوع"
-
-msgid "Publish date"
-msgstr "تاريخ النشر"
-
-msgid "Slug"
-msgstr "الاسم اللطيف"
-
-msgid "Author"
-msgstr "الكاتب"
 
 msgid "Finds the WordPress user by email, username or display name."
 msgstr ""
 "يعثر على مستخدم WordPress بالبريد الإلكتروني أو اسم المستخدم أو الاسم "
 "المعروض."
 
-msgid "Password"
-msgstr "كلمة المرور"
-
 msgid "A checkbox."
 msgstr "خانة اختيار."
 
-msgid "Stick to the top of the blog"
-msgstr "تثبيت في أعلى المدونة"
-
-msgid "Allow comments"
-msgstr "السماح بالتعليقات"
-
 msgid "Presentation and organization"
 msgstr "العرض والتنظيم"
-
-msgid "Excerpt"
-msgstr "المقتطف"
-
-msgid "Featured image"
-msgstr "الصورة البارزة"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -915,29 +971,17 @@ msgid ""
 msgstr ""
 "إذا لم توجد صورة يُستخدم غلاف الصفحة. اترك الاسم فارغًا كي لا يُستخدم أي منهما."
 
-msgid "Categories"
-msgstr "التصنيفات"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "«وصفات > كعك» هو التصنيف «كعك» داخل «وصفات»."
 
-msgid "Tags"
-msgstr "الوسوم"
-
 msgid "Languages"
 msgstr "اللغات"
-
-msgid "Language"
-msgstr "اللغة"
 
 msgid "The name or code of a language, for example “English” or “en”."
 msgstr "اسم اللغة أو رمزها، مثل «العربية» أو “ar”."
 
 msgid "A relation to the same page in other languages."
 msgstr "علاقة بالصفحة نفسها بلغات أخرى."
-
-msgid "Translations"
-msgstr "الترجمات"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -949,15 +993,6 @@ msgstr "يتطلب Polylang أو WPML."
 
 msgid "Search engines"
 msgstr "محركات البحث"
-
-msgid "SEO title"
-msgstr "عنوان SEO"
-
-msgid "SEO description"
-msgstr "وصف SEO"
-
-msgid "Focus keyword"
-msgstr "الكلمة المفتاحية الرئيسية"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

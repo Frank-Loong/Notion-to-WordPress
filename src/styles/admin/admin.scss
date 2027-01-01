@@ -1165,12 +1165,22 @@ details.foldship-question,
 }
 
 // Inside of a row.
-.foldship-control > .foldship-pair {
+.foldship-control > .foldship-pair,
+.foldship-filters .foldship-pair {
   min-height: 0;
   padding: 0;
 
   &::before {
     display: none;
+  }
+}
+
+.foldship-filters {
+  display: grid;
+  gap: 8px;
+
+  &:not(:empty) {
+    margin-bottom: 8px;
   }
 }
 

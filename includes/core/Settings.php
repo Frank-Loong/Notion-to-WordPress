@@ -60,6 +60,7 @@ class Settings {
 		'webhook_signature_verification',
 		'adopt_posts',
 		'store_external_images',
+		'compress_images',
 		'embedded_database_tabs',
 		// github:start
 		'enable_cdn',
@@ -106,6 +107,7 @@ class Settings {
 			'custom_field_mappings'          => array(),
 			'output_format'                  => 'classic',
 			'store_external_images'          => 0,
+			'compress_images'                => 0,
 			'embedded_database_view'         => 'auto',
 			'embedded_database_tabs'         => 0,
 			'embedded_database_views'        => array(),
@@ -244,17 +246,27 @@ class Settings {
 				return new WP_Error( 'invalid', __( 'This is not a Notion link. Paste the link of a database or page, or its 32-character ID.', 'foldship' ), 'databases_' . sanitize_key( (string) $index ) . '_id' );
 			}
 			$databases[ $id ] = array(
-				'id'              => $id,
-				'name'            => self::text( $row, 'name' ),
-				'post_type'       => Helper::normalize_post_type( self::text( $row, 'post_type' ) ),
-				'post_status'     => 'publish' === self::text( $row, 'post_status' ) ? 'publish' : 'draft',
-				'filter_property' => self::text( $row, 'filter_property' ),
-				'filter_value'    => self::text( $row, 'filter_value' ),
+				'id'            => $id,
+				'name'          => self::text( $row, 'name' ),
+				'post_type'     => Helper::normalize_post_type( self::text( $row, 'post_type' ) ),
+				'post_status'   => 'publish' === self::text( $row, 'post_status' ) ? 'publish' : 'draft',
+				'filters'       => array(),
+				'field_mapping' => array(),
 			);
-			// A database may have a field mapping of its own, which the form does not show.
-			$mapping = Database_Config::find( $id )['field_mapping'] ?? array();
-			if ( $mapping ) {
-				$databases[ $id ]['field_mapping'] = $mapping;
+			foreach ( self::rows( $row, 'filters' ) as $filter ) {
+				if ( '' !== self::text( $filter, 'property' ) ) {
+					$databases[ $id ]['filters'][] = array(
+						'property' => self::text( $filter, 'property' ),
+						'value'    => self::text( $filter, 'value' ),
+						'not'      => '1' === self::text( $filter, 'not' ),
+					);
+				}
+			}
+			$names = is_array( $row['field_mapping'] ?? null ) ? $row['field_mapping'] : array();
+			foreach ( array_keys( self::FIELD_NAMES ) as $field ) {
+				if ( '' !== self::text( $names, $field ) ) {
+					$databases[ $id ]['field_mapping'][ $field ] = self::text( $names, $field );
+				}
 			}
 		}
 		return array_values( $databases );

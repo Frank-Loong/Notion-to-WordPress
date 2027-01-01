@@ -354,7 +354,9 @@ class Database_Renderer {
 		foreach ( $records as $record ) {
 			$html .= '<tr><td class="notion-table-title-cell">' . $this->title( $record ) . '</td>';
 			foreach ( $columns as $name ) {
-				$html .= '<td' . $align( $name ) . '>' . Property_Formatter::to_html( $record['properties'][ $name ] ?? array(), $this->schema[ $name ] ) . '</td>';
+				$property = $record['properties'][ $name ] ?? array();
+				$value    = Property_Formatter::sort_value( $property, $this->schema[ $name ] );
+				$html    .= '<td' . $align( $name ) . ( null === $value ? '' : ' data-sort="' . esc_attr( (string) $value ) . '"' ) . '>' . Property_Formatter::to_html( $property, $this->schema[ $name ] ) . '</td>';
 			}
 			$html .= '</tr>';
 		}

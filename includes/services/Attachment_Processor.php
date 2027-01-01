@@ -24,6 +24,7 @@ class Attachment_Processor {
 
 	public const MAX_ATTACHMENT_SIZE = 50 * 1024 * 1024;
 	private const MAX_SVG_SIZE       = 5 * 1024 * 1024;
+	private const MAX_IMAGE_WIDTH    = 1920;
 	private const MAX_HTML_SIZE      = 512 * 1024;
 	private const REQUEST_TIMEOUT    = 60;
 
@@ -362,13 +363,61 @@ class Attachment_Processor {
 			}
 			require_once ABSPATH . 'wp-admin/includes/image.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
-			wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $upload['file'] ) );
+			$stored = 'image' === $kind && Settings::get( 'compress_images' ) ? self::compress( $attachment_id, $upload['file'] ) : $upload['file'];
+			wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $stored ) );
 			return $attachment_id;
 		} finally {
 			if ( is_file( $path ) ) {
 				wp_delete_file( $path );
 			}
 		}
+	}
+
+	/**
+	 * Replace a JPEG or PNG by a smaller WebP image.
+	 *
+	 * @return string Path of the image to use. It is the same one if the result would not be smaller, or the server cannot make it.
+	 */
+	private static function compress( int $attachment_id, string $path ): string {
+		if ( ! in_array( wp_get_image_mime( $path ), array( 'image/jpeg', 'image/png' ), true ) || ! wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
+			return $path;
+		}
+		wp_raise_memory_limit( 'image' );
+		$editor = wp_get_image_editor( $path );
+		if ( is_wp_error( $editor ) ) {
+			return $path;
+		}
+		$editor->maybe_exif_rotate();
+		/**
+		 * Largest width of the images that are made smaller.
+		 *
+		 * @param int $width         Pixels.
+		 * @param int $attachment_id
+		 */
+		$width = (int) apply_filters( 'foldship_image_width', self::MAX_IMAGE_WIDTH, $attachment_id );
+		if ( $width > 0 && $editor->get_size()['width'] > $width ) {
+			$editor->resize( $width, null );
+		}
+		$directory = dirname( $path );
+		$smaller   = $editor->save( $directory . '/' . wp_unique_filename( $directory, pathinfo( $path, PATHINFO_FILENAME ) . '.webp' ), 'image/webp' );
+		if ( is_wp_error( $smaller ) ) {
+			Logger::warning_log( sprintf( 'The image was not made smaller: %s (%s)', basename( $path ), $smaller->get_error_message() ), 'Media' );
+			return $path;
+		}
+		clearstatcache();
+		if ( 'image/webp' !== wp_get_image_mime( $smaller['path'] ) || filesize( $smaller['path'] ) >= filesize( $path ) ) {
+			wp_delete_file( $smaller['path'] );
+			return $path;
+		}
+		update_attached_file( $attachment_id, $smaller['path'] );
+		wp_update_post(
+			array(
+				'ID'             => $attachment_id,
+				'post_mime_type' => 'image/webp',
+			)
+		);
+		wp_delete_file( $path );
+		return $smaller['path'];
 	}
 
 	/** @param array<string, string> $mimes */

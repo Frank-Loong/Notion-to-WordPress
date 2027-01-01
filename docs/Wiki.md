@@ -83,7 +83,7 @@ You can connect additional databases and pages anytime under **Connection**. Unc
 
 ### Publishing only a subset of a database
 
-Expand a database under **Connection** and configure **Only some pages** to filter by any Notion property. Examples:
+Expand a database under **Connection** and add a condition to **Only some pages**. Examples:
 
 | Property | Value | What gets published |
 | --- | --- | --- |
@@ -92,6 +92,12 @@ Expand a database under **Connection** and configure **Only some pages** to filt
 | `Publish` | *(empty)* | For checkboxes: checked rows. For any other property type: rows where the property isn't empty. |
 
 Unmatched pages stay in Notion and are never imported. If a previously published page stops matching the filter, its WordPress post switches to draft. If you rename or delete the filter property in Notion, syncing stops with a clear error message and leaves your existing posts untouched.
+
+With several conditions, a page has to meet all of them, for example `Site` is `Blog` and `Archived` is not checked (choose **is not** and leave the value empty).
+
+### When databases name their properties differently
+
+The names under **Fields** apply to all databases. If one of them calls a property something else, expand it under **Connection**, open **Different property names**, and fill in just that name. Everything you leave empty keeps using **Fields**.
 
 ### Keeping the integration secret in `wp-config.php`
 
@@ -230,9 +236,10 @@ See [Supported Content](CONTENT_COMPATIBILITY.md) for the complete block-by-bloc
 - **Internal links & block anchors**: Links to synced pages rewrite automatically to your WordPress permalinks; deep links to a specific block scroll straight to it and auto-expand any enclosing toggles or tabs. Links to unsynced pages still open in Notion.
 - **Media & attachments**: Files uploaded to Notion are mirrored once to the Media Library (up to 50 MB) before their signed links expire. SVGs are sanitized to strip scripts and external references; embedded HTML files render inside a sandboxed iframe rather than being stored in uploads.
 - **External images**: Hotlinked directly with `loading="lazy"` and `referrerpolicy="no-referrer"`. Enable **Store images from other websites, too** under **Content** to mirror them locally. Featured images are always stored locally so WordPress thumbnails work properly.
+- **Smaller images**: **Reduce the size of new images** under **Content** converts JPEG and PNG to WebP, and limits the width to 1920 pixels. It is off by default, because the original is not kept. Images already in the media library stay as they are, and so does a file that would not get smaller. The server needs WebP support in GD or Imagick.
 - **Embeds**: WordPress core oEmbed providers (X, Spotify, YouTube, etc.) and domains in your allowlist render inline; everything else falls back to a clean bookmark card.
 - **Output format**: Choose **HTML** or **Blocks** (Gutenberg) under **Content**. Both look identical to visitors; **Blocks** lets you inspect individual core blocks inside the block editor.
-- **Automatic cache purging**: After a sync adds, updates, or removes posts, Foldship automatically clears cached pages for major caching plugins (WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, FlyingPress, SiteGround Speed Optimizer, Cache Enabler, Breeze, Nginx Helper, and Cloudflare).
+- **Page caches**: After a sync, the cached copies of changed posts are cleared in WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, FlyingPress, SiteGround Speed Optimizer, and Cache Enabler. The Cloudflare plugin, Nginx Helper, and Breeze notice changed posts on their own, if clearing on changes is enabled in their settings.
 - **Modified timestamps**: Posts preserve Notion's `last_edited_time` rather than the time the sync ran.
 
 ## Deletions & recovery

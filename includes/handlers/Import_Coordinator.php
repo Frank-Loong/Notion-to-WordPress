@@ -377,17 +377,24 @@ class Import_Coordinator {
 	 * @throws \RuntimeException When the database does not have the property.
 	 */
 	private function is_wanted( array $page ): ?bool {
-		$name = (string) ( $this->database['filter_property'] ?? '' );
 		// Subpages follow their parent.
-		if ( '' === $name || ! in_array( $page['parent']['type'] ?? '', array( 'database_id', 'data_source_id' ), true ) ) {
+		if ( ! in_array( $page['parent']['type'] ?? '', array( 'database_id', 'data_source_id' ), true ) ) {
 			return true;
 		}
-		$property = Property_Formatter::find( $page['properties'] ?? array(), array( $name ) );
-		if ( null === $property ) {
-			/* translators: %s: name of a property in Notion. */
-			throw new \RuntimeException( esc_html( sprintf( __( 'The property “%s”, which decides which pages are published, does not exist in the database. Nothing was changed.', 'foldship' ), $name ) ) );
+		$results = array();
+		foreach ( $this->database['filters'] ?? array() as $filter ) {
+			$property = Property_Formatter::find( $page['properties'] ?? array(), array( $filter['property'] ) );
+			if ( null === $property ) {
+				/* translators: %s: name of a property in Notion. */
+				throw new \RuntimeException( esc_html( sprintf( __( 'The property “%s”, which decides which pages are published, does not exist in the database. Nothing was changed.', 'foldship' ), $filter['property'] ) ) );
+			}
+			$matches   = Metadata_Extractor::matches( $property, $filter['value'] );
+			$results[] = null === $matches ? null : $matches !== $filter['not'];
 		}
-		return Metadata_Extractor::matches( $property, (string) ( $this->database['filter_value'] ?? '' ) );
+		if ( in_array( false, $results, true ) ) {
+			return false;
+		}
+		return in_array( null, $results, true ) ? null : true;
 	}
 
 	/**
@@ -607,7 +614,7 @@ class Import_Coordinator {
 	 */
 	private function metadata( array $page, int $parent_id ): array {
 		$settings    = Settings::all();
-		$mapping     = $this->database['field_mapping'] ? $this->database['field_mapping'] : (array) $settings['field_mapping'];
+		$mapping     = ( $this->database['field_mapping'] ?? array() ) + (array) $settings['field_mapping'];
 		$metadata    = Metadata_Extractor::extract_page_metadata( $page, $mapping, (array) $settings['custom_field_mappings'], $this->database, (array) $settings['status_names'] );
 		$parent_post = $parent_id > 0 ? get_post( $parent_id ) : null;
 		if ( false === $this->is_wanted( $page ) ) {
@@ -660,7 +667,7 @@ class Import_Coordinator {
 	private function settings_hash(): string {
 		$used                      = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'store_external_images', 'embedded_database_view', 'embedded_database_tabs', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
 		$settings                  = array_intersect_key( Settings::all(), array_flip( $used ) );
-		$database                  = array_diff_key( $this->database, array_flip( array( 'name', 'filter_property', 'filter_value' ) ) );
+		$database                  = array_diff_key( $this->database, array_flip( array( 'name', 'filters' ) ) );
 		$settings['field_mapping'] = array_diff_key( (array) $settings['field_mapping'], self::OPTIONAL_FIELDS );
 		return md5( (string) wp_json_encode( array( $database, $settings ) ) );
 	}
@@ -668,7 +675,7 @@ class Import_Coordinator {
 	/** Settings that decide which pages are imported. After a change, unchanged pages have to be looked at again. */
 	private function listing_hash(): string {
 		$optional = array_intersect_key( (array) Settings::get( 'field_mapping' ), self::OPTIONAL_FIELDS );
-		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ), $optional ) ) . ( $this->database['filter_property'] ?? '' ) . '|' . ( $this->database['filter_value'] ?? '' ) );
+		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ), $optional, $this->database['filters'] ?? array() ) ) );
 	}
 
 	/**

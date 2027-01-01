@@ -332,4 +332,43 @@ final class MetadataExtractorFieldsTest extends TestCase {
 		);
 		self::assertSame( 'writer@example.test, Frank', \Foldship\Services\Property_Formatter::to_text( $property ) );
 	}
+
+	public function test_tables_are_sorted_by_value_where_the_text_would_mislead(): void {
+		$day     = static fn( string $start ): array => array(
+			'type' => 'date',
+			'date' => array( 'start' => $start ),
+		);
+		$options = array( 'select' => array( 'options' => array( array( 'name' => 'Low' ), array( 'name' => 'High' ) ) ) );
+		$this->assertLessThan( \Foldship\Services\Property_Formatter::sort_value( $day( '2026-01-02' ) ), \Foldship\Services\Property_Formatter::sort_value( $day( '2025-12-31' ) ) );
+		$this->assertSame(
+			1,
+			\Foldship\Services\Property_Formatter::sort_value(
+				array(
+					'type'   => 'select',
+					'select' => array( 'name' => 'High' ),
+				),
+				$options
+			)
+		);
+		$this->assertSame(
+			2.5,
+			\Foldship\Services\Property_Formatter::sort_value(
+				array(
+					'type'    => 'formula',
+					'formula' => array(
+						'type'   => 'number',
+						'number' => 2.5,
+					),
+				)
+			)
+		);
+		$this->assertNull(
+			\Foldship\Services\Property_Formatter::sort_value(
+				array(
+					'type' => 'date',
+					'date' => null,
+				)
+			)
+		);
+	}
 }

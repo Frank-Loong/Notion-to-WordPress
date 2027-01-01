@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: id_ID\n"
 "MIME-Version: 1.0\n"
@@ -39,26 +39,105 @@ msgstr "Konsep"
 msgid "Published"
 msgstr "Terbit"
 
+msgid "Remove from the list"
+msgstr "Hapus dari daftar"
+
 msgid "Only some pages"
 msgstr "Hanya sebagian halaman"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"Hanya terbitkan halaman yang propertinya punya nilai ini, misalnya bila "
-"beberapa situs memakai satu basis data. Pisahkan nilai dengan koma. Kotak "
-"centang tidak perlu nilai. Kosongkan keduanya untuk semua halaman."
+"Hanya terbitkan halaman yang memenuhi semua syarat, misalnya bila beberapa "
+"situs memakai satu basis data. Pisahkan nilai dengan koma bila salah satunya "
+"sudah cukup. Kotak centang tidak perlu nilai."
+
+msgid "Add condition"
+msgstr "Tambah syarat"
 
 msgid "Notion property"
 msgstr "Properti Notion"
 
+msgid "Condition"
+msgstr "Syarat"
+
+msgid "is"
+msgstr "adalah"
+
+msgid "is not"
+msgstr "bukan"
+
 msgid "Value"
 msgstr "Nilai"
 
-msgid "Remove from the list"
-msgstr "Hapus dari daftar"
+msgid "Remove this condition"
+msgstr "Hapus syarat ini"
+
+msgid "Different property names"
+msgstr "Nama properti yang berbeda"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"Isi hanya yang namanya berbeda di basis data ini. Sisanya diambil dari "
+"“Kolom”."
+
+msgid "Title"
+msgstr "Judul"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Type"
+msgstr "Jenis"
+
+msgid "Publish date"
+msgstr "Tanggal terbit"
+
+msgid "Slug"
+msgstr "Slug"
+
+msgid "Author"
+msgstr "Penulis"
+
+msgid "Password"
+msgstr "Kata sandi"
+
+msgid "Stick to the top of the blog"
+msgstr "Sematkan di bagian atas blog"
+
+msgid "Allow comments"
+msgstr "Izinkan komentar"
+
+msgid "Excerpt"
+msgstr "Kutipan"
+
+msgid "Featured image"
+msgstr "Gambar unggulan"
+
+msgid "Categories"
+msgstr "Kategori"
+
+msgid "Tags"
+msgstr "Tag"
+
+msgid "Language"
+msgstr "Bahasa"
+
+msgid "Translations"
+msgstr "Terjemahan"
+
+msgid "SEO title"
+msgstr "Judul SEO"
+
+msgid "SEO description"
+msgstr "Deskripsi SEO"
+
+msgid "Focus keyword"
+msgstr "Kata kunci utama"
 
 msgid "Text"
 msgstr "Teks"
@@ -716,6 +795,18 @@ msgid "Store images from other websites, too"
 msgstr "Simpan juga gambar dari situs lain"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"Mengubah JPEG dan PNG menjadi WebP dan membatasi lebarnya hingga 1920 "
+"piksel. Gambar asli tidak disimpan. Gambar yang sudah ada di pustaka media "
+"tidak berubah."
+
+msgid "Reduce the size of new images"
+msgstr "Perkecil gambar baru"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -880,56 +971,23 @@ msgstr ""
 msgid "Post"
 msgstr "Pos"
 
-msgid "Title"
-msgstr "Judul"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr ""
 "Status, pilihan, atau kotak centang. Kotak yang dicentang menerbitkan "
 "halaman."
 
-msgid "Status"
-msgstr "Status"
-
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post, Page, atau nama jenis konten khusus."
-
-msgid "Type"
-msgstr "Jenis"
-
-msgid "Publish date"
-msgstr "Tanggal terbit"
-
-msgid "Slug"
-msgstr "Slug"
-
-msgid "Author"
-msgstr "Penulis"
 
 msgid "Finds the WordPress user by email, username or display name."
 msgstr ""
 "Mencari pengguna WordPress lewat email, nama pengguna, atau nama tampilan."
 
-msgid "Password"
-msgstr "Kata sandi"
-
 msgid "A checkbox."
 msgstr "Kotak centang."
 
-msgid "Stick to the top of the blog"
-msgstr "Sematkan di bagian atas blog"
-
-msgid "Allow comments"
-msgstr "Izinkan komentar"
-
 msgid "Presentation and organization"
 msgstr "Penyajian dan pengelompokan"
-
-msgid "Excerpt"
-msgstr "Kutipan"
-
-msgid "Featured image"
-msgstr "Gambar unggulan"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -938,19 +996,10 @@ msgstr ""
 "Bila tidak ada gambar, sampul halaman yang dipakai. Kosongkan nama untuk "
 "tidak memakai keduanya."
 
-msgid "Categories"
-msgstr "Kategori"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "“Resep > Kue” adalah kategori “Kue” di dalam “Resep”."
 
-msgid "Tags"
-msgstr "Tag"
-
 msgid "Languages"
-msgstr "Bahasa"
-
-msgid "Language"
 msgstr "Bahasa"
 
 msgid "The name or code of a language, for example “English” or “en”."
@@ -958,9 +1007,6 @@ msgstr "Nama atau kode bahasa, misalnya “Indonesia” atau “id”."
 
 msgid "A relation to the same page in other languages."
 msgstr "Relasi ke halaman yang sama dalam bahasa lain."
-
-msgid "Translations"
-msgstr "Terjemahan"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -972,15 +1018,6 @@ msgstr "Memerlukan Polylang atau WPML."
 
 msgid "Search engines"
 msgstr "Mesin pencari"
-
-msgid "SEO title"
-msgstr "Judul SEO"
-
-msgid "SEO description"
-msgstr "Deskripsi SEO"
-
-msgid "Focus keyword"
-msgstr "Kata kunci utama"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

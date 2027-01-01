@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: bn_BD\n"
 "MIME-Version: 1.0\n"
@@ -39,26 +39,104 @@ msgstr "খসড়া"
 msgid "Published"
 msgstr "প্রকাশিত"
 
+msgid "Remove from the list"
+msgstr "তালিকা থেকে সরান"
+
 msgid "Only some pages"
 msgstr "শুধু কিছু পাতা"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"শুধু সেই পাতাগুলো প্রকাশ হবে যাদের প্রপার্টিতে এই মান আছে, যেমন যখন কয়েকটি সাইট "
-"একই ডেটাবেস ব্যবহার করে। একাধিক মান কমা দিয়ে আলাদা করুন। চেকবক্সের জন্য মান লাগে "
-"না। সব পাতার জন্য দুটিই খালি রাখুন।"
+"শুধু সেই পাতাগুলো প্রকাশ হবে যেগুলো সব শর্ত পূরণ করে, যেমন যখন কয়েকটি সাইট একই "
+"ডেটাবেস ব্যবহার করে। কয়েকটি মানের যেকোনো একটি হলেই চললে কমা দিয়ে আলাদা করুন। "
+"চেকবক্সের জন্য মান লাগে না।"
+
+msgid "Add condition"
+msgstr "শর্ত যোগ করুন"
 
 msgid "Notion property"
 msgstr "Notion প্রপার্টি"
 
+msgid "Condition"
+msgstr "শর্ত"
+
+msgid "is"
+msgstr "হলো"
+
+msgid "is not"
+msgstr "নয়"
+
 msgid "Value"
 msgstr "মান"
 
-msgid "Remove from the list"
-msgstr "তালিকা থেকে সরান"
+msgid "Remove this condition"
+msgstr "এই শর্ত সরান"
+
+msgid "Different property names"
+msgstr "আলাদা প্রপার্টির নাম"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"এই ডেটাবেসে যেগুলোর নাম আলাদা, শুধু সেগুলো লিখুন। বাকিগুলো “ফিল্ড” থেকে নেওয়া হয়।"
+
+msgid "Title"
+msgstr "শিরোনাম"
+
+msgid "Status"
+msgstr "অবস্থা"
+
+msgid "Type"
+msgstr "ধরন"
+
+msgid "Publish date"
+msgstr "প্রকাশের তারিখ"
+
+msgid "Slug"
+msgstr "স্লাগ"
+
+msgid "Author"
+msgstr "লেখক"
+
+msgid "Password"
+msgstr "পাসওয়ার্ড"
+
+msgid "Stick to the top of the blog"
+msgstr "ব্লগের শীর্ষে আটকে রাখুন"
+
+msgid "Allow comments"
+msgstr "মন্তব্যের অনুমতি দিন"
+
+msgid "Excerpt"
+msgstr "সারাংশ"
+
+msgid "Featured image"
+msgstr "ফিচার্ড ছবি"
+
+msgid "Categories"
+msgstr "বিভাগ"
+
+msgid "Tags"
+msgstr "ট্যাগ"
+
+msgid "Language"
+msgstr "ভাষা"
+
+msgid "Translations"
+msgstr "অনুবাদ"
+
+msgid "SEO title"
+msgstr "SEO শিরোনাম"
+
+msgid "SEO description"
+msgstr "SEO বিবরণ"
+
+msgid "Focus keyword"
+msgstr "মূল কিওয়ার্ড"
 
 msgid "Text"
 msgstr "লেখা"
@@ -701,6 +779,17 @@ msgid "Store images from other websites, too"
 msgstr "অন্য ওয়েবসাইটের ছবিও সংরক্ষণ করুন"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"JPEG ও PNG ছবিকে WebP করে এবং প্রস্থ 1920 পিক্সেলে সীমিত রাখে। মূল ছবি রাখা হয় "
+"না। মিডিয়া লাইব্রেরিতে আগে থেকে থাকা ছবি যেমন আছে তেমনই থাকে।"
+
+msgid "Reduce the size of new images"
+msgstr "নতুন ছবির আকার কমান"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -854,83 +943,38 @@ msgstr "GPL-এর অধীনে মুক্ত সফটওয়্যা�
 msgid "Post"
 msgstr "পোস্ট"
 
-msgid "Title"
-msgstr "শিরোনাম"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr "অবস্থা, বাছাই বা চেকবক্স। টিক দিলে পাতাটি প্রকাশিত হয়।"
 
-msgid "Status"
-msgstr "অবস্থা"
-
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post, Page বা কোনো কাস্টম পোস্ট ধরনের নাম।"
-
-msgid "Type"
-msgstr "ধরন"
-
-msgid "Publish date"
-msgstr "প্রকাশের তারিখ"
-
-msgid "Slug"
-msgstr "স্লাগ"
-
-msgid "Author"
-msgstr "লেখক"
 
 msgid "Finds the WordPress user by email, username or display name."
 msgstr ""
 "ইমেইল, ব্যবহারকারী নাম বা প্রদর্শিত নাম দিয়ে WordPress ব্যবহারকারী খুঁজে নেয়।"
 
-msgid "Password"
-msgstr "পাসওয়ার্ড"
-
 msgid "A checkbox."
 msgstr "একটি চেকবক্স।"
 
-msgid "Stick to the top of the blog"
-msgstr "ব্লগের শীর্ষে আটকে রাখুন"
-
-msgid "Allow comments"
-msgstr "মন্তব্যের অনুমতি দিন"
-
 msgid "Presentation and organization"
 msgstr "উপস্থাপনা ও বিন্যাস"
-
-msgid "Excerpt"
-msgstr "সারাংশ"
-
-msgid "Featured image"
-msgstr "ফিচার্ড ছবি"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
 "neither."
 msgstr "ছবি না থাকলে পাতার কভার ব্যবহৃত হয়। কোনোটিই না চাইলে নাম খালি রাখুন।"
 
-msgid "Categories"
-msgstr "বিভাগ"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "“রেসিপি > কেক” মানে “রেসিপি”-র ভেতরের বিভাগ “কেক”।"
 
-msgid "Tags"
-msgstr "ট্যাগ"
-
 msgid "Languages"
 msgstr "ভাষাসমূহ"
-
-msgid "Language"
-msgstr "ভাষা"
 
 msgid "The name or code of a language, for example “English” or “en”."
 msgstr "ভাষার নাম বা কোড, যেমন “বাংলা” বা “bn”।"
 
 msgid "A relation to the same page in other languages."
 msgstr "অন্য ভাষায় একই পাতার সঙ্গে রিলেশন।"
-
-msgid "Translations"
-msgstr "অনুবাদ"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -942,15 +986,6 @@ msgstr "Polylang বা WPML লাগবে।"
 
 msgid "Search engines"
 msgstr "সার্চ ইঞ্জিন"
-
-msgid "SEO title"
-msgstr "SEO শিরোনাম"
-
-msgid "SEO description"
-msgstr "SEO বিবরণ"
-
-msgid "Focus keyword"
-msgstr "মূল কিওয়ার্ড"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

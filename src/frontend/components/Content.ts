@@ -146,6 +146,10 @@ function parseNumber(text: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
+/** What a cell is sorted by: its value where the server provides one, for example for dates, otherwise its text. */
+const sortText = (cell?: HTMLTableCellElement) =>
+  cell?.dataset.sort ?? (cell?.textContent ?? '').trim();
+
 /** Make inline Notion database tables sortable by clicking any column header. */
 export function initSortableTable(table: HTMLTableElement): void {
   const tbody = table.tBodies[0];
@@ -158,8 +162,8 @@ export function initSortableTable(table: HTMLTableElement): void {
     const rows = Array.from(tbody.rows);
     const factor = direction === 'ascending' ? 1 : -1;
     rows.sort((rowA, rowB) => {
-      const a = (rowA.cells[index]?.textContent ?? '').trim();
-      const b = (rowB.cells[index]?.textContent ?? '').trim();
+      const a = sortText(rowA.cells[index]);
+      const b = sortText(rowB.cells[index]);
       if (!a && !b) return 0;
       if (!a) return 1;
       if (!b) return -1;

@@ -11,7 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Purges page caches after Notion content is created, updated, or removed.
  *
  * Collects changed post IDs during a sync run and clears their cached pages once
- * the run (or request) ends, across popular WordPress caching plugins.
+ * the run (or request) ends, across popular WordPress caching plugins. Cloudflare, Nginx Helper
+ * and Breeze are not among them: they notice changed posts on their own, and offer no hook for it.
  */
 final class Cache_Purger {
 
@@ -105,7 +106,7 @@ final class Cache_Purger {
 
 		// LiteSpeed Cache & Cache Enabler.
 		do_action( 'litespeed_purge_post', $post_id );
-		do_action( 'cache_enabler_clear_page_cache_by_post_id', $post_id );
+		do_action( 'cache_enabler_clear_page_cache_by_post', $post_id );
 	}
 
 	/** @param array<int, string> $urls */
@@ -113,19 +114,18 @@ final class Cache_Purger {
 		if ( ! $urls ) {
 			return;
 		}
-		// FlyingPress.
-		do_action( 'flying_press_purge_pages', $urls );
-		// SiteGround Speed Optimizer, Nginx Helper & Cloudflare.
+		$flying_press = array( 'FlyingPress\Purge', 'purge_urls' );
+		if ( is_callable( $flying_press ) ) {
+			$flying_press( $urls );
+		}
+		// SiteGround Speed Optimizer.
 		foreach ( $urls as $url ) {
 			self::call_if_exists( 'sg_cachepress_purge_cache', $url );
-			do_action( 'rt_nginx_helper_purge_url', $url );
-			do_action( 'cloudflare_purge_by_url', $url );
 		}
 	}
 
 	private static function purge_home(): void {
 		self::call_if_exists( 'rocket_clean_home' );
-		do_action( 'breeze_clear_varnish' );
 	}
 
 	/** @param mixed ...$args */

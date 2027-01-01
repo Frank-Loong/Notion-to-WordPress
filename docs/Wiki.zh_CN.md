@@ -83,7 +83,7 @@ wp plugin install foldship-<版本>.zip --activate
 
 ### 只发布数据库中的部分页面
 
-在**连接**中展开对应数据库，填写**只发布部分页面**的属性名与目标值即可按条件筛选。常见用法如下：
+在**连接**中展开数据库，在**只发布部分页面**里添加条件。例如：
 
 | 属性名 | 筛选值 | 会发布哪些页面 |
 | --- | --- | --- |
@@ -92,6 +92,12 @@ wp plugin install foldship-<版本>.zip --activate
 | `发布` | *（留空）* | 复选框类型：仅同步已勾选的行；其他属性类型：仅同步非空的行。 |
 
 不符合条件的页面会留在 Notion 中不导入。如果已发布的文章在 Notion 中被取消了匹配条件，对应文章会自动转为草稿。若筛选属性在 Notion 中被重命名或删除，同步会立刻中止并报错提示，不会误改线上文章。
+
+添加了多个条件时，页面要全部满足才会发布。例如 `站点` 是 `博客`，并且 `归档` 没有勾选（选择**不是**，值留空）。
+
+### 各个数据库的属性名称不一样
+
+**字段**中的名称对所有数据库生效。如果某个数据库里的叫法不同，在**连接**中展开它，打开**使用不同的属性名称**，只填不一样的那几项，其余仍沿用**字段**中的设置。
 
 ### 把密钥写在 `wp-config.php` 中
 
@@ -230,9 +236,10 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 - **站内链接与区块锚点**：指向已同步页面的链接自动重写为本站固定链接；指向单个区块的锚点链接会直接滚动到目标区块，并自动展开沿途包裹它的折叠块或标签页。未同步的页面仍链接回 Notion。
 - **媒体与附件**：上传到 Notion 的文件在签名链接过期前会自动去重存入媒体库（单文件上限 50 MB）。SVG 会先清洗脚本与外链；嵌入的 HTML 文件运行在沙箱隔离的 `iframe` 中，不写入媒体库。
 - **外链图片**：默认直接引用原地址（带 `loading="lazy"` 与 `referrerpolicy="no-referrer"`）；如需一并本地化，可在**内容**中开启**把外链图片也存到媒体库**。特色图片始终保存在本地，以确保 WordPress 缩略图功能正常。
+- **压缩图片**：在**内容**中打开**压缩新图片**后，JPEG 和 PNG 会转为 WebP，宽度不超过 1920 像素。不保留原图，所以默认关闭。媒体库中已有的图片不变；如果压缩后反而更大，则保留原文件。服务器的 GD 或 Imagick 需要支持 WebP。
 - **网页嵌入**：WordPress 原生支持的 oEmbed 站点（如 X、Spotify、YouTube 等）以及自定义白名单内的网站直接内嵌展示，其他网站渲染为带标题和封面的书签卡片。
 - **保存格式**：可在**内容**中切换 **HTML** 或 **区块（Gutenberg）**。两者前台观感完全一致，区块格式便于在区块编辑器里逐块查看或微调。
-- **自动清理页面缓存**：每次同步新增、更新或移除文章后，Foldship 会自动清理主流缓存插件的页面缓存（WP Rocket、LiteSpeed Cache、W3 Total Cache、WP Super Cache、WP Fastest Cache、FlyingPress、SiteGround Speed Optimizer、Cache Enabler、Breeze、Nginx Helper 及 Cloudflare）。
+- **页面缓存**：同步后会清理有变化的文章在 WP Rocket、LiteSpeed Cache、W3 Total Cache、WP Super Cache、WP Fastest Cache、FlyingPress、SiteGround Speed Optimizer 和 Cache Enabler 中的缓存。Cloudflare 插件、Nginx Helper 和 Breeze 会自行处理有变化的文章，前提是在它们的设置中启用了自动清理。
 - **修改时间**：文章的最后修改时间保留 Notion 中的真实编辑时间，而非同步执行的时刻。
 
 ## 删除与恢复

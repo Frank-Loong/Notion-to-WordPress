@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: pl_PL\n"
 "MIME-Version: 1.0\n"
@@ -39,27 +39,105 @@ msgstr "Szkic"
 msgid "Published"
 msgstr "Opublikowano"
 
+msgid "Remove from the list"
+msgstr "Usuń z listy"
+
 msgid "Only some pages"
 msgstr "Tylko niektóre strony"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"Publikuj tylko strony, których właściwość ma tę wartość, na przykład gdy "
-"kilka witryn korzysta z jednej bazy danych. Wartości oddziel przecinkami. "
-"Pole wyboru nie wymaga wartości. Aby publikować wszystkie strony, zostaw oba "
-"pola puste."
+"Publikuj tylko strony, które spełniają wszystkie warunki, na przykład gdy "
+"kilka witryn korzysta z jednej bazy danych. Wartości oddziel przecinkami, "
+"jeśli wystarczy jedna z nich. Pole wyboru nie wymaga wartości."
+
+msgid "Add condition"
+msgstr "Dodaj warunek"
 
 msgid "Notion property"
 msgstr "Właściwość Notion"
 
+msgid "Condition"
+msgstr "Warunek"
+
+msgid "is"
+msgstr "to"
+
+msgid "is not"
+msgstr "to nie"
+
 msgid "Value"
 msgstr "Wartość"
 
-msgid "Remove from the list"
-msgstr "Usuń z listy"
+msgid "Remove this condition"
+msgstr "Usuń ten warunek"
+
+msgid "Different property names"
+msgstr "Inne nazwy właściwości"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"Wypełnij tylko to, co w tej bazie danych nazywa się inaczej. Reszta pochodzi "
+"z „Pól”."
+
+msgid "Title"
+msgstr "Tytuł"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Publish date"
+msgstr "Data publikacji"
+
+msgid "Slug"
+msgstr "Uproszczona nazwa"
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Password"
+msgstr "Hasło"
+
+msgid "Stick to the top of the blog"
+msgstr "Przypnij na górze bloga"
+
+msgid "Allow comments"
+msgstr "Zezwól na komentarze"
+
+msgid "Excerpt"
+msgstr "Zajawka"
+
+msgid "Featured image"
+msgstr "Obrazek wyróżniający"
+
+msgid "Categories"
+msgstr "Kategorie"
+
+msgid "Tags"
+msgstr "Tagi"
+
+msgid "Language"
+msgstr "Język"
+
+msgid "Translations"
+msgstr "Tłumaczenia"
+
+msgid "SEO title"
+msgstr "Tytuł SEO"
+
+msgid "SEO description"
+msgstr "Opis SEO"
+
+msgid "Focus keyword"
+msgstr "Główne słowo kluczowe"
 
 msgid "Text"
 msgstr "Tekst"
@@ -719,6 +797,18 @@ msgid "Store images from other websites, too"
 msgstr "Zapisuj też obrazy z innych witryn"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"Zamienia JPEG i PNG na WebP i ogranicza szerokość do 1920 pikseli. Oryginał "
+"nie jest zachowywany. Obrazy, które są już w bibliotece mediów, pozostają "
+"bez zmian."
+
+msgid "Reduce the size of new images"
+msgstr "Zmniejszaj nowe obrazy"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -878,55 +968,22 @@ msgstr ""
 msgid "Post"
 msgstr "Wpis"
 
-msgid "Title"
-msgstr "Tytuł"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr "Status, wybór lub pole wyboru. Zaznaczone pole publikuje stronę."
 
-msgid "Status"
-msgstr "Status"
-
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post, Page lub nazwa własnego typu treści."
-
-msgid "Type"
-msgstr "Typ"
-
-msgid "Publish date"
-msgstr "Data publikacji"
-
-msgid "Slug"
-msgstr "Uproszczona nazwa"
-
-msgid "Author"
-msgstr "Autor"
 
 msgid "Finds the WordPress user by email, username or display name."
 msgstr ""
 "Znajduje użytkownika WordPress po adresie e-mail, nazwie użytkownika lub "
 "nazwie wyświetlanej."
 
-msgid "Password"
-msgstr "Hasło"
-
 msgid "A checkbox."
 msgstr "Pole wyboru."
 
-msgid "Stick to the top of the blog"
-msgstr "Przypnij na górze bloga"
-
-msgid "Allow comments"
-msgstr "Zezwól na komentarze"
-
 msgid "Presentation and organization"
 msgstr "Wygląd i porządek"
-
-msgid "Excerpt"
-msgstr "Zajawka"
-
-msgid "Featured image"
-msgstr "Obrazek wyróżniający"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -935,29 +992,17 @@ msgstr ""
 "Gdy brak obrazka, używana jest okładka strony. Zostaw nazwę pustą, aby nie "
 "używać żadnego z nich."
 
-msgid "Categories"
-msgstr "Kategorie"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "„Przepisy > Ciasta” to kategoria „Ciasta” w kategorii „Przepisy”."
 
-msgid "Tags"
-msgstr "Tagi"
-
 msgid "Languages"
 msgstr "Języki"
-
-msgid "Language"
-msgstr "Język"
 
 msgid "The name or code of a language, for example “English” or “en”."
 msgstr "Nazwa lub kod języka, na przykład „Polski” lub „pl”."
 
 msgid "A relation to the same page in other languages."
 msgstr "Relacja do tej samej strony w innych językach."
-
-msgid "Translations"
-msgstr "Tłumaczenia"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -969,15 +1014,6 @@ msgstr "Wymaga Polylang lub WPML."
 
 msgid "Search engines"
 msgstr "Wyszukiwarki"
-
-msgid "SEO title"
-msgstr "Tytuł SEO"
-
-msgid "SEO description"
-msgstr "Opis SEO"
-
-msgid "Focus keyword"
-msgstr "Główne słowo kluczowe"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

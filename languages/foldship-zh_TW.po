@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
@@ -39,25 +39,102 @@ msgstr "草稿"
 msgid "Published"
 msgstr "已發布"
 
+msgid "Remove from the list"
+msgstr "從清單中移除"
+
 msgid "Only some pages"
 msgstr "只發布部分頁面"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"只發布屬性為這個值的頁面，適合幾個網站共用一個資料庫等情況。多個值用逗號分"
-"隔，核取方塊不用填值。兩項都留空則發布全部頁面。"
+"只發布符合全部條件的頁面，適合幾個網站共用一個資料庫等情況。多個值符合其中一"
+"個即可時，用逗號分隔。核取方塊不用填值。"
+
+msgid "Add condition"
+msgstr "新增條件"
 
 msgid "Notion property"
 msgstr "Notion 屬性"
 
+msgid "Condition"
+msgstr "條件"
+
+msgid "is"
+msgstr "是"
+
+msgid "is not"
+msgstr "不是"
+
 msgid "Value"
 msgstr "值"
 
-msgid "Remove from the list"
-msgstr "從清單中移除"
+msgid "Remove this condition"
+msgstr "刪除此條件"
+
+msgid "Different property names"
+msgstr "使用不同的屬性名稱"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr "只填寫在這個資料庫中名稱不同的屬性，其餘沿用「欄位」中的設定。"
+
+msgid "Title"
+msgstr "標題"
+
+msgid "Status"
+msgstr "狀態"
+
+msgid "Type"
+msgstr "類型"
+
+msgid "Publish date"
+msgstr "發布日期"
+
+msgid "Slug"
+msgstr "代稱"
+
+msgid "Author"
+msgstr "作者"
+
+msgid "Password"
+msgstr "密碼"
+
+msgid "Stick to the top of the blog"
+msgstr "在部落格首頁置頂"
+
+msgid "Allow comments"
+msgstr "允許留言"
+
+msgid "Excerpt"
+msgstr "摘要"
+
+msgid "Featured image"
+msgstr "精選圖片"
+
+msgid "Categories"
+msgstr "分類"
+
+msgid "Tags"
+msgstr "標籤"
+
+msgid "Language"
+msgstr "語言"
+
+msgid "Translations"
+msgstr "譯文"
+
+msgid "SEO title"
+msgstr "SEO 標題"
+
+msgid "SEO description"
+msgstr "SEO 描述"
+
+msgid "Focus keyword"
+msgstr "焦點關鍵字"
 
 msgid "Text"
 msgstr "文字"
@@ -687,6 +764,17 @@ msgid "Store images from other websites, too"
 msgstr "把外部圖片也存到媒體庫"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"把 JPEG 和 PNG 轉為 WebP，寬度不超過 1920 像素，不保留原圖。媒體庫中已有的圖"
+"片不變。"
+
+msgid "Reduce the size of new images"
+msgstr "壓縮新圖片"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -836,82 +924,37 @@ msgstr "以 GPL 許可發布的自由軟體，與 Notion、WordPress 官方無�
 msgid "Post"
 msgstr "文章"
 
-msgid "Title"
-msgstr "標題"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr "可以是狀態、選擇或核取方塊。勾選核取方塊即發布。"
-
-msgid "Status"
-msgstr "狀態"
 
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post、Page，或自訂文章類型的名稱。"
 
-msgid "Type"
-msgstr "類型"
-
-msgid "Publish date"
-msgstr "發布日期"
-
-msgid "Slug"
-msgstr "代稱"
-
-msgid "Author"
-msgstr "作者"
-
 msgid "Finds the WordPress user by email, username or display name."
 msgstr "依電子郵件、使用者名稱或顯示名稱尋找 WordPress 使用者。"
-
-msgid "Password"
-msgstr "密碼"
 
 msgid "A checkbox."
 msgstr "核取方塊。"
 
-msgid "Stick to the top of the blog"
-msgstr "在部落格首頁置頂"
-
-msgid "Allow comments"
-msgstr "允許留言"
-
 msgid "Presentation and organization"
 msgstr "展示和歸類"
-
-msgid "Excerpt"
-msgstr "摘要"
-
-msgid "Featured image"
-msgstr "精選圖片"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
 "neither."
 msgstr "沒有圖片時使用頁面的封面。清空名稱則兩者都不使用。"
 
-msgid "Categories"
-msgstr "分類"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "「食譜 > 蛋糕」表示「食譜」下的分類「蛋糕」。"
 
-msgid "Tags"
-msgstr "標籤"
-
 msgid "Languages"
 msgstr "多語言"
-
-msgid "Language"
-msgstr "語言"
 
 msgid "The name or code of a language, for example “English” or “en”."
 msgstr "語言的名稱或代碼，例如「中文」或「zh」。"
 
 msgid "A relation to the same page in other languages."
 msgstr "用「關聯」屬性指向同一篇內容的其他語言頁面。"
-
-msgid "Translations"
-msgstr "譯文"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -923,15 +966,6 @@ msgstr "需要 Polylang 或 WPML。"
 
 msgid "Search engines"
 msgstr "搜尋引擎"
-
-msgid "SEO title"
-msgstr "SEO 標題"
-
-msgid "SEO description"
-msgstr "SEO 描述"
-
-msgid "Focus keyword"
-msgstr "焦點關鍵字"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
@@ -39,26 +39,105 @@ msgstr "Bản nháp"
 msgid "Published"
 msgstr "Đã xuất bản"
 
+msgid "Remove from the list"
+msgstr "Xóa khỏi danh sách"
+
 msgid "Only some pages"
 msgstr "Chỉ một số trang"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"Chỉ xuất bản các trang có thuộc tính mang giá trị này, chẳng hạn khi nhiều "
-"trang web dùng chung một cơ sở dữ liệu. Phân cách các giá trị bằng dấu phẩy. "
-"Hộp kiểm không cần giá trị. Để trống cả hai để xuất bản mọi trang."
+"Chỉ xuất bản các trang đáp ứng mọi điều kiện, chẳng hạn khi nhiều trang web "
+"dùng chung một cơ sở dữ liệu. Nếu chỉ cần khớp một trong các giá trị, hãy "
+"phân cách bằng dấu phẩy. Hộp kiểm không cần giá trị."
+
+msgid "Add condition"
+msgstr "Thêm điều kiện"
 
 msgid "Notion property"
 msgstr "Thuộc tính Notion"
 
+msgid "Condition"
+msgstr "Điều kiện"
+
+msgid "is"
+msgstr "là"
+
+msgid "is not"
+msgstr "không phải là"
+
 msgid "Value"
 msgstr "Giá trị"
 
-msgid "Remove from the list"
-msgstr "Xóa khỏi danh sách"
+msgid "Remove this condition"
+msgstr "Xóa điều kiện này"
+
+msgid "Different property names"
+msgstr "Tên thuộc tính khác"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"Chỉ điền những mục có tên khác trong cơ sở dữ liệu này. Phần còn lại lấy từ "
+"“Trường”."
+
+msgid "Title"
+msgstr "Tiêu đề"
+
+msgid "Status"
+msgstr "Trạng thái"
+
+msgid "Type"
+msgstr "Loại"
+
+msgid "Publish date"
+msgstr "Ngày xuất bản"
+
+msgid "Slug"
+msgstr "Đường dẫn"
+
+msgid "Author"
+msgstr "Tác giả"
+
+msgid "Password"
+msgstr "Mật khẩu"
+
+msgid "Stick to the top of the blog"
+msgstr "Ghim lên đầu blog"
+
+msgid "Allow comments"
+msgstr "Cho phép bình luận"
+
+msgid "Excerpt"
+msgstr "Tóm tắt"
+
+msgid "Featured image"
+msgstr "Ảnh đại diện"
+
+msgid "Categories"
+msgstr "Chuyên mục"
+
+msgid "Tags"
+msgstr "Thẻ"
+
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+msgid "Translations"
+msgstr "Bản dịch"
+
+msgid "SEO title"
+msgstr "Tiêu đề SEO"
+
+msgid "SEO description"
+msgstr "Mô tả SEO"
+
+msgid "Focus keyword"
+msgstr "Từ khóa chính"
 
 msgid "Text"
 msgstr "Văn bản"
@@ -712,6 +791,17 @@ msgid "Store images from other websites, too"
 msgstr "Lưu cả ảnh từ trang web khác"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"Chuyển JPEG và PNG sang WebP và giới hạn chiều rộng ở 1920 pixel. Ảnh gốc "
+"không được giữ lại. Ảnh đã có trong thư viện media vẫn giữ nguyên."
+
+msgid "Reduce the size of new images"
+msgstr "Giảm kích thước ảnh mới"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -871,54 +961,21 @@ msgstr "Phần mềm tự do theo GPL. Không liên kết với Notion hay WordP
 msgid "Post"
 msgstr "Bài viết"
 
-msgid "Title"
-msgstr "Tiêu đề"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr ""
 "Trạng thái, lựa chọn hoặc hộp kiểm. Hộp được đánh dấu sẽ xuất bản trang."
 
-msgid "Status"
-msgstr "Trạng thái"
-
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post, Page hoặc tên của một loại nội dung tùy chỉnh."
-
-msgid "Type"
-msgstr "Loại"
-
-msgid "Publish date"
-msgstr "Ngày xuất bản"
-
-msgid "Slug"
-msgstr "Đường dẫn"
-
-msgid "Author"
-msgstr "Tác giả"
 
 msgid "Finds the WordPress user by email, username or display name."
 msgstr "Tìm người dùng WordPress theo email, tên đăng nhập hoặc tên hiển thị."
 
-msgid "Password"
-msgstr "Mật khẩu"
-
 msgid "A checkbox."
 msgstr "Một ô đánh dấu."
 
-msgid "Stick to the top of the blog"
-msgstr "Ghim lên đầu blog"
-
-msgid "Allow comments"
-msgstr "Cho phép bình luận"
-
 msgid "Presentation and organization"
 msgstr "Trình bày và sắp xếp"
-
-msgid "Excerpt"
-msgstr "Tóm tắt"
-
-msgid "Featured image"
-msgstr "Ảnh đại diện"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -927,29 +984,17 @@ msgstr ""
 "Nếu không có ảnh, ảnh bìa của trang được dùng. Để trống tên để không dùng cả "
 "hai."
 
-msgid "Categories"
-msgstr "Chuyên mục"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "“Công thức > Bánh ngọt” là chuyên mục “Bánh ngọt” trong “Công thức”."
 
-msgid "Tags"
-msgstr "Thẻ"
-
 msgid "Languages"
 msgstr "Đa ngôn ngữ"
-
-msgid "Language"
-msgstr "Ngôn ngữ"
 
 msgid "The name or code of a language, for example “English” or “en”."
 msgstr "Tên hoặc mã của ngôn ngữ, ví dụ “Tiếng Việt” hoặc “vi”."
 
 msgid "A relation to the same page in other languages."
 msgstr "Quan hệ tới cùng trang đó ở ngôn ngữ khác."
-
-msgid "Translations"
-msgstr "Bản dịch"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -961,15 +1006,6 @@ msgstr "Cần Polylang hoặc WPML."
 
 msgid "Search engines"
 msgstr "Công cụ tìm kiếm"
-
-msgid "SEO title"
-msgstr "Tiêu đề SEO"
-
-msgid "SEO description"
-msgstr "Mô tả SEO"
-
-msgid "Focus keyword"
-msgstr "Từ khóa chính"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

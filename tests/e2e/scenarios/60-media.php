@@ -235,3 +235,47 @@ E2E::scenario( 'the cover of a page is its featured image', static function (): 
 	E2E::set_option( 'field_mapping', array_merge( \Foldship\Core\Settings::FIELD_NAMES, array( 'featured_image' => '' ) ) );
 	E2E::same( 'covers can be turned off', '', $sync( 'b.png' ) );
 } );
+
+E2E::scenario( 'new images are made smaller where the owner wants it', static function (): void {
+	$picture = static function ( int $width, int $height, bool $noise, bool $jpeg ): string {
+		$image = imagecreatetruecolor( $width, $height );
+		mt_srand( $width );
+		for ( $i = 0; $i < ( $noise ? 4000 : 0 ); $i++ ) {
+			imagefilledellipse( $image, mt_rand( 0, $width ), mt_rand( 0, $height ), 60, 60, mt_rand( 0, 0xFFFFFF ) );
+		}
+		ob_start();
+		$jpeg ? imagejpeg( $image, null, 95 ) : imagepng( $image );
+		return base64_encode( (string) ob_get_clean() );
+	};
+	$files = array(
+		'wide.png'  => array( 'type' => 'image/png', 'base64' => $picture( 2400, 1200, true, false ) ),
+		'photo.jpg' => array( 'type' => 'image/jpeg', 'base64' => $picture( 900, 600, true, true ) ),
+		'later.png' => array( 'type' => 'image/png', 'base64' => $picture( 800, 500, true, false ) ),
+		'anim.gif'  => array( 'type' => 'image/gif', 'base64' => 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' ),
+	);
+	E2E::mock( 'put', array( 'files' => $files ) );
+	$image = static fn( string $name ): array => E2E::block( 'image', array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . "/files/$name?X-Amz-Algorithm=AWS4" ) ) );
+	$id    = E2E::add( E2E::page( E2E::id(), 'Before' ), array( $image( 'later.png' ) ) );
+	E2E::sync();
+	E2E::check( 'by default the file stays as it is', (bool) preg_match( '/later[\w-]*\.png/', E2E::content( $id ) ), E2E::content( $id ) );
+
+	E2E::set_option( 'compress_images', 1 );
+	$id = E2E::add( E2E::page( E2E::id(), 'After' ), array( $image( 'wide.png' ), $image( 'photo.jpg' ), $image( 'later.png' ), $image( 'anim.gif' ) ) );
+	E2E::sync();
+	$html = E2E::content( $id );
+	E2E::check( 'PNG and JPEG become WebP', (bool) preg_match( '/wide[\w-]*\.webp.*photo[\w-]*\.webp/s', $html ), $html );
+	E2E::check( 'stored ones and GIF images stay', (bool) preg_match( '/later[\w-]*\.png.*anim[\w-]*\.gif/s', $html ), $html );
+	$sizes = array();
+	foreach ( get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => 'image/webp', 'numberposts' => 9 ) ) as $attachment ) {
+		$path                              = (string) get_attached_file( $attachment->ID );
+		$name                              = explode( '.', basename( $path ) )[0];
+		$meta                              = wp_get_attachment_metadata( $attachment->ID );
+		$sizes[ strtok( $name, '-' ) ]     = array( $meta['width'], $meta['height'], 'image/webp' === wp_get_image_mime( $path ), array() === glob( dirname( $path ) . "/$name.{png,jpg}", GLOB_BRACE ), 0 === count( array_filter( $meta['sizes'], static fn( array $size ): bool => ! is_file( dirname( $path ) . '/' . $size['file'] ) ) ) );
+	}
+	ksort( $sizes );
+	E2E::same( 'width is limited, and originals are gone', array( 'photo' => array( 900, 600, true, true, true ), 'wide' => array( 1920, 960, true, true, true ) ), $sizes );
+	$count = (int) wp_count_attachments()->{'image/webp'};
+	E2E::add( E2E::page( $id, 'After', array(), array( 'last_edited_time' => gmdate( 'c' ) ) ), array( $image( 'wide.png' ), E2E::p( 'more' ) ) );
+	E2E::sync();
+	E2E::same( 'they are not stored again', $count, (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->posts} WHERE post_mime_type = 'image/webp'" ) );
+} );

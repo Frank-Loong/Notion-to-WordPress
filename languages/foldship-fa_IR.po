@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: fa_IR\n"
 "MIME-Version: 1.0\n"
@@ -39,26 +39,105 @@ msgstr "پیش‌نویس"
 msgid "Published"
 msgstr "منتشرشده"
 
+msgid "Remove from the list"
+msgstr "حذف از فهرست"
+
 msgid "Only some pages"
 msgstr "فقط بعضی صفحه‌ها"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"فقط صفحه‌هایی منتشر می‌شوند که ویژگی‌شان این مقدار را دارد، مثلاً وقتی چند سایت "
-"از یک پایگاه داده استفاده می‌کنند. مقدارها را با ویرگول جدا کنید. چک‌باکس به "
-"مقدار نیاز ندارد. برای همهٔ صفحه‌ها هر دو را خالی بگذارید."
+"فقط صفحه‌هایی منتشر می‌شوند که همهٔ شرط‌ها را داشته باشند، مثلاً وقتی چند سایت از "
+"یک پایگاه داده استفاده می‌کنند. اگر یکی از چند مقدار کافی است، آن‌ها را با "
+"ویرگول جدا کنید. چک‌باکس به مقدار نیاز ندارد."
+
+msgid "Add condition"
+msgstr "افزودن شرط"
 
 msgid "Notion property"
 msgstr "ویژگی Notion"
 
+msgid "Condition"
+msgstr "شرط"
+
+msgid "is"
+msgstr "برابر است با"
+
+msgid "is not"
+msgstr "برابر نیست با"
+
 msgid "Value"
 msgstr "مقدار"
 
-msgid "Remove from the list"
-msgstr "حذف از فهرست"
+msgid "Remove this condition"
+msgstr "حذف این شرط"
+
+msgid "Different property names"
+msgstr "نام‌های متفاوت ویژگی‌ها"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"فقط مواردی را پر کنید که در این پایگاه داده نام دیگری دارند. بقیه از "
+"«فیلدها» گرفته می‌شود."
+
+msgid "Title"
+msgstr "عنوان"
+
+msgid "Status"
+msgstr "وضعیت"
+
+msgid "Type"
+msgstr "نوع"
+
+msgid "Publish date"
+msgstr "تاریخ انتشار"
+
+msgid "Slug"
+msgstr "نامک"
+
+msgid "Author"
+msgstr "نویسنده"
+
+msgid "Password"
+msgstr "رمز عبور"
+
+msgid "Stick to the top of the blog"
+msgstr "سنجاق کردن در بالای وبلاگ"
+
+msgid "Allow comments"
+msgstr "اجازهٔ دیدگاه"
+
+msgid "Excerpt"
+msgstr "چکیده"
+
+msgid "Featured image"
+msgstr "تصویر شاخص"
+
+msgid "Categories"
+msgstr "دسته‌ها"
+
+msgid "Tags"
+msgstr "برچسب‌ها"
+
+msgid "Language"
+msgstr "زبان"
+
+msgid "Translations"
+msgstr "ترجمه‌ها"
+
+msgid "SEO title"
+msgstr "عنوان سئو"
+
+msgid "SEO description"
+msgstr "توضیح سئو"
+
+msgid "Focus keyword"
+msgstr "کلیدواژهٔ اصلی"
 
 msgid "Text"
 msgstr "متن"
@@ -707,6 +786,18 @@ msgid "Store images from other websites, too"
 msgstr "تصویرهای سایت‌های دیگر هم ذخیره شوند"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"تصویرهای JPEG و PNG را به WebP تبدیل می‌کند و عرض را به 1920 پیکسل محدود "
+"می‌کند. نسخهٔ اصلی نگه داشته نمی‌شود. تصویرهای موجود در کتابخانهٔ رسانه تغییر "
+"نمی‌کنند."
+
+msgid "Reduce the size of new images"
+msgstr "کم کردن حجم تصویرهای جدید"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -864,53 +955,20 @@ msgstr "نرم‌افزار آزاد با مجوز GPL. بدون وابستگی 
 msgid "Post"
 msgstr "نوشته"
 
-msgid "Title"
-msgstr "عنوان"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr "وضعیت، انتخاب یا چک‌باکس. چک‌باکس تیک‌خورده صفحه را منتشر می‌کند."
-
-msgid "Status"
-msgstr "وضعیت"
 
 msgid "Post, Page, or the name of a custom post type."
 msgstr "‏Post، ‏Page یا نام یک نوع نوشتهٔ سفارشی."
 
-msgid "Type"
-msgstr "نوع"
-
-msgid "Publish date"
-msgstr "تاریخ انتشار"
-
-msgid "Slug"
-msgstr "نامک"
-
-msgid "Author"
-msgstr "نویسنده"
-
 msgid "Finds the WordPress user by email, username or display name."
 msgstr "کاربر WordPress را با ایمیل، نام کاربری یا نام نمایشی پیدا می‌کند."
-
-msgid "Password"
-msgstr "رمز عبور"
 
 msgid "A checkbox."
 msgstr "یک کادر انتخاب."
 
-msgid "Stick to the top of the blog"
-msgstr "سنجاق کردن در بالای وبلاگ"
-
-msgid "Allow comments"
-msgstr "اجازهٔ دیدگاه"
-
 msgid "Presentation and organization"
 msgstr "نمایش و دسته‌بندی"
-
-msgid "Excerpt"
-msgstr "چکیده"
-
-msgid "Featured image"
-msgstr "تصویر شاخص"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -919,29 +977,17 @@ msgstr ""
 "اگر تصویری نباشد، تصویر جلد صفحه به کار می‌رود. برای استفاده نکردن از هر دو، "
 "نام را خالی بگذارید."
 
-msgid "Categories"
-msgstr "دسته‌ها"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "«دستور پخت > کیک» دستهٔ «کیک» درون «دستور پخت» است."
 
-msgid "Tags"
-msgstr "برچسب‌ها"
-
 msgid "Languages"
 msgstr "زبان‌ها"
-
-msgid "Language"
-msgstr "زبان"
 
 msgid "The name or code of a language, for example “English” or “en”."
 msgstr "نام یا کد یک زبان، مانند «فارسی» یا “fa”."
 
 msgid "A relation to the same page in other languages."
 msgstr "رابطه‌ای با همان صفحه به زبان‌های دیگر."
-
-msgid "Translations"
-msgstr "ترجمه‌ها"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -953,15 +999,6 @@ msgstr "به Polylang یا WPML نیاز دارد."
 
 msgid "Search engines"
 msgstr "موتورهای جستجو"
-
-msgid "SEO title"
-msgstr "عنوان سئو"
-
-msgid "SEO description"
-msgstr "توضیح سئو"
-
-msgid "Focus keyword"
-msgstr "کلیدواژهٔ اصلی"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

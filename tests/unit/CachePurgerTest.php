@@ -31,11 +31,7 @@ final class CachePurgerTest extends TestCase {
 
 		$tags = array_column( $GLOBALS['__wp_actions'], 0 );
 		self::assertContains( 'litespeed_purge_post', $tags );
-		self::assertContains( 'cache_enabler_clear_page_cache_by_post_id', $tags );
-		self::assertContains( 'flying_press_purge_pages', $tags );
-		self::assertContains( 'rt_nginx_helper_purge_url', $tags );
-		self::assertContains( 'cloudflare_purge_by_url', $tags );
-		self::assertContains( 'breeze_clear_varnish', $tags );
+		self::assertContains( 'cache_enabler_clear_page_cache_by_post', $tags );
 		self::assertContains( 'foldship_cache_purged', $tags );
 
 		// A second flush without new edits is a no-op.

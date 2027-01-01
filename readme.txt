@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.8.0
+Stable tag: 2.9.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -18,7 +18,7 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 * Runs every 10 minutes by default, on demand, via WP-CLI, or near-instantly through Notion webhooks
 * Incremental sync fetches only changed pages; edits made while a sync is running are caught by the next pass
 * Checkpointed background steps survive PHP timeouts, Notion rate limits, and server crashes
-* Automatically purges page caches after changes for WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, FlyingPress, SiteGround Speed Optimizer, Cache Enabler, Breeze, Nginx Helper, and Cloudflare
+* Clears cached pages after changes in WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, FlyingPress, SiteGround Speed Optimizer, and Cache Enabler
 
 *Content & views*
 
@@ -28,6 +28,7 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 * All 10 inline database views (table with client-side column sorting, board, gallery, list, calendar, timeline, chart, map, form, and dashboard), preserving Notion filters, sorts, groups, colors, and multi-view tabs
 * Recursive subpages published as hierarchical WordPress pages, with a `[foldship_nav]` shortcode for collapsible knowledge base navigation and automatic internal link/block-anchor rewriting
 * Uploaded Notion images and files are mirrored once into the Media Library before their signed links expire; external images stay at their original URLs unless you choose to store them locally
+* Optionally converts new images to WebP and limits their width to save space
 * Stores content as clean HTML or native Gutenberg blocks
 
 *Fields & integrations*
@@ -36,7 +37,7 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 * Supports custom fields, Advanced Custom Fields (ACF), custom taxonomies, and custom post types
 * Writes SEO metadata directly to Yoast SEO, All in One SEO, Rank Math, SEOPress, and The SEO Framework
 * Connects multilingual posts and translations with Polylang and WPML
-* Connects multiple databases and standalone pages, each with its own post type and optional property filter so several sites can share one Notion database
+* Connects multiple databases and standalone pages, each with its own post type, property names, and conditions, so several sites can share one Notion database
 
 *Control & tooling*
 
@@ -112,6 +113,14 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.9.0 =
+* New: Several conditions can decide which pages of a database are published, including "is not".
+* New: A database can have property names of its own, where it calls them differently from the others.
+* New: New images can be converted to WebP and limited to a width of 1920 pixels. This is off by default.
+* Fixed: Clearing the page cache had no effect in FlyingPress. The Cloudflare plugin, Nginx Helper and Breeze are no longer listed, because they notice changed posts on their own.
+* Fixed: Tables are sorted by the actual date, number or option of a column, not by the text shown.
+* Improved: `[foldship_nav]` needs far fewer database queries on large sites.
+
 = 2.8.0 =
 * New: Automatic page cache purging after sync for WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, FlyingPress, SiteGround Speed Optimizer, Cache Enabler, Breeze, Nginx Helper, and Cloudflare (with `foldship_purge_cache` and `foldship_cache_purged` hooks).
 * New: `[foldship_nav]` shortcode renders a collapsible, zero-JavaScript knowledge base navigation tree from synced subpage hierarchies.
@@ -159,6 +168,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 Earlier releases: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
+= 2.9.0 =
+Combine conditions for the pages to publish, give a database property names of its own, and shrink new images. Fixes sorting by date in tables.
+
 = 2.8.0 =
 Automatic cache purging after sync, `[foldship_nav]` knowledge base navigation, sortable inline database tables, and faster multi-view/media syncs.
 

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: tr_TR\n"
 "MIME-Version: 1.0\n"
@@ -39,26 +39,105 @@ msgstr "Taslak"
 msgid "Published"
 msgstr "Yayında"
 
+msgid "Remove from the list"
+msgstr "Listeden kaldır"
+
 msgid "Only some pages"
 msgstr "Yalnızca bazı sayfalar"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"Yalnızca özelliği bu değere sahip sayfaları yayımlar, örneğin birkaç site "
-"aynı veritabanını kullanıyorsa. Değerleri virgülle ayırın. Onay kutusu için "
-"değer gerekmez. Bütün sayfalar için ikisini de boş bırakın."
+"Yalnızca bütün koşulları sağlayan sayfaları yayımlar, örneğin birkaç site "
+"aynı veritabanını kullanıyorsa. Değerlerden biri yeterliyse virgülle ayırın. "
+"Onay kutusu için değer gerekmez."
+
+msgid "Add condition"
+msgstr "Koşul ekle"
 
 msgid "Notion property"
 msgstr "Notion özelliği"
 
+msgid "Condition"
+msgstr "Koşul"
+
+msgid "is"
+msgstr "şudur"
+
+msgid "is not"
+msgstr "şu değildir"
+
 msgid "Value"
 msgstr "Değer"
 
-msgid "Remove from the list"
-msgstr "Listeden kaldır"
+msgid "Remove this condition"
+msgstr "Bu koşulu kaldır"
+
+msgid "Different property names"
+msgstr "Farklı özellik adları"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"Yalnızca bu veritabanında adı farklı olanları doldurun. Gerisi “Alanlar” "
+"bölümünden alınır."
+
+msgid "Title"
+msgstr "Başlık"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "Type"
+msgstr "Tür"
+
+msgid "Publish date"
+msgstr "Yayım tarihi"
+
+msgid "Slug"
+msgstr "Kısa isim"
+
+msgid "Author"
+msgstr "Yazar"
+
+msgid "Password"
+msgstr "Parola"
+
+msgid "Stick to the top of the blog"
+msgstr "Blogun en üstüne sabitle"
+
+msgid "Allow comments"
+msgstr "Yorumlara izin ver"
+
+msgid "Excerpt"
+msgstr "Özet"
+
+msgid "Featured image"
+msgstr "Öne çıkan görsel"
+
+msgid "Categories"
+msgstr "Kategoriler"
+
+msgid "Tags"
+msgstr "Etiketler"
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Translations"
+msgstr "Çeviriler"
+
+msgid "SEO title"
+msgstr "SEO başlığı"
+
+msgid "SEO description"
+msgstr "SEO açıklaması"
+
+msgid "Focus keyword"
+msgstr "Odak anahtar kelime"
 
 msgid "Text"
 msgstr "Metin"
@@ -714,6 +793,18 @@ msgid "Store images from other websites, too"
 msgstr "Başka sitelerdeki görselleri de sakla"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"JPEG ve PNG görselleri WebP biçimine dönüştürür ve genişliği 1920 pikselle "
+"sınırlar. Özgün dosya saklanmaz. Ortam kütüphanesinde zaten bulunan "
+"görseller değişmez."
+
+msgid "Reduce the size of new images"
+msgstr "Yeni görselleri küçült"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -876,54 +967,21 @@ msgstr ""
 msgid "Post"
 msgstr "Yazı"
 
-msgid "Title"
-msgstr "Başlık"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr "Durum, seçim veya onay kutusu. İşaretli kutu sayfayı yayımlar."
 
-msgid "Status"
-msgstr "Durum"
-
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post, Page veya özel bir yazı türünün adı."
-
-msgid "Type"
-msgstr "Tür"
-
-msgid "Publish date"
-msgstr "Yayım tarihi"
-
-msgid "Slug"
-msgstr "Kısa isim"
-
-msgid "Author"
-msgstr "Yazar"
 
 msgid "Finds the WordPress user by email, username or display name."
 msgstr ""
 "WordPress kullanıcısını e-posta, kullanıcı adı veya görünen ada göre bulur."
 
-msgid "Password"
-msgstr "Parola"
-
 msgid "A checkbox."
 msgstr "Bir onay kutusu."
 
-msgid "Stick to the top of the blog"
-msgstr "Blogun en üstüne sabitle"
-
-msgid "Allow comments"
-msgstr "Yorumlara izin ver"
-
 msgid "Presentation and organization"
 msgstr "Sunum ve düzen"
-
-msgid "Excerpt"
-msgstr "Özet"
-
-msgid "Featured image"
-msgstr "Öne çıkan görsel"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -932,29 +990,17 @@ msgstr ""
 "Görsel yoksa sayfanın kapağı kullanılır. İkisini de kullanmamak için adı boş "
 "bırakın."
 
-msgid "Categories"
-msgstr "Kategoriler"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "“Tarifler > Kekler”, “Tarifler” içindeki “Kekler” kategorisidir."
 
-msgid "Tags"
-msgstr "Etiketler"
-
 msgid "Languages"
 msgstr "Diller"
-
-msgid "Language"
-msgstr "Dil"
 
 msgid "The name or code of a language, for example “English” or “en”."
 msgstr "Bir dilin adı veya kodu, örneğin “Türkçe” veya “tr”."
 
 msgid "A relation to the same page in other languages."
 msgstr "Aynı sayfanın diğer dillerdeki hâline ilişki."
-
-msgid "Translations"
-msgstr "Çeviriler"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -966,15 +1012,6 @@ msgstr "Polylang veya WPML gerekir."
 
 msgid "Search engines"
 msgstr "Arama motorları"
-
-msgid "SEO title"
-msgstr "SEO başlığı"
-
-msgid "SEO description"
-msgstr "SEO açıklaması"
-
-msgid "Focus keyword"
-msgstr "Odak anahtar kelime"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
