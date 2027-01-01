@@ -38,36 +38,79 @@ const isSwitch = (type: string) => type === 'checkbox' || type === 'formula';
 
 const enteredKey = () => byId<HTMLInputElement>('notion_api_key').value.trim();
 
-/** Suggest properties and values for choosing pages, and tell when nothing fits. */
-function showFilter(row: HTMLElement, database: NotionDatabase): void {
-  const box = row.querySelector<HTMLElement>('[data-database-filter]')!;
-  const property = box.querySelector<HTMLInputElement>(
-    '[data-filter-property]'
-  )!;
-  const value = box.querySelector<HTMLInputElement>('[data-filter-value]')!;
-  box.hidden = database.type === 'page';
+/** Suggest properties and values, and tell when a name does not exist in the database. */
+function showProperties(row: HTMLElement, database: NotionDatabase): void {
+  row
+    .querySelectorAll<HTMLElement>('[data-database-filter], [data-own-names]')
+    .forEach(box => (box.hidden = database.type === 'page'));
+  if (database.type === 'page') return;
   offer(
-    property.getAttribute('list')!,
+    row.querySelector('datalist[id$="_properties"]')!.id,
     database.properties.map(({ name }) => name)
   );
-  const update = () => {
-    const name = property.value.trim();
-    const match = database.properties.find(
-      candidate => candidate.name.toLowerCase() === name.toLowerCase()
-    );
-    offer(value.getAttribute('list')!, match?.options ?? []);
-    const missing =
-      name !== '' &&
-      (!match ||
-        (match.options.length > 0 &&
-          value.value.trim() !== '' &&
-          !matchOptions(value.value, match.options).length));
-    box.querySelector('[data-match]')!.textContent = missing
+  const say = (input: Element, box: string, missing: boolean) => {
+    input.closest(box)!.querySelector('[data-match]')!.textContent = missing
       ? t('no_match')
       : '';
   };
-  property.oninput = value.oninput = update;
+  const update = () => {
+    row.querySelectorAll<HTMLElement>('[data-filter]').forEach(filter => {
+      const property = filter.querySelector<HTMLInputElement>(
+        '[data-filter-property]'
+      )!;
+      const value = filter.querySelector<HTMLInputElement>(
+        '[data-filter-value]'
+      )!;
+      const name = property.value.trim().toLowerCase();
+      const match = database.properties.find(
+        candidate => candidate.name.toLowerCase() === name
+      );
+      offer(value.getAttribute('list')!, match?.options ?? []);
+      const unknown =
+        !!match?.options.length &&
+        value.value.trim() !== '' &&
+        !matchOptions(value.value, match.options).length;
+      say(property, '[data-filter]', name !== '' && (!match || unknown));
+    });
+    row
+      .querySelectorAll<HTMLInputElement>('[data-own-name]')
+      .forEach(input =>
+        say(
+          input,
+          '.foldship-mapping',
+          input.value.trim() !== '' &&
+            !matchProperty(input.value, database.properties)
+        )
+      );
+  };
+  row.oninput = update;
   update();
+}
+
+/** Conditions can be added and removed, like the rows of initList(). */
+function changeFilters(target: Element): void {
+  const box = target.closest('[data-database-filter]');
+  const list = box?.querySelector<HTMLElement>('[data-filters]');
+  if (!box || !list) return;
+  const add = target.closest<HTMLElement>('[data-add-filter]');
+  const remove = target.closest('[data-remove-filter]');
+  if (add) {
+    const next = Number(list.dataset.next);
+    list.dataset.next = String(next + 1);
+    list.insertAdjacentHTML(
+      'beforeend',
+      box
+        .querySelector('template')!
+        .innerHTML.replace(/__filter__/g, String(next))
+    );
+    list.lastElementChild!.querySelector('input')!.focus();
+  } else if (remove) {
+    remove.closest('[data-filter]')!.remove();
+    box.querySelector<HTMLElement>('[data-add-filter]')!.focus();
+  } else {
+    return;
+  }
+  list.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 /** Show whether the database of a row can be read, and use its name. */
@@ -99,7 +142,7 @@ async function check(input: HTMLInputElement): Promise<NotionDatabase | null> {
     row
       .querySelector('.foldship-tile')!
       .replaceChildren(sourceIcon(database.type));
-    showFilter(row, database);
+    showProperties(row, database);
     name.placeholder = database.title;
     title.textContent = name.value || database.title || link;
     input.removeAttribute('aria-invalid');
@@ -241,6 +284,7 @@ export function initDatabases(addDatabase: () => HTMLElement): void {
     if (target === input) void offerMore(addDatabase);
   });
   list.addEventListener('click', event => {
+    changeFilters(event.target as Element);
     // The row is gone once all listeners have run.
     if ((event.target as Element).closest('[data-remove]')) {
       window.setTimeout(() => void offerMore(addDatabase));

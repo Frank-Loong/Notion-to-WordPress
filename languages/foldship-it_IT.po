@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
@@ -39,27 +39,105 @@ msgstr "Bozza"
 msgid "Published"
 msgstr "Pubblicato"
 
+msgid "Remove from the list"
+msgstr "Togli dall’elenco"
+
 msgid "Only some pages"
 msgstr "Solo alcune pagine"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"Pubblica solo le pagine la cui proprietà ha questo valore, per esempio "
-"quando più siti condividono un database. Separa i valori con virgole. Una "
-"casella di controllo non ha bisogno di un valore. Lascia vuoti entrambi i "
-"campi per pubblicare tutte le pagine."
+"Pubblica solo le pagine che soddisfano tutte le condizioni, per esempio "
+"quando più siti condividono un database. Separa i valori con virgole se ne "
+"basta uno. Una casella di controllo non ha bisogno di un valore."
+
+msgid "Add condition"
+msgstr "Aggiungi condizione"
 
 msgid "Notion property"
 msgstr "Proprietà di Notion"
 
+msgid "Condition"
+msgstr "Condizione"
+
+msgid "is"
+msgstr "è"
+
+msgid "is not"
+msgstr "non è"
+
 msgid "Value"
 msgstr "Valore"
 
-msgid "Remove from the list"
-msgstr "Togli dall’elenco"
+msgid "Remove this condition"
+msgstr "Togli questa condizione"
+
+msgid "Different property names"
+msgstr "Nomi di proprietà diversi"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"Compila solo ciò che in questo database ha un altro nome. Il resto viene da "
+"“Campi”."
+
+msgid "Title"
+msgstr "Titolo"
+
+msgid "Status"
+msgstr "Stato"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Publish date"
+msgstr "Data di pubblicazione"
+
+msgid "Slug"
+msgstr "Slug"
+
+msgid "Author"
+msgstr "Autore"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Stick to the top of the blog"
+msgstr "Metti in evidenza in cima al blog"
+
+msgid "Allow comments"
+msgstr "Consenti commenti"
+
+msgid "Excerpt"
+msgstr "Riassunto"
+
+msgid "Featured image"
+msgstr "Immagine in evidenza"
+
+msgid "Categories"
+msgstr "Categorie"
+
+msgid "Tags"
+msgstr "Tag"
+
+msgid "Language"
+msgstr "Lingua"
+
+msgid "Translations"
+msgstr "Traduzioni"
+
+msgid "SEO title"
+msgstr "Titolo SEO"
+
+msgid "SEO description"
+msgstr "Descrizione SEO"
+
+msgid "Focus keyword"
+msgstr "Parola chiave principale"
 
 msgid "Text"
 msgstr "Testo"
@@ -723,6 +801,18 @@ msgid "Store images from other websites, too"
 msgstr "Salva anche le immagini di altri siti"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"Converte JPEG e PNG in WebP e limita la larghezza a 1920 pixel. L’originale "
+"non viene conservato. Le immagini già presenti nella libreria dei media "
+"restano come sono."
+
+msgid "Reduce the size of new images"
+msgstr "Riduci le nuove immagini"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -883,56 +973,23 @@ msgstr "Software libero con licenza GPL. Nessun legame con Notion o WordPress."
 msgid "Post"
 msgstr "Articolo"
 
-msgid "Title"
-msgstr "Titolo"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr ""
 "Uno stato, una selezione o una casella. La casella selezionata pubblica la "
 "pagina."
 
-msgid "Status"
-msgstr "Stato"
-
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post, Page o il nome di un tipo di contenuto personalizzato."
-
-msgid "Type"
-msgstr "Tipo"
-
-msgid "Publish date"
-msgstr "Data di pubblicazione"
-
-msgid "Slug"
-msgstr "Slug"
-
-msgid "Author"
-msgstr "Autore"
 
 msgid "Finds the WordPress user by email, username or display name."
 msgstr ""
 "Trova l’utente di WordPress per email, nome utente o nome visualizzato."
 
-msgid "Password"
-msgstr "Password"
-
 msgid "A checkbox."
 msgstr "Una casella di controllo."
 
-msgid "Stick to the top of the blog"
-msgstr "Metti in evidenza in cima al blog"
-
-msgid "Allow comments"
-msgstr "Consenti commenti"
-
 msgid "Presentation and organization"
 msgstr "Presentazione e organizzazione"
-
-msgid "Excerpt"
-msgstr "Riassunto"
-
-msgid "Featured image"
-msgstr "Immagine in evidenza"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -941,29 +998,17 @@ msgstr ""
 "Se manca l’immagine, si usa la copertina della pagina. Lascia vuoto il nome "
 "per non usare nessuna delle due."
 
-msgid "Categories"
-msgstr "Categorie"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "“Ricette > Torte” è la categoria “Torte” dentro “Ricette”."
 
-msgid "Tags"
-msgstr "Tag"
-
 msgid "Languages"
 msgstr "Lingue"
-
-msgid "Language"
-msgstr "Lingua"
 
 msgid "The name or code of a language, for example “English” or “en”."
 msgstr "Il nome o il codice di una lingua, per esempio “Italiano” o “it”."
 
 msgid "A relation to the same page in other languages."
 msgstr "Una relazione con la stessa pagina in altre lingue."
-
-msgid "Translations"
-msgstr "Traduzioni"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -975,15 +1020,6 @@ msgstr "Richiede Polylang o WPML."
 
 msgid "Search engines"
 msgstr "Motori di ricerca"
-
-msgid "SEO title"
-msgstr "Titolo SEO"
-
-msgid "SEO description"
-msgstr "Descrizione SEO"
-
-msgid "Focus keyword"
-msgstr "Parola chiave principale"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

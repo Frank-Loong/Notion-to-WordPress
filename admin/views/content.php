@@ -34,6 +34,7 @@ $form->segments(
 	__( 'Visitors see the same. Blocks can be viewed and adjusted one by one in the block editor.', 'foldship' )
 );
 $form->toggle( 'store_external_images', __( 'Store images from other websites, too', 'foldship' ), __( 'Images uploaded to Notion are always stored, because their addresses expire. By default, images from other websites load from there.', 'foldship' ) );
+$form->toggle( 'compress_images', __( 'Reduce the size of new images', 'foldship' ), __( 'Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The original is not kept. Images that are already in the media library stay as they are.', 'foldship' ) );
 $form->open_row( __( 'Websites allowed in embeds', 'foldship' ), 'iframe_whitelist', __( 'Separate with commas. Websites that WordPress itself supports, such as X and Spotify, need no entry; all others are shown as link cards. Enter * to allow every website (not recommended).', 'foldship' ), true );
 ?>
 <textarea id="iframe_whitelist" name="iframe_whitelist" rows="3" spellcheck="false"><?php echo esc_textarea( (string) $settings['iframe_whitelist'] ); ?></textarea>

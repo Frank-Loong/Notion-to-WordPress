@@ -157,6 +157,17 @@ describe('sortable database table', () => {
     expect(all('th')[0].getAttribute('aria-sort')).toBe('descending');
   });
 
+  test('sorts by the value the server provides, not by its text', () => {
+    all('tbody tr').forEach((row, index) => {
+      row.children[1].setAttribute('data-sort', String(10 - index));
+    });
+    const before = all('tbody tr').map(row => row.textContent);
+    all('.notion-table-sort')[1].click();
+    expect(all('tbody tr').map(row => row.textContent)).toEqual(
+      before.reverse()
+    );
+  });
+
   test('sorts currency numerically and keeps empty cells last', () => {
     const [, priceButton] = all('.notion-table-sort');
     priceButton.click();

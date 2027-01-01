@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -58,14 +58,22 @@ msgid "Published"
 msgstr ""
 
 #: admin/Form.php
+msgid "Remove from the list"
+msgstr ""
+
+#: admin/Form.php
 msgid "Only some pages"
 msgstr ""
 
 #: admin/Form.php
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
+msgstr ""
+
+#: admin/Form.php
+msgid "Add condition"
 msgstr ""
 
 #: admin/Form.php
@@ -73,11 +81,105 @@ msgid "Notion property"
 msgstr ""
 
 #: admin/Form.php
+msgid "Condition"
+msgstr ""
+
+#: admin/Form.php
+msgid "is"
+msgstr ""
+
+#: admin/Form.php
+msgid "is not"
+msgstr ""
+
+#: admin/Form.php
 msgid "Value"
 msgstr ""
 
 #: admin/Form.php
-msgid "Remove from the list"
+msgid "Remove this condition"
+msgstr ""
+
+#: admin/Form.php
+msgid "Different property names"
+msgstr ""
+
+#: admin/Form.php
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+
+#: admin/Form.php includes/services/Database_Renderer.php
+msgid "Title"
+msgstr ""
+
+#: admin/Form.php
+msgid "Status"
+msgstr ""
+
+#: admin/Form.php
+msgid "Type"
+msgstr ""
+
+#: admin/Form.php
+msgid "Publish date"
+msgstr ""
+
+#: admin/Form.php
+msgid "Slug"
+msgstr ""
+
+#: admin/Form.php
+msgid "Author"
+msgstr ""
+
+#: admin/Form.php
+msgid "Password"
+msgstr ""
+
+#: admin/Form.php
+msgid "Stick to the top of the blog"
+msgstr ""
+
+#: admin/Form.php
+msgid "Allow comments"
+msgstr ""
+
+#: admin/Form.php
+msgid "Excerpt"
+msgstr ""
+
+#: admin/Form.php
+msgid "Featured image"
+msgstr ""
+
+#: admin/Form.php
+msgid "Categories"
+msgstr ""
+
+#: admin/Form.php
+msgid "Tags"
+msgstr ""
+
+#: admin/Form.php
+msgid "Language"
+msgstr ""
+
+#: admin/Form.php
+msgid "Translations"
+msgstr ""
+
+#: admin/Form.php
+msgid "SEO title"
+msgstr ""
+
+#: admin/Form.php
+msgid "SEO description"
+msgstr ""
+
+#: admin/Form.php
+msgid "Focus keyword"
 msgstr ""
 
 #: admin/Form.php
@@ -867,6 +969,17 @@ msgstr ""
 
 #: admin/views/content.php
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+
+#: admin/views/content.php
+msgid "Reduce the size of new images"
+msgstr ""
+
+#: admin/views/content.php
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -1037,16 +1150,8 @@ msgstr ""
 msgid "Post"
 msgstr ""
 
-#: admin/views/mapping.php includes/services/Database_Renderer.php
-msgid "Title"
-msgstr ""
-
 #: admin/views/mapping.php
 msgid "A status, select or checkbox. A checked box publishes the page."
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Status"
 msgstr ""
 
 #: admin/views/mapping.php
@@ -1054,27 +1159,7 @@ msgid "Post, Page, or the name of a custom post type."
 msgstr ""
 
 #: admin/views/mapping.php
-msgid "Type"
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Publish date"
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Slug"
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Author"
-msgstr ""
-
-#: admin/views/mapping.php
 msgid "Finds the WordPress user by email, username or display name."
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Password"
 msgstr ""
 
 #: admin/views/mapping.php
@@ -1082,23 +1167,7 @@ msgid "A checkbox."
 msgstr ""
 
 #: admin/views/mapping.php
-msgid "Stick to the top of the blog"
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Allow comments"
-msgstr ""
-
-#: admin/views/mapping.php
 msgid "Presentation and organization"
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Excerpt"
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Featured image"
 msgstr ""
 
 #: admin/views/mapping.php
@@ -1108,23 +1177,11 @@ msgid ""
 msgstr ""
 
 #: admin/views/mapping.php
-msgid "Categories"
-msgstr ""
-
-#: admin/views/mapping.php
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr ""
 
 #: admin/views/mapping.php
-msgid "Tags"
-msgstr ""
-
-#: admin/views/mapping.php
 msgid "Languages"
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Language"
 msgstr ""
 
 #: admin/views/mapping.php
@@ -1133,10 +1190,6 @@ msgstr ""
 
 #: admin/views/mapping.php
 msgid "A relation to the same page in other languages."
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Translations"
 msgstr ""
 
 #. translators: %s: name of the active plugin.
@@ -1151,18 +1204,6 @@ msgstr ""
 
 #: admin/views/mapping.php
 msgid "Search engines"
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "SEO title"
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "SEO description"
-msgstr ""
-
-#: admin/views/mapping.php
-msgid "Focus keyword"
 msgstr ""
 
 #: admin/views/mapping.php

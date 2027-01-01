@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
@@ -39,25 +39,102 @@ msgstr "ฉบับร่าง"
 msgid "Published"
 msgstr "เผยแพร่แล้ว"
 
+msgid "Remove from the list"
+msgstr "นำออกจากรายการ"
+
 msgid "Only some pages"
 msgstr "เฉพาะบางหน้า"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"เผยแพร่เฉพาะหน้าที่พร็อพเพอร์ตีมีค่านี้ เช่น เมื่อหลายเว็บไซต์ใช้ฐานข้อมูลเดียวกัน "
-"คั่นหลายค่าด้วยจุลภาค ช่องทำเครื่องหมายไม่ต้องระบุค่า เว้นว่างทั้งสองช่องเพื่อเผยแพร่ทุกหน้า"
+"เผยแพร่เฉพาะหน้าที่ตรงตามทุกเงื่อนไข เช่น เมื่อหลายเว็บไซต์ใช้ฐานข้อมูลเดียวกัน "
+"หากตรงเพียงค่าใดค่าหนึ่งก็พอ ให้คั่นด้วยจุลภาค ช่องทำเครื่องหมายไม่ต้องระบุค่า"
+
+msgid "Add condition"
+msgstr "เพิ่มเงื่อนไข"
 
 msgid "Notion property"
 msgstr "พร็อพเพอร์ตี Notion"
 
+msgid "Condition"
+msgstr "เงื่อนไข"
+
+msgid "is"
+msgstr "คือ"
+
+msgid "is not"
+msgstr "ไม่ใช่"
+
 msgid "Value"
 msgstr "ค่า"
 
-msgid "Remove from the list"
-msgstr "นำออกจากรายการ"
+msgid "Remove this condition"
+msgstr "นำเงื่อนไขนี้ออก"
+
+msgid "Different property names"
+msgstr "ชื่อพร็อพเพอร์ตีที่ต่างออกไป"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr "กรอกเฉพาะรายการที่ใช้ชื่ออื่นในฐานข้อมูลนี้ ที่เหลือใช้ตาม “ฟิลด์”"
+
+msgid "Title"
+msgstr "ชื่อเรื่อง"
+
+msgid "Status"
+msgstr "สถานะ"
+
+msgid "Type"
+msgstr "ประเภท"
+
+msgid "Publish date"
+msgstr "วันที่เผยแพร่"
+
+msgid "Slug"
+msgstr "สลัก"
+
+msgid "Author"
+msgstr "ผู้เขียน"
+
+msgid "Password"
+msgstr "รหัสผ่าน"
+
+msgid "Stick to the top of the blog"
+msgstr "ปักหมุดไว้บนสุดของบล็อก"
+
+msgid "Allow comments"
+msgstr "อนุญาตความคิดเห็น"
+
+msgid "Excerpt"
+msgstr "ข้อความย่อ"
+
+msgid "Featured image"
+msgstr "ภาพประจำเรื่อง"
+
+msgid "Categories"
+msgstr "หมวดหมู่"
+
+msgid "Tags"
+msgstr "แท็ก"
+
+msgid "Language"
+msgstr "ภาษา"
+
+msgid "Translations"
+msgstr "คำแปล"
+
+msgid "SEO title"
+msgstr "ชื่อเรื่อง SEO"
+
+msgid "SEO description"
+msgstr "คำอธิบาย SEO"
+
+msgid "Focus keyword"
+msgstr "คีย์เวิร์ดหลัก"
 
 msgid "Text"
 msgstr "ข้อความ"
@@ -690,6 +767,17 @@ msgid "Store images from other websites, too"
 msgstr "บันทึกรูปภาพจากเว็บไซต์อื่นด้วย"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"แปลง JPEG และ PNG เป็น WebP และจำกัดความกว้างไว้ที่ 1920 พิกเซล ไม่เก็บไฟล์ต้นฉบับ "
+"รูปภาพที่อยู่ในคลังสื่อแล้วจะไม่เปลี่ยนแปลง"
+
+msgid "Reduce the size of new images"
+msgstr "ลดขนาดรูปภาพใหม่"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -841,72 +929,30 @@ msgstr "ซอฟต์แวร์เสรีภายใต้ GPL ไม่�
 msgid "Post"
 msgstr "โพสต์"
 
-msgid "Title"
-msgstr "ชื่อเรื่อง"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr "สถานะ ตัวเลือก หรือช่องทำเครื่องหมาย หากทำเครื่องหมายไว้ หน้าจะถูกเผยแพร่"
-
-msgid "Status"
-msgstr "สถานะ"
 
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post, Page หรือชื่อของประเภทโพสต์ที่กำหนดเอง"
 
-msgid "Type"
-msgstr "ประเภท"
-
-msgid "Publish date"
-msgstr "วันที่เผยแพร่"
-
-msgid "Slug"
-msgstr "สลัก"
-
-msgid "Author"
-msgstr "ผู้เขียน"
-
 msgid "Finds the WordPress user by email, username or display name."
 msgstr "ค้นหาผู้ใช้ WordPress จากอีเมล ชื่อผู้ใช้ หรือชื่อที่แสดง"
-
-msgid "Password"
-msgstr "รหัสผ่าน"
 
 msgid "A checkbox."
 msgstr "ช่องทำเครื่องหมาย"
 
-msgid "Stick to the top of the blog"
-msgstr "ปักหมุดไว้บนสุดของบล็อก"
-
-msgid "Allow comments"
-msgstr "อนุญาตความคิดเห็น"
-
 msgid "Presentation and organization"
 msgstr "การนำเสนอและการจัดหมวดหมู่"
-
-msgid "Excerpt"
-msgstr "ข้อความย่อ"
-
-msgid "Featured image"
-msgstr "ภาพประจำเรื่อง"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
 "neither."
 msgstr "หากไม่มีภาพจะใช้ภาพหน้าปกของหน้า เว้นชื่อว่างไว้หากไม่ต้องการใช้ทั้งสองอย่าง"
 
-msgid "Categories"
-msgstr "หมวดหมู่"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "“สูตรอาหาร > เค้ก” คือหมวดหมู่ “เค้ก” ใน “สูตรอาหาร”"
 
-msgid "Tags"
-msgstr "แท็ก"
-
 msgid "Languages"
-msgstr "ภาษา"
-
-msgid "Language"
 msgstr "ภาษา"
 
 msgid "The name or code of a language, for example “English” or “en”."
@@ -914,9 +960,6 @@ msgstr "ชื่อหรือรหัสของภาษา เช่น �
 
 msgid "A relation to the same page in other languages."
 msgstr "รีเลชันไปยังหน้าเดียวกันในภาษาอื่น"
-
-msgid "Translations"
-msgstr "คำแปล"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -928,15 +971,6 @@ msgstr "ต้องใช้ Polylang หรือ WPML"
 
 msgid "Search engines"
 msgstr "เครื่องมือค้นหา"
-
-msgid "SEO title"
-msgstr "ชื่อเรื่อง SEO"
-
-msgid "SEO description"
-msgstr "คำอธิบาย SEO"
-
-msgid "Focus keyword"
-msgstr "คีย์เวิร์ดหลัก"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

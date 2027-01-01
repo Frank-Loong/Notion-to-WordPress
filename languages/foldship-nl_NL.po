@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
@@ -39,27 +39,104 @@ msgstr "Concept"
 msgid "Published"
 msgstr "Gepubliceerd"
 
+msgid "Remove from the list"
+msgstr "Uit de lijst halen"
+
 msgid "Only some pages"
 msgstr "Alleen bepaalde pagina’s"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"Publiceer alleen pagina’s waarvan de eigenschap deze waarde heeft, "
-"bijvoorbeeld als meerdere sites een database delen. Scheid waarden met "
-"komma’s. Een selectievakje heeft geen waarde nodig. Laat beide leeg voor "
-"alle pagina’s."
+"Publiceer alleen pagina’s die aan alle voorwaarden voldoen, bijvoorbeeld als "
+"meerdere sites een database delen. Scheid waarden met komma’s als één ervan "
+"genoeg is. Een selectievakje heeft geen waarde nodig."
+
+msgid "Add condition"
+msgstr "Voorwaarde toevoegen"
 
 msgid "Notion property"
 msgstr "Notion-eigenschap"
 
+msgid "Condition"
+msgstr "Voorwaarde"
+
+msgid "is"
+msgstr "is"
+
+msgid "is not"
+msgstr "is niet"
+
 msgid "Value"
 msgstr "Waarde"
 
-msgid "Remove from the list"
-msgstr "Uit de lijst halen"
+msgid "Remove this condition"
+msgstr "Deze voorwaarde weghalen"
+
+msgid "Different property names"
+msgstr "Andere namen van eigenschappen"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"Vul alleen in wat in deze database anders heet. De rest komt uit ‘Velden’."
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Publish date"
+msgstr "Publicatiedatum"
+
+msgid "Slug"
+msgstr "Slug"
+
+msgid "Author"
+msgstr "Auteur"
+
+msgid "Password"
+msgstr "Wachtwoord"
+
+msgid "Stick to the top of the blog"
+msgstr "Bovenaan het blog vastzetten"
+
+msgid "Allow comments"
+msgstr "Reacties toestaan"
+
+msgid "Excerpt"
+msgstr "Samenvatting"
+
+msgid "Featured image"
+msgstr "Uitgelichte afbeelding"
+
+msgid "Categories"
+msgstr "Categorieën"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Language"
+msgstr "Taal"
+
+msgid "Translations"
+msgstr "Vertalingen"
+
+msgid "SEO title"
+msgstr "SEO-titel"
+
+msgid "SEO description"
+msgstr "SEO-beschrijving"
+
+msgid "Focus keyword"
+msgstr "Focus-zoekwoord"
 
 msgid "Text"
 msgstr "Tekst"
@@ -724,6 +801,18 @@ msgid "Store images from other websites, too"
 msgstr "Ook afbeeldingen van andere websites opslaan"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"Zet JPEG en PNG om naar WebP en beperkt de breedte tot 1920 pixels. Het "
+"origineel wordt niet bewaard. Afbeeldingen die al in de mediabibliotheek "
+"staan, blijven zoals ze zijn."
+
+msgid "Reduce the size of new images"
+msgstr "Nieuwe afbeeldingen verkleinen"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -888,54 +977,21 @@ msgstr "Vrije software onder de GPL. Niet verbonden aan Notion of WordPress."
 msgid "Post"
 msgstr "Bericht"
 
-msgid "Title"
-msgstr "Titel"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr "Een status, keuze of selectievakje. Een vinkje publiceert de pagina."
 
-msgid "Status"
-msgstr "Status"
-
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post, Page of de naam van een eigen berichttype."
-
-msgid "Type"
-msgstr "Type"
-
-msgid "Publish date"
-msgstr "Publicatiedatum"
-
-msgid "Slug"
-msgstr "Slug"
-
-msgid "Author"
-msgstr "Auteur"
 
 msgid "Finds the WordPress user by email, username or display name."
 msgstr ""
 "Vindt de WordPress-gebruiker op e-mail, gebruikersnaam of weergavenaam."
 
-msgid "Password"
-msgstr "Wachtwoord"
-
 msgid "A checkbox."
 msgstr "Een selectievakje."
 
-msgid "Stick to the top of the blog"
-msgstr "Bovenaan het blog vastzetten"
-
-msgid "Allow comments"
-msgstr "Reacties toestaan"
-
 msgid "Presentation and organization"
 msgstr "Presentatie en indeling"
-
-msgid "Excerpt"
-msgstr "Samenvatting"
-
-msgid "Featured image"
-msgstr "Uitgelichte afbeelding"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -944,29 +1000,17 @@ msgstr ""
 "Zonder afbeelding wordt de omslag van de pagina gebruikt. Laat de naam leeg "
 "om geen van beide te gebruiken."
 
-msgid "Categories"
-msgstr "Categorieën"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "‘Recepten > Taarten’ is de categorie ‘Taarten’ in ‘Recepten’."
 
-msgid "Tags"
-msgstr "Tags"
-
 msgid "Languages"
 msgstr "Talen"
-
-msgid "Language"
-msgstr "Taal"
 
 msgid "The name or code of a language, for example “English” or “en”."
 msgstr "De naam of code van een taal, bijvoorbeeld ‘Nederlands’ of ‘nl’."
 
 msgid "A relation to the same page in other languages."
 msgstr "Een relatie met dezelfde pagina in andere talen."
-
-msgid "Translations"
-msgstr "Vertalingen"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -978,15 +1022,6 @@ msgstr "Vereist Polylang of WPML."
 
 msgid "Search engines"
 msgstr "Zoekmachines"
-
-msgid "SEO title"
-msgstr "SEO-titel"
-
-msgid "SEO description"
-msgstr "SEO-beschrijving"
-
-msgid "Focus keyword"
-msgstr "Focus-zoekwoord"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

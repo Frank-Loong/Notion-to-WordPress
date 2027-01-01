@@ -174,6 +174,12 @@ async function publishedPage(browser, urls) {
         document.querySelectorAll('h2.notion-block').forEach((heading, index) => (heading.id = `theme-${index}`));
         window.scrollTo(0, 0);
       });
+      const dates = page.locator('.notion-database .notion-table').filter({ has: page.locator('.notion-table-sort', { hasText: '日期' }) }).first();
+      const column = await dates.locator('th').evaluateAll(cells => cells.findIndex(cell => cell.textContent.trim() === '日期'));
+      const values = () => dates.locator('tbody tr').evaluateAll((rows, index) => rows.map(row => row.cells[index].dataset.sort), column);
+      await dates.locator('.notion-table-sort').nth(column).click();
+      const sorted = await values();
+      check('a table is sorted by its dates', sorted.length > 1 && sorted.every((value, index) => /^\d+$/.test(value) && (!index || Number(value) >= Number(sorted[index - 1]))), sorted);
       await page.click('.notion-table-of-contents a >> text=布局和媒体');
       const heading = await page.evaluate(() => {
         const node = document.querySelector(':target')?.closest('h2');
@@ -410,20 +416,32 @@ async function settingsPage(browser, urls) {
   check('undoing a change clears the notice', (await page.textContent('#foldship-save-status')) === '' && (await saveIsOff()));
 
   const filter = page.locator('[data-database-filter]');
+  await filter.locator('[data-add-filter]').click();
   const hint = filter.locator('[data-match]');
   await filter.locator('[data-filter-property]').fill('Nothing');
   check('a missing property for choosing pages is pointed out', (await hint.textContent()) !== '');
   await filter.locator('[data-filter-property]').fill('status');
-  check('its values are suggested', (await page.locator('#databases_0_values option').count()) > 0 && (await hint.textContent()) === '');
+  check('its values are suggested', (await page.locator('#databases_0_values_0 option').count()) > 0 && (await hint.textContent()) === '');
   await filter.locator('[data-filter-value]').fill('Published');
+  await filter.locator('[data-add-filter]').click();
+  await filter.locator('[data-filter-property]').nth(1).fill('status');
+  await filter.locator('[data-filter] select').nth(1).selectOption('1');
+  await filter.locator('[data-filter-value]').nth(1).fill('Draft');
+  await page.click('[data-own-names] summary');
+  await page.fill('#databases_0_slug', 'Nothing');
+  check('a name for this database only is checked, too', (await page.locator('.foldship-mapping:has(#databases_0_slug) [data-match]').textContent()) !== '');
+  await page.fill('#databases_0_slug', 'status');
   await save();
   await page.reload();
-  check('the choice is saved', (await page.inputValue('#databases_0_filter_value')) === 'Published');
+  const saved = await filter.locator('input, select').evaluateAll(fields => fields.map(field => field.value).join('|'));
+  check('the conditions are saved', saved === 'status|0|Published|status|1|Draft', saved);
+  check('so is the own name', (await page.inputValue('#databases_0_slug')) === 'status');
   await page.waitForSelector('[data-row][data-result=ok]');
   await page.click('.foldship-database summary');
   await screenshot(page, 'settings-filter');
-  await filter.locator('[data-filter-property]').fill('');
-  await filter.locator('[data-filter-value]').fill('');
+  await filter.locator('[data-remove-filter]').first().click();
+  await filter.locator('[data-remove-filter]').click();
+  await page.fill('#databases_0_slug', '');
   await save();
 
   await open('content');

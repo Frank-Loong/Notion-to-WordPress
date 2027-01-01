@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Foldship\Admin;
 
 use Foldship\Core\Settings;
+use Foldship\Services\Database_Config;
 use Foldship\Services\Database_Renderer;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -281,42 +282,123 @@ final class Form {
 					$database['post_status'] ?? 'draft'
 				);
 				$this->close_row();
-				echo '<div data-database-filter>';
-				$this->open_row( __( 'Only some pages', 'foldship' ), $id . '_filter_property', __( 'Publish only the pages whose property has this value, for example when several sites share a database. Separate values with commas. A checkbox needs no value. Leave both empty for all pages.', 'foldship' ), true );
-				echo '<div class="foldship-pair">';
-				self::input(
-					array(
-						'type'                 => 'text',
-						'id'                   => $id . '_filter_property',
-						'name'                 => $name . '[filter_property]',
-						'value'                => $database['filter_property'] ?? '',
-						'list'                 => $id . '_properties',
-						'placeholder'          => __( 'Notion property', 'foldship' ),
-						'data-filter-property' => '',
-					)
-				);
-				self::icon( 'chevron' );
-				self::input(
-					array(
-						'type'              => 'text',
-						'id'                => $id . '_filter_value',
-						'name'              => $name . '[filter_value]',
-						'value'             => $database['filter_value'] ?? '',
-						'list'              => $id . '_values',
-						'placeholder'       => __( 'Value', 'foldship' ),
-						'aria-label'        => __( 'Value', 'foldship' ),
-						'data-filter-value' => '',
-					)
-				);
-				echo '</div><span class="foldship-match" data-match></span>';
-				echo '<datalist id="' . esc_attr( $id ) . '_properties"></datalist><datalist id="' . esc_attr( $id ) . '_values"></datalist>';
-				$this->close_row();
-				echo '</div>';
+				$this->filter_rows( $name, $id, $database ? Database_Config::filters( $database ) : array() );
+				$this->own_names( $name, $id, (array) ( $database['field_mapping'] ?? array() ) );
 				?>
 				<div class="foldship-row"><?php self::button( __( 'Remove from the list', 'foldship' ), '', 'is-plain is-danger', '', array( 'data-remove' => '' ) ); ?></div>
 			</div>
 		</details>
 		<?php
+	}
+
+	/**
+	 * Conditions for the pages of a database.
+	 *
+	 * @param array<int, array{property: string, value: string, not: bool}> $filters
+	 */
+	private function filter_rows( string $name, string $id, array $filters ): void {
+		echo '<div data-database-filter>';
+		$this->open_row( __( 'Only some pages', 'foldship' ), '', __( 'Publish only the pages that meet all conditions, for example when several sites share a database. Separate values with commas if one of them is enough. A checkbox needs no value.', 'foldship' ), true );
+		echo '<div class="foldship-filters" data-filters data-next="' . count( $filters ) . '">';
+		foreach ( $filters as $index => $filter ) {
+			self::filter_row( $name, $id, (string) $index, $filter );
+		}
+		echo '</div><template>';
+		self::filter_row( $name, $id, '__filter__', array() );
+		echo '</template>';
+		self::button( __( 'Add condition', 'foldship' ), '', 'is-plain', 'plus', array( 'data-add-filter' => '' ) );
+		echo '<datalist id="' . esc_attr( $id ) . '_properties"></datalist>';
+		$this->close_row();
+		echo '</div>';
+	}
+
+	/** @param array{property?: string, value?: string, not?: bool} $filter */
+	private static function filter_row( string $name, string $id, string $index, array $filter ): void {
+		$name .= "[filters][$index]";
+		echo '<div data-filter><div class="foldship-pair">';
+		self::input(
+			array(
+				'type'                 => 'text',
+				'name'                 => $name . '[property]',
+				'value'                => $filter['property'] ?? '',
+				'list'                 => $id . '_properties',
+				'placeholder'          => __( 'Notion property', 'foldship' ),
+				'aria-label'           => __( 'Notion property', 'foldship' ),
+				'data-filter-property' => '',
+			)
+		);
+		echo '<select name="' . esc_attr( $name . '[not]' ) . '" aria-label="' . esc_attr__( 'Condition', 'foldship' ) . '">';
+		foreach ( array( __( 'is', 'foldship' ), __( 'is not', 'foldship' ) ) as $value => $label ) {
+			echo '<option value="' . esc_attr( (string) $value ) . '"' . selected( ! empty( $filter['not'] ), 1 === $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select>';
+		self::input(
+			array(
+				'type'              => 'text',
+				'name'              => $name . '[value]',
+				'value'             => $filter['value'] ?? '',
+				'list'              => "{$id}_values_$index",
+				'placeholder'       => __( 'Value', 'foldship' ),
+				'aria-label'        => __( 'Value', 'foldship' ),
+				'data-filter-value' => '',
+			)
+		);
+		self::icon_button( __( 'Remove this condition', 'foldship' ), 'trash', array( 'data-remove-filter' => '' ) );
+		echo '</div><span class="foldship-match" data-match role="status"></span><datalist id="' . esc_attr( "{$id}_values_$index" ) . '"></datalist></div>';
+	}
+
+	/**
+	 * Names of properties for one database only.
+	 *
+	 * @param array<string, string> $names
+	 */
+	private function own_names( string $name, string $id, array $names ): void {
+		echo '<details class="foldship-question" data-own-names' . ( $names ? ' open' : '' ) . '><summary><span class="foldship-row-text"><span class="foldship-label">' . esc_html__( 'Different property names', 'foldship' ) . '</span>';
+		echo '<span class="foldship-help">' . esc_html__( 'Fill in only what has another name in this database. The rest comes from “Fields”.', 'foldship' ) . '</span></span>';
+		self::icon( 'chevron' );
+		echo '</summary>';
+		foreach ( self::field_labels() as $field => $label ) {
+			$this->open_row( $label, "{$id}_{$field}" );
+			echo '<div class="foldship-mapping">';
+			self::input(
+				array(
+					'type'          => 'text',
+					'id'            => "{$id}_{$field}",
+					'name'          => "{$name}[field_mapping][$field]",
+					'value'         => $names[ $field ] ?? '',
+					'placeholder'   => (string) ( $this->settings['field_mapping'][ $field ] ?? '' ),
+					'list'          => $id . '_properties',
+					'data-own-name' => '',
+				)
+			);
+			echo '<span class="foldship-match" data-match></span></div>';
+			$this->close_row();
+		}
+		echo '</details>';
+	}
+
+	/** @return array<string, string> Names of the entries in the "field_mapping" setting. */
+	public static function field_labels(): array {
+		return array(
+			'title'           => __( 'Title', 'foldship' ),
+			'status'          => __( 'Status', 'foldship' ),
+			'post_type'       => __( 'Type', 'foldship' ),
+			'date'            => __( 'Publish date', 'foldship' ),
+			'slug'            => __( 'Slug', 'foldship' ),
+			'author'          => __( 'Author', 'foldship' ),
+			'password'        => __( 'Password', 'foldship' ),
+			'sticky'          => __( 'Stick to the top of the blog', 'foldship' ),
+			'comments'        => __( 'Allow comments', 'foldship' ),
+			'excerpt'         => __( 'Excerpt', 'foldship' ),
+			'featured_image'  => __( 'Featured image', 'foldship' ),
+			'categories'      => __( 'Categories', 'foldship' ),
+			'tags'            => __( 'Tags', 'foldship' ),
+			'language'        => __( 'Language', 'foldship' ),
+			'translations'    => __( 'Translations', 'foldship' ),
+			'seo_title'       => __( 'SEO title', 'foldship' ),
+			'seo_description' => __( 'SEO description', 'foldship' ),
+			'seo_keyword'     => __( 'Focus keyword', 'foldship' ),
+		);
 	}
 
 	/** @param array<string, mixed> $field One entry of the "custom_field_mappings" setting. */

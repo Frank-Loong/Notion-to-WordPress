@@ -188,6 +188,34 @@ E2E::scenario( 'only the pages with a chosen value are published', static functi
 	E2E::same( 'a checkbox decides, too', array( 'draft', 'publish' ), array( $status( $here ), $status( $there ) ) );
 } );
 
+E2E::scenario( 'all conditions have to be met', static function (): void {
+	$page = static fn( string $title, string $site, bool $archived ): string => E2E::add( E2E::page( E2E::id(), $title, array( 'Site' => E2E::select( $site ), 'Archived' => array( 'type' => 'checkbox', 'checkbox' => $archived ) ) ), array( E2E::p( 'text' ) ) );
+	$page( 'Wanted', 'Blog', false );
+	$page( 'Archived', 'Blog', true );
+	$page( 'Elsewhere', 'Shop', false );
+	$page( 'Secret', 'Internal', false );
+	$published = static function ( array ...$filters ): array {
+		E2E::set_option( 'databases', array( array( 'id' => E2E::DB, 'filters' => $filters ) ) );
+		E2E::sync();
+		return $GLOBALS['wpdb']->get_col( "SELECT post_title FROM {$GLOBALS['wpdb']->posts} WHERE post_status = 'publish' AND post_type = 'post' ORDER BY post_title" );
+	};
+	$no = array( 'property' => 'Archived', 'value' => '', 'not' => true );
+	E2E::same( 'both', array( 'Wanted' ), $published( array( 'property' => 'Site', 'value' => 'Blog' ), $no ) );
+	E2E::same( 'is not, with several values', array( 'Wanted' ), $published( array( 'property' => 'Site', 'value' => 'Shop, Internal', 'not' => true ), $no ) );
+	E2E::same( 'a changed condition applies to unchanged pages', array( 'Elsewhere', 'Secret', 'Wanted' ), $published( $no ) );
+} );
+
+E2E::scenario( 'a database can have names of its own', static function (): void {
+	$text = static fn( string $value ): array => array( 'type' => 'rich_text', 'rich_text' => E2E::rich( $value ) );
+	$id   = E2E::add( E2E::page( E2E::id(), 'Guide', array( 'Path' => $text( 'own-path' ), 'Slug' => $text( 'common-path' ), 'Summary' => $text( 'Common excerpt' ) ) ), array( E2E::p( 'text' ) ) );
+	E2E::sync();
+	E2E::same( 'without one, the common name is used', 'common-path', E2E::post( $id )->post_name );
+	E2E::set_option( 'databases', array( array( 'id' => E2E::DB, 'field_mapping' => array( 'slug' => 'Path' ) ) ) );
+	E2E::sync();
+	E2E::same( 'the own name comes first', 'own-path', E2E::post( $id )->post_name );
+	E2E::same( 'the other fields keep the common names', 'Common excerpt', E2E::post( $id )->post_excerpt );
+} );
+
 E2E::scenario( 'a preview tells what a sync would do', static function (): void {
 	$old = E2E::add( E2E::page( E2E::id(), 'Old', array( 'Slug' => array( 'type' => 'rich_text', 'rich_text' => E2E::rich( 'old' ) ) ) ), array( E2E::p( 'v1' ) ) );
 	E2E::add( E2E::page( E2E::id(), 'Same' ), array( E2E::p( 'v1' ) ) );

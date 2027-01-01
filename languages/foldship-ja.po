@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -39,27 +39,105 @@ msgstr "下書き"
 msgid "Published"
 msgstr "公開済み"
 
+msgid "Remove from the list"
+msgstr "リストから外す"
+
 msgid "Only some pages"
 msgstr "一部のページだけ"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"プロパティがこの値のページだけを公開します。複数のサイトで 1 つのデータベース"
-"を使うときなどに便利です。値が複数あるときはコンマで区切ります。チェックボッ"
-"クスに値は不要です。すべてのページを公開するときは、両方とも空のままにしま"
-"す。"
+"すべての条件を満たすページだけを公開します。複数のサイトで 1 つのデータベース"
+"を使うときなどに便利です。どれか 1 つに当てはまればよい値は、コンマで区切りま"
+"す。チェックボックスに値は不要です。"
+
+msgid "Add condition"
+msgstr "条件を追加"
 
 msgid "Notion property"
 msgstr "Notion のプロパティ"
 
+msgid "Condition"
+msgstr "条件"
+
+msgid "is"
+msgstr "が次と一致"
+
+msgid "is not"
+msgstr "が次と不一致"
+
 msgid "Value"
 msgstr "値"
 
-msgid "Remove from the list"
-msgstr "リストから外す"
+msgid "Remove this condition"
+msgstr "この条件を削除"
+
+msgid "Different property names"
+msgstr "異なるプロパティ名"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"このデータベースで名前が違うものだけを入力します。残りは「フィールド」の設定"
+"を使います。"
+
+msgid "Title"
+msgstr "タイトル"
+
+msgid "Status"
+msgstr "状態"
+
+msgid "Type"
+msgstr "種類"
+
+msgid "Publish date"
+msgstr "公開日"
+
+msgid "Slug"
+msgstr "スラッグ"
+
+msgid "Author"
+msgstr "投稿者"
+
+msgid "Password"
+msgstr "パスワード"
+
+msgid "Stick to the top of the blog"
+msgstr "ブログの先頭に固定"
+
+msgid "Allow comments"
+msgstr "コメントを許可"
+
+msgid "Excerpt"
+msgstr "抜粋"
+
+msgid "Featured image"
+msgstr "アイキャッチ画像"
+
+msgid "Categories"
+msgstr "カテゴリー"
+
+msgid "Tags"
+msgstr "タグ"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "Translations"
+msgstr "翻訳"
+
+msgid "SEO title"
+msgstr "SEO タイトル"
+
+msgid "SEO description"
+msgstr "SEO ディスクリプション"
+
+msgid "Focus keyword"
+msgstr "フォーカスキーワード"
 
 msgid "Text"
 msgstr "テキスト"
@@ -716,6 +794,17 @@ msgid "Store images from other websites, too"
 msgstr "他サイトの画像も保存する"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"JPEG と PNG を WebP に変換し、幅を 1920 ピクセルまでに抑えます。元の画像は残"
+"りません。すでにメディアライブラリにある画像は変わりません。"
+
+msgid "Reduce the size of new images"
+msgstr "新しい画像のサイズを小さくする"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -877,55 +966,22 @@ msgstr ""
 msgid "Post"
 msgstr "投稿"
 
-msgid "Title"
-msgstr "タイトル"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr ""
 "ステータス、セレクト、チェックボックス。チェックを入れるとページを公開しま"
 "す。"
 
-msgid "Status"
-msgstr "状態"
-
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post、Page、またはカスタム投稿タイプの名前。"
-
-msgid "Type"
-msgstr "種類"
-
-msgid "Publish date"
-msgstr "公開日"
-
-msgid "Slug"
-msgstr "スラッグ"
-
-msgid "Author"
-msgstr "投稿者"
 
 msgid "Finds the WordPress user by email, username or display name."
 msgstr "メールアドレス、ユーザー名、表示名で WordPress のユーザーを探します。"
 
-msgid "Password"
-msgstr "パスワード"
-
 msgid "A checkbox."
 msgstr "チェックボックス。"
 
-msgid "Stick to the top of the blog"
-msgstr "ブログの先頭に固定"
-
-msgid "Allow comments"
-msgstr "コメントを許可"
-
 msgid "Presentation and organization"
 msgstr "見せ方と整理"
-
-msgid "Excerpt"
-msgstr "抜粋"
-
-msgid "Featured image"
-msgstr "アイキャッチ画像"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -934,19 +990,10 @@ msgstr ""
 "画像がなければページのカバーを使います。どちらも使わない場合は名前を空欄にし"
 "ます。"
 
-msgid "Categories"
-msgstr "カテゴリー"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "「レシピ > ケーキ」は「レシピ」の中のカテゴリー「ケーキ」です。"
 
-msgid "Tags"
-msgstr "タグ"
-
 msgid "Languages"
-msgstr "言語"
-
-msgid "Language"
 msgstr "言語"
 
 msgid "The name or code of a language, for example “English” or “en”."
@@ -954,9 +1001,6 @@ msgstr "言語の名前またはコード（例:「日本語」や “ja”）�
 
 msgid "A relation to the same page in other languages."
 msgstr "他の言語の同じページへのリレーション。"
-
-msgid "Translations"
-msgstr "翻訳"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -968,15 +1012,6 @@ msgstr "Polylang または WPML が必要です。"
 
 msgid "Search engines"
 msgstr "検索エンジン"
-
-msgid "SEO title"
-msgstr "SEO タイトル"
-
-msgid "SEO description"
-msgstr "SEO ディスクリプション"
-
-msgid "Focus keyword"
-msgstr "フォーカスキーワード"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

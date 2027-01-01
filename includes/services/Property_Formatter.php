@@ -109,6 +109,43 @@ class Property_Formatter {
 		return 'unsupported' !== ( $value['type'] ?? '' );
 	}
 
+	/**
+	 * A number that stands for the value when visitors sort a table, where the text on the page would give another order.
+	 *
+	 * @param array<string, mixed> $property
+	 * @param array<string, mixed> $schema   The property as the database describes it.
+	 * @return int|float|null Null to sort by the text.
+	 */
+	public static function sort_value( array $property, array $schema = array() ) {
+		$type  = (string) ( $property['type'] ?? '' );
+		$value = $property[ $type ] ?? null;
+		if ( null === $value ) {
+			return null;
+		}
+		switch ( $type ) {
+			case 'number':
+				return $value;
+			case 'checkbox':
+			case 'boolean':
+				return $value ? 1 : 0;
+			case 'date':
+			case 'created_time':
+			case 'last_edited_time':
+				$date = self::date( (string) ( is_array( $value ) ? $value['start'] ?? '' : $value ) );
+				return null === $date ? null : $date->getTimestamp();
+			case 'select':
+			case 'status':
+				$order = array_search( $value['name'] ?? '', array_column( $schema[ $type ]['options'] ?? array(), 'name' ), true );
+				return false === $order ? null : (int) $order;
+			case 'unique_id':
+				return $value['number'] ?? null;
+			case 'formula':
+			case 'rollup':
+				return self::sort_value( $value );
+		}
+		return null;
+	}
+
 	/** @param array<string, mixed> $property */
 	public static function to_text( array $property ): string {
 		$type  = (string) ( $property['type'] ?? array_key_first( array_diff_key( $property, array( 'id' => 1 ) ) ) );

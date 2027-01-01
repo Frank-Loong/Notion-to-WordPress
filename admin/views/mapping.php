@@ -19,37 +19,38 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $seo_plugin      = Field_Writer::seo_plugin()['name'] ?? '';
 $language_plugin = Post_Languages::plugin();
+$labels          = Form::field_labels();
 $groups          = array(
 	array(
 		__( 'Post', 'foldship' ),
 		array(
-			'title'     => array( __( 'Title', 'foldship' ), '' ),
-			'status'    => array( __( 'Status', 'foldship' ), __( 'A status, select or checkbox. A checked box publishes the page.', 'foldship' ) ),
-			'post_type' => array( __( 'Type', 'foldship' ), __( 'Post, Page, or the name of a custom post type.', 'foldship' ) ),
-			'date'      => array( __( 'Publish date', 'foldship' ), '' ),
-			'slug'      => array( __( 'Slug', 'foldship' ), '' ),
-			'author'    => array( __( 'Author', 'foldship' ), __( 'Finds the WordPress user by email, username or display name.', 'foldship' ) ),
-			'password'  => array( __( 'Password', 'foldship' ), '' ),
-			'sticky'    => array( __( 'Stick to the top of the blog', 'foldship' ), __( 'A checkbox.', 'foldship' ) ),
-			'comments'  => array( __( 'Allow comments', 'foldship' ), __( 'A checkbox.', 'foldship' ) ),
+			'title'     => array( $labels['title'], '' ),
+			'status'    => array( $labels['status'], __( 'A status, select or checkbox. A checked box publishes the page.', 'foldship' ) ),
+			'post_type' => array( $labels['post_type'], __( 'Post, Page, or the name of a custom post type.', 'foldship' ) ),
+			'date'      => array( $labels['date'], '' ),
+			'slug'      => array( $labels['slug'], '' ),
+			'author'    => array( $labels['author'], __( 'Finds the WordPress user by email, username or display name.', 'foldship' ) ),
+			'password'  => array( $labels['password'], '' ),
+			'sticky'    => array( $labels['sticky'], __( 'A checkbox.', 'foldship' ) ),
+			'comments'  => array( $labels['comments'], __( 'A checkbox.', 'foldship' ) ),
 		),
 		'',
 	),
 	array(
 		__( 'Presentation and organization', 'foldship' ),
 		array(
-			'excerpt'        => array( __( 'Excerpt', 'foldship' ), '' ),
-			'featured_image' => array( __( 'Featured image', 'foldship' ), __( 'Without an image, the cover of the page is used. Leave the name blank to use neither.', 'foldship' ) ),
-			'categories'     => array( __( 'Categories', 'foldship' ), __( '“Recipes > Cakes” is the category “Cakes” in “Recipes”.', 'foldship' ) ),
-			'tags'           => array( __( 'Tags', 'foldship' ), '' ),
+			'excerpt'        => array( $labels['excerpt'], '' ),
+			'featured_image' => array( $labels['featured_image'], __( 'Without an image, the cover of the page is used. Leave the name blank to use neither.', 'foldship' ) ),
+			'categories'     => array( $labels['categories'], __( '“Recipes > Cakes” is the category “Cakes” in “Recipes”.', 'foldship' ) ),
+			'tags'           => array( $labels['tags'], '' ),
 		),
 		'',
 	),
 	array(
 		__( 'Languages', 'foldship' ),
 		array(
-			'language'     => array( __( 'Language', 'foldship' ), __( 'The name or code of a language, for example “English” or “en”.', 'foldship' ) ),
-			'translations' => array( __( 'Translations', 'foldship' ), __( 'A relation to the same page in other languages.', 'foldship' ) ),
+			'language'     => array( $labels['language'], __( 'The name or code of a language, for example “English” or “en”.', 'foldship' ) ),
+			'translations' => array( $labels['translations'], __( 'A relation to the same page in other languages.', 'foldship' ) ),
 		),
 		'' !== $language_plugin
 			/* translators: %s: name of the active plugin. */
@@ -59,9 +60,9 @@ $groups          = array(
 	array(
 		__( 'Search engines', 'foldship' ),
 		array(
-			'seo_title'       => array( __( 'SEO title', 'foldship' ), '' ),
-			'seo_description' => array( __( 'SEO description', 'foldship' ), '' ),
-			'seo_keyword'     => array( __( 'Focus keyword', 'foldship' ), '' ),
+			'seo_title'       => array( $labels['seo_title'], '' ),
+			'seo_description' => array( $labels['seo_description'], '' ),
+			'seo_keyword'     => array( $labels['seo_keyword'], '' ),
 		),
 		'' !== $seo_plugin
 			/* translators: %s: name of the active plugin. */

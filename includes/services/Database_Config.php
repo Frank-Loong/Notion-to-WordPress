@@ -53,9 +53,10 @@ class Database_Config {
 	 *
 	 * `post_type` and `post_status` apply to pages whose database has no such property.
 	 *
-	 * With a `filter_property`, only the pages with one of the values `filter_value` are published.
+	 * Only the pages that meet all `filters` are published. A name in `field_mapping` takes the place of the one that
+	 * applies to all databases.
 	 *
-	 * @return array<int, array{id: string, name: string, post_type: string, post_status: string, filter_property: string, filter_value: string, field_mapping: array<string, string>}>
+	 * @return array<int, array{id: string, name: string, post_type: string, post_status: string, filters: array<int, array{property: string, value: string, not: bool}>, field_mapping: array<string, string>}>
 	 */
 	public static function all(): array {
 		$settings  = Settings::all();
@@ -65,20 +66,45 @@ class Database_Config {
 			$key = self::normalize_hex_id( $id );
 			if ( '' !== $id && ! isset( $databases[ $key ] ) ) {
 				$databases[ $key ] = array(
-					'id'              => $id,
-					'name'            => (string) ( $database['name'] ?? '' ),
-					'post_type'       => (string) ( $database['post_type'] ?? 'post' ),
-					'post_status'     => (string) ( $database['post_status'] ?? 'draft' ),
-					'filter_property' => (string) ( $database['filter_property'] ?? '' ),
-					'filter_value'    => (string) ( $database['filter_value'] ?? '' ),
-					'field_mapping'   => (array) ( $database['field_mapping'] ?? array() ),
+					'id'            => $id,
+					'name'          => (string) ( $database['name'] ?? '' ),
+					'post_type'     => (string) ( $database['post_type'] ?? 'post' ),
+					'post_status'   => (string) ( $database['post_status'] ?? 'draft' ),
+					'filters'       => self::filters( $database ),
+					'field_mapping' => (array) ( $database['field_mapping'] ?? array() ),
 				);
 			}
 		}
 		return array_values( $databases );
 	}
 
-	/** @return array{id: string, name: string, post_type: string, post_status: string, filter_property: string, filter_value: string, field_mapping: array<string, string>}|null */
+	/**
+	 * Conditions of an entry in the settings. Version 2.8 and earlier stored a single one.
+	 *
+	 * @param array<string, mixed> $database
+	 * @return array<int, array{property: string, value: string, not: bool}>
+	 */
+	public static function filters( array $database ): array {
+		$stored  = $database['filters'] ?? array(
+			array(
+				'property' => $database['filter_property'] ?? '',
+				'value'    => $database['filter_value'] ?? '',
+			),
+		);
+		$filters = array();
+		foreach ( is_array( $stored ) ? $stored : array() as $filter ) {
+			if ( is_array( $filter ) && '' !== (string) ( $filter['property'] ?? '' ) ) {
+				$filters[] = array(
+					'property' => (string) $filter['property'],
+					'value'    => (string) ( $filter['value'] ?? '' ),
+					'not'      => ! empty( $filter['not'] ),
+				);
+			}
+		}
+		return $filters;
+	}
+
+	/** @return array{id: string, name: string, post_type: string, post_status: string, filters: array<int, array{property: string, value: string, not: bool}>, field_mapping: array<string, string>}|null */
 	public static function find( string $database_id ): ?array {
 		$wanted = self::normalize_hex_id( $database_id );
 		foreach ( self::all() as $database ) {

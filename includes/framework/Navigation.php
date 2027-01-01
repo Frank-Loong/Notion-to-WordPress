@@ -191,6 +191,9 @@ final class Navigation {
 			);
 		}
 
+		// The addresses below need the posts, and the categories if they are part of the address.
+		_prime_post_caches( array_map( 'intval', array_column( $rows, 'ID' ) ), true, false );
+
 		$nodes = array(
 			$root_id => array(
 				'id'     => $root_id,

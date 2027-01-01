@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use Foldship\Core\Settings;
+use Foldship\Services\Database_Config;
 use PHPUnit\Framework\TestCase;
 
 final class SettingsTest extends TestCase {
@@ -108,12 +109,12 @@ final class SettingsTest extends TestCase {
 		$this->assertSame(
 			array(
 				array(
-					'id'              => self::DATABASE,
-					'name'            => 'Blog again',
-					'post_type'       => 'post',
-					'post_status'     => 'draft',
-					'filter_property' => '',
-					'filter_value'    => '',
+					'id'            => self::DATABASE,
+					'name'          => 'Blog again',
+					'post_type'     => 'post',
+					'post_status'   => 'draft',
+					'filters'       => array(),
+					'field_mapping' => array(),
 				),
 			),
 			$this->submit( array( 'databases' => $rows ) )['databases']
@@ -121,17 +122,70 @@ final class SettingsTest extends TestCase {
 		$this->assertSame( 'databases_1_id', $this->rejected_field( array( 'databases' => array( $rows[0], array( 'id' => 'not-an-id' ) ) ) ) );
 	}
 
-	public function test_the_own_field_mapping_of_a_database_survives(): void {
-		$GLOBALS['__wp_options'][ Settings::OPTION ] = array(
-			'databases' => array(
+	public function test_a_database_has_conditions_and_names_of_its_own(): void {
+		$database = $this->submit(
+			array(
+				'databases' => array(
+					array(
+						'id'            => self::DATABASE,
+						'filters'       => array(
+							3 => array(
+								'property' => ' Site ',
+								'value'    => 'Blog, News',
+								'not'      => '0',
+							),
+							7 => array(
+								'property' => 'Archived',
+								'value'    => '',
+								'not'      => '1',
+							),
+							8 => array( 'value' => 'without a property' ),
+						),
+						'field_mapping' => array(
+							'title'   => 'Name',
+							'slug'    => ' ',
+							'unknown' => 'x',
+						),
+					),
+				),
+			)
+		)['databases'][0];
+
+		$this->assertSame(
+			array(
 				array(
-					'id'            => self::DATABASE,
-					'field_mapping' => array( 'title' => 'Name' ),
+					'property' => 'Site',
+					'value'    => 'Blog, News',
+					'not'      => false,
+				),
+				array(
+					'property' => 'Archived',
+					'value'    => '',
+					'not'      => true,
 				),
 			),
+			$database['filters']
 		);
+		$this->assertSame( array( 'title' => 'Name' ), $database['field_mapping'] );
+	}
 
-		$this->assertSame( array( 'title' => 'Name' ), $this->submit( array( 'databases' => array( array( 'id' => self::DATABASE ) ) ) )['databases'][0]['field_mapping'] );
+	public function test_a_condition_stored_by_an_earlier_version_still_applies(): void {
+		$this->assertSame(
+			array(
+				array(
+					'property' => 'Site',
+					'value'    => 'Blog',
+					'not'      => false,
+				),
+			),
+			Database_Config::filters(
+				array(
+					'filter_property' => 'Site',
+					'filter_value'    => 'Blog',
+				)
+			)
+		);
+		$this->assertSame( array(), Database_Config::filters( array( 'filter_property' => '' ) ) );
 	}
 
 	public function test_a_view_link_names_the_database_and_the_view(): void {

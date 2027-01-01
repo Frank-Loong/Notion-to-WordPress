@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.7.0\n"
+"Project-Id-Version: Foldship 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
@@ -39,27 +39,105 @@ msgstr "Brouillon"
 msgid "Published"
 msgstr "Publié"
 
+msgid "Remove from the list"
+msgstr "Retirer de la liste"
+
 msgid "Only some pages"
 msgstr "Seulement certaines pages"
 
 msgid ""
-"Publish only the pages whose property has this value, for example when "
-"several sites share a database. Separate values with commas. A checkbox "
-"needs no value. Leave both empty for all pages."
+"Publish only the pages that meet all conditions, for example when several "
+"sites share a database. Separate values with commas if one of them is "
+"enough. A checkbox needs no value."
 msgstr ""
-"Ne publie que les pages dont la propriété a cette valeur, par exemple quand "
-"plusieurs sites partagent une base de données. Séparez les valeurs par des "
-"virgules. Une case à cocher n’a pas besoin de valeur. Laissez les deux "
-"champs vides pour publier toutes les pages."
+"Ne publie que les pages qui remplissent toutes les conditions, par exemple "
+"quand plusieurs sites partagent une base de données. Séparez les valeurs par "
+"des virgules si une seule suffit. Une case à cocher n’a pas besoin de valeur."
+
+msgid "Add condition"
+msgstr "Ajouter une condition"
 
 msgid "Notion property"
 msgstr "Propriété Notion"
 
+msgid "Condition"
+msgstr "Condition"
+
+msgid "is"
+msgstr "est"
+
+msgid "is not"
+msgstr "n’est pas"
+
 msgid "Value"
 msgstr "Valeur"
 
-msgid "Remove from the list"
-msgstr "Retirer de la liste"
+msgid "Remove this condition"
+msgstr "Retirer cette condition"
+
+msgid "Different property names"
+msgstr "Autres noms de propriétés"
+
+msgid ""
+"Fill in only what has another name in this database. The rest comes from "
+"“Fields”."
+msgstr ""
+"Ne remplissez que ce qui porte un autre nom dans cette base de données. Le "
+"reste vient de « Champs »."
+
+msgid "Title"
+msgstr "Titre"
+
+msgid "Status"
+msgstr "État"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Publish date"
+msgstr "Date de publication"
+
+msgid "Slug"
+msgstr "Slug"
+
+msgid "Author"
+msgstr "Auteur"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Stick to the top of the blog"
+msgstr "Mettre en avant en haut du blog"
+
+msgid "Allow comments"
+msgstr "Autoriser les commentaires"
+
+msgid "Excerpt"
+msgstr "Extrait"
+
+msgid "Featured image"
+msgstr "Image mise en avant"
+
+msgid "Categories"
+msgstr "Catégories"
+
+msgid "Tags"
+msgstr "Étiquettes"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Translations"
+msgstr "Traductions"
+
+msgid "SEO title"
+msgstr "Titre SEO"
+
+msgid "SEO description"
+msgstr "Description SEO"
+
+msgid "Focus keyword"
+msgstr "Mot-clé principal"
 
 msgid "Text"
 msgstr "Texte"
@@ -723,6 +801,18 @@ msgid "Store images from other websites, too"
 msgstr "Stocker aussi les images d’autres sites"
 
 msgid ""
+"Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The "
+"original is not kept. Images that are already in the media library stay as "
+"they are."
+msgstr ""
+"Convertit les images JPEG et PNG en WebP et limite la largeur à 1920 pixels. "
+"L’original n’est pas conservé. Les images déjà présentes dans la médiathèque "
+"ne changent pas."
+
+msgid "Reduce the size of new images"
+msgstr "Alléger les nouvelles images"
+
+msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
 "every website (not recommended)."
@@ -888,54 +978,21 @@ msgstr "Logiciel libre sous licence GPL. Sans lien avec Notion ni WordPress."
 msgid "Post"
 msgstr "Article"
 
-msgid "Title"
-msgstr "Titre"
-
 msgid "A status, select or checkbox. A checked box publishes the page."
 msgstr ""
 "Un état, une sélection ou une case à cocher. Une case cochée publie la page."
 
-msgid "Status"
-msgstr "État"
-
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post, Page ou le nom d’un type de contenu personnalisé."
-
-msgid "Type"
-msgstr "Type"
-
-msgid "Publish date"
-msgstr "Date de publication"
-
-msgid "Slug"
-msgstr "Slug"
-
-msgid "Author"
-msgstr "Auteur"
 
 msgid "Finds the WordPress user by email, username or display name."
 msgstr "Trouve l’utilisateur WordPress par e-mail, identifiant ou nom affiché."
 
-msgid "Password"
-msgstr "Mot de passe"
-
 msgid "A checkbox."
 msgstr "Une case à cocher."
 
-msgid "Stick to the top of the blog"
-msgstr "Mettre en avant en haut du blog"
-
-msgid "Allow comments"
-msgstr "Autoriser les commentaires"
-
 msgid "Presentation and organization"
 msgstr "Présentation et classement"
-
-msgid "Excerpt"
-msgstr "Extrait"
-
-msgid "Featured image"
-msgstr "Image mise en avant"
 
 msgid ""
 "Without an image, the cover of the page is used. Leave the name blank to use "
@@ -944,29 +1001,17 @@ msgstr ""
 "Sans image, la couverture de la page est utilisée. Laissez le nom vide pour "
 "n’utiliser ni l’une ni l’autre."
 
-msgid "Categories"
-msgstr "Catégories"
-
 msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr "« Recettes > Gâteaux » est la catégorie « Gâteaux » dans « Recettes »."
 
-msgid "Tags"
-msgstr "Étiquettes"
-
 msgid "Languages"
 msgstr "Langues"
-
-msgid "Language"
-msgstr "Langue"
 
 msgid "The name or code of a language, for example “English” or “en”."
 msgstr "Le nom ou le code d’une langue, par exemple « Français » ou « fr »."
 
 msgid "A relation to the same page in other languages."
 msgstr "Une relation vers la même page dans d’autres langues."
-
-msgid "Translations"
-msgstr "Traductions"
 
 #. translators: %s: name of the active plugin.
 #, php-format
@@ -978,15 +1023,6 @@ msgstr "Nécessite Polylang ou WPML."
 
 msgid "Search engines"
 msgstr "Moteurs de recherche"
-
-msgid "SEO title"
-msgstr "Titre SEO"
-
-msgid "SEO description"
-msgstr "Description SEO"
-
-msgid "Focus keyword"
-msgstr "Mot-clé principal"
 
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."

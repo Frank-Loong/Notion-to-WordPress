@@ -264,6 +264,11 @@ if (!function_exists('current_time')) {
     }
 }
 
+if (!function_exists('wp_timezone')) {
+    function wp_timezone() {
+        return new DateTimeZone('UTC');
+    }
+}
 if (!function_exists('wp_date')) {
     function wp_date($format, $timestamp = null, $timezone = null) {
         return gmdate($format, $timestamp ?? time());
