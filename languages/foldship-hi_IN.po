@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.12.0\n"
+"Project-Id-Version: Foldship 2.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: hi_IN\n"
 "MIME-Version: 1.0\n"
@@ -231,6 +231,16 @@ msgstr "सेटिंग्स"
 
 msgid "Your session has expired. Reload the page."
 msgstr "आपका सत्र समाप्त हो गया है। पेज फिर से लोड करें।"
+
+msgid ""
+"Your server cannot do this. It needs the PHP extension GD with FreeType."
+msgstr "आपका सर्वर यह नहीं कर सकता। इसके लिए FreeType सहित PHP एक्सटेंशन GD चाहिए।"
+
+msgid ""
+"The font could not be downloaded. Your server must be able to reach fonts."
+"gstatic.com."
+msgstr ""
+"फ़ॉन्ट डाउनलोड नहीं हो सका। आपके सर्वर से fonts.gstatic.com तक पहुँच होनी चाहिए।"
 
 msgid "Enter a valid Notion key first."
 msgstr "पहले Notion की सही कुंजी डालें।"
@@ -806,6 +816,18 @@ msgstr ""
 
 msgid "Reduce the size of new images"
 msgstr "नई इमेज का आकार घटाएँ"
+
+msgid "Make covers for posts without an image"
+msgstr "बिना छवि वाली पोस्ट के लिए कवर बनाएँ"
+
+msgid ""
+"With the title, the category and the color of your theme, 1200 × 630 pixels, "
+"as the featured image. The font for your language is downloaded from Google "
+"Fonts once (up to 11 MB) and stays on your site."
+msgstr ""
+"शीर्षक, श्रेणी और आपकी थीम के रंग के साथ, 1200 × 630 पिक्सेल की फ़ीचर्ड छवि। फ़ॉन्ट "
+"Google Fonts से एक बार डाउनलोड होता है (अधिकतम 11 MB) और आपकी साइट पर रहता है। "
+"हिन्दी शीर्षक अभी नहीं बनाए जा सकते।"
 
 msgid "Store new files in Cloudflare R2"
 msgstr "नई फ़ाइलें Cloudflare R2 में रखें"

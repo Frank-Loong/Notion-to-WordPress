@@ -17,6 +17,8 @@ use Foldship\Handlers\Notifier;
 use Foldship\Handlers\Webhook;
 use Foldship\Services\API;
 use Foldship\Services\API_Exception;
+use Foldship\Services\Cover_Font;
+use Foldship\Services\Cover_Image;
 use Foldship\Services\Database_Config;
 use Foldship\Services\Sync_Manager;
 use Foldship\Utils\Database_Index;
@@ -172,6 +174,14 @@ final class Settings_Page {
 		$settings = Settings::from_form( $request );
 		if ( is_wp_error( $settings ) ) {
 			return $settings;
+		}
+		if ( $settings['cover_images'] && ! Settings::get( 'cover_images' ) ) {
+			if ( ! Cover_Image::is_possible() ) {
+				return new WP_Error( 'invalid', __( 'Your server cannot do this. It needs the PHP extension GD with FreeType.', 'foldship' ), 'cover_images' );
+			}
+			if ( '' === Cover_Font::path( Cover_Font::of_site() ) ) {
+				return new WP_Error( 'invalid', __( 'The font could not be downloaded. Your server must be able to reach fonts.gstatic.com.', 'foldship' ), 'cover_images' );
+			}
 		}
 		if ( Settings::get( 'address_property' ) !== $settings['address_property'] ) {
 			// Another property does not have the addresses yet.

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.12.0\n"
+"Project-Id-Version: Foldship 2.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: fa_IR\n"
 "MIME-Version: 1.0\n"
@@ -234,6 +234,17 @@ msgstr "تنظیمات"
 
 msgid "Your session has expired. Reload the page."
 msgstr "نشست شما منقضی شده است. صفحه را دوباره بارگذاری کنید."
+
+msgid ""
+"Your server cannot do this. It needs the PHP extension GD with FreeType."
+msgstr ""
+"سرور شما این کار را نمی‌تواند انجام دهد. افزونهٔ GD در PHP همراه با FreeType "
+"لازم است."
+
+msgid ""
+"The font could not be downloaded. Your server must be able to reach fonts."
+"gstatic.com."
+msgstr "قلم بارگیری نشد. سرور شما باید به fonts.gstatic.com دسترسی داشته باشد."
 
 msgid "Enter a valid Notion key first."
 msgstr "ابتدا یک کلید معتبر Notion وارد کنید."
@@ -817,6 +828,18 @@ msgstr ""
 
 msgid "Reduce the size of new images"
 msgstr "کم کردن حجم تصویرهای جدید"
+
+msgid "Make covers for posts without an image"
+msgstr "ساخت تصویر جلد برای نوشته‌های بدون تصویر"
+
+msgid ""
+"With the title, the category and the color of your theme, 1200 × 630 pixels, "
+"as the featured image. The font for your language is downloaded from Google "
+"Fonts once (up to 11 MB) and stays on your site."
+msgstr ""
+"با عنوان، دسته و رنگ پوستهٔ شما، در اندازهٔ ۱۲۰۰ × ۶۳۰ پیکسل، به‌عنوان تصویر "
+"شاخص. قلم زبان شما یک بار از Google Fonts بارگیری می‌شود (حداکثر ۱۱ مگابایت) "
+"و در سایت شما می‌ماند."
 
 msgid "Store new files in Cloudflare R2"
 msgstr "ذخیرهٔ پرونده‌های جدید در Cloudflare R2"

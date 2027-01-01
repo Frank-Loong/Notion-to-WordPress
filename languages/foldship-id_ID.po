@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.12.0\n"
+"Project-Id-Version: Foldship 2.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: id_ID\n"
 "MIME-Version: 1.0\n"
@@ -234,6 +234,19 @@ msgstr "Pengaturan"
 
 msgid "Your session has expired. Reload the page."
 msgstr "Sesi Anda telah berakhir. Muat ulang halaman."
+
+msgid ""
+"Your server cannot do this. It needs the PHP extension GD with FreeType."
+msgstr ""
+"Server Anda tidak dapat melakukannya. Dibutuhkan ekstensi PHP GD dengan "
+"FreeType."
+
+msgid ""
+"The font could not be downloaded. Your server must be able to reach fonts."
+"gstatic.com."
+msgstr ""
+"Font tidak dapat diunduh. Server Anda harus dapat mengakses fonts.gstatic."
+"com."
 
 msgid "Enter a valid Notion key first."
 msgstr "Masukkan dulu kunci Notion yang valid."
@@ -826,6 +839,18 @@ msgstr ""
 
 msgid "Reduce the size of new images"
 msgstr "Perkecil gambar baru"
+
+msgid "Make covers for posts without an image"
+msgstr "Buat sampul untuk pos tanpa gambar"
+
+msgid ""
+"With the title, the category and the color of your theme, 1200 × 630 pixels, "
+"as the featured image. The font for your language is downloaded from Google "
+"Fonts once (up to 11 MB) and stays on your site."
+msgstr ""
+"Dengan judul, kategori, dan warna tema Anda, 1200 × 630 piksel, sebagai "
+"gambar unggulan. Font untuk bahasa Anda diunduh sekali dari Google Fonts "
+"(maksimal 11 MB) dan tetap di situs Anda."
 
 msgid "Store new files in Cloudflare R2"
 msgstr "Simpan file baru di Cloudflare R2"

@@ -35,6 +35,7 @@ $form->segments(
 );
 $form->toggle( 'store_external_images', __( 'Store images from other websites, too', 'foldship' ), __( 'Images uploaded to Notion are always stored, because their addresses expire. By default, images from other websites load from there.', 'foldship' ) );
 $form->toggle( 'compress_images', __( 'Reduce the size of new images', 'foldship' ), __( 'Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The original is not kept. Images that are already in the media library stay as they are.', 'foldship' ) );
+$form->toggle( 'cover_images', __( 'Make covers for posts without an image', 'foldship' ), __( 'With the title, the category and the color of your theme, 1200 × 630 pixels, as the featured image. The font for your language is downloaded from Google Fonts once (up to 11 MB) and stays on your site.', 'foldship' ) );
 $form->text(
 	'file_store',
 	__( 'Store new files in Cloudflare R2', 'foldship' ),

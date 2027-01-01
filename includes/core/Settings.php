@@ -69,6 +69,7 @@ class Settings {
 		'adopt_posts',
 		'store_external_images',
 		'compress_images',
+		'cover_images',
 		'embedded_database_tabs',
 		// github:start
 		'enable_cdn',
@@ -121,6 +122,7 @@ class Settings {
 			'output_format'                  => 'classic',
 			'store_external_images'          => 0,
 			'compress_images'                => 0,
+			'cover_images'                   => 0,
 			'file_store'                     => '',
 			'embedded_database_view'         => 'auto',
 			'embedded_database_tabs'         => 0,

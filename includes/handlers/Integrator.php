@@ -6,6 +6,7 @@ namespace Foldship\Handlers;
 use Foldship\Core\Logger;
 use Foldship\Core\Text_Processor;
 use Foldship\Services\Attachment_Processor;
+use Foldship\Services\Cover_Image;
 use Foldship\Services\Database_Config;
 use WP_Error;
 
@@ -220,6 +221,15 @@ class Integrator {
 	 * @param array<string, mixed> $metadata
 	 */
 	public static function apply_featured_image( int $post_id, array $metadata ): void {
+		$old = (int) get_post_meta( $post_id, '_notion_cover_id', true );
+		self::choose_featured_image( $post_id, $metadata );
+		if ( Cover_Image::is_cover( $old ) && (int) get_post_thumbnail_id( $post_id ) !== $old ) {
+			wp_delete_attachment( $old, true );
+		}
+	}
+
+	/** @param array<string, mixed> $metadata */
+	private static function choose_featured_image( int $post_id, array $metadata ): void {
 		$url = (string) ( $metadata['featured_image'] ?? '' );
 		if ( '' !== $url ) {
 			self::set_featured_image( $post_id, $url, (string) ( $metadata['title'] ?? '' ) );
@@ -241,8 +251,14 @@ class Integrator {
 			update_post_meta( $post_id, '_notion_cover_id', (int) get_post_thumbnail_id( $post_id ) );
 			return;
 		}
-		Field_Writer::write_meta( $post_id, '_notion_cover_id', '' );
 		Field_Writer::write_meta( $post_id, '_notion_featured_image_url', '' );
+		$category = explode( '>', (string) ( $metadata['categories'][0] ?? '' ) );
+		$made     = Cover_Image::make( $post_id, (string) ( $metadata['title'] ?? '' ), (string) end( $category ), $thumbnail );
+		Field_Writer::write_meta( $post_id, '_notion_cover_id', $made > 0 ? $made : '' );
+		if ( $made > 0 ) {
+			set_post_thumbnail( $post_id, $made );
+			return;
+		}
 		if ( $thumbnail > 0 ) {
 			delete_post_thumbnail( $post_id );
 		}

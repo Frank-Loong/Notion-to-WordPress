@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.12.0\n"
+"Project-Id-Version: Foldship 2.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: bn_BD\n"
 "MIME-Version: 1.0\n"
@@ -233,6 +233,16 @@ msgstr "সেটিংস"
 
 msgid "Your session has expired. Reload the page."
 msgstr "আপনার সেশন শেষ হয়ে গেছে। পাতাটি আবার লোড করুন।"
+
+msgid ""
+"Your server cannot do this. It needs the PHP extension GD with FreeType."
+msgstr "আপনার সার্ভার এটি পারে না। এর জন্য FreeType-সহ PHP এক্সটেনশন GD দরকার।"
+
+msgid ""
+"The font could not be downloaded. Your server must be able to reach fonts."
+"gstatic.com."
+msgstr ""
+"ফন্ট ডাউনলোড করা যায়নি। আপনার সার্ভার থেকে fonts.gstatic.com-এ পৌঁছানো যেতে হবে।"
 
 msgid "Enter a valid Notion key first."
 msgstr "আগে একটি সঠিক Notion কী দিন।"
@@ -809,6 +819,18 @@ msgstr ""
 
 msgid "Reduce the size of new images"
 msgstr "নতুন ছবির আকার কমান"
+
+msgid "Make covers for posts without an image"
+msgstr "ছবি ছাড়া পোস্টের জন্য প্রচ্ছদ তৈরি করুন"
+
+msgid ""
+"With the title, the category and the color of your theme, 1200 × 630 pixels, "
+"as the featured image. The font for your language is downloaded from Google "
+"Fonts once (up to 11 MB) and stays on your site."
+msgstr ""
+"শিরোনাম, বিভাগ ও থিমের রং দিয়ে ১২০০ × ৬৩০ পিক্সেলের ফিচার্ড ছবি। ফন্টটি Google "
+"Fonts থেকে একবারই ডাউনলোড হয় (সর্বোচ্চ ১১ MB) এবং আপনার সাইটে থাকে। বাংলা "
+"শিরোনাম এখনো আঁকা যায় না।"
 
 msgid "Store new files in Cloudflare R2"
 msgstr "নতুন ফাইল Cloudflare R2-এ রাখুন"

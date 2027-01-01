@@ -74,6 +74,8 @@ NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=url FOLDSHIP_DB_USER=root FOLDSHIP
 | `foldship_map_tiles` | `( $url )` — Override the map tile URL template (must include `{z}`, `{x}`, and `{y}`); return `''` to hide map tiles while keeping the place list |
 | `foldship_use_external_featured_image` | `( false )` — Return `true` to store external featured image URLs in `_notion_featured_image_url` instead of downloading them |
 | `foldship_image_width` | `( 1920, $attachment_id )` — Largest width, in pixels, when **Reduce the size of new images** is on; return `0` to keep the width |
+| `foldship_cover_image` | `( $make, $post_id )` — Whether a post without an image gets a cover with its title |
+| `foldship_cover_color` | `( $color, $post_id )` — Background of the covers, such as `#3651d4`; by default, the main color of the block theme |
 | `foldship_store_file` | `( '', $path, $attachment_id )` — Store a new file elsewhere, such as in S3, and return its public `https://` address. The local copy is deleted. `foldship_file_removed` tells when it is no longer needed |
 | `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — Return `false` to disable automatic page cache purging after syncs |
 | `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — Customize the rendered HTML of the `[foldship_nav]` shortcode |

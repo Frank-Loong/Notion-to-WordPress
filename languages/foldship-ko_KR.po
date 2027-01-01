@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.12.0\n"
+"Project-Id-Version: Foldship 2.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ko_KR\n"
 "MIME-Version: 1.0\n"
@@ -234,6 +234,18 @@ msgstr "설정"
 
 msgid "Your session has expired. Reload the page."
 msgstr "세션이 만료되었습니다. 페이지를 새로 고치세요."
+
+msgid ""
+"Your server cannot do this. It needs the PHP extension GD with FreeType."
+msgstr ""
+"서버에서 사용할 수 없습니다. FreeType을 지원하는 PHP 확장 GD가 필요합니다."
+
+msgid ""
+"The font could not be downloaded. Your server must be able to reach fonts."
+"gstatic.com."
+msgstr ""
+"글꼴을 내려받지 못했습니다. 서버에서 fonts.gstatic.com에 접속할 수 있어야 합"
+"니다."
 
 msgid "Enter a valid Notion key first."
 msgstr "먼저 올바른 Notion 키를 입력하세요."
@@ -820,6 +832,18 @@ msgstr ""
 
 msgid "Reduce the size of new images"
 msgstr "새 이미지 크기 줄이기"
+
+msgid "Make covers for posts without an image"
+msgstr "이미지가 없는 글에 표지 만들기"
+
+msgid ""
+"With the title, the category and the color of your theme, 1200 × 630 pixels, "
+"as the featured image. The font for your language is downloaded from Google "
+"Fonts once (up to 11 MB) and stays on your site."
+msgstr ""
+"제목, 카테고리, 테마 색상이 들어간 1200 × 630픽셀 이미지를 대표 이미지로 사용"
+"합니다. 언어에 맞는 글꼴을 Google Fonts에서 한 번만 내려받아(최대 11MB) 사이"
+"트에 보관합니다."
 
 msgid "Store new files in Cloudflare R2"
 msgstr "새 파일을 Cloudflare R2에 저장"

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.12.0\n"
+"Project-Id-Version: Foldship 2.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
@@ -229,6 +229,15 @@ msgstr "设置"
 
 msgid "Your session has expired. Reload the page."
 msgstr "登录状态已过期，请刷新页面。"
+
+msgid ""
+"Your server cannot do this. It needs the PHP extension GD with FreeType."
+msgstr "你的服务器不支持此功能，需要带 FreeType 的 PHP 扩展 GD。"
+
+msgid ""
+"The font could not be downloaded. Your server must be able to reach fonts."
+"gstatic.com."
+msgstr "字体下载失败。你的服务器需要能访问 fonts.gstatic.com。"
 
 msgid "Enter a valid Notion key first."
 msgstr "请先填写有效的 Notion 密钥。"
@@ -792,6 +801,17 @@ msgstr ""
 
 msgid "Reduce the size of new images"
 msgstr "压缩新图片"
+
+msgid "Make covers for posts without an image"
+msgstr "为没有图片的文章生成封面"
+
+msgid ""
+"With the title, the category and the color of your theme, 1200 × 630 pixels, "
+"as the featured image. The font for your language is downloaded from Google "
+"Fonts once (up to 11 MB) and stays on your site."
+msgstr ""
+"用标题、分类和主题颜色生成 1200 × 630 像素的图片，作为特色图片。字体按网站语"
+"言从 Google Fonts 下载一次（最大 11 MB），保存在你的网站上。"
 
 msgid "Store new files in Cloudflare R2"
 msgstr "新文件存到 Cloudflare R2"

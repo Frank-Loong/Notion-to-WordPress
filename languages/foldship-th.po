@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.12.0\n"
+"Project-Id-Version: Foldship 2.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
@@ -229,6 +229,15 @@ msgstr "การตั้งค่า"
 
 msgid "Your session has expired. Reload the page."
 msgstr "เซสชันหมดอายุแล้ว โปรดโหลดหน้านี้ใหม่"
+
+msgid ""
+"Your server cannot do this. It needs the PHP extension GD with FreeType."
+msgstr "เซิร์ฟเวอร์ของคุณทำสิ่งนี้ไม่ได้ ต้องมีส่วนขยาย PHP ชื่อ GD พร้อม FreeType"
+
+msgid ""
+"The font could not be downloaded. Your server must be able to reach fonts."
+"gstatic.com."
+msgstr "ดาวน์โหลดแบบอักษรไม่ได้ เซิร์ฟเวอร์ของคุณต้องเข้าถึง fonts.gstatic.com ได้"
 
 msgid "Enter a valid Notion key first."
 msgstr "โปรดใส่คีย์ Notion ที่ถูกต้องก่อน"
@@ -797,6 +806,18 @@ msgstr ""
 
 msgid "Reduce the size of new images"
 msgstr "ลดขนาดรูปภาพใหม่"
+
+msgid "Make covers for posts without an image"
+msgstr "สร้างภาพปกให้เรื่องที่ไม่มีรูป"
+
+msgid ""
+"With the title, the category and the color of your theme, 1200 × 630 pixels, "
+"as the featured image. The font for your language is downloaded from Google "
+"Fonts once (up to 11 MB) and stays on your site."
+msgstr ""
+"มีชื่อเรื่อง หมวดหมู่ และสีของธีม ขนาด 1200 × 630 พิกเซล ใช้เป็นรูปประจำเรื่อง "
+"แบบอักษรสำหรับภาษาของคุณจะดาวน์โหลดจาก Google Fonts ครั้งเดียว (ไม่เกิน 11 MB) "
+"และเก็บไว้ในเว็บไซต์ของคุณ"
 
 msgid "Store new files in Cloudflare R2"
 msgstr "เก็บไฟล์ใหม่ใน Cloudflare R2"

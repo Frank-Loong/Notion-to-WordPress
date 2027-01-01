@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.13.0
+Stable tag: 2.14.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -30,6 +30,7 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 * Recursive subpages published as hierarchical WordPress pages, with a `[foldship_nav]` shortcode for collapsible knowledge base navigation and automatic internal link/block-anchor rewriting
 * Uploaded Notion images and files are mirrored once into the Media Library before their signed links expire; external images stay at their original URLs unless you choose to store them locally
 * Optionally converts new images to WebP and limits their width to save space
+* Optionally makes a cover with the title for posts without an image
 * Stores content as clean HTML or native Gutenberg blocks
 
 *Fields & integrations*
@@ -92,6 +93,7 @@ No. A post is moved to trash (or draft) only when Notion explicitly reports the 
 * **Embedded providers**: Videos and allowed embeds (such as YouTube or WordPress core oEmbed providers) load directly from their respective hosts in visitors' browsers.
 * **A CDN (optional)**: Only when enabled under Content settings; visitors' browsers load KaTeX and Mermaid scripts from your chosen provider (such as jsDelivr, https://www.jsdelivr.com/terms/terms-of-use). By default, all assets are served locally from your own site.
 * **Notifications (optional)**: Only when you enter an address under Sync, your server sends it the site name and address, titles and links of new posts, and sync errors. The terms of the service you choose apply, such as Slack (https://slack.com/terms-of-service, https://slack.com/privacy-policy) or Discord (https://discord.com/terms, https://discord.com/privacy).
+* **Fonts for covers (optional)**: Only when you turn on covers for posts without an image, your server downloads a font (Noto Sans, SIL Open Font License) once from Google Fonts (`fonts.gstatic.com`) and keeps it. Visitors' browsers do not connect to Google. Terms: https://developers.google.com/fonts/terms · Privacy: https://policies.google.com/privacy
 * **File store (optional)**: Only when you enter an address under Content, your server uploads new images and attachments to it, and deletes them there when you delete them in the media library. It belongs to your own Cloudflare account (https://www.cloudflare.com/terms/, https://www.cloudflare.com/privacypolicy/).
 * **GitHub** (https://github.com): WordPress queries `api.github.com` twice a day for new Foldship releases without transmitting your site URL. Privacy statement: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
 
@@ -119,6 +121,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.14.0 =
+* New: Covers for posts without an image, 1200 × 630 pixels, with the title, category, and theme color. This is off by default, and a font is downloaded when you turn it on.
+
 = 2.13.0 =
 * New: WooCommerce products. Price, sale price, SKU, stock, and more images come from Notion, and categories and tags go to those of the shop.
 
@@ -192,6 +197,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 Earlier releases: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
+= 2.14.0 =
+Can make covers for posts without an image.
+
 = 2.13.0 =
 Publishes WooCommerce products from Notion.
 
