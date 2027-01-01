@@ -4,8 +4,8 @@
 #   tests/e2e/run.sh                      all PHP scenarios, four at a time
 #   tests/e2e/run.sh webhook              scenarios whose name contains "webhook"
 #   tests/e2e/run.sh --network            a network of sites; also part of the first line
-#   tests/e2e/run.sh --acf                with the real Advanced Custom Fields, from WordPress.org
-#   tests/e2e/run.sh --packages           the built archives: update from version 2.1, both editions, Plugin Check
+#   tests/e2e/run.sh --plugins            with the real Advanced Custom Fields, All in One SEO and Polylang
+#   tests/e2e/run.sh --packages           the built archives: update from the last release, both editions, Plugin Check
 #   tests/e2e/run.sh --live               one database in the real Notion, see live.php
 #   tests/e2e/run.sh --benchmark          time, requests and memory for a large database
 #   tests/e2e/run.sh --browser [folder]   published page and settings in Chromium,
@@ -61,7 +61,6 @@ if ( 8 === $lane ) { // Installed from the archives.
 	define( 'WP_PLUGIN_URL', WP_HOME . '/wp-content/plugins-8' );
 }
 define( 'FOLDSHIP_INTEGRATION_TEST', true );
-define( 'NTWP_INTEGRATION_TEST', true ); // For version 2.1.
 define( 'WP_DEBUG', true );
 define( 'WP_DEBUG_DISPLAY', false );
 define( 'WP_DEBUG_LOG', __DIR__ . '/debug-' . $lane . '.log' );
@@ -69,7 +68,6 @@ define( 'DISABLE_WP_CRON', true );
 define( 'AUTOMATIC_UPDATER_DISABLED', true );
 if ( getenv( 'FOLDSHIP_NOTION_API_BASE' ) ) { // Otherwise the real Notion.
 	define( 'FOLDSHIP_NOTION_API_BASE', getenv( 'FOLDSHIP_NOTION_API_BASE' ) );
-	define( 'NTWP_NOTION_API_BASE', FOLDSHIP_NOTION_API_BASE );
 	define( 'WP_HTTP_BLOCK_EXTERNAL', true );
 	define( 'WP_ACCESSIBLE_HOSTS', '127.0.0.1,localhost' );
 }
@@ -133,11 +131,18 @@ serve() {
 }
 
 if [ "${1:-}" = '--browser' ]; then
-  install 5
+  install 4 & install 5 & wait
+  serve 4
   serve 5
-  lane_env 5 node "$root/tests/e2e/browser.js" "${2:-}"
-  clean_log 5
-  exit
+  lane_env 4 node "$root/tests/e2e/browser.js" "${2:-}" pages > "$folder/result-4.txt" 2>&1 &
+  pages=$!
+  status=0
+  lane_env 5 node "$root/tests/e2e/browser.js" "${2:-}" settings || status=1
+  wait "$pages" || status=1
+  cat "$folder/result-4.txt"
+  clean_log 4 || status=1
+  clean_log 5 || status=1
+  exit $status
 fi
 if [ "${1:-}" = '--demo' ]; then
   languages="$FOLDSHIP_TEST_WP_ROOT/wp-content/languages"
@@ -165,10 +170,11 @@ if [ "${1:-}" = '--packages' ]; then
     curl -fsSL https://downloads.wordpress.org/plugin/plugin-check.latest-stable.zip -o "$folder/plugin-check.zip"
     unzip -q "$folder/plugin-check.zip" -d "$plugins"
   fi
-  # The last version with the former name.
-  [ -f "$folder/2.1.0.zip" ] || curl -fsSL https://github.com/Frank-Loong/Foldship/releases/download/v2.1.0/notion-to-wordpress-2.1.0.zip -o "$folder/2.1.0.zip"
-  rm -rf "$plugins/foldship" "$plugins/notion-to-wordpress"
-  unzip -q "$folder/2.1.0.zip" -d "$plugins"
+  # Somebody who unpacked an earlier version into a folder with another name.
+  [ -f "$folder/2.3.1.zip" ] || curl -fsSL https://github.com/Frank-Loong/Foldship/releases/download/v2.3.1/foldship-2.3.1.zip -o "$folder/2.3.1.zip"
+  rm -rf "$plugins/foldship" "$plugins/foldship-github"
+  unzip -q "$folder/2.3.1.zip" -d "$plugins"
+  mv "$plugins/foldship" "$plugins/foldship-github"
   install 8
   lane_env 8 php -r 'require getenv( "FOLDSHIP_TEST_WP_ROOT" ) . "/wp-load.php"; update_option( "active_plugins", array() );'
   serve 8
@@ -189,19 +195,27 @@ if [ "${1:-}" = '--live' ]; then
   clean_log 7
   exit
 fi
-if [ "${1:-}" = '--acf' ]; then
+if [ "${1:-}" = '--plugins' ]; then
   plugins="$FOLDSHIP_TEST_WP_ROOT/wp-content/plugins"
-  if [ ! -e "$plugins/advanced-custom-fields/acf.php" ]; then
-    curl -fsSL https://downloads.wordpress.org/plugin/advanced-custom-fields.latest-stable.zip -o "$folder/acf.zip"
-    unzip -q "$folder/acf.zip" -d "$plugins"
-  fi
+  for plugin in advanced-custom-fields all-in-one-seo-pack polylang; do
+    [ ! -d "$plugins/$plugin" ] || continue
+    curl -fsSL "https://downloads.wordpress.org/plugin/$plugin.latest-stable.zip" -o "$folder/$plugin.zip"
+    unzip -q "$folder/$plugin.zip" -d "$plugins"
+  done
   install 1
   lane_env 1 php -r '
     require getenv( "FOLDSHIP_TEST_WP_ROOT" ) . "/wp-load.php";
-    update_option( "active_plugins", array( "advanced-custom-fields/acf.php", "foldship/foldship.php" ) );
+    update_option( "active_plugins", array( "advanced-custom-fields/acf.php", "all-in-one-seo-pack/all_in_one_seo_pack.php", "foldship/foldship.php", "polylang/polylang.php" ) );
+  '
+  lane_env 1 php -r '
+    define( "WP_ADMIN", true ); // Polylang only starts here as long as it has no languages.
+    require getenv( "FOLDSHIP_TEST_WP_ROOT" ) . "/wp-load.php";
+    foreach ( array( "en" => array( "English", "en_US" ), "fr" => array( "Français", "fr_FR" ), "zh" => array( "中文 (中国)", "zh_CN" ) ) as $code => list( $name, $locale ) ) {
+      PLL()->model->add_language( array( "name" => $name, "slug" => $code, "locale" => $locale, "rtl" => 0, "term_group" => 0 ) );
+    }
   '
   serve 1
-  lane_env 1 php "$root/tests/e2e/run.php" 'Advanced Custom Fields shows'
+  lane_env 1 php "$root/tests/e2e/run.php" 'with the real'
   clean_log 1
   exit
 fi

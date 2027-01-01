@@ -3,7 +3,7 @@
  * Browser checks: the published page and the settings page, as people see them.
  *
  *   FOLDSHIP_TEST_WP_ROOT=/path/to/disposable/wp FOLDSHIP_TEST_BASE_URL=http://127.0.0.1:8099 \
- *     node tests/e2e/browser.js [folder for screenshots]
+ *     node tests/e2e/browser.js [folder for screenshots] [pages|settings]
  *
  * "tests/e2e/run.sh --browser [folder]" prepares all of this.
  *
@@ -18,6 +18,7 @@ const axe = require('axe-core');
 const { chromium } = require('playwright');
 
 const shots = process.argv[2];
+const part = process.argv[3];
 let total = 0;
 let failed = 0;
 const report = (name, ok, detail = '') => {
@@ -462,7 +463,31 @@ async function settingsPage(browser, urls) {
   check('a site without a connection shows the first steps', (await page.isVisible('#foldship-setup')) && !(await page.isVisible('#foldship-status')));
   await page.waitForTimeout(300);
   await screenshot(page, 'settings-setup');
+  const handbook = 'a0000000000040008000000000c0de00';
+  const mock = data =>
+    page.request.post(process.env.FOLDSHIP_NOTION_API_BASE.replace(/v1\/?$/, '__put'), { data });
+  const plain = (title, more = {}) => ({
+    id: handbook,
+    parent: { type: 'workspace', workspace: true },
+    icon: { type: 'emoji', emoji: '📘' },
+    url: `https://www.notion.so/${handbook}`,
+    properties: { title: { type: 'title', title: [{ plain_text: title }] } },
+    ...more,
+  });
+  await mock({ pages: [plain('Handbook')], blocks: { [handbook]: [] } });
+  const offered = page.locator('#foldship-setup-sources .foldship-source');
   await page.fill('#foldship-setup-key', `ntn_${'k'.repeat(40)}`);
+  await offered.first().waitFor();
+  const titles = await offered.locator('.foldship-label').allTextContents();
+  check('the key shows what it can read', titles.includes('Handbook') && titles.length >= 2, titles.join());
+  await offered.filter({ hasText: 'Handbook' }).click();
+  check('a click chooses it', (await page.inputValue('#foldship-setup-database')).endsWith(handbook) && (await page.locator('#foldship-setup-sources [aria-pressed=true]').count()) === 1);
+  check('the list has no barriers', (await barriers(page, '#foldship-setup')).length === 0, (await barriers(page, '#foldship-setup')).join(' | '));
+  await page.waitForTimeout(300);
+  await screenshot(page, 'settings-setup-sources');
+  await page.click('#foldship-setup-start');
+  await answer('#foldship-dialog button:not([value=yes])');
+  check('a page is not published without confirmation', await page.isVisible('#foldship-setup'));
   await page.fill('#foldship-setup-database', 'https://www.notion.so/0123456789abcdef0123456789abcdef');
   await toast(() => page.click('#foldship-setup-start'));
   check('a database without access is explained', (await focused('#foldship-setup-database')) && (await invalid('#foldship-setup-database')));
@@ -471,6 +496,23 @@ async function settingsPage(browser, urls) {
   await synced();
   check('key and database are enough to start', !(await page.isVisible('#foldship-setup')), await page.textContent('#foldship-status-title'));
   check('nothing is left to save', await saveIsOff());
+
+  await open('connection');
+  const more = page.locator('#foldship-more-sources .foldship-source');
+  await more.filter({ hasText: 'Handbook' }).waitFor();
+  check('other databases and pages are offered', !(await more.allTextContents()).join().includes(await page.textContent('[data-database-title]')));
+  await screenshot(page, 'settings-more-sources');
+  await more.filter({ hasText: 'Handbook' }).click();
+  const added = page.locator('.foldship-database').last();
+  await added.and(page.locator('[data-result=ok]')).waitFor();
+  check('one click adds a page', /Handbook/.test(await added.locator('[data-database-title]').textContent()) && /subpages/.test(await added.locator('[data-database-status]').textContent()));
+  check('as a public page', (await added.locator('select').nth(0).inputValue()) === 'page' && (await added.locator('select').nth(1).inputValue()) === 'publish');
+  check('and it is no longer offered', (await more.filter({ hasText: 'Handbook' }).count()) === 0);
+  await added.locator('[data-remove]').click();
+  await more.filter({ hasText: 'Handbook' }).waitFor();
+  check('nothing has changed after removing it', await saveIsOff());
+  await mock({ pages: [plain('Handbook', { in_trash: true })] });
+  await open('overview');
 
   await page.click('#foldship-sync-full');
   await answer('#foldship-dialog button:not([value=yes])');
@@ -522,6 +564,23 @@ async function settingsPage(browser, urls) {
   await page.reload();
   check('and the webhook turned off', !(await page.isChecked('#webhook_enabled')) && !(await page.isVisible('#webhook_url')));
 
+  await open('help');
+  const update = { version: '99.0.0', url: '/wp-admin/update.php?action=upgrade-plugin', notes: '' };
+  await toast(() => page.click('#foldship-check-update'));
+  check('the site cannot reach GitHub in this test', !(await page.isVisible('#foldship-update')));
+  const answerWith = async data => {
+    await page.route('**/admin-ajax.php', route => route.fulfill({ json: { success: true, data } }), { times: 1 });
+    await page.click('#foldship-check-update');
+  };
+  await answerWith({ version: '', url: '', notes: '' });
+  await page.waitForFunction(() => /newest/.test(document.getElementById('foldship-update-status').textContent));
+  check('the newest version needs no update', !(await page.isVisible('#foldship-update')));
+  await answerWith(update);
+  await page.waitForSelector('#foldship-update:not([hidden])');
+  check('a newer version can be installed', /99\.0\.0/.test(await page.textContent('#foldship-update-status')) && !(await page.isVisible('#foldship-check-update')));
+  await screenshot(page, 'settings-update');
+  await page.reload();
+
   const panes = ['overview', 'connection', 'sync', 'mapping', 'content', 'advanced', 'help'];
   const show = async pane => {
     await open(pane);
@@ -549,7 +608,7 @@ async function settingsPage(browser, urls) {
     const left = await page.evaluate(pattern => {
       const app = document.getElementById('foldship-app').cloneNode(true);
       app.querySelectorAll('input, textarea, pre, code, h1, .foldship-author, .foldship-brand, a, [data-database-title], #foldship-log-file, #plugin_language').forEach(node => node.remove());
-      const lines = `${app.innerText}\n${JSON.stringify(window.notionToWp.i18n)}`.replace(/“[^”]*”/g, '').split('\n').map(line => line.trim());
+      const lines = `${app.innerText}\n${JSON.stringify(window.foldship.i18n)}`.replace(/“[^”]*”/g, '').split('\n').map(line => line.trim());
       return [...new Set(lines.filter(line => new RegExp(pattern).test(line)))];
     }, unexpected);
     check(`the interface is complete in ${language}`, left.length === 0, `${left.length}: ${left.slice(0, 4).join(' / ')}`);
@@ -559,6 +618,23 @@ async function settingsPage(browser, urls) {
       await screenshot(page, `settings-${language}-${pane}`);
     }
   }
+  // The languages that need the most room, and one from right to left.
+  for (const language of ['ar', 'de_DE', 'ru_RU']) {
+    await setLanguage(language);
+    const direction = await page.evaluate(() => getComputedStyle(document.getElementById('foldship-app')).direction);
+    check(`direction of the text in ${language}`, direction === (language === 'ar' ? 'rtl' : 'ltr'), direction);
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const pane of panes) {
+        await show(pane);
+        const cut = await page.evaluate(cutTexts);
+        check(`everything fits in ${language}: ${pane}, ${width}`, cut.length === 0, cut.join(' | '));
+        await screenshot(page, `settings-${language}-${width}-${pane}`);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
+  }
+  await setLanguage('en_US');
   await page.emulateMedia({ colorScheme: 'dark' });
   for (const pane of panes) {
     await show(pane);
@@ -579,6 +655,21 @@ async function settingsPage(browser, urls) {
   const session = await context.storageState();
   await context.close();
   return session;
+}
+
+/** Runs in the page: texts that are cut off or stick out of the page. */
+function cutTexts() {
+  const app = document.getElementById('foldship-app');
+  const visible = [...app.querySelectorAll('*')].filter(node => node.checkVisibility() && !node.closest('.screen-reader-text, svg, pre, [role=tablist]'));
+  const page = document.documentElement.clientWidth;
+  return visible
+    .filter(node => {
+      const { left, right, width } = node.getBoundingClientRect();
+      const isCut = /^(BUTTON|A|SPAN|H2|H3|LABEL)$/.test(node.tagName) && node.scrollWidth > node.clientWidth + 1 && node.clientWidth > 0;
+      return width > 0 && (left < -1 || right > page + 1 || isCut);
+    })
+    .map(node => `${node.tagName}#${node.id}.${node.className} ${node.textContent.trim().slice(0, 40)}`)
+    .slice(0, 5);
 }
 
 async function postScreens(browser, urls, storageState) {
@@ -643,9 +734,12 @@ async function postScreens(browser, urls, storageState) {
   const urls = JSON.parse(output.trim().split('\n').pop());
   const browser = await chromium.launch();
   try {
-    await publishedPage(browser, urls);
-    await Promise.all([viewsPage(browser, urls), brokenPage(browser, urls), blockEditor(browser, urls)]);
-    await postScreens(browser, urls, await settingsPage(browser, urls));
+    if (part === 'settings') {
+      await postScreens(browser, urls, await settingsPage(browser, urls));
+    } else {
+      await publishedPage(browser, urls);
+      await Promise.all([viewsPage(browser, urls), brokenPage(browser, urls), blockEditor(browser, urls)]);
+    }
   } finally {
     await browser.close();
   }

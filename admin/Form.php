@@ -237,14 +237,14 @@ final class Form {
 			<summary>
 				<span class="foldship-tile is-gray"><?php self::icon( 'database' ); ?></span>
 				<span class="foldship-row-text">
-					<span class="foldship-label" data-database-title><?php echo esc_html( ( $database['name'] ?? '' ) ? $database['name'] : ( $database['id'] ?? __( 'New database', 'foldship' ) ) ); ?></span>
+					<span class="foldship-label" data-database-title><?php echo esc_html( ( $database['name'] ?? '' ) ? $database['name'] : ( $database['id'] ?? __( 'New database or page', 'foldship' ) ) ); ?></span>
 					<span class="foldship-help" data-database-status role="status"></span>
 				</span>
 				<?php self::icon( 'chevron' ); ?>
 			</summary>
 			<div class="foldship-subrows">
 				<?php
-				$this->open_row( __( 'Database link', 'foldship' ), $id . '_id', '', true );
+				$this->open_row( __( 'Notion link', 'foldship' ), $id . '_id', '', true );
 				self::input(
 					array(
 						'type'          => 'text',
@@ -270,7 +270,7 @@ final class Form {
 				$this->open_row( __( 'Default type', 'foldship' ), $id . '_post_type', __( 'Used when a page has no type property.', 'foldship' ) );
 				self::options( $name . '[post_type]', $id . '_post_type', $types, $database['post_type'] ?? 'post' );
 				$this->close_row();
-				$this->open_row( __( 'Default status', 'foldship' ), $id . '_post_status', __( 'Used when the database has no status property.', 'foldship' ) );
+				$this->open_row( __( 'Default status', 'foldship' ), $id . '_post_status', __( 'Used when a page has no status property.', 'foldship' ) );
 				self::options(
 					$name . '[post_status]',
 					$id . '_post_status',
@@ -282,7 +282,7 @@ final class Form {
 				);
 				$this->close_row();
 				?>
-				<div class="foldship-row"><?php self::button( __( 'Remove this database', 'foldship' ), '', 'is-plain is-danger', '', array( 'data-remove' => '' ) ); ?></div>
+				<div class="foldship-row"><?php self::button( __( 'Remove from the list', 'foldship' ), '', 'is-plain is-danger', '', array( 'data-remove' => '' ) ); ?></div>
 			</div>
 		</details>
 		<?php

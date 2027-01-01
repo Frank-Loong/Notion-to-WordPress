@@ -46,8 +46,8 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | Only the scenarios whose name contains the text |
 | `tests/e2e/run.sh --browser screenshots` | Browser checks (needs Playwright), with screenshots in this existing folder |
-| `tests/e2e/run.sh --acf` | Fields with the real Advanced Custom Fields from WordPress.org |
-| `tests/e2e/run.sh --packages` | The built archives: update from version 2.1, switching between the editions, and the official Plugin Check. Run `npm run build` first; needs WP-CLI |
+| `tests/e2e/run.sh --plugins` | Fields and languages with the real Advanced Custom Fields, All in One SEO and Polylang from WordPress.org |
+| `tests/e2e/run.sh --packages` | The built archives: update from an earlier release, switching between the editions, and the official Plugin Check. Run `npm run build` first; needs WP-CLI |
 | `tests/e2e/run.sh --live` | One database of the real Notion, see below |
 | `tests/e2e/run.sh --demo images` | Take the pictures of the documentation again, in both languages (needs ffmpeg) |
 | `FOLDSHIP_WP_VERSION=6.0 tests/e2e/run.sh` | Another version of WordPress; the default is the latest |
@@ -60,17 +60,14 @@ for outages work.
 
 ### Weekly check with the real Notion
 
-Every Monday, `.github/workflows/weekly.yml` repeats all checks with the newest WordPress, and syncs a database of the
-real Notion twice. This way, a change of Notion or WordPress is noticed although the code is the same; GitHub sends an
-e-mail when something fails. It needs a database with a few pages that nobody edits while the check runs:
+`.github/workflows/weekly.yml` repeats all checks every Monday with the newest WordPress, so that a change of WordPress is
+noticed even when this code is the same. With two secrets, it also syncs a database of the real Notion:
 
-1. Create an internal integration in Notion that may only **read content**, and connect the database to it.
-2. In the repository on GitHub, open **Settings > Secrets and variables > Actions**, and add the secrets
-   `NOTION_TEST_TOKEN` (the integration's secret) and `NOTION_TEST_DATABASE` (the link to the database).
-3. Start **Actions > Weekly check > Run workflow** once to see that it works.
+1. Create an internal integration in Notion that may only **read content**, and connect it to a database with a few pages.
+2. In the repository on GitHub, open **Settings > Secrets and variables > Actions**, and add `NOTION_TEST_TOKEN` (the
+   secret of the integration) and `NOTION_TEST_DATABASE` (the link to the database).
 
-The output on GitHub is public, so it only contains counts and kinds of blocks, never titles or content. For details, run
-the same check on your computer:
+The output only contains counts and kinds of blocks, because it is public. For details, run the check on your computer:
 
 ```bash
 NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=link FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret tests/e2e/run.sh --live
@@ -112,12 +109,9 @@ npm install --save-dev --save-exact katex@<version>
 
 ## Translations
 
-The texts in the code are English. After changing one, run the script, translate the new entries in
-`languages/foldship-zh_CN.po`, and run it again:
-
-```bash
-bash scripts/i18n.sh
-```
+The texts in the code are English. After changing one, run `bash scripts/i18n.sh`, translate the new entries in
+`languages/*.po`, and run it again. [languages/README.md](../languages/README.md) has the details, and explains how to add
+a language.
 
 ## Build the ZIPs
 
@@ -128,7 +122,6 @@ npm run build && npm run build:verify
 | File in `build` | For |
 | --- | --- |
 | `foldship-<version>.zip` | The releases on GitHub |
-| `notion-to-wordpress-<version>.zip` | The same, for updates of sites with version 2.1 or older, see below |
 | `wordpress-org/foldship.zip` | The plugin directory of WordPress.org |
 
 The check compares all version numbers and the content of the archives, and makes sure that packing the same files again
@@ -142,16 +135,6 @@ between `// github:start` and `// github:end`.
 
 Both editions use the same settings and posts. If they are installed in different folders, activating one switches the
 other off, and deleting one keeps the data.
-
-### The former name
-
-The plugin was called Notion-to-WordPress until version 2.0, and its files until version 2.1. `includes/framework/Former_Name.php` renames the stored data
-of these sites once, and keeps their webhook address and the former names of the hooks working.
-
-WordPress switches a plugin off when its main file is gone. So `notion-to-wordpress-<version>.zip` has the former folder,
-and a file that points WordPress to `foldship.php`. Versions up to 2.1 only accept downloads from the former address of the
-repository, so their users upload this archive once by hand. From then on, the site finds updates under this name by
-itself, which is why every release needs the archive.
 
 ## Release
 

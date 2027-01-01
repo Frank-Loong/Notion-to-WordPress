@@ -28,15 +28,15 @@ final class HelperNormalizePostTypeTest extends TestCase {
 
 	public function provide_normalized_values(): array {
 		return array(
-			'lowercase passthrough'  => array( 'post', 'post' ),
-			'capitalized'            => array( 'Post', 'post' ),
-			'padded'                 => array( '  POST  ', 'post' ),
-			'chinese post alias'     => array( '文章', 'post' ),
-			'chinese page alias'     => array( '页面', 'page' ),
-			'plural page alias'      => array( 'Pages', 'page' ),
-			'empty falls back'       => array( '', 'post' ),
-			'whitespace falls back'  => array( '   ', 'post' ),
-			'symbols only fall back' => array( '!!!', 'post' ),
+			'lowercase passthrough'   => array( 'post', 'post' ),
+			'capitalized'             => array( 'Post', 'post' ),
+			'padded'                  => array( '  POST  ', 'post' ),
+			'chinese post alias'      => array( '文章', 'post' ),
+			'chinese page alias'      => array( '页面', 'page' ),
+			'plural page alias'       => array( 'Pages', 'page' ),
+			'empty falls back'        => array( '', 'post' ),
+			'whitespace falls back'   => array( '   ', 'post' ),
+			'symbols only fall back'  => array( '!!!', 'post' ),
 			'unregistered falls back' => array( 'book', 'post' ),
 		);
 	}

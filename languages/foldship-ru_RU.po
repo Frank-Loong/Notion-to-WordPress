@@ -1,0 +1,1549 @@
+# Russian translation of Foldship.
+# This file is distributed under the same license as Foldship.
+msgid ""
+msgstr ""
+"Project-Id-Version: Foldship 2.6.0\n"
+"Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
+"Language: ru_RU\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "New database or page"
+msgstr "Новая база данных или страница"
+
+msgid "Notion link"
+msgstr "Ссылка Notion"
+
+msgid "Leave empty to use the name in Notion."
+msgstr "Оставьте пустым, чтобы взять название из Notion."
+
+msgid "Name"
+msgstr "Название"
+
+msgid "Default type"
+msgstr "Тип по умолчанию"
+
+msgid "Used when a page has no type property."
+msgstr "Если у страницы нет свойства с типом."
+
+msgid "Default status"
+msgstr "Статус по умолчанию"
+
+msgid "Used when a page has no status property."
+msgstr "Если у страницы нет свойства со статусом."
+
+msgid "Draft"
+msgstr "Черновик"
+
+msgid "Published"
+msgstr "Опубликовано"
+
+msgid "Remove from the list"
+msgstr "Убрать из списка"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Number"
+msgstr "Число"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Checkbox"
+msgstr "Флажок"
+
+msgid "Multi-select"
+msgstr "Несколько значений"
+
+msgid "Formatted text"
+msgstr "Текст с оформлением"
+
+msgid "Image or file"
+msgstr "Изображение или файл"
+
+msgid "Taxonomy"
+msgstr "Таксономия"
+
+msgid "Notion property"
+msgstr "Свойство Notion"
+
+msgid "WordPress field"
+msgstr "Поле WordPress"
+
+msgid "Remove this field"
+msgstr "Убрать это поле"
+
+msgid "View link"
+msgstr "Ссылка на представление"
+
+msgid "Same as Notion"
+msgstr "Как в Notion"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Open in Notion"
+msgstr "Открыть в Notion"
+
+msgid "Update from Notion"
+msgstr "Обновить из Notion"
+
+msgid "You do not have permission to do this"
+msgstr "У вас нет прав на это действие"
+
+#. translators: %d: number of posts.
+#, php-format
+msgid "Items updated from Notion: %d."
+msgstr "Обновлено из Notion: %d."
+
+msgid "The Notion page could not be read. The content was left as it is."
+msgstr "Не удалось прочитать страницу Notion. Содержимое осталось прежним."
+
+msgid "Edit in Notion"
+msgstr "Изменить в Notion"
+
+msgid ""
+"This content comes from Notion. Edit it there: the next update overwrites "
+"changes made here."
+msgstr ""
+"Этот материал приходит из Notion. Редактируйте его там: следующее обновление "
+"заменит изменения, сделанные здесь."
+
+msgid "Update now"
+msgstr "Обновить сейчас"
+
+msgid "Keep when deleted in Notion"
+msgstr "Сохранить, даже если удалено в Notion"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Your session has expired. Reload the page."
+msgstr "Сеанс истёк. Обновите страницу."
+
+msgid "Enter a valid Notion key first."
+msgstr "Сначала укажите действующий ключ Notion."
+
+msgid "Notion does not accept this key. Please copy it again."
+msgstr "Notion не принимает этот ключ. Скопируйте его ещё раз."
+
+msgid ""
+"Not found. Open the database or page in Notion and choose your integration "
+"under “Connections” in the “···” menu."
+msgstr ""
+"Не найдено. Откройте базу данных или страницу в Notion и выберите свою "
+"интеграцию в разделе «Connections» меню «···»."
+
+msgid ""
+"This is not a Notion link. Paste the link of a database or page, or its 32-"
+"character ID."
+msgstr ""
+"Это не ссылка Notion. Вставьте ссылку на базу данных или страницу либо её ID "
+"из 32 символов."
+
+msgid "The log file does not exist."
+msgstr "Такого файла журнала нет."
+
+msgid "Logs cleared"
+msgstr "Журналы очищены"
+
+msgid "A log file could not be deleted."
+msgstr "Не удалось удалить один из файлов журнала."
+
+msgid "Index created"
+msgstr "Индекс создан"
+
+msgid ""
+"The index could not be created. The database user may lack the INDEX "
+"privilege."
+msgstr ""
+"Не удалось создать индекс. Возможно, у пользователя базы данных нет права "
+"INDEX."
+
+msgid "Index removed"
+msgstr "Индекс удалён"
+
+msgid ""
+"The index could not be removed. The database user may lack the INDEX "
+"privilege."
+msgstr ""
+"Не удалось удалить индекс. Возможно, у пользователя базы данных нет права "
+"INDEX."
+
+msgid "The request failed. Check your connection and try again."
+msgstr "Запрос не выполнен. Проверьте соединение и попробуйте ещё раз."
+
+msgid "Settings saved"
+msgstr "Настройки сохранены"
+
+msgid "You have unsaved changes"
+msgstr "Есть несохранённые изменения"
+
+msgid "Save the settings before starting a sync."
+msgstr "Сохраните настройки перед синхронизацией."
+
+msgid "Copied"
+msgstr "Скопировано"
+
+msgid "Copying failed. Please copy the text yourself."
+msgstr "Не удалось скопировать. Скопируйте текст вручную."
+
+#. translators: %1$s: last characters of the saved key.
+#, php-format
+msgid "Saved, ends in %1$s"
+msgstr "Сохранён, заканчивается на %1$s"
+
+msgid "Removed when you save"
+msgstr "Будет удалено при сохранении"
+
+msgid "Waiting for Notion to send the token…"
+msgstr "Ждём, когда Notion пришлёт токен…"
+
+msgid "The token is here. Paste it into the verification window in Notion."
+msgstr "Токен получен. Вставьте его в окно проверки в Notion."
+
+#. translators: %1$s: relative time, such as "3 minutes ago".
+#, php-format
+msgid "Connected. Last notification: %1$s"
+msgstr "Подключено. Последнее уведомление: %1$s"
+
+#. translators: 1: relative time, such as "3 minutes ago". 2: reason.
+#, php-format
+msgid "%1$s, a request was refused: %2$s"
+msgstr "%1$s, запрос отклонён: %2$s"
+
+#. translators: %1$s: technical reason, such as "HTTP 403".
+#, php-format
+msgid ""
+"Even the site itself cannot reach this address (%1$s). Check whether a "
+"security plugin, firewall or CDN blocks /wp-json/."
+msgstr ""
+"Даже сам сайт не может открыть этот адрес (%1$s). Проверьте, не блокирует "
+"ли /wp-json/ плагин безопасности, брандмауэр или CDN."
+
+msgid "(empty)"
+msgstr "(пусто)"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "This is the newest version"
+msgstr "У вас последняя версия"
+
+#. translators: %1$s: version number.
+#, php-format
+msgid "Version %1$s is available"
+msgstr "Доступна версия %1$s"
+
+msgid "Publish this page?"
+msgstr "Опубликовать эту страницу?"
+
+msgid ""
+"This is a page, not a database. It becomes public together with all of its "
+"subpages."
+msgstr ""
+"Это страница, а не база данных. Она станет общедоступной вместе со всеми "
+"вложенными страницами."
+
+msgid "Publish"
+msgstr "Опубликовать"
+
+msgid "Import everything again?"
+msgstr "Импортировать всё заново?"
+
+msgid ""
+"Every page is read and updated again. This takes a while when there are many."
+msgstr ""
+"Каждая страница будет прочитана и обновлена ещё раз. Если их много, это "
+"займёт время."
+
+msgid "Full sync"
+msgstr "Полная синхронизация"
+
+msgid "Clear all logs?"
+msgstr "Очистить все журналы?"
+
+msgid "This cannot be undone."
+msgstr "Это действие нельзя отменить."
+
+msgid "Clear"
+msgstr "Очистить"
+
+msgid "Receive a new token?"
+msgstr "Получить новый токен?"
+
+msgid ""
+"The current token stops working. Until a new one arrives, change "
+"notifications are not accepted."
+msgstr ""
+"Текущий токен перестанет работать. Пока не придёт новый, уведомления об "
+"изменениях не принимаются."
+
+msgid "Receive a new one"
+msgstr "Получить новый"
+
+msgid "Never"
+msgstr "Никогда"
+
+msgid "Off"
+msgstr "Выключено"
+
+msgid "Just now"
+msgstr "Только что"
+
+msgid "Any moment"
+msgstr "С минуты на минуту"
+
+msgid "Ready to sync"
+msgstr "Готово к синхронизации"
+
+msgid "Start a sync to publish your Notion content here."
+msgstr "Запустите синхронизацию, чтобы опубликовать здесь материалы из Notion."
+
+msgid "Syncing"
+msgstr "Идёт синхронизация"
+
+msgid "Everything is up to date"
+msgstr "Всё обновлено"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "Pages that could not be synced: %1$s"
+msgstr "Не удалось синхронизировать страниц: %1$s"
+
+msgid "Sync could not finish"
+msgstr "Синхронизация не завершена"
+
+msgid "Sync stopped"
+msgstr "Синхронизация остановлена"
+
+msgid "The next sync tries them again."
+msgstr "При следующей синхронизации будет новая попытка."
+
+msgid "Reading the list of pages…"
+msgstr "Читаем список страниц…"
+
+#. translators: 1: number of finished pages, 2: number of pages.
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr "Страница %1$s из %2$s"
+
+#. translators: 1: number of the current database, 2: number of databases.
+#, php-format
+msgid "Database %1$s of %2$s"
+msgstr "База данных %1$s из %2$s"
+
+msgid "You can leave this page. The sync continues in the background."
+msgstr "Можно уйти с этой страницы. Синхронизация продолжится в фоне."
+
+msgid "Connection lost, trying again…"
+msgstr "Соединение потеряно, пробуем снова…"
+
+msgid "Stopping…"
+msgstr "Останавливаем…"
+
+msgid "No changes"
+msgstr "Без изменений"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s new"
+msgstr "Новых: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s updated"
+msgstr "Обновлено: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s removed"
+msgstr "Удалено: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s failed"
+msgstr "С ошибкой: %1$s"
+
+msgid "Not completed"
+msgstr "Не завершена"
+
+msgid "Stopped"
+msgstr "Остановлена"
+
+msgid "Manual sync"
+msgstr "Вручную"
+
+msgid "Scheduled sync"
+msgstr "По расписанию"
+
+msgid "Change notification"
+msgstr "Уведомление об изменении"
+
+msgid "Single update"
+msgstr "Обновление одной записи"
+
+msgid "Command line"
+msgstr "Командная строка"
+
+msgid "Connecting…"
+msgstr "Подключаемся…"
+
+#. translators: %1$s: number of properties.
+#, php-format
+msgid "Connected, %1$s properties"
+msgstr "Подключено, свойств: %1$s"
+
+msgid "Connected, with its subpages"
+msgstr "Подключено, вместе с вложенными страницами"
+
+msgid "Database"
+msgstr "База данных"
+
+msgid "Page with its subpages"
+msgstr "Страница с вложенными страницами"
+
+msgid "Untitled"
+msgstr "Без названия"
+
+msgid "Looking for what the key can read…"
+msgstr "Ищем, что доступно по этому ключу…"
+
+msgid ""
+"The key works, but nothing is shared with it yet. In Notion, open the "
+"database or page and choose your integration under “Connections” in the "
+"“···” menu."
+msgstr ""
+"Ключ работает, но ему пока ничего не открыто. Откройте в Notion базу данных "
+"или страницу и выберите свою интеграцию в разделе «Connections» меню «···»."
+
+msgid ""
+"Pages without a database have no properties. Their title and cover are used."
+msgstr "У страниц вне базы данных нет свойств. Берутся их название и обложка."
+
+msgid "Reading properties…"
+msgstr "Читаем свойства…"
+
+msgid ""
+"The properties of the database could not be read. Check the Connection page."
+msgstr ""
+"Не удалось прочитать свойства базы данных. Загляните в раздел «Подключение»."
+
+msgid "Not in the database"
+msgstr "Нет в базе данных"
+
+msgid "Not synced"
+msgstr "Не синхронизируется"
+
+msgid "When checked"
+msgstr "Если отмечено"
+
+#. translators: %s: name of the site.
+#, php-format
+msgid "[%s] Notion content is no longer updated"
+msgstr "[%s] Материалы из Notion больше не обновляются"
+
+#. translators: 1: name of the site, 2: date and time.
+#, php-format
+msgid ""
+"Foldship has not been able to update %1$s from Notion since %2$s. The "
+"published posts stay as they are."
+msgstr ""
+"Foldship не может обновить %1$s из Notion с %2$s. Опубликованные записи "
+"остаются как есть."
+
+msgid ""
+"You will not get another message about this until syncing works again. You "
+"can turn these messages off under Sync."
+msgstr ""
+"Больше писем об этом не будет, пока синхронизация не заработает снова. "
+"Отключить такие письма можно в разделе «Синхронизация»."
+
+msgid "Notion content is syncing"
+msgstr "Материалы из Notion синхронизируются"
+
+msgid "The last sync had no problems."
+msgstr "Последняя синхронизация прошла без проблем."
+
+msgid "The scheduled Notion sync is late"
+msgstr "Синхронизация Notion по расписанию запаздывает"
+
+msgid ""
+"WordPress runs scheduled tasks when someone visits the site. If there are "
+"few visits, or DISABLE_WP_CRON is set, let the server request wp-cron.php "
+"regularly."
+msgstr ""
+"WordPress выполняет задания по расписанию, когда кто-то заходит на сайт. "
+"Если посещений мало или задан DISABLE_WP_CRON, настройте на сервере "
+"регулярный вызов wp-cron.php."
+
+msgid "Some Notion content could not be synced"
+msgstr "Часть материалов из Notion не удалось синхронизировать"
+
+msgid "Open Foldship"
+msgstr "Открыть Foldship"
+
+msgid "Version"
+msgstr "Версия"
+
+msgid "Notion databases"
+msgstr "Базы данных Notion"
+
+msgid "Frequency"
+msgstr "Частота"
+
+msgid "Last sync"
+msgstr "Последняя синхронизация"
+
+msgid "Save as"
+msgstr "Сохранять как"
+
+msgid "Simultaneous requests"
+msgstr "Одновременные запросы"
+
+msgid "Database index"
+msgstr "Индекс базы данных"
+
+msgid ""
+"This plugin publishes the site owner’s Notion content on this site. It "
+"collects no visitor data and sets no cookies. Images and attachments "
+"uploaded to Notion are stored on this site. Images from other websites, "
+"embedded content such as videos, and maps from OpenStreetMap come from the "
+"respective websites, and their privacy policies apply. If formulas and "
+"diagrams are set to load from a CDN, visitors’ browsers connect to that CDN."
+msgstr ""
+"Этот плагин публикует на сайте материалы его владельца из Notion. Он не "
+"собирает данные посетителей и не использует cookie. Изображения и вложения, "
+"загруженные в Notion, хранятся на этом сайте. Изображения с других сайтов, "
+"встроенное содержимое, например видео, и карты OpenStreetMap загружаются с "
+"соответствующих сайтов, и к ним применяются их политики конфиденциальности. "
+"Если формулы и диаграммы загружаются из CDN, браузеры посетителей обращаются "
+"к этому CDN."
+
+msgid "Plugin language"
+msgstr "Язык плагина"
+
+msgid "Same as WordPress"
+msgstr "Как в WordPress"
+
+msgid "Performance"
+msgstr "Производительность"
+
+msgid "Slows down by itself when Notion limits requests."
+msgstr "Само замедляется, когда Notion ограничивает запросы."
+
+msgid ""
+"Finds the post of a Notion page faster on sites with tens of thousands of "
+"posts."
+msgstr ""
+"Быстрее находит запись по странице Notion на сайтах с десятками тысяч "
+"записей."
+
+msgid "Create"
+msgstr "Создать"
+
+msgid "Logs"
+msgstr "Журналы"
+
+msgid "Record"
+msgstr "Записывать"
+
+msgid "Nothing"
+msgstr "Ничего"
+
+msgid "Errors"
+msgstr "Ошибки"
+
+msgid "Errors and warnings"
+msgstr "Ошибки и предупреждения"
+
+msgid "Results of every sync"
+msgstr "Результат каждой синхронизации"
+
+msgid "Everything (for troubleshooting)"
+msgstr "Всё (для поиска неполадок)"
+
+msgid "Keep for"
+msgstr "Хранить"
+
+msgid "7 days"
+msgstr "7 дней"
+
+msgid "14 days"
+msgstr "14 дней"
+
+msgid "30 days"
+msgstr "30 дней"
+
+msgid "60 days"
+msgstr "60 дней"
+
+msgid "Forever"
+msgstr "Всегда"
+
+msgid "Log file"
+msgstr "Файл журнала"
+
+msgid "View"
+msgstr "Показать"
+
+msgid "Clear all"
+msgstr "Очистить все"
+
+msgid "Uninstall"
+msgstr "Удаление плагина"
+
+msgid "Delete all content with the plugin"
+msgstr "Удалить все материалы вместе с плагином"
+
+msgid ""
+"Permanently deletes all synced posts, pages and attachments. This cannot be "
+"undone. By default they are kept, and syncing continues after a new "
+"installation."
+msgstr ""
+"Навсегда удаляет все синхронизированные записи, страницы и вложения. "
+"Отменить это нельзя. По умолчанию они остаются, и после новой установки "
+"синхронизация продолжается."
+
+msgid "Notion key"
+msgstr "Ключ Notion"
+
+msgid "Internal integration secret"
+msgstr "Секрет внутренней интеграции"
+
+msgid "Set by FOLDSHIP_API_KEY in wp-config.php."
+msgstr "Задан через FOLDSHIP_API_KEY в wp-config.php."
+
+msgid "Show key"
+msgstr "Показать ключ"
+
+msgid "Remove"
+msgstr "Убрать"
+
+msgid "Get a key"
+msgstr "Получить ключ"
+
+msgid "The key stays on your site and is only sent to Notion."
+msgstr "Ключ хранится на вашем сайте и отправляется только в Notion."
+
+msgid "Databases and pages"
+msgstr "Базы данных и страницы"
+
+msgid "Add database or page"
+msgstr "Добавить базу данных или страницу"
+
+msgid ""
+"Give access in Notion first: open the database or page and choose your "
+"integration under “Connections” in the “···” menu."
+msgstr ""
+"Сначала откройте доступ в Notion: откройте базу данных или страницу и "
+"выберите свою интеграцию в разделе «Connections» меню «···»."
+
+msgid "Also shared with the integration"
+msgstr "Также доступно интеграции"
+
+msgid "Body"
+msgstr "Текст"
+
+msgid "Blocks"
+msgstr "Блоки"
+
+msgid ""
+"Visitors see the same. Blocks can be viewed and adjusted one by one in the "
+"block editor."
+msgstr ""
+"Посетители видят одно и то же. Блоки можно просматривать и править по "
+"отдельности в редакторе блоков."
+
+msgid ""
+"Images uploaded to Notion are always stored, because their addresses expire. "
+"By default, images from other websites load from there."
+msgstr ""
+"Изображения, загруженные в Notion, сохраняются всегда, потому что их адреса "
+"устаревают. Изображения с других сайтов по умолчанию загружаются оттуда."
+
+msgid "Store images from other websites, too"
+msgstr "Сохранять и изображения с других сайтов"
+
+msgid ""
+"Separate with commas. Websites that WordPress itself supports, such as X and "
+"Spotify, need no entry; all others are shown as link cards. Enter * to allow "
+"every website (not recommended)."
+msgstr ""
+"Через запятую. Сайты, которые поддерживает сам WordPress, например X и "
+"Spotify, указывать не нужно; остальные показываются карточкой со ссылкой. "
+"Введите *, чтобы разрешить любые сайты (не рекомендуется)."
+
+msgid "Websites allowed in embeds"
+msgstr "Сайты, которые можно встраивать"
+
+msgid ""
+"Notion is the source. The next update overwrites changes made to the text in "
+"WordPress."
+msgstr ""
+"Источник — Notion. Следующее обновление заменит изменения текста, сделанные "
+"в WordPress."
+
+msgid "Inline databases"
+msgstr "Встроенные базы данных"
+
+msgid "Default view"
+msgstr "Представление по умолчанию"
+
+msgid "Show all views"
+msgstr "Показывать все представления"
+
+msgid "With tabs, as in Notion. When off, only the first view is shown."
+msgstr ""
+"С вкладками, как в Notion. Если выключить, видно только первое представление."
+
+msgid "Choose a view for individual databases"
+msgstr "Выбрать представление для отдельных баз данных"
+
+msgid "Paste the link of a view to use its filters, sorting and properties."
+msgstr ""
+"Вставьте ссылку на представление, чтобы взять его фильтры, сортировку и "
+"свойства."
+
+msgid "Formulas and diagrams"
+msgstr "Формулы и диаграммы"
+
+msgid ""
+"KaTeX and Mermaid come from your site by default. If the CDN cannot be "
+"reached, the files on your site are used."
+msgstr ""
+"KaTeX и Mermaid по умолчанию загружаются с вашего сайта. Если CDN "
+"недоступен, используются файлы с вашего сайта."
+
+msgid "Load from a CDN"
+msgstr "Загружать из CDN"
+
+msgid "Provider"
+msgstr "Поставщик"
+
+msgid "Custom"
+msgstr "Свой"
+
+msgid "Address"
+msgstr "Адрес"
+
+msgid "A mirror with the same paths as jsDelivr."
+msgstr "Зеркало с такими же путями, как у jsDelivr."
+
+msgid ""
+"Check on the Connection page whether the database can be read. Then check "
+"the status property: only pages set to “Published” or “已发布” become "
+"public, the others are saved as drafts. Pages that failed, and why, are "
+"listed on the Overview page."
+msgstr ""
+"Проверьте в разделе «Подключение», читается ли база данных. Затем проверьте "
+"статус: общедоступными становятся только страницы с «Published» или «已发"
+"布», остальные сохраняются как черновики. Страницы с ошибками и причины "
+"перечислены в обзоре."
+
+msgid "Why does a page not appear in WordPress?"
+msgstr "Почему страница не появляется в WordPress?"
+
+msgid ""
+"Notion is the only source. The next update overwrites the text and all "
+"mapped fields. Comments and fields without a mapping are kept."
+msgstr ""
+"Notion — единственный источник. Следующее обновление заменяет текст и все "
+"сопоставленные поля. Комментарии и несопоставленные поля сохраняются."
+
+msgid "What happens if I edit a post in WordPress?"
+msgstr "Что будет, если изменить запись в WordPress?"
+
+msgid ""
+"A post moves to the WordPress trash only when Notion confirms that the page "
+"is in the trash. Network problems, rate limits or removed access never "
+"remove posts. To keep a post in any case, turn on “Keep when deleted in "
+"Notion” on its edit screen."
+msgstr ""
+"Запись попадает в корзину WordPress, только если Notion подтверждает, что "
+"страница в корзине. Сбои сети, ограничения запросов или отозванный доступ "
+"никогда не удаляют записи. Чтобы запись осталась в любом случае, включите "
+"«Сохранить, даже если удалено в Notion» на экране её редактирования."
+
+msgid "What removes a post?"
+msgstr "Когда запись удаляется?"
+
+msgid ""
+"Subpages are published as pages of their own and keep their hierarchy. Links "
+"to synced pages point to this site; links to other Notion pages still lead "
+"to Notion."
+msgstr ""
+"Вложенные страницы публикуются как отдельные страницы и сохраняют иерархию. "
+"Ссылки на синхронизированные страницы ведут на этот сайт, остальные ссылки "
+"Notion по-прежнему ведут в Notion."
+
+msgid "What about subpages and links between pages?"
+msgstr "А вложенные страницы и ссылки между страницами?"
+
+msgid ""
+"Images and attachments uploaded to Notion are stored in the WordPress media "
+"library, each file once, up to 50 MB, because their addresses expire after "
+"about an hour. Images from other websites load from there, unless you choose "
+"to store them on the Content page. Featured images are always stored."
+msgstr ""
+"Изображения и вложения, загруженные в Notion, сохраняются в медиатеке "
+"WordPress, каждый файл один раз, до 50 МБ, потому что их адреса устаревают "
+"примерно через час. Изображения с других сайтов загружаются оттуда, если вы "
+"не решите сохранять их в разделе «Содержимое». Изображения записей "
+"сохраняются всегда."
+
+msgid "Where are images and attachments stored?"
+msgstr "Где хранятся изображения и вложения?"
+
+msgid "Documentation and source code"
+msgstr "Документация и исходный код"
+
+msgid "Report a problem"
+msgstr "Сообщить о проблеме"
+
+msgid "Improve a translation"
+msgstr "Улучшить перевод"
+
+msgid "FAQ"
+msgstr "Частые вопросы"
+
+msgid "Support"
+msgstr "Поддержка"
+
+msgid "About"
+msgstr "О плагине"
+
+msgid "WordPress looks for new versions twice a day."
+msgstr "WordPress ищет новые версии дважды в день."
+
+msgid "Check for updates"
+msgstr "Проверить обновления"
+
+msgid "Update"
+msgstr "Обновить"
+
+msgid "Just someone who likes to tinker and vibe code things."
+msgstr ""
+"Обычный человек, который любит повозиться и позаниматься вайб-кодингом."
+
+msgid "Free software under the GPL. Not affiliated with Notion or WordPress."
+msgstr ""
+"Свободная программа под лицензией GPL. Не связана с Notion и WordPress."
+
+msgid "Post"
+msgstr "Запись"
+
+msgid "Title"
+msgstr "Заголовок"
+
+msgid "A status, select or checkbox. A checked box publishes the page."
+msgstr "Статус, выбор или флажок. Отмеченный флажок публикует страницу."
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Post, Page, or the name of a custom post type."
+msgstr "Post, Page или название произвольного типа записей."
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Publish date"
+msgstr "Дата публикации"
+
+msgid "Slug"
+msgstr "Ярлык"
+
+msgid "Author"
+msgstr "Автор"
+
+msgid "Finds the WordPress user by email, username or display name."
+msgstr "Ищет пользователя WordPress по почте, логину или отображаемому имени."
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "A checkbox."
+msgstr "Флажок."
+
+msgid "Stick to the top of the blog"
+msgstr "Закрепить вверху блога"
+
+msgid "Allow comments"
+msgstr "Разрешить комментарии"
+
+msgid "Presentation and organization"
+msgstr "Оформление и порядок"
+
+msgid "Excerpt"
+msgstr "Отрывок"
+
+msgid "Featured image"
+msgstr "Изображение записи"
+
+msgid ""
+"Without an image, the cover of the page is used. Leave the name blank to use "
+"neither."
+msgstr ""
+"Если изображения нет, берётся обложка страницы. Оставьте название пустым, "
+"чтобы не использовать ни то, ни другое."
+
+msgid "Categories"
+msgstr "Рубрики"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "«Рецепты > Торты» — это рубрика «Торты» внутри рубрики «Рецепты»."
+
+msgid "Tags"
+msgstr "Метки"
+
+msgid "Languages"
+msgstr "Языки"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "The name or code of a language, for example “English” or “en”."
+msgstr "Название или код языка, например «Русский» или «ru»."
+
+msgid "A relation to the same page in other languages."
+msgstr "Связь с той же страницей на других языках."
+
+msgid "Translations"
+msgstr "Переводы"
+
+#. translators: %s: name of the active plugin.
+#, php-format
+msgid "Saved to %s."
+msgstr "Сохраняется в %s."
+
+msgid "Needs Polylang or WPML."
+msgstr "Нужен Polylang или WPML."
+
+msgid "Search engines"
+msgstr "Поисковые системы"
+
+msgid "SEO title"
+msgstr "SEO-заголовок"
+
+msgid "SEO description"
+msgstr "SEO-описание"
+
+msgid "Focus keyword"
+msgstr "Ключевая фраза"
+
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"Нужен Yoast SEO, All in One SEO, Rank Math, SEOPress или The SEO Framework."
+
+msgid "Values that publish the page, separated by commas."
+msgstr "Значения, при которых страница публикуется, через запятую."
+
+msgid "Pending review"
+msgstr "На утверждении"
+
+msgid "Values that wait for approval in WordPress."
+msgstr "Значения, которые ждут одобрения в WordPress."
+
+msgid "Private"
+msgstr "Личное"
+
+msgid "Values that make it private."
+msgstr "Значения, которые делают её личной."
+
+msgid ""
+"Enter property names. Separate alternatives with commas: the first one that "
+"exists is used. Leave a field empty to manage it in WordPress."
+msgstr ""
+"Укажите названия свойств. Варианты разделяйте запятыми: используется первый "
+"существующий. Оставьте поле пустым, чтобы управлять им в WordPress."
+
+msgid "What the status means"
+msgstr "Что означает статус"
+
+msgid "All other pages"
+msgstr "Все остальные страницы"
+
+msgid "Save as draft"
+msgstr "Сохранять как черновик"
+
+msgid "Do not import"
+msgstr "Не импортировать"
+
+msgid "A post that exists already becomes a draft either way."
+msgstr "Уже существующая запись в обоих случаях становится черновиком."
+
+msgid "Posts that exist already"
+msgstr "Уже существующие записи"
+
+msgid ""
+"A new page replaces the post that has its slug, instead of creating a second "
+"one. The former text stays in the revisions."
+msgstr ""
+"Новая страница заменяет запись с тем же ярлыком, а не создаёт вторую. "
+"Прежний текст остаётся в редакциях."
+
+msgid "Take over posts with the same slug"
+msgstr "Использовать записи с тем же ярлыком"
+
+msgid "Custom fields"
+msgstr "Произвольные поля"
+
+msgid "Add field"
+msgstr "Добавить поле"
+
+msgid ""
+"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
+"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+msgstr ""
+"Сохраняются как произвольные поля WordPress. Advanced Custom Fields "
+"поддерживается. Для типа «Таксономия» укажите её название, например "
+"product_cat."
+
+msgid "Address in Notion"
+msgstr "Адрес в Notion"
+
+msgid ""
+"A property of the type URL or text. Leave it empty, and the plugin changes "
+"nothing in Notion."
+msgstr ""
+"Свойство типа URL или текст. Если оставить пустым, плагин ничего не меняет в "
+"Notion."
+
+msgid "Write the address of the post to"
+msgstr "Записывать адрес записи в"
+
+msgid "The integration needs the capability to update content for this."
+msgstr "Для этого интеграции нужно право обновлять содержимое."
+
+msgid "Restore default names"
+msgstr "Вернуть названия по умолчанию"
+
+msgid "Connect to Notion"
+msgstr "Подключение к Notion"
+
+msgid ""
+"Write in Notion, publish here. All it takes is a key, and a database or page."
+msgstr ""
+"Пишите в Notion, публикуйте здесь. Нужны только ключ и база данных или "
+"страница."
+
+msgid "Paste the Notion key"
+msgstr "Вставьте ключ Notion"
+
+msgid "Create an internal integration in Notion, then copy its secret."
+msgstr "Создайте в Notion внутреннюю интеграцию и скопируйте её секрет."
+
+msgid "Open Notion integrations"
+msgstr "Открыть интеграции Notion"
+
+msgid "Choose what to publish"
+msgstr "Выберите, что публиковать"
+
+msgid ""
+"In Notion, open the database or page and choose the integration under "
+"“Connections” in the “···” menu. It then appears here. You can also paste "
+"its link."
+msgstr ""
+"Откройте в Notion базу данных или страницу и выберите интеграцию в разделе "
+"«Connections» меню «···». После этого она появится здесь. Можно и просто "
+"вставить ссылку."
+
+msgid "Look again"
+msgstr "Искать снова"
+
+msgid "Connect and sync"
+msgstr "Подключить и синхронизировать"
+
+msgid "Sync now"
+msgstr "Синхронизировать"
+
+msgid "Stop"
+msgstr "Остановить"
+
+msgid "Show details"
+msgstr "Подробнее"
+
+msgid "Scheduled tasks are late"
+msgstr "Задания по расписанию запаздывают"
+
+msgid ""
+"WordPress runs scheduled tasks when someone visits the site. If there are "
+"few visits, or DISABLE_WP_CRON is set, let the server request this address "
+"every 5 minutes:"
+msgstr ""
+"WordPress выполняет задания по расписанию, когда кто-то заходит на сайт. "
+"Если посещений мало или задан DISABLE_WP_CRON, пусть сервер вызывает этот "
+"адрес каждые 5 минут:"
+
+msgid "All content"
+msgstr "Все материалы"
+
+msgid "Next sync"
+msgstr "Следующая синхронизация"
+
+msgid "Recent syncs"
+msgstr "Последние синхронизации"
+
+msgid "Scheduled syncs without changes are not listed."
+msgstr "Синхронизации по расписанию без изменений не показаны."
+
+msgid "Import everything again"
+msgstr "Импортировать всё заново"
+
+msgid ""
+"Not needed normally. Use it after changing the theme, restoring a backup, or "
+"when content looks wrong."
+msgstr ""
+"Обычно не требуется. Пригодится после смены темы, восстановления из копии "
+"или если материалы выглядят неправильно."
+
+msgid "Full sync…"
+msgstr "Полная синхронизация…"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "Choose what to publish from Notion."
+msgstr "Выберите, что публиковать из Notion."
+
+msgid "Connection"
+msgstr "Подключение"
+
+msgid "Sync"
+msgstr "Синхронизация"
+
+msgid "When to update, and what happens when something is deleted in Notion."
+msgstr "Когда обновлять и что делать, если в Notion что-то удалено."
+
+msgid "Fields"
+msgstr "Поля"
+
+msgid "Which Notion property fills which WordPress field."
+msgstr "Какое свойство Notion заполняет какое поле WordPress."
+
+msgid "Content"
+msgstr "Содержимое"
+
+msgid "How text, inline databases and formulas are shown."
+msgstr "Как показывать текст, встроенные базы данных и формулы."
+
+msgid "Advanced"
+msgstr "Дополнительно"
+
+msgid "Performance, language, logs and uninstalling."
+msgstr "Производительность, язык, журналы и удаление."
+
+msgid "Common questions and support."
+msgstr "Частые вопросы и поддержка."
+
+msgid "Help"
+msgstr "Справка"
+
+msgid "Plugin settings"
+msgstr "Настройки плагина"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Automatic sync"
+msgstr "Автоматическая синхронизация"
+
+msgid "Every 10 minutes"
+msgstr "Каждые 10 минут"
+
+msgid "Hourly"
+msgstr "Каждый час"
+
+msgid "Twice daily"
+msgstr "Дважды в день"
+
+msgid "Daily"
+msgstr "Ежедневно"
+
+msgid "Weekly"
+msgstr "Еженедельно"
+
+msgid "Every two weeks"
+msgstr "Раз в две недели"
+
+msgid "Monthly"
+msgstr "Ежемесячно"
+
+msgid "Manual only"
+msgstr "Только вручную"
+
+msgid "Best left on. When off, every sync imports all pages again."
+msgstr ""
+"Лучше оставить включённым. Иначе каждая синхронизация импортирует все "
+"страницы заново."
+
+msgid "Only process changed pages"
+msgstr "Обрабатывать только изменённые страницы"
+
+msgid "Email when syncing stops working"
+msgstr "Письмо, если синхронизация перестала работать"
+
+#. translators: %s: email address.
+#, php-format
+msgid "One message to %s when Notion could not be read for a day."
+msgstr "Одно письмо на %s, если Notion не удаётся прочитать в течение дня."
+
+msgid "Deletions"
+msgstr "Удаление"
+
+msgid "Handles the post when its page is moved to the trash in Notion."
+msgstr "Что делать с записью, когда её страница попадает в корзину Notion."
+
+msgid "Sync deletions"
+msgstr "Синхронизировать удаления"
+
+msgid "What to do"
+msgstr "Что делать"
+
+msgid "Move to trash"
+msgstr "В корзину"
+
+msgid "Make draft"
+msgstr "В черновики"
+
+msgid ""
+"Failed reads and removed access do not count as deleted, so posts are kept. "
+"Restoring a page in Notion restores its post."
+msgstr ""
+"Ошибки чтения и отозванный доступ не считаются удалением, записи "
+"сохраняются. Если восстановить страницу в Notion, вернётся и её запись."
+
+msgid "Instant updates"
+msgstr "Мгновенные обновления"
+
+msgid ""
+"Changes in Notion show up right away instead of with the next scheduled "
+"sync. The switch takes effect at once, without saving."
+msgstr ""
+"Изменения в Notion видны сразу, а не после следующей синхронизации по "
+"расписанию. Переключатель действует сразу, без сохранения."
+
+msgid "Receive change notifications from Notion"
+msgstr "Получать уведомления об изменениях из Notion"
+
+msgid ""
+"Open your integration in Notion, create a subscription on its Webhooks page, "
+"and paste this address:"
+msgstr ""
+"Откройте свою интеграцию в Notion, создайте подписку на странице Webhooks и "
+"вставьте этот адрес:"
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid ""
+"Notion only accepts public addresses that start with https://. Turn on HTTPS "
+"for your site first."
+msgstr ""
+"Notion принимает только общедоступные адреса, которые начинаются с https://. "
+"Сначала включите HTTPS на своём сайте."
+
+msgid ""
+"Notion sends a verification token right away, and it appears here by itself. "
+"Paste it back into Notion:"
+msgstr ""
+"Notion сразу пришлёт проверочный токен, он появится здесь сам. Вставьте его "
+"обратно в Notion:"
+
+msgid "Accepts only notifications that really come from Notion. Best left on."
+msgstr ""
+"Принимает только уведомления, которые действительно пришли из Notion. Лучше "
+"оставить включённым."
+
+msgid "Verify signatures"
+msgstr "Проверять подписи"
+
+msgid "Allow only these IPs"
+msgstr "Разрешить только эти IP"
+
+msgid ""
+"Optional, separate with commas. Behind a reverse proxy, the site sees the IP "
+"of the proxy."
+msgstr "Необязательно, через запятую. За обратным прокси сайт видит IP прокси."
+
+msgid "The text is too long to check its embeds."
+msgstr "Текст слишком длинный, чтобы проверить встроенное содержимое."
+
+msgid ""
+"This does not look like a key. Copy the complete secret from the Notion "
+"integration page."
+msgstr ""
+"Это не похоже на ключ. Скопируйте секрет целиком со страницы интеграции "
+"Notion."
+
+msgid "Enter a custom CDN address that starts with https://."
+msgstr "Укажите свой адрес CDN, который начинается с https://."
+
+msgid "The link of an inline database is not valid."
+msgstr "Ссылка на встроенную базу данных неверна."
+
+msgid "Previous month"
+msgstr "Предыдущий месяц"
+
+msgid "Next month"
+msgstr "Следующий месяц"
+
+msgid "This formula could not be rendered. Its source is shown."
+msgstr "Не удалось показать эту формулу. Ниже её исходный текст."
+
+msgid "This diagram could not be rendered"
+msgstr "Не удалось показать эту диаграмму"
+
+msgid "The folder of the plugin could not be prepared."
+msgstr "Не удалось подготовить папку плагина."
+
+msgid "GitHub did not answer. Please try again later."
+msgstr "GitHub не ответил. Попробуйте позже."
+
+#. translators: %s: name of a Notion property.
+#, php-format
+msgid ""
+"The property “%s” cannot store an address. Use one of the type URL or text."
+msgstr ""
+"Свойство «%s» не может хранить адрес. Возьмите свойство типа URL или текст."
+
+msgid ""
+"The process stopped several times while handling this page (out of memory or "
+"time), so the page was skipped. It is tried again when you edit it or run a "
+"full sync."
+msgstr ""
+"Обработка этой страницы несколько раз прерывалась (не хватило памяти или "
+"времени), поэтому страница пропущена. Новая попытка будет, когда вы её "
+"измените или запустите полную синхронизацию."
+
+msgid ""
+"The integration may not change pages. In its settings in Notion, allow it to "
+"update content."
+msgstr ""
+"Интеграции нельзя менять страницы. Разрешите ей обновлять содержимое в её "
+"настройках в Notion."
+
+msgid "The sender’s IP address is not allowed."
+msgstr "IP-адрес отправителя не разрешён."
+
+msgid "The request is not JSON."
+msgstr "Запрос не в формате JSON."
+
+msgid ""
+"Another verification token is in use. To replace it, click “Receive a new "
+"one”, then send it again in Notion."
+msgstr ""
+"Используется другой проверочный токен. Чтобы заменить его, нажмите «Получить "
+"новый» и отправьте его ещё раз из Notion."
+
+msgid "The notification does not name its event type."
+msgstr "В уведомлении не указан тип события."
+
+msgid "The time of the notification is too far from the time of the server."
+msgstr "Время уведомления слишком сильно отличается от времени сервера."
+
+msgid ""
+"There is no verification token to check the signature with. Send the token "
+"again in Notion."
+msgstr ""
+"Нет проверочного токена, чтобы проверить подпись. Отправьте токен ещё раз из "
+"Notion."
+
+msgid ""
+"The signature is wrong. If you created a new subscription in Notion, click "
+"“Receive a new one”."
+msgstr ""
+"Подпись неверна. Если вы создали в Notion новую подписку, нажмите «Получить "
+"новый»."
+
+msgid "There is no valid Notion key yet."
+msgstr "Действующего ключа Notion пока нет."
+
+msgid "Could not connect to Notion: "
+msgstr "Не удалось подключиться к Notion: "
+
+#. translators: %1$d: HTTP status code, %2$s: error message returned by Notion.
+#, php-format
+msgid "Notion API error (%1$d): %2$s"
+msgstr "Ошибка API Notion (%1$d): %2$s"
+
+msgid "The response could not be read"
+msgstr "Не удалось прочитать ответ"
+
+msgid "Notion returned an incomplete list of pages."
+msgstr "Notion вернул неполный список страниц."
+
+msgid "The Notion database is too large to list all of its pages."
+msgstr "База данных Notion слишком велика, чтобы перечислить все её страницы."
+
+msgid ""
+"Notion returned wrong page cursors. Stopped to avoid incomplete content."
+msgstr ""
+"Notion вернул неверные указатели страниц. Остановлено, чтобы не потерять "
+"содержимое."
+
+msgid "The data source of this Notion database cannot be accessed."
+msgstr "Источник данных этой базы Notion недоступен."
+
+msgid "Notion returned an incomplete list of blocks."
+msgstr "Notion вернул неполный список блоков."
+
+msgid "The chosen view does not belong to this inline database."
+msgstr "Выбранное представление не относится к этой базе данных."
+
+msgid "Table of contents"
+msgstr "Содержание"
+
+msgid "Breadcrumbs"
+msgstr "Навигационная цепочка"
+
+msgid "View in Notion"
+msgstr "Открыть в Notion"
+
+msgid "Your browser cannot play this video."
+msgstr "Ваш браузер не может воспроизвести это видео."
+
+msgid "Your browser cannot play this audio."
+msgstr "Ваш браузер не может воспроизвести это аудио."
+
+msgid "Download file"
+msgstr "Скачать файл"
+
+msgid "View PDF document"
+msgstr "Открыть PDF"
+
+msgid "Embedded content"
+msgstr "Встроенное содержимое"
+
+msgid "Video player"
+msgstr "Видеоплеер"
+
+msgid "F Y"
+msgstr "F Y"
+
+#. translators: PHP date format of a month with its year, where there is little space.
+msgctxt "short"
+msgid "M Y"
+msgstr "M Y"
+
+msgid "No date"
+msgstr "Без даты"
+
+msgid "Count"
+msgstr "Количество"
+
+msgid "Sum"
+msgstr "Сумма"
+
+msgid "Average"
+msgstr "Среднее"
+
+msgid "Median"
+msgstr "Медиана"
+
+msgid "Minimum"
+msgstr "Минимум"
+
+msgid "Maximum"
+msgstr "Максимум"
+
+msgid "Range"
+msgstr "Размах"
+
+msgid "Unique values"
+msgstr "Уникальные значения"
+
+msgid "Empty"
+msgstr "Пусто"
+
+msgid "Filled in"
+msgstr "Заполнено"
+
+msgid "Checked"
+msgstr "Отмечено"
+
+msgid "Unchecked"
+msgstr "Не отмечено"
+
+#. translators: %s: number of days.
+#, php-format
+msgid "%s days"
+msgstr "%s дн."
+
+msgid "Show data"
+msgstr "Показать данные"
+
+msgid "Uncategorized"
+msgstr "Без рубрики"
+
+msgid "Table"
+msgstr "Таблица"
+
+msgid "Board"
+msgstr "Доска"
+
+msgid "Gallery"
+msgstr "Галерея"
+
+msgid "List"
+msgstr "Список"
+
+msgid "Calendar"
+msgstr "Календарь"
+
+msgid "Timeline"
+msgstr "Хронология"
+
+msgid "Chart"
+msgstr "Диаграмма"
+
+msgid "Map"
+msgstr "Карта"
+
+msgid "Form"
+msgstr "Форма"
+
+msgid "Dashboard"
+msgstr "Панель"
+
+msgid "Database view"
+msgstr "Представление базы данных"
+
+msgid "This form is closed"
+msgstr "Эта форма закрыта"
+
+msgid "Fill in the form"
+msgstr "Заполнить форму"
+
+msgid "No entries"
+msgstr "Записей нет"
+
+#. translators: %s: last characters of the Notion page ID.
+#, php-format
+msgid "Untitled %s"
+msgstr "Без названия %s"
+
+msgid "Enter the Notion key and a database first."
+msgstr "Сначала укажите ключ Notion и базу данных."
+
+msgid "These items do not belong to a connected Notion database."
+msgstr "Эти записи не относятся к подключённой базе данных Notion."
+
+msgid "Another sync is running. Please try again later."
+msgstr "Уже идёт другая синхронизация. Попробуйте позже."
+
+msgid "This database is no longer in the settings."
+msgstr "Этой базы данных больше нет в настройках."
+
+msgid ""
+"Publishes Notion databases as WordPress posts and keeps them up to date."
+msgstr ""
+"Публикует базы данных Notion как записи WordPress и следит за их "
+"актуальностью."

@@ -10,7 +10,8 @@ declare(strict_types=1);
 
 use Foldship\Admin\Form;
 use Foldship\Core\Logger;
-use Foldship\Utils\Database_Index_Manager;
+use Foldship\Framework\I18n;
+use Foldship\Utils\Database_Index;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,11 +21,7 @@ $form->open();
 $form->select(
 	'plugin_language',
 	__( 'Plugin language', 'foldship' ),
-	array(
-		'auto'  => __( 'Same as WordPress', 'foldship' ),
-		'zh_CN' => '简体中文',
-		'en_US' => 'English',
-	)
+	array( 'auto' => __( 'Same as WordPress', 'foldship' ) ) + I18n::LANGUAGES
 );
 $form->close();
 
@@ -48,7 +45,7 @@ $form->open_row( __( 'Simultaneous requests', 'foldship' ), 'concurrent_requests
 </div>
 <?php
 $form->close_row();
-$has_index = Database_Index_Manager::has_recommended_indexes();
+$has_index = Database_Index::exists();
 $form->open_row( __( 'Database index', 'foldship' ), '', __( 'Finds the post of a Notion page faster on sites with tens of thousands of posts.', 'foldship' ) );
 Form::button( __( 'Create', 'foldship' ), 'foldship-create-index', '', '', $has_index ? array( 'hidden' => '' ) : array() );
 Form::button( __( 'Delete', 'foldship' ), 'foldship-remove-index', '', '', $has_index ? array() : array( 'hidden' => '' ) );

@@ -6,7 +6,7 @@ const respond = (status: number, body: string) =>
 
 describe('ajax helper', () => {
   beforeEach(() => {
-    window.notionToWp = {
+    window.foldship = {
       ajax_url: '/wp-admin/admin-ajax.php',
       nonce: 'test-nonce-123',
       i18n: {
@@ -14,7 +14,7 @@ describe('ajax helper', () => {
         request_failed: '请求失败',
         session_expired: '登录已过期',
       },
-    } as unknown as typeof window.notionToWp;
+    } as unknown as typeof window.foldship;
   });
 
   test('sends action, nonce and data, and returns the data', async () => {

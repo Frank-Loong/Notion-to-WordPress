@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 use Foldship\Admin\Form;
+use Foldship\Core\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<span class="foldship-badge is-blue"><?php Form::icon( 'link' ); ?></span>
 		<div>
 			<h3><?php esc_html_e( 'Connect to Notion', 'foldship' ); ?></h3>
-			<p><?php esc_html_e( 'Write in Notion, publish here. All it takes is a key and a database link.', 'foldship' ); ?></p>
+			<p><?php esc_html_e( 'Write in Notion, publish here. All it takes is a key, and a database or page.', 'foldship' ); ?></p>
 		</div>
 	</div>
 	<ol class="foldship-steps">
@@ -30,15 +31,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 				array(
 					'type'         => 'password',
 					'id'           => 'foldship-setup-key',
-					'placeholder'  => 'ntn_…',
+					'placeholder'  => Settings::has_fixed_key() ? 'wp-config.php' : 'ntn_…',
 					'autocomplete' => 'off',
+					'disabled'     => Settings::has_fixed_key() ? '' : null,
 				)
 			);
 			?>
 		</li>
 		<li>
-			<label for="foldship-setup-database"><?php esc_html_e( 'Paste the database link', 'foldship' ); ?></label>
-			<p class="foldship-help"><?php esc_html_e( 'Open the database to publish, choose the integration under “Connections” in the “···” menu, then copy the link.', 'foldship' ); ?></p>
+			<label for="foldship-setup-database"><?php esc_html_e( 'Choose what to publish', 'foldship' ); ?></label>
+			<p class="foldship-help" id="foldship-setup-help" role="status"><?php esc_html_e( 'In Notion, open the database or page and choose the integration under “Connections” in the “···” menu. It then appears here. You can also paste its link.', 'foldship' ); ?></p>
+			<div class="foldship-sources" id="foldship-setup-sources" hidden></div>
+			<?php Form::button( __( 'Look again', 'foldship' ), 'foldship-setup-refresh', 'is-plain', 'sync', array( 'hidden' => '' ) ); ?>
 			<?php
 			Form::input(
 				array(

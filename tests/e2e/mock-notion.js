@@ -5,7 +5,7 @@
  * It enforces the behaviours that have caused real data loss: 100-item pages,
  * minute-precision `last_edited_time`, 404 for revoked pages, 429 with
  * Retry-After, the multi-data-source error on old API versions, and filters
- * nested too deeply.
+ * nested too deeply. IDs of pages are refused where a database is expected.
  *
  * Test control (never part of the Notion API):
  *   POST /__reset              forget everything
@@ -115,15 +115,29 @@ function strip(page) {
   return visible;
 }
 
+/** What Notion answers when the ID belongs to a page or to nothing. */
+const noDatabase = id =>
+  db.pages[id] && !db.pages[id].__hidden
+    ? error(400, 'validation_error', `Provided ID ${db.pages[id].id} is a page, not a database. Use the retrieve page API instead`)
+    : error(404, 'object_not_found', 'Could not find database');
+
 function route(method, url, body, version) {
   const path = url.pathname.replace(/^\/v1\//, '');
   let m;
 
+  if (path === 'search' && method === 'POST') {
+    const type = body.filter?.value;
+    const items = [
+      ...(type === 'page' ? [] : Object.values(db.databases)),
+      ...(type === 'database' ? [] : Object.values(db.pages).filter(page => !page.__hidden).map(strip)),
+    ];
+    return paginate(items, body.page_size, body.start_cursor);
+  }
   if (path === 'users/me') return { status: 200, body: { object: 'user', type: 'bot', name: 'mock' } };
 
   if ((m = path.match(/^databases\/([^/]+)\/query$/)) && method === 'POST') {
     const database = db.databases[key(m[1])];
-    if (!database) return error(404, 'object_not_found', 'Could not find database');
+    if (!database) return noDatabase(key(m[1]));
     const sources = database.data_sources || [];
     if (sources.length > 1) {
       return error(
@@ -144,7 +158,7 @@ function route(method, url, body, version) {
   }
   if ((m = path.match(/^databases\/([^/]+)$/)) && method === 'GET') {
     const database = db.databases[key(m[1])];
-    return database ? { status: 200, body: database } : error(404, 'object_not_found', 'Could not find database');
+    return database ? { status: 200, body: database } : noDatabase(key(m[1]));
   }
   if ((m = path.match(/^data_sources\/([^/]+)\/query$/)) && method === 'POST') {
     if (version < '2025-09-03') return error(400, 'invalid_request_url', 'Invalid request URL.');
@@ -169,6 +183,17 @@ function route(method, url, body, version) {
     const page = db.pages[key(m[1])];
     if (!page && db.databases[key(m[1])]) return error(400, 'validation_error', 'Provided ID is a database, not a page.');
     return page && !page.__hidden ? { status: 200, body: strip(page) } : error(404, 'object_not_found', 'Could not find page');
+  }
+  if ((m = path.match(/^pages\/([^/]+)$/)) && method === 'PATCH') {
+    const page = db.pages[key(m[1])];
+    if (!page || page.__hidden) return error(404, 'object_not_found', 'Could not find page');
+    if (page.in_trash) return error(400, 'validation_error', "Can't edit block that is archived. You must unarchive the block before editing.");
+    for (const [name, value] of Object.entries(body.properties || {})) {
+      if (!page.properties[name]) return error(400, 'validation_error', `${name} is not a property that exists.`);
+      page.properties[name] = { type: page.properties[name].type, ...value };
+    }
+    page.last_edited_time = toMinute(new Date());
+    return { status: 200, body: strip(page) };
   }
   if ((m = path.match(/^blocks\/([^/]+)\/children$/)) && method === 'GET') {
     const id = key(m[1]);

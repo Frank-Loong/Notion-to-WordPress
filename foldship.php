@@ -3,13 +3,12 @@
  * Starts the plugin.
  *
  * @link              https://github.com/Frank-Loong/Foldship
- * @since             1.0.9
  * @package           Foldship
  * @wordpress-plugin
  * Plugin Name:       Foldship
  * Plugin URI:        https://github.com/Frank-Loong/Foldship
  * Description:       Publishes Notion databases as WordPress posts and keeps them up to date.
- * Version:           2.3.1
+ * Version:           2.6.0
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Frank-Loong
@@ -31,17 +30,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( defined( 'FOLDSHIP_FILE' ) || defined( 'NOTION_TO_WORDPRESS_FILE' ) ) {
-	// Another copy is active, for example under the former name. They share their data, so the new one takes over.
-	register_activation_hook(
-		__FILE__,
-		static fn( $network_wide ) => deactivate_plugins( plugin_basename( (string) constant( defined( 'FOLDSHIP_FILE' ) ? 'FOLDSHIP_FILE' : 'NOTION_TO_WORDPRESS_FILE' ) ), false, (bool) $network_wide )
-	);
+if ( defined( 'FOLDSHIP_FILE' ) ) {
+	// Another copy is active, for example the edition from WordPress.org. They share their data, so this one takes over.
+	register_activation_hook( __FILE__, static fn( $network_wide ) => deactivate_plugins( plugin_basename( (string) constant( 'FOLDSHIP_FILE' ) ), false, (bool) $network_wide ) );
 	return;
 }
 
 define( 'FOLDSHIP_FILE', __FILE__ );
-define( 'FOLDSHIP_VERSION', '2.3.1' );
+define( 'FOLDSHIP_VERSION', '2.6.0' );
 
 require_once __DIR__ . '/includes/framework/Autoloader.php';
 Autoloader::register( __DIR__ );

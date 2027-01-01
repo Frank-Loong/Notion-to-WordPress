@@ -36,6 +36,8 @@ export interface HistoryEntry {
 /** Times are Unix timestamps, 0 for none. */
 export interface PluginState {
   configured: boolean;
+  /** The key comes from wp-config.php. */
+  key_fixed: boolean;
   /** Last characters of the saved key. */
   key_hint: string;
   imported: number;
@@ -64,23 +66,40 @@ export interface NotionProperty {
   options: string[];
 }
 
+/** A database or page to choose. */
+export interface NotionSource {
+  id: string;
+  type: 'database' | 'page';
+  title: string;
+  /** An emoji, or nothing. */
+  icon: string;
+}
+
 export interface NotionDatabase {
+  type: NotionSource['type'];
   title: string;
   properties: NotionProperty[];
 }
 
-export interface NotionToWpConfig {
+/** A newer version, or empty strings. Only in the edition from GitHub. */
+export interface PluginUpdate {
+  version: string;
+  url: string;
+}
+
+export interface FoldshipConfig {
   ajax_url: string;
   nonce: string;
   locale: string;
   state: PluginState;
   webhook: WebhookState;
+  update?: PluginUpdate;
   i18n: Record<string, string>;
 }
 
 declare global {
   interface Window {
-    notionToWp: NotionToWpConfig;
+    foldship: FoldshipConfig;
     foldshipCode: { copy: string; copied: string };
     foldshipContent: { previous: string; next: string };
     foldshipRender: {

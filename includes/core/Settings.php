@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Foldship\Core;
 
+use Foldship\Framework\I18n;
 use Foldship\Services\Database_Config;
 use Foldship\Utils\Helper;
 use WP_Error;
@@ -29,14 +30,19 @@ class Settings {
 		'categories'      => 'Categories,分类,Category',
 		'tags'            => 'Tags,标签,Tag',
 		'password'        => 'Password,密码',
+		'sticky'          => 'Sticky,置顶,Pinned',
+		'comments'        => 'Comments,评论',
+		'language'        => 'Language,语言',
+		'translations'    => 'Translations,译文',
 		'seo_title'       => 'SEO Title,SEO 标题',
 		'seo_description' => 'SEO Description,SEO 描述',
 		'seo_keyword'     => 'Focus Keyword,焦点关键词',
 	);
 
-	/** Values of the status property that make a page visible. All others save a draft. */
+	/** Values of the status property by the status of the post. All others save a draft. */
 	public const STATUS_NAMES = array(
 		'publish' => 'Published,Publish,Public,Live,已发布,公开,上线',
+		'pending' => 'Pending,Pending Review,待审,待审核',
 		'private' => 'Private,私密',
 	);
 
@@ -52,6 +58,7 @@ class Settings {
 		'webhook_incremental_sync',
 		'webhook_check_deletions',
 		'webhook_signature_verification',
+		'adopt_posts',
 		'store_external_images',
 		'embedded_database_tabs',
 		// github:start
@@ -70,7 +77,6 @@ class Settings {
 		// github:start
 		'cdn_provider'           => array( 'jsdelivr', 'unpkg', 'cdnjs', 'custom' ),
 		// github:end
-		'plugin_language'        => array( 'auto', 'zh_CN', 'en_US' ),
 		'debug_level'            => array( 0, 1, 2, 3, 4 ),
 		'log_retention_days'     => array( 7, 14, 30, 60, 0 ),
 	);
@@ -95,6 +101,8 @@ class Settings {
 			'field_mapping'                  => self::FIELD_NAMES,
 			'status_names'                   => self::STATUS_NAMES,
 			'unpublished_pages'              => 'draft',
+			'adopt_posts'                    => 0,
+			'address_property'               => '',
 			'custom_field_mappings'          => array(),
 			'output_format'                  => 'classic',
 			'store_external_images'          => 0,
@@ -118,8 +126,20 @@ class Settings {
 
 	/** @return array<string, mixed> */
 	public static function all(): array {
-		$stored = get_option( self::OPTION, array() );
-		return array_merge( self::defaults(), is_array( $stored ) ? $stored : array() );
+		$stored   = get_option( self::OPTION, array() );
+		$settings = array_merge( self::defaults(), is_array( $stored ) ? $stored : array() );
+		// Settings saved by an earlier version lack the newer entries.
+		$settings['status_names']  = (array) $settings['status_names'] + self::STATUS_NAMES;
+		$settings['field_mapping'] = (array) $settings['field_mapping'] + self::FIELD_NAMES;
+		if ( self::has_fixed_key() ) {
+			$settings['notion_api_key'] = trim( (string) constant( 'FOLDSHIP_API_KEY' ) );
+		}
+		return $settings;
+	}
+
+	/** Whether wp-config.php contains the key, so that it is not in the database. */
+	public static function has_fixed_key(): bool {
+		return defined( 'FOLDSHIP_API_KEY' ) && '' !== trim( (string) constant( 'FOLDSHIP_API_KEY' ) );
 	}
 
 	/** @return mixed */
@@ -154,7 +174,7 @@ class Settings {
 	 */
 	public static function from_form( array $form ) {
 		$settings = array();
-		$api_key  = self::text( $form, 'notion_api_key' );
+		$api_key  = self::has_fixed_key() ? '' : self::text( $form, 'notion_api_key' );
 		if ( ! empty( $form['clear_api_key'] ) ) {
 			$settings['notion_api_key'] = '';
 		} elseif ( '' !== $api_key ) {
@@ -184,6 +204,9 @@ class Settings {
 		}
 
 		$settings['concurrent_requests']   = max( 1, min( 10, (int) self::text( $form, 'concurrent_requests' ) ) );
+		$language                          = self::text( $form, 'plugin_language' );
+		$settings['plugin_language']       = isset( I18n::LANGUAGES[ $language ] ) ? $language : 'auto';
+		$settings['address_property']      = self::text( $form, 'address_property' );
 		$settings['iframe_whitelist']      = sanitize_textarea_field( is_scalar( $form['iframe_whitelist'] ?? null ) ? (string) $form['iframe_whitelist'] : '' );
 		$settings['webhook_ip_whitelist']  = self::text( $form, 'webhook_ip_whitelist' );
 		$settings['custom_field_mappings'] = self::custom_fields( self::rows( $form, 'custom_field_mappings' ) );
@@ -218,7 +241,7 @@ class Settings {
 				continue;
 			}
 			if ( '' === $id ) {
-				return new WP_Error( 'invalid', __( 'That is not a database. Paste a Notion database link or the 32-character database ID.', 'foldship' ), 'databases_' . sanitize_key( (string) $index ) . '_id' );
+				return new WP_Error( 'invalid', __( 'This is not a Notion link. Paste the link of a database or page, or its 32-character ID.', 'foldship' ), 'databases_' . sanitize_key( (string) $index ) . '_id' );
 			}
 			$databases[ $id ] = array(
 				'id'          => $id,

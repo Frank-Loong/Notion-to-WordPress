@@ -22,7 +22,12 @@ final class DatabaseConfigTest extends TestCase {
 		$this->configure(
 			array(
 				array( 'id' => self::FIRST ),
-				array( 'id' => self::SECOND, 'name' => 'Docs', 'post_type' => 'page', 'post_status' => 'publish' ),
+				array(
+					'id'          => self::SECOND,
+					'name'        => 'Docs',
+					'post_type'   => 'page',
+					'post_status' => 'publish',
+				),
 				array( 'id' => 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA' ),
 				array( 'id' => '  ' ),
 			)
@@ -57,11 +62,11 @@ final class DatabaseConfigTest extends TestCase {
 	/** @return array<string, array{0: string, 1: string}> */
 	public function links(): array {
 		return array(
-			'plain'       => array( self::FIRST, self::FIRST ),
-			'hyphens'     => array( 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA', self::FIRST ),
-			'link'        => array( 'https://www.notion.so/team/Blog-' . self::FIRST . '?v=' . self::SECOND, self::FIRST ),
-			'not an ID'   => array( 'BAD_ID', '' ),
-			'nothing'     => array( '', '' ),
+			'plain'     => array( self::FIRST, self::FIRST ),
+			'hyphens'   => array( 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA', self::FIRST ),
+			'link'      => array( 'https://www.notion.so/team/Blog-' . self::FIRST . '?v=' . self::SECOND, self::FIRST ),
+			'not an ID' => array( 'BAD_ID', '' ),
+			'nothing'   => array( '', '' ),
 		);
 	}
 
@@ -69,7 +74,13 @@ final class DatabaseConfigTest extends TestCase {
 		$this->configure( array( array( 'id' => self::FIRST ) ) );
 		$settings = $GLOBALS['__wp_options'][ Settings::OPTION ];
 
-		Database_Config::update_sync_state( 'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA', array( 'cursor' => 'one', 'round' => 3 ) );
+		Database_Config::update_sync_state(
+			'AAAAAAAA-1111-AAAA-1111-AAAA1111AAAA',
+			array(
+				'cursor' => 'one',
+				'round'  => 3,
+			)
+		);
 		Database_Config::update_sync_state( self::SECOND, array( 'cursor' => 'two' ) );
 		Database_Config::update_sync_state( self::FIRST, array( 'cursor' => 'three' ) );
 

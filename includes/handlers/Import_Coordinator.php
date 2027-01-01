@@ -22,7 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Imports the pages of one Notion database, including their child pages.
+ * Imports the pages of one Notion database, including their child pages. Instead of
+ * a database, the source can be a single page with its child pages.
  *
  * A run is a plain array that moves through two phases: "list" compares the
  * database with the site and fills a queue, "import" works through that queue.
@@ -43,6 +44,13 @@ class Import_Coordinator {
 	private const MAX_PAGE_CRASHES    = 2;
 	private const MAX_FAILURES_IN_ROW = 3;
 	private const MAX_LISTED_ERRORS   = 20;
+	/** Fields that few databases have. They only matter for pages whose metadata contains them. */
+	private const OPTIONAL_FIELDS = array(
+		'sticky'       => true,
+		'comments'     => true,
+		'language'     => true,
+		'translations' => true,
+	);
 
 	private API $notion_api;
 	private string $database_id;
@@ -191,6 +199,9 @@ class Import_Coordinator {
 			}
 		}
 
+		if ( ! $this->write_addresses( $run, $checkpoint ) ) {
+			return false;
+		}
 		$this->finish( $run );
 		return true;
 	}
@@ -209,7 +220,7 @@ class Import_Coordinator {
 		$resumed = null !== $run['position'];
 		while ( true ) {
 			try {
-				$batch = $this->notion_api->query_database( $this->database_id, $run['position'], $run['since'] );
+				$batch = $this->read_batch( $run );
 			} catch ( API_Exception $error ) {
 				if ( ! $resumed || 400 !== $error->getCode() ) {
 					throw $error;
@@ -258,6 +269,29 @@ class Import_Coordinator {
 		$run['seen']  = array();
 		$run['phase'] = 'import';
 		return true;
+	}
+
+	/**
+	 * The next pages of the source.
+	 *
+	 * @param array<string, mixed> $run
+	 * @return array{results: array<int, array<string, mixed>>, next: array<string, mixed>|null}
+	 */
+	private function read_batch( array $run ): array {
+		if ( ! Database_Config::get_sync_state( $this->database_id )['is_page'] ) {
+			try {
+				return $this->notion_api->query_database( $this->database_id, $run['position'], $run['since'] );
+			} catch ( API_Exception $error ) {
+				if ( ! $error->is_page() ) {
+					throw $error;
+				}
+				Database_Config::update_sync_state( $this->database_id, array( 'is_page' => true ) );
+			}
+		}
+		return array(
+			'results' => array( $this->notion_api->get_page( $this->database_id ) ),
+			'next'    => null,
+		);
 	}
 
 	/**
@@ -434,19 +468,30 @@ class Import_Coordinator {
 		// A page moved here from another database keeps its post.
 		$existing = $post['id'] ?? Integrator::get_post_by_notion_id( $id );
 		$existing = null === $post && 'trash' === get_post_status( $existing ) ? 0 : $existing;
-		$post_id  = Integrator::create_or_update_post( $metadata, $content, Integrator::get_default_author_id(), $page['id'], $existing, $this->database_id );
+		if ( 0 === $existing && Settings::get( 'adopt_posts' ) ) {
+			$existing = Integrator::find_post_to_adopt( $metadata );
+		}
+		$post_id = Integrator::create_or_update_post( $metadata, $content, Integrator::get_default_author_id(), $page['id'], $existing, $this->database_id );
 		if ( is_wp_error( $post_id ) ) {
 			throw new \RuntimeException( esc_html( $post_id->get_error_message() ) );
 		}
 		Integrator::apply_featured_image( $post_id, $metadata );
+		Post_Languages::apply( $post_id, $metadata, $parent_id );
 		Field_Writer::write( $post_id, $metadata );
 		Field_Writer::write_meta( $post_id, '_notion_parent_post_id', $parent_id > 0 ? $parent_id : '' );
 
 		$this->remember_import( $id, $page, $parent_id, $metadata, $blocks, $post_id );
 		foreach ( self::child_page_ids( $blocks ) as $child_id ) {
-			$run['queue'][ $child_id ] = $post_id;
+			// A subpage that is in the settings itself is synced from there.
+			if ( null === Database_Config::find( $child_id ) ) {
+				$run['queue'][ $child_id ] = $post_id;
+			}
 		}
-		++$run['stats']['total'];
+		// The edit that wrote the address into the page is no news.
+		$is_own_edit = '' !== $metadata['modified'] && get_post_meta( $post_id, Address_Writer::META_EDITED, true ) === $metadata['modified'];
+		if ( ! $is_own_edit ) {
+			++$run['stats']['total'];
+		}
 
 		/**
 		 * A page has been stored.
@@ -457,6 +502,9 @@ class Import_Coordinator {
 		 * @param bool                 $is_new
 		 */
 		do_action( 'foldship_page_imported', $post_id, $page, $metadata, 0 === $existing );
+		if ( $is_own_edit ) {
+			return 'unchanged';
+		}
 		return 0 === $existing ? 'imported' : 'updated';
 	}
 
@@ -487,15 +535,21 @@ class Import_Coordinator {
 		$volatile = self::contains( $blocks, static fn( array $block ): bool => 'child_database' === $block['type'] || ! empty( $block['synced_block']['synced_from'] ) );
 		Field_Writer::write_meta( $post_id, '_notion_volatile', $volatile ? 1 : '' );
 
-		$edited   = (string) ( $page['last_edited_time'] ?? '' );
-		$record   = array(
+		$edited = (string) ( $page['last_edited_time'] ?? '' );
+		$record = array(
 			'id'       => $post_id,
 			'status'   => (string) get_post_status( $post_id ),
 			'parent'   => $parent_id,
 			'edited'   => $edited,
 			'volatile' => $volatile,
 			'trashed'  => false,
+			'address'  => (string) get_post_meta( $post_id, Address_Writer::META_ADDRESS, true ),
 		);
+		if ( '' !== $record['address'] && Address_Writer::is_enabled() && Address_Writer::address( $post_id ) !== $record['address'] && 'publish' === $record['status'] ) {
+			// An empty one is written again, see write_addresses().
+			Field_Writer::write_meta( $post_id, Address_Writer::META_ADDRESS, '' );
+			$record['address'] = '';
+		}
 		$complete = Incremental_Detector::is_settled( $edited, $this->pages[ $id ]['read_at'] );
 		if ( Attachment_Processor::failure_count() > 0 ) {
 			// Links to files hosted by Notion expire, so try again, but not forever.
@@ -553,6 +607,9 @@ class Import_Coordinator {
 		if ( ! empty( $metadata['seo'] ) ) {
 			$context[] = Field_Writer::seo_plugin()['name'] ?? '';
 		}
+		if ( ! empty( $metadata['language'] ) ) {
+			$context[] = Post_Languages::plugin() . Post_Languages::find( $metadata['language'] );
+		}
 		if ( $volatile ) {
 			// Notion does not report changes in embedded databases and synced blocks on the page itself.
 			$context[] = intdiv( time(), HOUR_IN_SECONDS );
@@ -562,14 +619,17 @@ class Import_Coordinator {
 
 	/** Settings that change the result of an import even when Notion has not changed. */
 	private function settings_hash(): string {
-		$used     = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'store_external_images', 'embedded_database_view', 'embedded_database_tabs', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
-		$database = array_diff_key( $this->database, array( 'name' => true ) );
-		return md5( (string) wp_json_encode( array( $database, array_intersect_key( Settings::all(), array_flip( $used ) ) ) ) );
+		$used                      = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'store_external_images', 'embedded_database_view', 'embedded_database_tabs', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
+		$settings                  = array_intersect_key( Settings::all(), array_flip( $used ) );
+		$database                  = array_diff_key( $this->database, array( 'name' => true ) );
+		$settings['field_mapping'] = array_diff_key( (array) $settings['field_mapping'], self::OPTIONAL_FIELDS );
+		return md5( (string) wp_json_encode( array( $database, $settings ) ) );
 	}
 
 	/** Settings that decide which pages are imported. After a change, unchanged pages have to be looked at again. */
 	private function listing_hash(): string {
-		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ) ) ) );
+		$optional = array_intersect_key( (array) Settings::get( 'field_mapping' ), self::OPTIONAL_FIELDS );
+		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ), $optional ) ) );
 	}
 
 	/**
@@ -642,6 +702,39 @@ class Import_Coordinator {
 		return true;
 	}
 
+	// ==================== Addresses ====================
+
+	/**
+	 * Tell Notion where its pages are published, if the settings ask for it. A problem with this never fails a sync.
+	 *
+	 * @param array<string, mixed> $run
+	 * @return bool Whether this is done.
+	 */
+	private function write_addresses( array &$run, callable $checkpoint ): bool {
+		if ( ! Address_Writer::is_enabled() || Database_Config::get_sync_state( $this->database_id )['is_page'] ) {
+			return true;
+		}
+		$posts = array();
+		foreach ( $this->posts() as $id => $post ) {
+			// Subpages have no properties.
+			if ( $post['parent'] > 0 || $post['trashed'] ) {
+				continue;
+			}
+			// A full sync compares all of them, for example after the structure of the addresses has changed.
+			$is_due = 'publish' === $post['status'] ? '' === $post['address'] || ( $run['force'] && Address_Writer::address( $post['id'] ) !== $post['address'] ) : '' !== $post['address'];
+			if ( $is_due ) {
+				$posts[ $id ] = $post['id'];
+			}
+		}
+		try {
+			return ( new Address_Writer( $this->notion_api, $this->database_id ) )->write( $posts, static fn(): bool => $checkpoint( $run ) );
+		} catch ( Throwable $error ) {
+			Logger::error_log( 'Addresses could not be written to Notion: ' . $error->getMessage(), 'Address' );
+			self::add_error( $run, __( 'Address in Notion', 'foldship' ), $error instanceof API_Exception && 403 === $error->getCode() ? __( 'The integration may not change pages. In its settings in Notion, allow it to update content.', 'foldship' ) : $error->getMessage() );
+			return true;
+		}
+	}
+
 	// ==================== Helpers ====================
 
 	/**
@@ -659,7 +752,7 @@ class Import_Coordinator {
 		if ( ! $sources ) {
 			return $this->posts;
 		}
-		$keys    = array( '_notion_page_id', '_notion_parent_post_id', '_notion_last_edited_time', '_notion_volatile', '_notion_trashed', Incremental_Detector::META_FINGERPRINT );
+		$keys    = array( '_notion_page_id', '_notion_parent_post_id', '_notion_last_edited_time', '_notion_volatile', '_notion_trashed', Address_Writer::META_ADDRESS, Incremental_Detector::META_FINGERPRINT );
 		$rows    = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT p.ID, p.post_status, m.meta_key, m.meta_value
@@ -689,6 +782,7 @@ class Import_Coordinator {
 					'edited'      => $meta['_notion_last_edited_time'] ?? '',
 					'volatile'    => ! empty( $meta['_notion_volatile'] ),
 					'trashed'     => ! empty( $meta['_notion_trashed'] ),
+					'address'     => $meta[ Address_Writer::META_ADDRESS ] ?? '',
 					'fingerprint' => $meta[ Incremental_Detector::META_FINGERPRINT ] ?? '',
 				);
 			}
@@ -744,6 +838,7 @@ class Import_Coordinator {
 	/** @param array<string, mixed> $run */
 	private function finish( array &$run ): void {
 		if ( $run['stats']['imported'] + $run['stats']['updated'] > 0 ) {
+			Post_Languages::connect_translations();
 			Integrator::process_delayed_link_conversion();
 		}
 		if ( empty( $run['pages_only'] ) && 0 === $run['stats']['failed'] ) {

@@ -66,10 +66,9 @@ E2E::scenario( 'three levels of pages keep their structure', static function ():
 	E2E::sync();
 	E2E::same( 'and returns as the same post', array( $posts[2]->ID, 'publish' ), array( E2E::post( $grand['id'] )->ID, E2E::post( $grand['id'] )->post_status ) );
 
-	wp_update_post( array( 'ID' => $posts[0]->ID, 'post_type' => 'post' ) );
-	E2E::add( E2E::page( $parent, 'Parent', $type, array( 'last_edited_time' => gmdate( 'c' ) ) ), array( $child ) );
+	E2E::add( E2E::page( $parent, 'Parent', array( 'Type' => E2E::select( 'Post' ) ) + $type, array( 'last_edited_time' => gmdate( 'c' ) ) ), array( $child ) );
 	E2E::sync();
-	E2E::same( 'a type chosen in WordPress is kept', 'post', E2E::post( $parent )->post_type );
+	E2E::same( 'a new type arrives', array( $posts[0]->ID, 'post' ), array( E2E::post( $parent )->ID, E2E::post( $parent )->post_type ) );
 	E2E::same( 'pages are never nested below a post', 0, E2E::post( $child['id'] )->post_parent );
 	E2E::check( 'but still lead back to it', false !== strpos( E2E::content( $child['id'] ), (string) get_permalink( $posts[0]->ID ) ) );
 } );
@@ -146,25 +145,6 @@ E2E::scenario( 'the schedule follows the settings', static function (): void {
 	E2E::same( 'deactivated: no event', false, wp_next_scheduled( Sync_Manager::CRON_HOOK ) );
 } );
 
-E2E::scenario( 'data of older versions is taken over', static function (): void {
-	$id   = E2E::add( E2E::page( E2E::id(), 'Old post' ), array( E2E::p( 'new text' ) ) );
-	$post = wp_insert_post( array( 'post_title' => 'Old post', 'post_content' => 'old text', 'post_status' => 'publish', 'meta_input' => array( '_notion_page_id' => str_replace( '-', '', $id ), '_notion_content_hash' => 'x' ) ) );
-	delete_option( 'foldship_schema' );
-	E2E::set_option( 'webhook_delete_action', 'draft' );
-	E2E::set_option( 'databases', null );
-	E2E::set_option( 'notion_database_id', E2E::DB );
-	E2E::set_option( 'performance_level', 'aggressive' );
-	E2E::set_option( 'database_sync_state', array( 'x' => array( 'last_sync_time' => '2099-01-01 00:00:00' ) ) );
-	Installer::maybe_upgrade();
-	$options = get_option( 'foldship_options' );
-	E2E::same( 'old posts belong to the only database there was', E2E::DB, get_post_meta( $post, '_notion_database_id', true ) );
-	E2E::same( 'the deletion setting is kept', 'draft', $options['deletion_action'] ?? null );
-	E2E::check( 'settings without effect are gone', ! isset( $options['performance_level'], $options['database_sync_state'] ) && ! isset( $options['webhook_delete_action'] ) );
-	E2E::sync();
-	E2E::same( 'the existing post is updated', array( 1, $post ), array( E2E::post_count(), Sync_Manager::status()['stats']['updated'] ? $post : 0 ) );
-	E2E::check( 'with the current content', false !== strpos( (string) get_post( $post )->post_content, 'new text' ), get_post( $post )->post_content );
-} );
-
 E2E::scenario( 'removing the plugin leaves the content, unless told otherwise', static function (): void {
 	global $wpdb;
 	$settings = get_option( 'foldship_options' );
@@ -220,7 +200,7 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 	};
 	add_filter( 'pre_http_request', $internet, 10, 3 );
 	try {
-		$foreign  = array( 'name' => 'notion-to-wordpress-9.9.9.zip', 'browser_download_url' => 'https://github.com/x/notion-to-wordpress-9.9.9.zip' );
+		$foreign  = array( 'name' => 'something-else-9.9.9.zip', 'browser_download_url' => 'https://github.com/x/something-else-9.9.9.zip' );
 		$releases = array( $release( '8.0.0', false, $asset( '8.0.0' ) ), $release( '9.0.0', false, $asset( '9.0.0' ) ), $release( '9.1.0', false, null ), $release( '9.9.9', false, $foreign ) );
 		list( $new ) = $look();
 		E2E::same( 'the newest complete release is offered', array( '9.0.0', $asset( '9.0.0' )['browser_download_url'], '8.0', '9.9' ), $new ? array( $new->new_version, $new->package, $new->requires_php, $new->tested ) : null );

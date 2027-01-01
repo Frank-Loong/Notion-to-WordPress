@@ -2,7 +2,7 @@
 
 # How it works
 
-Foldship publishes the pages of Notion databases as WordPress posts and keeps them in sync.
+Foldship publishes Notion pages as WordPress posts and keeps them in sync. This page is for people who want to know what happens inside.
 
 ## Goals
 
@@ -11,6 +11,12 @@ Foldship publishes the pages of Notion databases as WordPress posts and keeps th
 - Images and files uploaded to Notion are stored on your own site. Images from other websites stay where they are.
 - Syncs run every 10 minutes by default, on demand, or through a webhook.
 - A post is removed only when its source is known to be deleted.
+
+Some things are left out on purpose:
+
+- **Sync in both directions.** When both sides can change, one of them loses its edits sooner or later. The only thing that can be written to Notion is the address of a post.
+- **A service in between.** Your server talks to Notion directly.
+- **A paid edition.** Everything is in the plugin.
 
 ## How it keeps these promises
 
@@ -41,7 +47,7 @@ Sync_Manager ── Import_Coordinator ── Integrator → WordPress
 | Folder | Content |
 | --- | --- |
 | `includes/services` | Notion API, content conversion, files, and the sync job |
-| `includes/handlers` | Importing pages, writing posts and fields to WordPress, webhook |
+| `includes/handlers` | Importing pages, writing posts, fields and languages to WordPress, webhook |
 | `includes/framework` | Start, installation and upgrades, front-end assets, WP-CLI, autoloading |
 | `includes/core`, `includes/utils` | Settings, text, security, logs, lock, concurrent requests |
 | `admin`, `src` | Settings app, post list and Site Health; TypeScript and SCSS |
@@ -53,18 +59,17 @@ The plugin has no Composer dependencies at runtime and creates no database table
 | Tests | Coverage |
 | --- | --- |
 | `tests/unit` | Conversion, fields, change detection, evidence for deletion, and settings |
-| `tests/e2e/scenarios` | Real WordPress and MySQL with a simulated Notion API: completeness, incremental syncs, deletion, recovery, media, hierarchy, fields, hooks, WP-CLI, upgrades and uninstalling |
-| `tests/e2e/browser.js` | Posts, settings, post list and editor in a browser: formulas, diagrams, all views, phone width, dark theme, contrast, both languages |
+| `tests/e2e/scenarios` | Real WordPress and MySQL with a simulated Notion API: completeness, incremental syncs, deletion, recovery, media, hierarchy, fields, languages, hooks, WP-CLI, updates and uninstalling |
+| `tests/e2e/browser.js` | Posts, settings, post list and editor in a browser: formulas, diagrams, all views, phone width, dark theme, contrast, languages from left to right and from right to left |
 
 CI runs them on the oldest supported versions (WordPress 6.0, PHP 8.0) and on the latest WordPress.
 
 ## Known limitations
 
 - The automated tests use a simulated Notion API. Before a release, and every week if [set up](DEVELOPER_GUIDE.md#weekly-check-with-the-real-notion), a database of the real Notion is synced as well.
-- Notion does not report changes of subpages with their database. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly.
+- Notion does not report changes of subpages by itself. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly.
 - Forms are filled in on the website of Notion.
 - In a map, places need coordinates, which Notion adds when a place is chosen from its suggestions.
-- Syncs go one way. Changes in WordPress are never written to Notion.
+- Syncs go one way: edits in WordPress do not appear in Notion.
+- Languages are tested with the real Polylang. WPML is not free, so only the hooks it documents are tested.
 - In a multisite network, every site has its own settings. There are no settings for the whole network.
-
-For plans, see the [roadmap](KNOWLEDGE_BASE_ROADMAP.md) (Chinese).

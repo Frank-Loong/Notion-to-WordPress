@@ -19,7 +19,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Main {
 
 	public function run(): void {
-		Installer::maybe_upgrade();
 		Logger::init();
 
 		add_action( 'init', array( I18n::class, 'load' ) );
@@ -33,7 +32,6 @@ class Main {
 
 		Integrator::init_featured_image_support();
 		Frontend::register();
-		Former_Name::register();
 		Site_Health::register();
 		// github:start
 		Updater::register();

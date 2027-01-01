@@ -10,6 +10,7 @@ parameters:
     scanFiles:
         - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
         - vendor/php-stubs/acf-pro-stubs/acf-pro-stubs.php
+        - tests/phpstan-polylang.php
     dynamicConstantNames:
         - WP_DEBUG
     # WordPress documents some return types more strictly than it behaves.

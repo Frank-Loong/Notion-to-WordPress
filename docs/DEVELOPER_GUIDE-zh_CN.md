@@ -44,8 +44,8 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | 只运行名称包含该文字的场景 |
 | `tests/e2e/run.sh --browser screenshots` | 浏览器检查（需要 Playwright），截图保存到这个已有的目录 |
-| `tests/e2e/run.sh --acf` | 用 WordPress.org 上真实的 Advanced Custom Fields 测试字段 |
-| `tests/e2e/run.sh --packages` | 构建出的安装包：从 2.1 更新、两个版本互相切换，以及官方的 Plugin Check。先运行 `npm run build`；需要 WP-CLI |
+| `tests/e2e/run.sh --plugins` | 用 WordPress.org 上真实的 Advanced Custom Fields、All in One SEO 和 Polylang 测试字段和多语言 |
+| `tests/e2e/run.sh --packages` | 构建出的安装包：从之前的版本更新、两个版本互相切换，以及官方的 Plugin Check。先运行 `npm run build`；需要 WP-CLI |
 | `tests/e2e/run.sh --live` | 同步真实 Notion 中的一个数据库，见下文 |
 | `tests/e2e/run.sh --demo images` | 重新生成文档中的中英文图片（需要 ffmpeg） |
 | `FOLDSHIP_WP_VERSION=6.0 tests/e2e/run.sh` | 使用其他版本的 WordPress，默认为最新版本 |
@@ -57,16 +57,14 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 
 ### 每周用真实的 Notion 检查
 
-每周一，`.github/workflows/weekly.yml` 会用最新的 WordPress 重新运行全部检查，并把真实 Notion 中的一个数据库同步两次。
-这样即使代码没有变化，也能及时发现 Notion 或 WordPress 的改动造成的问题；失败时 GitHub 会发送邮件。
-需要准备一个包含几篇页面的数据库，检查期间不要编辑它：
+`.github/workflows/weekly.yml` 每周一用最新的 WordPress 重新运行全部检查，代码没有变化时，也能发现 WordPress 更新带来的问题。
+添加两个密钥后，还会同步真实 Notion 中的一个数据库：
 
-1. 在 Notion 中创建只有**读取内容**权限的内部集成，并把数据库连接到该集成。
-2. 在 GitHub 仓库中打开 **Settings > Secrets and variables > Actions**，添加两个密钥：
-   `NOTION_TEST_TOKEN`（集成密钥）和 `NOTION_TEST_DATABASE`（数据库链接）。
-3. 手动运行一次 **Actions > Weekly check > Run workflow**，确认可用。
+1. 在 Notion 中创建只有**读取内容**权限的内部集成，并连接到一个有几篇页面的数据库。
+2. 在 GitHub 仓库的 **Settings > Secrets and variables > Actions** 中添加 `NOTION_TEST_TOKEN`（集成密钥）和
+   `NOTION_TEST_DATABASE`（数据库链接）。
 
-GitHub 上的输出是公开的，因此只包含数量和内容块类型，不包含标题和正文。需要详细信息时，在自己的电脑上运行同样的检查：
+输出是公开的，所以只包含数量和区块类型。需要详细信息时，在自己的电脑上运行：
 
 ```bash
 NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=密码 tests/e2e/run.sh --live
@@ -106,11 +104,8 @@ npm install --save-dev --save-exact katex@<version>
 
 ## 翻译
 
-代码中的文字是英文。修改后运行下面的脚本，翻译 `languages/foldship-zh_CN.po` 中新增的条目，然后再运行一次：
-
-```bash
-bash scripts/i18n.sh
-```
+代码中的文字是英文。修改后运行 `bash scripts/i18n.sh`，翻译 `languages/*.po` 中新增的条目，再运行一次。详细说明，以及如何新增
+语言，见 [languages/README.md](../languages/README.md)。
 
 ## 构建 ZIP
 
@@ -121,7 +116,6 @@ npm run build && npm run build:verify
 | `build` 中的文件 | 用途 |
 | --- | --- |
 | `foldship-<version>.zip` | GitHub 上的发布版本 |
-| `notion-to-wordpress-<version>.zip` | 内容相同，供 2.1 及更早版本的网站更新，见下文 |
 | `wordpress-org/foldship.zip` | WordPress.org 插件目录 |
 
 校验会检查所有版本号和归档内容，并确认相同的文件每次都得到相同的归档。
@@ -132,15 +126,6 @@ npm run build && npm run build:verify
 WordPress.org 提供）、来自 CDN 的脚本，以及 cURL 函数。这些代码写在 `// github:start` 和 `// github:end` 之间。
 
 两个版本使用相同的设置和文章。如果它们装在不同的文件夹中，启用其中一个会停用另一个，删除其中一个会保留数据。
-
-### 原来的名字
-
-插件在 2.0 及之前名为 Notion-to-WordPress，文件则到 2.1 为止沿用这个名字。`includes/framework/Former_Name.php` 会把这些网站保存的数据改名一次，
-并让原来的 Webhook 地址和钩子名称继续有效。
-
-主文件消失时，WordPress 会停用插件。所以 `notion-to-wordpress-<version>.zip` 保留原来的文件夹，并带有一个把 WordPress
-指向 `foldship.php` 的文件。2.1 及更早版本只接受来自仓库原地址的下载，用户需要手动上传一次这个安装包；之后网站会按这个
-文件名自动找到更新，所以每次发布都需要它。
 
 ## 发布
 

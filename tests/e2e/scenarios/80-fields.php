@@ -2,7 +2,6 @@
 declare(strict_types=1);
 
 use Foldship\Admin\Site_Health;
-use Foldship\Framework\Installer;
 use Foldship\Handlers\Field_Writer;
 use Foldship\Services\Sync_Manager;
 
@@ -260,27 +259,6 @@ E2E::scenario( 'the history and Site Health tell how it went', static function (
 	E2E::check( 'no key in the debug information', false === strpos( (string) json_encode( Site_Health::add_debug_information( array() ) ), 'kkkk' ) );
 } );
 
-E2E::scenario( 'settings of version 2.0.0-beta.4 are taken over', static function (): void {
-	$second = 'd0000000-0000-4000-8000-000000000002';
-	$old    = get_option( 'foldship_options' );
-	unset( $old['databases'] );
-	$old += array(
-		'notion_database_id' => E2E::DB,
-		'notion_databases'   => array( array( 'id' => E2E::DB, 'name' => 'Blog' ), array( 'id' => $second, 'name' => 'Pages' ) ),
-		'field_mapping'      => array( 'title' => 'Name', 'status' => 'Status' ),
-		'field_template'     => 'custom',
-	);
-	update_option( 'foldship_options', $old );
-	update_option( 'foldship_schema', 1 );
-	Installer::maybe_upgrade();
-	$new = get_option( 'foldship_options' );
-	E2E::same( 'both databases, each once', array( str_replace( '-', '', E2E::DB ), str_replace( '-', '', $second ) ), array_map( static fn( array $database ): string => str_replace( '-', '', $database['id'] ), $new['databases'] ?? array() ) );
-	E2E::same( 'names are kept', array( 'Blog', 'Pages' ), array_column( $new['databases'] ?? array(), 'name' ) );
-	E2E::same( 'so are the fields', 'Name', $new['field_mapping']['title'] );
-	E2E::same( 'fields that are new stay off', '', $new['field_mapping']['slug'] ?? null );
-	E2E::check( 'the old entries are gone', ! isset( $new['notion_database_id'] ) && ! isset( $new['notion_databases'] ) );
-} );
-
 E2E::scenario( 'WP-CLI', static function (): void {
 	$wp = trim( (string) ( getenv( 'FOLDSHIP_WP_CLI' ) ?: shell_exec( 'command -v wp' ) ) );
 	if ( '' === $wp ) {
@@ -372,4 +350,57 @@ E2E::scenario( 'a value that Notion cannot calculate leaves the post as it is', 
 	E2E::check( 'the edit arrives', false !== strpos( E2E::content( $id ), 'v2' ), E2E::content( $id ) );
 	E2E::same( 'still published', 'publish', E2E::post( $id )->post_status );
 	E2E::same( 'a new page waits as a draft', 'draft', E2E::post( $new )->post_status );
+} );
+
+E2E::scenario( 'checkboxes keep a post at the top and allow comments', static function (): void {
+	$box   = static fn( bool $checked ): array => array( 'type' => 'checkbox', 'checkbox' => $checked );
+	$now   = array( 'last_edited_time' => gmdate( 'c' ) );
+	$state = static function ( string $id ): array {
+		wp_cache_flush();
+		return array( is_sticky( E2E::post( $id )->ID ), E2E::post( $id )->comment_status );
+	};
+	$id   = E2E::add( E2E::page( E2E::id(), 'News', array( 'Sticky' => $box( true ), 'Comments' => $box( false ) ) ) );
+	$note = E2E::add( E2E::page( E2E::id(), 'Other', array( 'Comments' => e2e_text( 'Ask Ann about the picture' ) ) ) );
+	E2E::sync();
+	E2E::same( 'on top, without comments', array( true, 'closed' ), $state( $id ) );
+	E2E::same( 'a text of that name changes nothing', array( false, 'open' ), $state( $note ) );
+	stick_post( E2E::post( $note )->ID );
+	E2E::add( E2E::page( $id, 'News', array( 'Sticky' => $box( false ), 'Comments' => $box( true ) ), $now ) );
+	E2E::add( E2E::page( $note, 'Other', array(), $now ) );
+	E2E::sync();
+	E2E::same( 'and the other way round', array( false, 'open' ), $state( $id ) );
+	E2E::same( 'what the database does not have is left to WordPress', array( true, 'open' ), $state( $note ) );
+} );
+
+E2E::scenario( 'categories can be inside others', static function (): void {
+	$category = static fn( string ...$names ): array => array( 'Category' => E2E::multi( ...$names ), 'Tags' => E2E::multi( 'a > b' ) );
+	$count    = static fn(): int => (int) wp_count_terms( array( 'taxonomy' => 'category', 'hide_empty' => false ) );
+	$paths    = static function ( string $id ): array {
+		clean_taxonomy_cache( 'category' );
+		$paths = array_map( static fn( WP_Term $term ): string => ( $term->parent > 0 ? get_term( $term->parent )->name . '/' : '' ) . html_entity_decode( $term->name ), get_the_category( E2E::post( $id )->ID ) );
+		sort( $paths );
+		return $paths;
+	};
+	$before = $count();
+	$id     = E2E::add( E2E::page( E2E::id(), 'Cheesecake', $category( 'Recipes > Cakes', 'Shops > Cakes', 'Drinks' ) ) );
+	$other  = E2E::add( E2E::page( E2E::id(), 'Waffles', $category( 'Recipes > Cakes', 'C>D' ) ) );
+	E2E::sync();
+	E2E::same( 'the same name in two places', array( 'Drinks', 'Recipes/Cakes', 'Shops/Cakes' ), $paths( $id ) );
+	E2E::same( 'existing ones are used', array( 'C>D', 'Recipes/Cakes' ), $paths( $other ) );
+	E2E::same( 'none is made twice', $before + 6, $count() );
+	E2E::same( 'tags have no levels', 'a > b', html_entity_decode( get_the_tags( E2E::post( $id )->ID )[0]->name ) );
+} );
+
+E2E::scenario( 'the type follows Notion where it names one', static function (): void {
+	$edit = static function ( string $id, ?string $name ): string {
+		E2E::add( E2E::page( $id, 'About', array( 'Type' => E2E::select( $name ) ), array( 'last_edited_time' => gmdate( 'c' ) ) ) );
+		E2E::sync();
+		return E2E::post( $id )->post_type;
+	};
+	$id = E2E::id();
+	E2E::same( 'a post', 'post', $edit( $id, 'Post' ) );
+	$post = E2E::post( $id )->ID;
+	E2E::same( 'becomes a page', 'page', $edit( $id, 'Page' ) );
+	E2E::same( 'other words leave it alone', array( 'page', 'page' ), array( $edit( $id, 'Tutorial' ), $edit( $id, null ) ) );
+	E2E::same( 'it is still the same one', $post, E2E::post( $id )->ID );
 } );

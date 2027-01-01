@@ -524,7 +524,7 @@ class Content_Converter {
 		try {
 			return $is_database
 				? Text_Processor::get_text_from_rich_text( $this->api->get_database( $id )['title'] ?? array() )
-				: self::page_title( $this->api->get_page( $id ) );
+				: API::page_title( $this->api->get_page( $id ) );
 		} catch ( API_Exception $error ) {
 			// 400: the ID belongs to something else, for example to a database instead of a page.
 			if ( ! $error->is_inaccessible() && 400 !== $error->getCode() ) {
@@ -542,16 +542,6 @@ class Content_Converter {
 			$title = $this->linked_title( $id, (bool) preg_match( '/[?&]v=/', $url ) );
 		}
 		return '' === $title ? Link_Preview::render( $url ) : self::page_link( $url, $title );
-	}
-
-	/** @param array<string, mixed> $page */
-	private static function page_title( array $page ): string {
-		foreach ( $page['properties'] ?? array() as $property ) {
-			if ( isset( $property['title'] ) ) {
-				return Text_Processor::get_text_from_rich_text( $property['title'] );
-			}
-		}
-		return '';
 	}
 
 	private function block_child_database( array $data, array $block ): string {

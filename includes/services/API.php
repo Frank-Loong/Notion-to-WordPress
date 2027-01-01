@@ -5,6 +5,7 @@ namespace Foldship\Services;
 
 use Foldship\Core\Logger;
 use Foldship\Core\Settings;
+use Foldship\Core\Text_Processor;
 use Foldship\Utils\Concurrent_Network_Manager;
 use Throwable;
 use WP_Error;
@@ -30,6 +31,8 @@ class API {
 	/** Most views of one embedded database, and most pages whose first picture is looked up. */
 	private const MAX_VIEWS    = 20;
 	private const MAX_PREVIEWS = 100;
+	/** Requests for each list of find_sources(). */
+	private const MAX_SEARCHES = 3;
 
 	/** Blocks whose children belong to another page, or cannot be read at all. */
 	private const LEAF_TYPES = array( 'child_database', 'child_page', 'link_preview', 'unsupported' );
@@ -87,7 +90,7 @@ class API {
 	/**
 	 * Send requests and retry each one that failed for a temporary reason.
 	 *
-	 * All requests this plugin makes are reads (queries use POST), so repeating one is always safe.
+	 * They read something, or set a property to a value, so repeating one is always safe.
 	 *
 	 * @param array<int|string, array{0: string, 1: string, 2: array<string, mixed>, 3?: string}> $requests
 	 * @return array<int|string, array<string, mixed>|API_Exception>
@@ -306,6 +309,72 @@ class API {
 		return $database;
 	}
 
+	/**
+	 * What the key can read: databases, and pages that do not belong to one of the others. Databases inside of a page come last.
+	 * Notion adds newly shared ones to its index after a moment.
+	 *
+	 * @return array<int, array{id: string, type: string, title: string, icon: string}> Latest edit first.
+	 */
+	public function find_sources(): array {
+		$found = array();
+		foreach ( array( 'database', 'page' ) as $type ) {
+			$data    = array(
+				'page_size' => 100,
+				'filter'    => array(
+					'property' => 'object',
+					'value'    => $type,
+				),
+				'sort'      => array(
+					'timestamp' => 'last_edited_time',
+					'direction' => 'descending',
+				),
+			);
+			$cursor  = null;
+			$request = 0;
+			do {
+				$response = $this->send_request( 'search', 'POST', $data + array_filter( array( 'start_cursor' => $cursor ) ) );
+				foreach ( $response['results'] ?? array() as $entry ) {
+					$found[ Database_Config::normalize_hex_id( (string) ( $entry['id'] ?? '' ) ) ] = array( 'type' => $type ) + $entry;
+				}
+				$cursor = empty( $response['has_more'] ) ? null : self::next_cursor( $response, $cursor );
+			} while ( null !== $cursor && ++$request < self::MAX_SEARCHES );
+		}
+
+		$sources = array();
+		$inline  = array();
+		foreach ( $found as $id => $entry ) {
+			$parent = $entry['parent'] ?? array();
+			$inside = Database_Config::normalize_hex_id( (string) ( $parent['page_id'] ?? '' ) );
+			// Rows belong to their database, subpages to their page.
+			if ( '' === (string) $id || ! empty( $entry['in_trash'] ) || ! empty( $entry['archived'] )
+				|| ( 'page' === $entry['type'] && ( isset( $parent['database_id'] ) || isset( $parent['data_source_id'] ) || isset( $parent['block_id'] ) || isset( $found[ $inside ] ) ) ) ) {
+				continue;
+			}
+			$source = array(
+				'id'    => (string) $id,
+				'type'  => $entry['type'],
+				'title' => 'page' === $entry['type'] ? self::page_title( $entry ) : Text_Processor::get_text_from_rich_text( $entry['title'] ?? array() ),
+				'icon'  => (string) ( $entry['icon']['emoji'] ?? '' ),
+			);
+			if ( empty( $entry['is_inline'] ) ) {
+				$sources[] = $source;
+			} else {
+				$inline[] = $source;
+			}
+		}
+		return array_merge( $sources, $inline );
+	}
+
+	/** @param array<string, mixed> $page */
+	public static function page_title( array $page ): string {
+		foreach ( $page['properties'] ?? array() as $property ) {
+			if ( isset( $property['title'] ) ) {
+				return Text_Processor::get_text_from_rich_text( $property['title'] );
+			}
+		}
+		return '';
+	}
+
 	/** @return array<string, mixed> */
 	public function get_page( string $page_id ): array {
 		return $this->send_request( 'pages/' . $page_id );
@@ -321,6 +390,20 @@ class API {
 			$endpoints[ $page_id ] = 'pages/' . $page_id;
 		}
 		return $this->batch_send_requests( $endpoints );
+	}
+
+	/**
+	 * Change properties of pages. Everything else in this class only reads.
+	 *
+	 * @param array<string, array<string, mixed>> $properties Values by name, by page ID.
+	 * @return array<int|string, array<string, mixed>|API_Exception> The changed pages, keyed by page ID.
+	 */
+	public function update_pages( array $properties ): array {
+		$requests = array();
+		foreach ( $properties as $page_id => $values ) {
+			$requests[ $page_id ] = array( 'pages/' . $page_id, 'PATCH', array( 'properties' => $values ) );
+		}
+		return $this->request_all( $requests );
 	}
 
 	/**

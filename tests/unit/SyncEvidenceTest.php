@@ -15,10 +15,16 @@ final class SyncEvidenceTest extends TestCase {
 	/** @return array<string, array{0: array<string, mixed>, 1: bool}> */
 	public function pages(): array {
 		return array(
-			'readable'       => array( array( 'archived' => false, 'in_trash' => false ), false ),
-			'nothing known'  => array( array(), false ),
-			'archived'       => array( array( 'archived' => true ), true ),
-			'in the trash'   => array( array( 'in_trash' => true ), true ),
+			'readable'      => array(
+				array(
+					'archived' => false,
+					'in_trash' => false,
+				),
+				false,
+			),
+			'nothing known' => array( array(), false ),
+			'archived'      => array( array( 'archived' => true ), true ),
+			'in the trash'  => array( array( 'in_trash' => true ), true ),
 		);
 	}
 

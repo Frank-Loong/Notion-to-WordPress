@@ -242,4 +242,40 @@ final class MetadataExtractorFieldsTest extends TestCase {
 		self::assertSame( array( 'photo' => 'https://files.example/photo.png' ), $metadata['custom_files'] );
 		self::assertSame( array( 'topic' => array( 'Tea', 'Coffee' ) ), $metadata['taxonomies'] );
 	}
+
+	public function test_groups_are_not_authors(): void {
+		$people = static fn( array ...$entries ): array => array(
+			'Author' => array(
+				'type'   => 'people',
+				'people' => $entries,
+			),
+		);
+		$group  = array(
+			'object' => 'group',
+			'name'   => 'Editors',
+		);
+		$person = array(
+			'object' => 'user',
+			'name'   => 'Ann',
+			'person' => array( 'email' => 'ann@example.test' ),
+		);
+		self::assertSame( array( 'ann@example.test', 'Ann' ), self::extract( $people( $group, $person ) )['author'] );
+		self::assertSame( array( 'Editors' ), self::extract( $people( $group ) )['author'] );
+	}
+
+	public function test_switches_need_a_checkbox(): void {
+		$metadata = self::extract(
+			array(
+				'置顶'       => array(
+					'type'     => 'checkbox',
+					'checkbox' => false,
+				),
+				'Comments' => self::text( 'yes' ),
+			)
+		);
+		self::assertFalse( $metadata['sticky'] );
+		self::assertArrayNotHasKey( 'comments', $metadata );
+		self::assertContains( 'sticky', $metadata['managed'] );
+		self::assertNotContains( 'comments', $metadata['managed'] );
+	}
 }

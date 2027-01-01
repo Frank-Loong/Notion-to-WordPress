@@ -1,5 +1,9 @@
 <?php
-/** Questions, links and credits. */
+/**
+ * Questions, links and the version.
+ *
+ * @var \Foldship\Admin\Form $form
+ */
 
 declare(strict_types=1);
 
@@ -20,6 +24,7 @@ $questions = array(
 $links     = array(
 	__( 'Documentation and source code', 'foldship' ) => 'https://github.com/Frank-Loong/Foldship',
 	__( 'Report a problem', 'foldship' )              => 'https://github.com/Frank-Loong/Foldship/issues',
+	__( 'Improve a translation', 'foldship' )         => 'https://github.com/Frank-Loong/Foldship/tree/main/languages',
 );
 ?>
 <section class="foldship-group">
@@ -40,18 +45,26 @@ $links     = array(
 	</div>
 </section>
 
-<section class="foldship-group foldship-author">
+<section class="foldship-group">
 	<h3><?php esc_html_e( 'About', 'foldship' ); ?></h3>
 	<div class="foldship-rows">
-		<div class="foldship-row">
-			<img src="<?php echo esc_url( Helper::plugin_url( 'assets/avatar.webp' ) ); ?>" width="48" height="48" loading="lazy" alt="">
+		<?php
+		// github:start
+		$form->open_row( __( 'Version', 'foldship' ) . ' ' . FOLDSHIP_VERSION, '', __( 'WordPress looks for new versions twice a day.', 'foldship' ) );
+		echo '<span class="foldship-help" id="foldship-update-status" role="status"></span>';
+		Form::button( __( 'Check for updates', 'foldship' ), 'foldship-check-update' );
+		echo '<a class="foldship-button is-primary" id="foldship-update" hidden>' . esc_html__( 'Update', 'foldship' ) . '</a>';
+		$form->close_row();
+		// github:end
+		?>
+		<div class="foldship-row foldship-author">
+			<img src="<?php echo esc_url( Helper::plugin_url( 'assets/avatar.webp' ) ); ?>" width="40" height="40" loading="lazy" alt="">
 			<div class="foldship-row-text">
 				<span class="foldship-label">Frank-Loong</span>
-				<p class="foldship-help"><?php esc_html_e( 'Tech enthusiast & AI player', 'foldship' ); ?></p>
+				<p class="foldship-help"><?php esc_html_e( 'Just someone who likes to tinker and vibe code things.', 'foldship' ); ?></p>
 			</div>
-			<div class="foldship-control"><?php Form::link( __( 'Website', 'foldship' ), 'https://frankloong.com' ); ?> <a href="mailto:frankloong@qq.com"><?php esc_html_e( 'Email', 'foldship' ); ?></a></div>
+			<div class="foldship-control"><?php Form::link( 'GitHub', 'https://github.com/Frank-Loong' ); ?></div>
 		</div>
 	</div>
-	<p class="foldship-group-text"><?php esc_html_e( 'Open source projects consulted during development:', 'foldship' ); ?> <?php Form::link( 'NotionNext', 'https://github.com/tangly1024/NotionNext' ); ?>, <?php Form::link( 'Elog', 'https://github.com/LetTTGACO/elog' ); ?>, <?php Form::link( 'notion-content', 'https://github.com/pchang78/notion-content' ); ?>. <?php esc_html_e( 'License: GPL-3.0-or-later', 'foldship' ); ?></p>
-	<p class="foldship-group-text"><?php esc_html_e( 'Foldship is an independent project, not affiliated with Notion or WordPress.', 'foldship' ); ?></p>
+	<p class="foldship-group-text"><?php esc_html_e( 'Free software under the GPL. Not affiliated with Notion or WordPress.', 'foldship' ); ?></p>
 </section>

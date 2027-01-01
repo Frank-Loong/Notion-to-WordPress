@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Stores the Notion properties that are not part of the post itself: terms, custom fields and SEO data. */
+/** Stores the Notion properties that are not part of the post itself: terms, custom fields, SEO data, and whether it is sticky. */
 class Field_Writer {
 
 	/** SEO plugins, by a constant each one defines, and where they keep their data. */
@@ -37,6 +37,10 @@ class Field_Writer {
 			'title'       => '_genesis_title',
 			'description' => '_genesis_description',
 		),
+		// Has a table of its own, see write_aioseo().
+		'AIOSEO_VERSION'            => array(
+			'name' => 'All in One SEO',
+		),
 	);
 
 	/** @param array<string, mixed> $metadata See Metadata_Extractor. */
@@ -48,7 +52,13 @@ class Field_Writer {
 		foreach ( $metadata['custom_files'] ?? array() as $name => $url ) {
 			self::write_field( $post_id, (string) $name, self::stored_file( $url, (string) ( $metadata['title'] ?? '' ) ) );
 		}
+		if ( isset( $metadata['sticky'] ) && 'post' === get_post_type( $post_id ) ) {
+			$metadata['sticky'] ? stick_post( $post_id ) : unstick_post( $post_id );
+		}
 		$keys = self::seo_plugin();
+		if ( ! empty( $metadata['seo'] ) && 'All in One SEO' === ( $keys['name'] ?? '' ) ) {
+			self::write_aioseo( $post_id, $metadata['seo'] );
+		}
 		foreach ( $metadata['seo'] ?? array() as $field => $value ) {
 			if ( isset( $keys[ $field ] ) ) {
 				self::write_meta( $post_id, $keys[ $field ], $value );
@@ -66,29 +76,70 @@ class Field_Writer {
 		return array();
 	}
 
+	/** @param array<string, string> $seo Title, description and keyword, as far as the database has them. */
+	private static function write_aioseo( int $post_id, array $seo ): void {
+		$model = '\\AIOSEO\\Plugin\\Common\\Models\\Post';
+		if ( ! is_callable( array( $model, 'getPost' ) ) || ! is_callable( array( $model, 'getKeyphrasesDefaults' ) ) ) {
+			return;
+		}
+		$row          = $model::getPost( $post_id );
+		$row->post_id = $post_id;
+		foreach ( array_intersect_key( $seo, array_flip( array( 'title', 'description' ) ) ) as $field => $value ) {
+			$row->$field = '' === $value ? null : $value;
+		}
+		if ( isset( $seo['keyword'] ) ) {
+			$keyphrases                   = $model::getKeyphrasesDefaults( $row->keyphrases );
+			$keyphrases->focus->keyphrase = $seo['keyword'];
+			$row->keyphrases              = $keyphrases;
+			// Since version 5.
+			$row->focus_keyword = '' === $seo['keyword'] ? null : $seo['keyword'];
+		}
+		$row->save();
+	}
+
 	/** @param array<string, mixed> $metadata */
 	private static function write_terms( int $post_id, array $metadata ): void {
 		$post_type = (string) get_post_type( $post_id );
 		$managed   = $metadata['managed'] ?? array( 'categories', 'tags' );
 		if ( in_array( 'categories', $managed, true ) && is_object_in_taxonomy( $post_type, 'category' ) ) {
-			wp_set_post_categories( $post_id, array_filter( array_map( array( self::class, 'category_id' ), $metadata['categories'] ?? array() ) ) );
+			wp_set_post_categories( $post_id, self::term_ids( $metadata['categories'] ?? array(), 'category', $post_id ) );
 		}
 		if ( in_array( 'tags', $managed, true ) && is_object_in_taxonomy( $post_type, 'post_tag' ) ) {
-			wp_set_post_tags( $post_id, $metadata['tags'] ?? array() );
+			wp_set_object_terms( $post_id, self::term_ids( $metadata['tags'] ?? array(), 'post_tag', $post_id ), 'post_tag' );
 		}
 		foreach ( $metadata['taxonomies'] ?? array() as $taxonomy => $names ) {
 			if ( is_object_in_taxonomy( $post_type, (string) $taxonomy ) ) {
-				wp_set_object_terms( $post_id, $names, (string) $taxonomy );
+				wp_set_object_terms( $post_id, self::term_ids( $names, (string) $taxonomy, $post_id ), (string) $taxonomy );
 			}
 		}
 	}
 
-	private static function category_id( string $name ): int {
-		$term = term_exists( $name, 'category' );
-		if ( ! $term ) {
-			$term = wp_insert_term( wp_slash( $name ), 'category' );
+	/**
+	 * Missing terms are created. "Recipes > Cakes" is the category "Cakes" in "Recipes".
+	 *
+	 * @param array<int, string> $names
+	 * @return array<int, int>
+	 */
+	private static function term_ids( array $names, string $taxonomy, int $post_id ): array {
+		$ids = array();
+		foreach ( $names as $name ) {
+			$id   = 0;
+			$path = is_taxonomy_hierarchical( $taxonomy ) ? array_map( 'trim', explode( ' > ', $name ) ) : array( $name );
+			foreach ( $path as $step ) {
+				$parent = $id;
+				$id     = Post_Languages::term_id( $step, $taxonomy, $post_id, $parent );
+				if ( 0 === $id ) {
+					$term = term_exists( $step, $taxonomy, $parent > 0 ? $parent : null );
+					$term = $term ? $term : wp_insert_term( wp_slash( $step ), $taxonomy, array( 'parent' => $parent ) );
+					$id   = is_array( $term ) ? (int) $term['term_id'] : 0;
+				}
+				if ( 0 === $id ) {
+					break;
+				}
+			}
+			$ids[] = $id;
 		}
-		return is_array( $term ) ? (int) $term['term_id'] : 0;
+		return array_filter( $ids );
 	}
 
 	/** @return int|string Attachment ID, or the address of a file that stays on another site. */

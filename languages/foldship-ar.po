@@ -1,0 +1,1508 @@
+# Arabic translation of Foldship.
+# This file is distributed under the same license as Foldship.
+msgid ""
+msgstr ""
+"Project-Id-Version: Foldship 2.6.0\n"
+"Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "New database or page"
+msgstr "قاعدة بيانات أو صفحة جديدة"
+
+msgid "Notion link"
+msgstr "رابط Notion"
+
+msgid "Leave empty to use the name in Notion."
+msgstr "اتركه فارغًا لاستخدام الاسم الموجود في Notion."
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Default type"
+msgstr "النوع الافتراضي"
+
+msgid "Used when a page has no type property."
+msgstr "يُستخدم إذا لم تكن للصفحة خاصية للنوع."
+
+msgid "Default status"
+msgstr "الحالة الافتراضية"
+
+msgid "Used when a page has no status property."
+msgstr "تُستخدم إذا لم تكن للصفحة خاصية للحالة."
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Published"
+msgstr "منشور"
+
+msgid "Remove from the list"
+msgstr "إزالة من القائمة"
+
+msgid "Text"
+msgstr "نص"
+
+msgid "Number"
+msgstr "رقم"
+
+msgid "Date"
+msgstr "تاريخ"
+
+msgid "Checkbox"
+msgstr "خانة اختيار"
+
+msgid "Multi-select"
+msgstr "اختيار متعدد"
+
+msgid "Formatted text"
+msgstr "نص منسّق"
+
+msgid "Image or file"
+msgstr "صورة أو ملف"
+
+msgid "Taxonomy"
+msgstr "تصنيف مخصص"
+
+msgid "Notion property"
+msgstr "خاصية Notion"
+
+msgid "WordPress field"
+msgstr "حقل WordPress"
+
+msgid "Remove this field"
+msgstr "إزالة هذا الحقل"
+
+msgid "View link"
+msgstr "رابط العرض"
+
+msgid "Same as Notion"
+msgstr "كما في Notion"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Open in Notion"
+msgstr "فتح في Notion"
+
+msgid "Update from Notion"
+msgstr "تحديث من Notion"
+
+msgid "You do not have permission to do this"
+msgstr "ليست لديك صلاحية للقيام بذلك"
+
+#. translators: %d: number of posts.
+#, php-format
+msgid "Items updated from Notion: %d."
+msgstr "العناصر المحدَّثة من Notion: %d."
+
+msgid "The Notion page could not be read. The content was left as it is."
+msgstr "تعذّرت قراءة صفحة Notion. بقي المحتوى كما هو."
+
+msgid "Edit in Notion"
+msgstr "تحرير في Notion"
+
+msgid ""
+"This content comes from Notion. Edit it there: the next update overwrites "
+"changes made here."
+msgstr ""
+"هذا المحتوى مصدره Notion. حرّره هناك: التحديث التالي يستبدل التغييرات التي "
+"تجريها هنا."
+
+msgid "Update now"
+msgstr "تحديث الآن"
+
+msgid "Keep when deleted in Notion"
+msgstr "الإبقاء عليه عند حذفه في Notion"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Your session has expired. Reload the page."
+msgstr "انتهت جلستك. أعد تحميل الصفحة."
+
+msgid "Enter a valid Notion key first."
+msgstr "أدخل مفتاح Notion صالحًا أولًا."
+
+msgid "Notion does not accept this key. Please copy it again."
+msgstr "لا يقبل Notion هذا المفتاح. انسخه مرة أخرى."
+
+msgid ""
+"Not found. Open the database or page in Notion and choose your integration "
+"under “Connections” in the “···” menu."
+msgstr ""
+"غير موجود. افتح قاعدة البيانات أو الصفحة في Notion واختر التكامل الخاص بك "
+"ضمن “Connections” في قائمة “···”."
+
+msgid ""
+"This is not a Notion link. Paste the link of a database or page, or its 32-"
+"character ID."
+msgstr ""
+"هذا ليس رابط Notion. ألصق رابط قاعدة بيانات أو صفحة، أو معرّفها المكوّن من 32 "
+"حرفًا."
+
+msgid "The log file does not exist."
+msgstr "ملف السجل غير موجود."
+
+msgid "Logs cleared"
+msgstr "مُسحت السجلات"
+
+msgid "A log file could not be deleted."
+msgstr "تعذّر حذف أحد ملفات السجل."
+
+msgid "Index created"
+msgstr "أُنشئ الفهرس"
+
+msgid ""
+"The index could not be created. The database user may lack the INDEX "
+"privilege."
+msgstr "تعذّر إنشاء الفهرس. ربما لا يملك مستخدم قاعدة البيانات صلاحية INDEX."
+
+msgid "Index removed"
+msgstr "أُزيل الفهرس"
+
+msgid ""
+"The index could not be removed. The database user may lack the INDEX "
+"privilege."
+msgstr "تعذّرت إزالة الفهرس. ربما لا يملك مستخدم قاعدة البيانات صلاحية INDEX."
+
+msgid "The request failed. Check your connection and try again."
+msgstr "فشل الطلب. تحقق من اتصالك وحاول مرة أخرى."
+
+msgid "Settings saved"
+msgstr "حُفظت الإعدادات"
+
+msgid "You have unsaved changes"
+msgstr "لديك تغييرات غير محفوظة"
+
+msgid "Save the settings before starting a sync."
+msgstr "احفظ الإعدادات قبل بدء المزامنة."
+
+msgid "Copied"
+msgstr "تم النسخ"
+
+msgid "Copying failed. Please copy the text yourself."
+msgstr "فشل النسخ. انسخ النص بنفسك."
+
+#. translators: %1$s: last characters of the saved key.
+#, php-format
+msgid "Saved, ends in %1$s"
+msgstr "محفوظ، ينتهي بـ %1$s"
+
+msgid "Removed when you save"
+msgstr "سيُزال عند الحفظ"
+
+msgid "Waiting for Notion to send the token…"
+msgstr "في انتظار أن يرسل Notion الرمز…"
+
+msgid "The token is here. Paste it into the verification window in Notion."
+msgstr "وصل الرمز. ألصقه في نافذة التحقق في Notion."
+
+#. translators: %1$s: relative time, such as "3 minutes ago".
+#, php-format
+msgid "Connected. Last notification: %1$s"
+msgstr "متصل. آخر إشعار: %1$s"
+
+#. translators: 1: relative time, such as "3 minutes ago". 2: reason.
+#, php-format
+msgid "%1$s, a request was refused: %2$s"
+msgstr "%1$s، رُفض طلب: %2$s"
+
+#. translators: %1$s: technical reason, such as "HTTP 403".
+#, php-format
+msgid ""
+"Even the site itself cannot reach this address (%1$s). Check whether a "
+"security plugin, firewall or CDN blocks /wp-json/."
+msgstr ""
+"حتى الموقع نفسه لا يستطيع الوصول إلى هذا العنوان (%1$s). تحقق مما إذا كانت "
+"إضافة أمان أو جدار حماية أو شبكة CDN تحظر /wp-json/."
+
+msgid "(empty)"
+msgstr "(فارغ)"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "This is the newest version"
+msgstr "لديك أحدث إصدار"
+
+#. translators: %1$s: version number.
+#, php-format
+msgid "Version %1$s is available"
+msgstr "الإصدار %1$s متاح"
+
+msgid "Publish this page?"
+msgstr "هل تريد نشر هذه الصفحة؟"
+
+msgid ""
+"This is a page, not a database. It becomes public together with all of its "
+"subpages."
+msgstr "هذه صفحة وليست قاعدة بيانات. ستصبح عامة مع كل صفحاتها الفرعية."
+
+msgid "Publish"
+msgstr "نشر"
+
+msgid "Import everything again?"
+msgstr "هل تريد استيراد كل شيء من جديد؟"
+
+msgid ""
+"Every page is read and updated again. This takes a while when there are many."
+msgstr "تُقرأ كل الصفحات وتُحدَّث مرة أخرى. يستغرق ذلك وقتًا إذا كانت كثيرة."
+
+msgid "Full sync"
+msgstr "مزامنة كاملة"
+
+msgid "Clear all logs?"
+msgstr "هل تريد مسح كل السجلات؟"
+
+msgid "This cannot be undone."
+msgstr "لا يمكن التراجع عن ذلك."
+
+msgid "Clear"
+msgstr "مسح"
+
+msgid "Receive a new token?"
+msgstr "هل تريد استلام رمز جديد؟"
+
+msgid ""
+"The current token stops working. Until a new one arrives, change "
+"notifications are not accepted."
+msgstr ""
+"سيتوقف الرمز الحالي عن العمل. إلى أن يصل رمز جديد، لا تُقبل إشعارات التغيير."
+
+msgid "Receive a new one"
+msgstr "استلام رمز جديد"
+
+msgid "Never"
+msgstr "أبدًا"
+
+msgid "Off"
+msgstr "متوقف"
+
+msgid "Just now"
+msgstr "الآن"
+
+msgid "Any moment"
+msgstr "في أي لحظة"
+
+msgid "Ready to sync"
+msgstr "جاهز للمزامنة"
+
+msgid "Start a sync to publish your Notion content here."
+msgstr "ابدأ مزامنة لنشر محتوى Notion الخاص بك هنا."
+
+msgid "Syncing"
+msgstr "تجري المزامنة"
+
+msgid "Everything is up to date"
+msgstr "كل شيء محدَّث"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "Pages that could not be synced: %1$s"
+msgstr "صفحات تعذّرت مزامنتها: %1$s"
+
+msgid "Sync could not finish"
+msgstr "لم تكتمل المزامنة"
+
+msgid "Sync stopped"
+msgstr "توقفت المزامنة"
+
+msgid "The next sync tries them again."
+msgstr "ستحاول المزامنة التالية مرة أخرى."
+
+msgid "Reading the list of pages…"
+msgstr "تجري قراءة قائمة الصفحات…"
+
+#. translators: 1: number of finished pages, 2: number of pages.
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr "الصفحة %1$s من %2$s"
+
+#. translators: 1: number of the current database, 2: number of databases.
+#, php-format
+msgid "Database %1$s of %2$s"
+msgstr "قاعدة البيانات %1$s من %2$s"
+
+msgid "You can leave this page. The sync continues in the background."
+msgstr "يمكنك مغادرة هذه الصفحة. تستمر المزامنة في الخلفية."
+
+msgid "Connection lost, trying again…"
+msgstr "انقطع الاتصال، تجري المحاولة مجددًا…"
+
+msgid "Stopping…"
+msgstr "يجري الإيقاف…"
+
+msgid "No changes"
+msgstr "لا تغييرات"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s new"
+msgstr "جديدة: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s updated"
+msgstr "محدَّثة: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s removed"
+msgstr "محذوفة: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s failed"
+msgstr "فاشلة: %1$s"
+
+msgid "Not completed"
+msgstr "لم تكتمل"
+
+msgid "Stopped"
+msgstr "متوقفة"
+
+msgid "Manual sync"
+msgstr "مزامنة يدوية"
+
+msgid "Scheduled sync"
+msgstr "مزامنة مجدولة"
+
+msgid "Change notification"
+msgstr "إشعار تغيير"
+
+msgid "Single update"
+msgstr "تحديث عنصر واحد"
+
+msgid "Command line"
+msgstr "سطر الأوامر"
+
+msgid "Connecting…"
+msgstr "يجري الاتصال…"
+
+#. translators: %1$s: number of properties.
+#, php-format
+msgid "Connected, %1$s properties"
+msgstr "متصل، عدد الخصائص: %1$s"
+
+msgid "Connected, with its subpages"
+msgstr "متصل، مع الصفحات الفرعية"
+
+msgid "Database"
+msgstr "قاعدة بيانات"
+
+msgid "Page with its subpages"
+msgstr "صفحة مع صفحاتها الفرعية"
+
+msgid "Untitled"
+msgstr "بلا عنوان"
+
+msgid "Looking for what the key can read…"
+msgstr "يجري البحث عمّا يستطيع المفتاح قراءته…"
+
+msgid ""
+"The key works, but nothing is shared with it yet. In Notion, open the "
+"database or page and choose your integration under “Connections” in the "
+"“···” menu."
+msgstr ""
+"المفتاح يعمل، لكن لم يُشارَك معه شيء بعد. في Notion، افتح قاعدة البيانات أو "
+"الصفحة واختر التكامل الخاص بك ضمن “Connections” في قائمة “···”."
+
+msgid ""
+"Pages without a database have no properties. Their title and cover are used."
+msgstr "الصفحات خارج قاعدة البيانات ليست لها خصائص. يُستخدم عنوانها وغلافها."
+
+msgid "Reading properties…"
+msgstr "تجري قراءة الخصائص…"
+
+msgid ""
+"The properties of the database could not be read. Check the Connection page."
+msgstr "تعذّرت قراءة خصائص قاعدة البيانات. راجع صفحة الاتصال."
+
+msgid "Not in the database"
+msgstr "غير موجودة في قاعدة البيانات"
+
+msgid "Not synced"
+msgstr "لا تُزامَن"
+
+msgid "When checked"
+msgstr "عند التحديد"
+
+#. translators: %s: name of the site.
+#, php-format
+msgid "[%s] Notion content is no longer updated"
+msgstr "[%s] لم يعد محتوى Notion يُحدَّث"
+
+#. translators: 1: name of the site, 2: date and time.
+#, php-format
+msgid ""
+"Foldship has not been able to update %1$s from Notion since %2$s. The "
+"published posts stay as they are."
+msgstr ""
+"لم يتمكن Foldship من تحديث %1$s من Notion منذ %2$s. تبقى المقالات المنشورة "
+"كما هي."
+
+msgid ""
+"You will not get another message about this until syncing works again. You "
+"can turn these messages off under Sync."
+msgstr ""
+"لن تصلك رسالة أخرى بهذا الشأن حتى تعود المزامنة إلى العمل. يمكنك إيقاف هذه "
+"الرسائل ضمن «المزامنة»."
+
+msgid "Notion content is syncing"
+msgstr "تجري مزامنة محتوى Notion"
+
+msgid "The last sync had no problems."
+msgstr "لم تواجه المزامنة الأخيرة أي مشكلات."
+
+msgid "The scheduled Notion sync is late"
+msgstr "المزامنة المجدولة مع Notion متأخرة"
+
+msgid ""
+"WordPress runs scheduled tasks when someone visits the site. If there are "
+"few visits, or DISABLE_WP_CRON is set, let the server request wp-cron.php "
+"regularly."
+msgstr ""
+"ينفّذ WordPress المهام المجدولة عندما يزور أحد الموقع. إذا كانت الزيارات "
+"قليلة، أو كان DISABLE_WP_CRON مضبوطًا، فاجعل الخادم يستدعي wp-cron.php "
+"بانتظام."
+
+msgid "Some Notion content could not be synced"
+msgstr "تعذّرت مزامنة بعض محتوى Notion"
+
+msgid "Open Foldship"
+msgstr "فتح Foldship"
+
+msgid "Version"
+msgstr "الإصدار"
+
+msgid "Notion databases"
+msgstr "قواعد بيانات Notion"
+
+msgid "Frequency"
+msgstr "التكرار"
+
+msgid "Last sync"
+msgstr "آخر مزامنة"
+
+msgid "Save as"
+msgstr "الحفظ بصيغة"
+
+msgid "Simultaneous requests"
+msgstr "الطلبات المتزامنة"
+
+msgid "Database index"
+msgstr "فهرس قاعدة البيانات"
+
+msgid ""
+"This plugin publishes the site owner’s Notion content on this site. It "
+"collects no visitor data and sets no cookies. Images and attachments "
+"uploaded to Notion are stored on this site. Images from other websites, "
+"embedded content such as videos, and maps from OpenStreetMap come from the "
+"respective websites, and their privacy policies apply. If formulas and "
+"diagrams are set to load from a CDN, visitors’ browsers connect to that CDN."
+msgstr ""
+"تنشر هذه الإضافة محتوى Notion الخاص بمالك الموقع على هذا الموقع. لا تجمع "
+"بيانات الزوار ولا تستخدم ملفات تعريف الارتباط. تُخزَّن الصور والمرفقات المرفوعة "
+"إلى Notion على هذا الموقع. أما الصور من مواقع أخرى والمحتوى المضمّن مثل مقاطع "
+"الفيديو وخرائط OpenStreetMap فتأتي من مواقعها، وتسري عليها سياسات الخصوصية "
+"الخاصة بها. إذا كانت المعادلات والمخططات تُحمَّل من شبكة CDN، فستتصل متصفحات "
+"الزوار بها."
+
+msgid "Plugin language"
+msgstr "لغة الإضافة"
+
+msgid "Same as WordPress"
+msgstr "كلغة WordPress"
+
+msgid "Performance"
+msgstr "الأداء"
+
+msgid "Slows down by itself when Notion limits requests."
+msgstr "يتباطأ تلقائيًا عندما يحدّ Notion من الطلبات."
+
+msgid ""
+"Finds the post of a Notion page faster on sites with tens of thousands of "
+"posts."
+msgstr ""
+"يعثر أسرع على مقالة صفحة Notion في المواقع التي تضم عشرات آلاف المقالات."
+
+msgid "Create"
+msgstr "إنشاء"
+
+msgid "Logs"
+msgstr "السجلات"
+
+msgid "Record"
+msgstr "ما يُسجَّل"
+
+msgid "Nothing"
+msgstr "لا شيء"
+
+msgid "Errors"
+msgstr "الأخطاء"
+
+msgid "Errors and warnings"
+msgstr "الأخطاء والتحذيرات"
+
+msgid "Results of every sync"
+msgstr "نتيجة كل مزامنة"
+
+msgid "Everything (for troubleshooting)"
+msgstr "كل شيء (لتتبع المشكلات)"
+
+msgid "Keep for"
+msgstr "مدة الاحتفاظ"
+
+msgid "7 days"
+msgstr "7 أيام"
+
+msgid "14 days"
+msgstr "14 يومًا"
+
+msgid "30 days"
+msgstr "30 يومًا"
+
+msgid "60 days"
+msgstr "60 يومًا"
+
+msgid "Forever"
+msgstr "دائمًا"
+
+msgid "Log file"
+msgstr "ملف السجل"
+
+msgid "View"
+msgstr "عرض"
+
+msgid "Clear all"
+msgstr "مسح الكل"
+
+msgid "Uninstall"
+msgstr "إلغاء التثبيت"
+
+msgid "Delete all content with the plugin"
+msgstr "حذف كل المحتوى مع الإضافة"
+
+msgid ""
+"Permanently deletes all synced posts, pages and attachments. This cannot be "
+"undone. By default they are kept, and syncing continues after a new "
+"installation."
+msgstr ""
+"يحذف نهائيًا كل المقالات والصفحات والمرفقات المتزامنة. لا يمكن التراجع عن "
+"ذلك. افتراضيًا تبقى محفوظة، وتستمر المزامنة بعد تثبيت جديد."
+
+msgid "Notion key"
+msgstr "مفتاح Notion"
+
+msgid "Internal integration secret"
+msgstr "سر التكامل الداخلي"
+
+msgid "Set by FOLDSHIP_API_KEY in wp-config.php."
+msgstr "محدَّد بواسطة FOLDSHIP_API_KEY في wp-config.php."
+
+msgid "Show key"
+msgstr "إظهار المفتاح"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Get a key"
+msgstr "الحصول على مفتاح"
+
+msgid "The key stays on your site and is only sent to Notion."
+msgstr "يبقى المفتاح على موقعك ولا يُرسَل إلا إلى Notion."
+
+msgid "Databases and pages"
+msgstr "قواعد البيانات والصفحات"
+
+msgid "Add database or page"
+msgstr "إضافة قاعدة بيانات أو صفحة"
+
+msgid ""
+"Give access in Notion first: open the database or page and choose your "
+"integration under “Connections” in the “···” menu."
+msgstr ""
+"امنح الوصول في Notion أولًا: افتح قاعدة البيانات أو الصفحة واختر التكامل "
+"الخاص بك ضمن “Connections” في قائمة “···”."
+
+msgid "Also shared with the integration"
+msgstr "مشتركة أيضًا مع التكامل"
+
+msgid "Body"
+msgstr "النص"
+
+msgid "Blocks"
+msgstr "المكوّنات"
+
+msgid ""
+"Visitors see the same. Blocks can be viewed and adjusted one by one in the "
+"block editor."
+msgstr ""
+"يرى الزوار الشيء نفسه. يمكن عرض المكوّنات وتعديلها واحدًا واحدًا في محرر "
+"المكوّنات."
+
+msgid ""
+"Images uploaded to Notion are always stored, because their addresses expire. "
+"By default, images from other websites load from there."
+msgstr ""
+"تُخزَّن الصور المرفوعة إلى Notion دائمًا لأن عناوينها تنتهي صلاحيتها. أما صور "
+"المواقع الأخرى فتُحمَّل منها افتراضيًا."
+
+msgid "Store images from other websites, too"
+msgstr "تخزين صور المواقع الأخرى أيضًا"
+
+msgid ""
+"Separate with commas. Websites that WordPress itself supports, such as X and "
+"Spotify, need no entry; all others are shown as link cards. Enter * to allow "
+"every website (not recommended)."
+msgstr ""
+"افصل بينها بفواصل. المواقع التي يدعمها WordPress أصلًا مثل X وSpotify لا حاجة "
+"إلى إدخالها؛ وتظهر بقية المواقع كبطاقة رابط. أدخل * للسماح بكل المواقع (غير "
+"مستحسن)."
+
+msgid "Websites allowed in embeds"
+msgstr "المواقع المسموح بتضمينها"
+
+msgid ""
+"Notion is the source. The next update overwrites changes made to the text in "
+"WordPress."
+msgstr ""
+"المصدر هو Notion. يستبدل التحديث التالي التغييرات التي تجريها على النص في "
+"WordPress."
+
+msgid "Inline databases"
+msgstr "قواعد البيانات المضمّنة"
+
+msgid "Default view"
+msgstr "العرض الافتراضي"
+
+msgid "Show all views"
+msgstr "إظهار كل العروض"
+
+msgid "With tabs, as in Notion. When off, only the first view is shown."
+msgstr "مع ألسنة كما في Notion. عند الإيقاف يظهر العرض الأول فقط."
+
+msgid "Choose a view for individual databases"
+msgstr "اختيار عرض لقواعد بيانات بعينها"
+
+msgid "Paste the link of a view to use its filters, sorting and properties."
+msgstr "ألصق رابط عرض لاستخدام مرشحاته وترتيبه وخصائصه."
+
+msgid "Formulas and diagrams"
+msgstr "المعادلات والمخططات"
+
+msgid ""
+"KaTeX and Mermaid come from your site by default. If the CDN cannot be "
+"reached, the files on your site are used."
+msgstr ""
+"يأتي KaTeX وMermaid من موقعك افتراضيًا. إذا تعذّر الوصول إلى شبكة CDN تُستخدم "
+"الملفات الموجودة على موقعك."
+
+msgid "Load from a CDN"
+msgstr "التحميل من شبكة CDN"
+
+msgid "Provider"
+msgstr "المزوّد"
+
+msgid "Custom"
+msgstr "مخصص"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "A mirror with the same paths as jsDelivr."
+msgstr "نسخة مرآة بالمسارات نفسها في jsDelivr."
+
+msgid ""
+"Check on the Connection page whether the database can be read. Then check "
+"the status property: only pages set to “Published” or “已发布” become "
+"public, the others are saved as drafts. Pages that failed, and why, are "
+"listed on the Overview page."
+msgstr ""
+"تحقق في صفحة الاتصال من إمكانية قراءة قاعدة البيانات. ثم تحقق من الحالة: "
+"الصفحات التي حالتها “Published” أو “已发布” وحدها تصبح عامة، وتُحفظ البقية "
+"كمسودات. الصفحات التي فشلت وأسباب فشلها مدرجة في النظرة العامة."
+
+msgid "Why does a page not appear in WordPress?"
+msgstr "لماذا لا تظهر صفحة في WordPress؟"
+
+msgid ""
+"Notion is the only source. The next update overwrites the text and all "
+"mapped fields. Comments and fields without a mapping are kept."
+msgstr ""
+"Notion هو المصدر الوحيد. يستبدل التحديث التالي النص وكل الحقول المرتبطة. "
+"تبقى التعليقات والحقول غير المرتبطة."
+
+msgid "What happens if I edit a post in WordPress?"
+msgstr "ماذا يحدث إذا حررت مقالة في WordPress؟"
+
+msgid ""
+"A post moves to the WordPress trash only when Notion confirms that the page "
+"is in the trash. Network problems, rate limits or removed access never "
+"remove posts. To keep a post in any case, turn on “Keep when deleted in "
+"Notion” on its edit screen."
+msgstr ""
+"لا تنتقل المقالة إلى سلة مهملات WordPress إلا إذا أكد Notion أن الصفحة في "
+"سلة المهملات. لا تؤدي مشكلات الشبكة أو حدود الطلبات أو سحب الوصول إلى حذف "
+"المقالات أبدًا. للإبقاء على مقالة في كل الأحوال، فعّل «الإبقاء عليه عند حذفه "
+"في Notion» في شاشة تحريرها."
+
+msgid "What removes a post?"
+msgstr "متى تُحذف المقالة؟"
+
+msgid ""
+"Subpages are published as pages of their own and keep their hierarchy. Links "
+"to synced pages point to this site; links to other Notion pages still lead "
+"to Notion."
+msgstr ""
+"تُنشر الصفحات الفرعية كصفحات مستقلة وتحتفظ بتسلسلها الهرمي. تشير روابط "
+"الصفحات المتزامنة إلى هذا الموقع، وتبقى روابط Notion الأخرى تؤدي إلى Notion."
+
+msgid "What about subpages and links between pages?"
+msgstr "ماذا عن الصفحات الفرعية والروابط بين الصفحات؟"
+
+msgid ""
+"Images and attachments uploaded to Notion are stored in the WordPress media "
+"library, each file once, up to 50 MB, because their addresses expire after "
+"about an hour. Images from other websites load from there, unless you choose "
+"to store them on the Content page. Featured images are always stored."
+msgstr ""
+"تُخزَّن الصور والمرفقات المرفوعة إلى Notion في مكتبة وسائط WordPress، كل ملف "
+"مرة واحدة، حتى 50 ميغابايت، لأن عناوينها تنتهي بعد نحو ساعة. تُحمَّل صور "
+"المواقع الأخرى منها، ما لم تختر تخزينها في صفحة المحتوى. تُخزَّن الصور البارزة "
+"دائمًا."
+
+msgid "Where are images and attachments stored?"
+msgstr "أين تُخزَّن الصور والمرفقات؟"
+
+msgid "Documentation and source code"
+msgstr "التوثيق والشيفرة المصدرية"
+
+msgid "Report a problem"
+msgstr "الإبلاغ عن مشكلة"
+
+msgid "Improve a translation"
+msgstr "تحسين ترجمة"
+
+msgid "FAQ"
+msgstr "أسئلة شائعة"
+
+msgid "Support"
+msgstr "الدعم"
+
+msgid "About"
+msgstr "حول"
+
+msgid "WordPress looks for new versions twice a day."
+msgstr "يبحث WordPress عن إصدارات جديدة مرتين يوميًا."
+
+msgid "Check for updates"
+msgstr "البحث عن تحديثات"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Just someone who likes to tinker and vibe code things."
+msgstr "شخص عادي يحب التجريب والـ vibe coding."
+
+msgid "Free software under the GPL. Not affiliated with Notion or WordPress."
+msgstr "برنامج حر برخصة GPL. لا صلة له بـ Notion أو WordPress."
+
+msgid "Post"
+msgstr "مقالة"
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "A status, select or checkbox. A checked box publishes the page."
+msgstr "حالة أو اختيار أو خانة اختيار. الخانة المحددة تنشر الصفحة."
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Post, Page, or the name of a custom post type."
+msgstr "Post أو Page أو اسم نوع محتوى مخصص."
+
+msgid "Type"
+msgstr "النوع"
+
+msgid "Publish date"
+msgstr "تاريخ النشر"
+
+msgid "Slug"
+msgstr "الاسم اللطيف"
+
+msgid "Author"
+msgstr "الكاتب"
+
+msgid "Finds the WordPress user by email, username or display name."
+msgstr ""
+"يعثر على مستخدم WordPress بالبريد الإلكتروني أو اسم المستخدم أو الاسم "
+"المعروض."
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "A checkbox."
+msgstr "خانة اختيار."
+
+msgid "Stick to the top of the blog"
+msgstr "تثبيت في أعلى المدونة"
+
+msgid "Allow comments"
+msgstr "السماح بالتعليقات"
+
+msgid "Presentation and organization"
+msgstr "العرض والتنظيم"
+
+msgid "Excerpt"
+msgstr "المقتطف"
+
+msgid "Featured image"
+msgstr "الصورة البارزة"
+
+msgid ""
+"Without an image, the cover of the page is used. Leave the name blank to use "
+"neither."
+msgstr ""
+"إذا لم توجد صورة يُستخدم غلاف الصفحة. اترك الاسم فارغًا كي لا يُستخدم أي منهما."
+
+msgid "Categories"
+msgstr "التصنيفات"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "«وصفات > كعك» هو التصنيف «كعك» داخل «وصفات»."
+
+msgid "Tags"
+msgstr "الوسوم"
+
+msgid "Languages"
+msgstr "اللغات"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "The name or code of a language, for example “English” or “en”."
+msgstr "اسم اللغة أو رمزها، مثل «العربية» أو “ar”."
+
+msgid "A relation to the same page in other languages."
+msgstr "علاقة بالصفحة نفسها بلغات أخرى."
+
+msgid "Translations"
+msgstr "الترجمات"
+
+#. translators: %s: name of the active plugin.
+#, php-format
+msgid "Saved to %s."
+msgstr "يُحفظ في %s."
+
+msgid "Needs Polylang or WPML."
+msgstr "يتطلب Polylang أو WPML."
+
+msgid "Search engines"
+msgstr "محركات البحث"
+
+msgid "SEO title"
+msgstr "عنوان SEO"
+
+msgid "SEO description"
+msgstr "وصف SEO"
+
+msgid "Focus keyword"
+msgstr "الكلمة المفتاحية الرئيسية"
+
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"يتطلب Yoast SEO أو All in One SEO أو Rank Math أو SEOPress أو The SEO "
+"Framework."
+
+msgid "Values that publish the page, separated by commas."
+msgstr "القيم التي تنشر الصفحة، مفصولة بفواصل."
+
+msgid "Pending review"
+msgstr "في انتظار المراجعة"
+
+msgid "Values that wait for approval in WordPress."
+msgstr "القيم التي تنتظر الموافقة في WordPress."
+
+msgid "Private"
+msgstr "خاص"
+
+msgid "Values that make it private."
+msgstr "القيم التي تجعلها خاصة."
+
+msgid ""
+"Enter property names. Separate alternatives with commas: the first one that "
+"exists is used. Leave a field empty to manage it in WordPress."
+msgstr ""
+"أدخل أسماء الخصائص. افصل بين البدائل بفواصل: يُستخدم أول اسم موجود. اترك "
+"الحقل فارغًا لإدارته في WordPress."
+
+msgid "What the status means"
+msgstr "معنى الحالة"
+
+msgid "All other pages"
+msgstr "كل الصفحات الأخرى"
+
+msgid "Save as draft"
+msgstr "الحفظ كمسودة"
+
+msgid "Do not import"
+msgstr "عدم الاستيراد"
+
+msgid "A post that exists already becomes a draft either way."
+msgstr "المقالة الموجودة مسبقًا تصبح مسودة في الحالتين."
+
+msgid "Posts that exist already"
+msgstr "المقالات الموجودة مسبقًا"
+
+msgid ""
+"A new page replaces the post that has its slug, instead of creating a second "
+"one. The former text stays in the revisions."
+msgstr ""
+"تحل الصفحة الجديدة محل المقالة التي لها الاسم اللطيف نفسه بدلًا من إنشاء "
+"مقالة ثانية. يبقى النص السابق في المراجعات."
+
+msgid "Take over posts with the same slug"
+msgstr "استخدام المقالات ذات الاسم اللطيف نفسه"
+
+msgid "Custom fields"
+msgstr "الحقول المخصصة"
+
+msgid "Add field"
+msgstr "إضافة حقل"
+
+msgid ""
+"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
+"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+msgstr ""
+"تُحفظ كحقول مخصصة في WordPress. إضافة Advanced Custom Fields مدعومة. للنوع "
+"«تصنيف مخصص» أدخل اسم التصنيف، مثل product_cat."
+
+msgid "Address in Notion"
+msgstr "العنوان في Notion"
+
+msgid ""
+"A property of the type URL or text. Leave it empty, and the plugin changes "
+"nothing in Notion."
+msgstr ""
+"خاصية من نوع URL أو نص. إذا تركتها فارغة فلن تغيّر الإضافة شيئًا في Notion."
+
+msgid "Write the address of the post to"
+msgstr "كتابة عنوان المقالة في"
+
+msgid "The integration needs the capability to update content for this."
+msgstr "يحتاج التكامل لذلك إلى صلاحية تحديث المحتوى."
+
+msgid "Restore default names"
+msgstr "استعادة الأسماء الافتراضية"
+
+msgid "Connect to Notion"
+msgstr "الاتصال بـ Notion"
+
+msgid ""
+"Write in Notion, publish here. All it takes is a key, and a database or page."
+msgstr "اكتب في Notion وانشر هنا. كل ما تحتاجه مفتاح وقاعدة بيانات أو صفحة."
+
+msgid "Paste the Notion key"
+msgstr "ألصق مفتاح Notion"
+
+msgid "Create an internal integration in Notion, then copy its secret."
+msgstr "أنشئ تكاملًا داخليًا في Notion ثم انسخ السر الخاص به."
+
+msgid "Open Notion integrations"
+msgstr "فتح تكاملات Notion"
+
+msgid "Choose what to publish"
+msgstr "اختر ما تريد نشره"
+
+msgid ""
+"In Notion, open the database or page and choose the integration under "
+"“Connections” in the “···” menu. It then appears here. You can also paste "
+"its link."
+msgstr ""
+"في Notion، افتح قاعدة البيانات أو الصفحة واختر التكامل ضمن “Connections” في "
+"قائمة “···”. ستظهر بعد ذلك هنا. يمكنك أيضًا لصق رابطها."
+
+msgid "Look again"
+msgstr "البحث مرة أخرى"
+
+msgid "Connect and sync"
+msgstr "الاتصال والمزامنة"
+
+msgid "Sync now"
+msgstr "مزامنة الآن"
+
+msgid "Stop"
+msgstr "إيقاف"
+
+msgid "Show details"
+msgstr "إظهار التفاصيل"
+
+msgid "Scheduled tasks are late"
+msgstr "المهام المجدولة متأخرة"
+
+msgid ""
+"WordPress runs scheduled tasks when someone visits the site. If there are "
+"few visits, or DISABLE_WP_CRON is set, let the server request this address "
+"every 5 minutes:"
+msgstr ""
+"ينفّذ WordPress المهام المجدولة عندما يزور أحد الموقع. إذا كانت الزيارات "
+"قليلة، أو كان DISABLE_WP_CRON مضبوطًا، فاجعل الخادم يستدعي هذا العنوان كل 5 "
+"دقائق:"
+
+msgid "All content"
+msgstr "كل المحتوى"
+
+msgid "Next sync"
+msgstr "المزامنة التالية"
+
+msgid "Recent syncs"
+msgstr "المزامنات الأخيرة"
+
+msgid "Scheduled syncs without changes are not listed."
+msgstr "المزامنات المجدولة التي لا تغييرات فيها غير مدرجة."
+
+msgid "Import everything again"
+msgstr "استيراد كل شيء من جديد"
+
+msgid ""
+"Not needed normally. Use it after changing the theme, restoring a backup, or "
+"when content looks wrong."
+msgstr ""
+"لا حاجة إليه عادةً. استخدمه بعد تغيير القالب أو استعادة نسخة احتياطية أو إذا "
+"بدا المحتوى خاطئًا."
+
+msgid "Full sync…"
+msgstr "مزامنة كاملة…"
+
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgid "Choose what to publish from Notion."
+msgstr "اختر ما تريد نشره من Notion."
+
+msgid "Connection"
+msgstr "الاتصال"
+
+msgid "Sync"
+msgstr "المزامنة"
+
+msgid "When to update, and what happens when something is deleted in Notion."
+msgstr "متى يجري التحديث، وماذا يحدث عند حذف شيء في Notion."
+
+msgid "Fields"
+msgstr "الحقول"
+
+msgid "Which Notion property fills which WordPress field."
+msgstr "أي خاصية في Notion تملأ أي حقل في WordPress."
+
+msgid "Content"
+msgstr "المحتوى"
+
+msgid "How text, inline databases and formulas are shown."
+msgstr "كيف يظهر النص وقواعد البيانات المضمّنة والمعادلات."
+
+msgid "Advanced"
+msgstr "متقدم"
+
+msgid "Performance, language, logs and uninstalling."
+msgstr "الأداء واللغة والسجلات وإلغاء التثبيت."
+
+msgid "Common questions and support."
+msgstr "أسئلة شائعة ودعم."
+
+msgid "Help"
+msgstr "مساعدة"
+
+msgid "Plugin settings"
+msgstr "إعدادات الإضافة"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Automatic sync"
+msgstr "المزامنة التلقائية"
+
+msgid "Every 10 minutes"
+msgstr "كل 10 دقائق"
+
+msgid "Hourly"
+msgstr "كل ساعة"
+
+msgid "Twice daily"
+msgstr "مرتين يوميًا"
+
+msgid "Daily"
+msgstr "يوميًا"
+
+msgid "Weekly"
+msgstr "أسبوعيًا"
+
+msgid "Every two weeks"
+msgstr "كل أسبوعين"
+
+msgid "Monthly"
+msgstr "شهريًا"
+
+msgid "Manual only"
+msgstr "يدويًا فقط"
+
+msgid "Best left on. When off, every sync imports all pages again."
+msgstr "يُفضَّل إبقاؤه مفعّلًا. عند إيقافه تستورد كل مزامنة جميع الصفحات من جديد."
+
+msgid "Only process changed pages"
+msgstr "معالجة الصفحات المتغيرة فقط"
+
+msgid "Email when syncing stops working"
+msgstr "إرسال بريد عند توقف المزامنة عن العمل"
+
+#. translators: %s: email address.
+#, php-format
+msgid "One message to %s when Notion could not be read for a day."
+msgstr "رسالة واحدة إلى %s إذا تعذّرت قراءة Notion ليوم كامل."
+
+msgid "Deletions"
+msgstr "الحذف"
+
+msgid "Handles the post when its page is moved to the trash in Notion."
+msgstr "يحدد ما يحدث للمقالة عند نقل صفحتها إلى سلة المهملات في Notion."
+
+msgid "Sync deletions"
+msgstr "مزامنة الحذف"
+
+msgid "What to do"
+msgstr "الإجراء"
+
+msgid "Move to trash"
+msgstr "نقل إلى سلة المهملات"
+
+msgid "Make draft"
+msgstr "تحويل إلى مسودة"
+
+msgid ""
+"Failed reads and removed access do not count as deleted, so posts are kept. "
+"Restoring a page in Notion restores its post."
+msgstr ""
+"فشل القراءة وسحب الوصول لا يُعدّان حذفًا، لذلك تبقى المقالات. استعادة صفحة في "
+"Notion تستعيد مقالتها."
+
+msgid "Instant updates"
+msgstr "تحديثات فورية"
+
+msgid ""
+"Changes in Notion show up right away instead of with the next scheduled "
+"sync. The switch takes effect at once, without saving."
+msgstr ""
+"تظهر التغييرات في Notion فورًا بدلًا من انتظار المزامنة المجدولة التالية. يسري "
+"المفتاح مباشرة من دون حفظ."
+
+msgid "Receive change notifications from Notion"
+msgstr "استلام إشعارات التغيير من Notion"
+
+msgid ""
+"Open your integration in Notion, create a subscription on its Webhooks page, "
+"and paste this address:"
+msgstr ""
+"افتح التكامل الخاص بك في Notion، وأنشئ اشتراكًا في صفحة Webhooks، ثم ألصق هذا "
+"العنوان:"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid ""
+"Notion only accepts public addresses that start with https://. Turn on HTTPS "
+"for your site first."
+msgstr ""
+"لا يقبل Notion إلا العناوين العامة التي تبدأ بـ https://. فعّل HTTPS لموقعك "
+"أولًا."
+
+msgid ""
+"Notion sends a verification token right away, and it appears here by itself. "
+"Paste it back into Notion:"
+msgstr ""
+"يرسل Notion رمز تحقق على الفور، ويظهر هنا من تلقاء نفسه. ألصقه في Notion:"
+
+msgid "Accepts only notifications that really come from Notion. Best left on."
+msgstr "يقبل فقط الإشعارات القادمة فعلًا من Notion. يُفضَّل إبقاؤه مفعّلًا."
+
+msgid "Verify signatures"
+msgstr "التحقق من التواقيع"
+
+msgid "Allow only these IPs"
+msgstr "السماح لعناوين IP هذه فقط"
+
+msgid ""
+"Optional, separate with commas. Behind a reverse proxy, the site sees the IP "
+"of the proxy."
+msgstr "اختياري، افصل بفواصل. خلف وكيل عكسي يرى الموقع عنوان IP الخاص بالوكيل."
+
+msgid "The text is too long to check its embeds."
+msgstr "النص أطول من أن يُفحص محتواه المضمّن."
+
+msgid ""
+"This does not look like a key. Copy the complete secret from the Notion "
+"integration page."
+msgstr "لا يبدو هذا مفتاحًا. انسخ السر كاملًا من صفحة التكامل في Notion."
+
+msgid "Enter a custom CDN address that starts with https://."
+msgstr "أدخل عنوان CDN مخصصًا يبدأ بـ https://."
+
+msgid "The link of an inline database is not valid."
+msgstr "رابط قاعدة البيانات المضمّنة غير صالح."
+
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+msgid "Next month"
+msgstr "الشهر التالي"
+
+msgid "This formula could not be rendered. Its source is shown."
+msgstr "تعذّر عرض هذه المعادلة. يظهر نصها المصدري."
+
+msgid "This diagram could not be rendered"
+msgstr "تعذّر عرض هذا المخطط"
+
+msgid "The folder of the plugin could not be prepared."
+msgstr "تعذّر تجهيز مجلد الإضافة."
+
+msgid "GitHub did not answer. Please try again later."
+msgstr "لم يستجب GitHub. حاول مرة أخرى لاحقًا."
+
+#. translators: %s: name of a Notion property.
+#, php-format
+msgid ""
+"The property “%s” cannot store an address. Use one of the type URL or text."
+msgstr "لا يمكن للخاصية “%s” تخزين عنوان. استخدم خاصية من نوع URL أو نص."
+
+msgid ""
+"The process stopped several times while handling this page (out of memory or "
+"time), so the page was skipped. It is tried again when you edit it or run a "
+"full sync."
+msgstr ""
+"توقفت العملية عدة مرات عند هذه الصفحة (نفاد الذاكرة أو الوقت)، فجرى تخطيها. "
+"ستُعاد المحاولة عند تحريرها أو عند إجراء مزامنة كاملة."
+
+msgid ""
+"The integration may not change pages. In its settings in Notion, allow it to "
+"update content."
+msgstr ""
+"لا يُسمح للتكامل بتغيير الصفحات. اسمح له بتحديث المحتوى في إعداداته في Notion."
+
+msgid "The sender’s IP address is not allowed."
+msgstr "عنوان IP الخاص بالمرسل غير مسموح به."
+
+msgid "The request is not JSON."
+msgstr "الطلب ليس بصيغة JSON."
+
+msgid ""
+"Another verification token is in use. To replace it, click “Receive a new "
+"one”, then send it again in Notion."
+msgstr ""
+"يُستخدم رمز تحقق آخر. لاستبداله انقر على «استلام رمز جديد»، ثم أرسله مرة أخرى "
+"من Notion."
+
+msgid "The notification does not name its event type."
+msgstr "لا يحدد الإشعار نوع الحدث."
+
+msgid "The time of the notification is too far from the time of the server."
+msgstr "وقت الإشعار بعيد جدًا عن وقت الخادم."
+
+msgid ""
+"There is no verification token to check the signature with. Send the token "
+"again in Notion."
+msgstr "لا يوجد رمز تحقق لفحص التوقيع. أرسل الرمز مرة أخرى من Notion."
+
+msgid ""
+"The signature is wrong. If you created a new subscription in Notion, click "
+"“Receive a new one”."
+msgstr ""
+"التوقيع خاطئ. إذا أنشأت اشتراكًا جديدًا في Notion فانقر على «استلام رمز جديد»."
+
+msgid "There is no valid Notion key yet."
+msgstr "لا يوجد مفتاح Notion صالح بعد."
+
+msgid "Could not connect to Notion: "
+msgstr "تعذّر الاتصال بـ Notion: "
+
+#. translators: %1$d: HTTP status code, %2$s: error message returned by Notion.
+#, php-format
+msgid "Notion API error (%1$d): %2$s"
+msgstr "خطأ في واجهة Notion البرمجية (%1$d): %2$s"
+
+msgid "The response could not be read"
+msgstr "تعذّرت قراءة الرد"
+
+msgid "Notion returned an incomplete list of pages."
+msgstr "أعاد Notion قائمة صفحات ناقصة."
+
+msgid "The Notion database is too large to list all of its pages."
+msgstr "قاعدة بيانات Notion أكبر من أن تُدرج كل صفحاتها."
+
+msgid ""
+"Notion returned wrong page cursors. Stopped to avoid incomplete content."
+msgstr "أعاد Notion مؤشرات صفحات خاطئة. أُوقفت العملية لتجنب محتوى ناقص."
+
+msgid "The data source of this Notion database cannot be accessed."
+msgstr "لا يمكن الوصول إلى مصدر بيانات قاعدة Notion هذه."
+
+msgid "Notion returned an incomplete list of blocks."
+msgstr "أعاد Notion قائمة مكوّنات ناقصة."
+
+msgid "The chosen view does not belong to this inline database."
+msgstr "العرض المختار لا ينتمي إلى قاعدة البيانات هذه."
+
+msgid "Table of contents"
+msgstr "جدول المحتويات"
+
+msgid "Breadcrumbs"
+msgstr "مسار التنقل"
+
+msgid "View in Notion"
+msgstr "عرض في Notion"
+
+msgid "Your browser cannot play this video."
+msgstr "لا يستطيع متصفحك تشغيل هذا الفيديو."
+
+msgid "Your browser cannot play this audio."
+msgstr "لا يستطيع متصفحك تشغيل هذا الصوت."
+
+msgid "Download file"
+msgstr "تنزيل الملف"
+
+msgid "View PDF document"
+msgstr "عرض مستند PDF"
+
+msgid "Embedded content"
+msgstr "محتوى مضمّن"
+
+msgid "Video player"
+msgstr "مشغل الفيديو"
+
+msgid "F Y"
+msgstr "F Y"
+
+#. translators: PHP date format of a month with its year, where there is little space.
+msgctxt "short"
+msgid "M Y"
+msgstr "M Y"
+
+msgid "No date"
+msgstr "بلا تاريخ"
+
+msgid "Count"
+msgstr "العدد"
+
+msgid "Sum"
+msgstr "المجموع"
+
+msgid "Average"
+msgstr "المتوسط"
+
+msgid "Median"
+msgstr "الوسيط"
+
+msgid "Minimum"
+msgstr "الحد الأدنى"
+
+msgid "Maximum"
+msgstr "الحد الأقصى"
+
+msgid "Range"
+msgstr "المدى"
+
+msgid "Unique values"
+msgstr "قيم فريدة"
+
+msgid "Empty"
+msgstr "فارغ"
+
+msgid "Filled in"
+msgstr "معبّأ"
+
+msgid "Checked"
+msgstr "محدَّد"
+
+msgid "Unchecked"
+msgstr "غير محدَّد"
+
+#. translators: %s: number of days.
+#, php-format
+msgid "%s days"
+msgstr "%s يوم"
+
+msgid "Show data"
+msgstr "إظهار البيانات"
+
+msgid "Uncategorized"
+msgstr "غير مصنّف"
+
+msgid "Table"
+msgstr "جدول"
+
+msgid "Board"
+msgstr "لوحة"
+
+msgid "Gallery"
+msgstr "معرض"
+
+msgid "List"
+msgstr "قائمة"
+
+msgid "Calendar"
+msgstr "تقويم"
+
+msgid "Timeline"
+msgstr "خط زمني"
+
+msgid "Chart"
+msgstr "رسم بياني"
+
+msgid "Map"
+msgstr "خريطة"
+
+msgid "Form"
+msgstr "نموذج"
+
+msgid "Dashboard"
+msgstr "لوحة معلومات"
+
+msgid "Database view"
+msgstr "عرض قاعدة البيانات"
+
+msgid "This form is closed"
+msgstr "هذا النموذج مغلق"
+
+msgid "Fill in the form"
+msgstr "تعبئة النموذج"
+
+msgid "No entries"
+msgstr "لا توجد عناصر"
+
+#. translators: %s: last characters of the Notion page ID.
+#, php-format
+msgid "Untitled %s"
+msgstr "بلا عنوان %s"
+
+msgid "Enter the Notion key and a database first."
+msgstr "أدخل مفتاح Notion وقاعدة بيانات أولًا."
+
+msgid "These items do not belong to a connected Notion database."
+msgstr "هذه العناصر لا تنتمي إلى قاعدة بيانات Notion متصلة."
+
+msgid "Another sync is running. Please try again later."
+msgstr "تجري مزامنة أخرى الآن. حاول مرة أخرى لاحقًا."
+
+msgid "This database is no longer in the settings."
+msgstr "لم تعد قاعدة البيانات هذه في الإعدادات."
+
+msgid ""
+"Publishes Notion databases as WordPress posts and keeps them up to date."
+msgstr "ينشر قواعد بيانات Notion كمقالات WordPress ويبقيها محدَّثة."

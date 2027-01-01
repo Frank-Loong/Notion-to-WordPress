@@ -14,14 +14,25 @@ final class WebhookDatabaseSourceTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	public function test_reads_database_from_page_parent_payload(): void {
-		$database_id = foldship_call( $this->webhook, 'extract_database_id', array( 'event' => array( 'data' => array( 'parent' => array( 'database_id' => 'database-a' ) ) ) )
+		$database_id = foldship_call(
+			$this->webhook,
+			'extract_database_id',
+			array( 'event' => array( 'data' => array( 'parent' => array( 'database_id' => 'database-a' ) ) ) )
 		);
 
 		$this->assertSame( 'database-a', $database_id );
 	}
 
 	public function test_reads_database_event_entity_id(): void {
-		$database_id = foldship_call( $this->webhook, 'extract_database_id', array( 'entity' => array( 'type' => 'database', 'id' => 'database-b' ) )
+		$database_id = foldship_call(
+			$this->webhook,
+			'extract_database_id',
+			array(
+				'entity' => array(
+					'type' => 'database',
+					'id'   => 'database-b',
+				),
+			)
 		);
 
 		$this->assertSame( 'database-b', $database_id );
@@ -30,7 +41,10 @@ final class WebhookDatabaseSourceTest extends \PHPUnit\Framework\TestCase {
 	public function test_reads_database_and_data_source_from_modern_parent_and_entity(): void {
 		$this->assertSame(
 			'a42a62ed-9b51-4b98-9dea-ea6d091bc508',
-			foldship_call( $this->webhook, 'extract_database_id', array(
+			foldship_call(
+				$this->webhook,
+				'extract_database_id',
+				array(
 					'data' => array(
 						'parent' => array(
 							'type' => 'database',
@@ -43,7 +57,10 @@ final class WebhookDatabaseSourceTest extends \PHPUnit\Framework\TestCase {
 
 		$this->assertSame(
 			'b42a62ed-9b51-4b98-9dea-ea6d091bc509',
-			foldship_call( $this->webhook, 'extract_database_id', array(
+			foldship_call(
+				$this->webhook,
+				'extract_database_id',
+				array(
 					'data' => array(
 						'parent' => array(
 							'type' => 'data_source',
@@ -56,7 +73,10 @@ final class WebhookDatabaseSourceTest extends \PHPUnit\Framework\TestCase {
 
 		$this->assertSame(
 			'c42a62ed-9b51-4b98-9dea-ea6d091bc510',
-			foldship_call( $this->webhook, 'extract_database_id', array(
+			foldship_call(
+				$this->webhook,
+				'extract_database_id',
+				array(
 					'entity' => array(
 						'type' => 'data_source',
 						'id'   => 'c42a62ed-9b51-4b98-9dea-ea6d091bc510',
@@ -69,8 +89,16 @@ final class WebhookDatabaseSourceTest extends \PHPUnit\Framework\TestCase {
 	public function test_an_embedded_database_may_be_reported_as_a_block(): void {
 		$event = array(
 			'type'   => 'data_source.content_updated',
-			'entity' => array( 'type' => 'block', 'id' => 'database-c' ),
-			'data'   => array( 'parent' => array( 'type' => 'page', 'id' => 'page-a' ) ),
+			'entity' => array(
+				'type' => 'block',
+				'id'   => 'database-c',
+			),
+			'data'   => array(
+				'parent' => array(
+					'type' => 'page',
+					'id'   => 'page-a',
+				),
+			),
 		);
 
 		$this->assertSame( 'database-c', foldship_call( $this->webhook, 'extract_database_id', $event ) );

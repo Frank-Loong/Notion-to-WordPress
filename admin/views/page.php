@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 use Foldship\Admin\Form;
+use Foldship\Framework\I18n;
 use Foldship\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $form  = new Form( $settings );
 $panes = array(
 	'overview'   => array( 'overview', 'blue', __( 'Overview', 'foldship' ), '' ),
-	'connection' => array( 'link', 'graphite', __( 'Connection', 'foldship' ), __( 'Choose the Notion databases to publish.', 'foldship' ) ),
+	'connection' => array( 'link', 'graphite', __( 'Connection', 'foldship' ), __( 'Choose what to publish from Notion.', 'foldship' ) ),
 	'sync'       => array( 'sync', 'green', __( 'Sync', 'foldship' ), __( 'When to update, and what happens when something is deleted in Notion.', 'foldship' ) ),
 	'mapping'    => array( 'fields', 'orange', __( 'Fields', 'foldship' ), __( 'Which Notion property fills which WordPress field.', 'foldship' ) ),
 	'content'    => array( 'document', 'indigo', __( 'Content', 'foldship' ), __( 'How text, inline databases and formulas are shown.', 'foldship' ) ),
@@ -25,7 +26,7 @@ $panes = array(
 	'help'       => array( 'help', 'teal', __( 'Help', 'foldship' ), __( 'Common questions and support.', 'foldship' ) ),
 );
 ?>
-<div class="foldship" id="foldship-app" data-tab="overview">
+<div class="foldship" id="foldship-app" data-tab="overview" lang="<?php echo esc_attr( str_replace( '_', '-', I18n::locale() ) ); ?>" dir="<?php echo esc_attr( I18n::direction() ); ?>">
 	<?php Form::icon_sprite(); ?>
 	<h1 class="screen-reader-text">Foldship</h1>
 

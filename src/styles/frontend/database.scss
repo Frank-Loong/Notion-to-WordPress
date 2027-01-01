@@ -590,7 +590,9 @@ $series: (
     top: 0;
     height: 100%;
     max-height: 24px;
-    border-radius: 0 4px 4px 0;
+    border-radius: 0;
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
 
     + .notion-chart-mark {
       border-inline-start: 2px solid transparent;
@@ -606,8 +608,10 @@ $series: (
   &-bar &-value {
     top: 50%;
     bottom: auto;
-    left: 100%;
-    padding: 0 0 0 0.4em;
+    left: auto;
+    inset-inline-start: 100%;
+    padding: 0;
+    padding-inline-start: 0.4em;
     transform: translateY(-50%);
   }
 
