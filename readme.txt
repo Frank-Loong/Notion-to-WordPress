@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -112,6 +112,13 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.8.0 =
+* New: Automatic page cache purging after sync for WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, FlyingPress, SiteGround Speed Optimizer, Cache Enabler, Breeze, Nginx Helper, and Cloudflare (with `foldship_purge_cache` and `foldship_cache_purged` hooks).
+* New: `[foldship_nav]` shortcode renders a collapsible, zero-JavaScript knowledge base navigation tree from synced subpage hierarchies.
+* New: Client-side column sorting on inline Notion database tables (numeric, currency, percentage, and natural text sorting, with empty cells last).
+* Performance: Concurrent batched API reads for multi-view inline databases, dashboard widgets, and multi-source schemas; batched attachment lookup queries during media prefetch; per-post ACF field lookup caching; and DNS/TLS session reuse across requests.
+* Improved: Person properties with a missing display name fall back to email address (ready for Notion API `2026-12-01`), and English/Chinese documentation has been refreshed throughout.
+
 = 2.7.0 =
 * New: Filter which database rows get published by any Notion property, allowing multiple WordPress sites to share a single database.
 * New: **Preview** on the Overview screen lists pending additions, updates, and checks before modifying anything.
@@ -152,6 +159,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 Earlier releases: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
+= 2.8.0 =
+Automatic cache purging after sync, `[foldship_nav]` knowledge base navigation, sortable inline database tables, and faster multi-view/media syncs.
+
 = 2.7.0 =
 Filter database rows by any Notion property, preview syncs before running, keep moved page URLs redirecting automatically, and enjoy more reliable update checks.
 
