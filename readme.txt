@@ -1,5 +1,5 @@
 === Foldship ===
-Contributors: Frank-Loong
+Contributors: frankloong
 Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
