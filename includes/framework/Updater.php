@@ -173,7 +173,15 @@ final class Updater {
 			$known->no_update[ $plugin ] = (object) $newest;
 		}
 		set_site_transient( 'update_plugins', $known );
-		return self::available();
+		$update = self::available();
+		if ( '' === $update['version'] && isset( $known->response[ $plugin ] ) ) {
+			// Another plugin has switched updates off, so WordPress would not install it.
+			return array(
+				'version' => $newest['version'],
+				'url'     => $newest['url'],
+			);
+		}
+		return $update;
 	}
 
 	/** The daily check of a server that cannot reach WordPress.org. */

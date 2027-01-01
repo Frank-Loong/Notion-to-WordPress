@@ -245,6 +245,11 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 		delete_site_transient( 'update_plugins' );
 		$found = Updater::check();
 		E2E::check( 'a server that cannot reach WordPress.org can update, too', '9.0.0' === ( $found['version'] ?? '' ) && false !== strpos( $found['url'], 'upgrade-plugin' ), $found );
+		$off = static fn() => (object) array( 'last_checked' => time(), 'response' => array() );
+		add_filter( 'pre_site_transient_update_plugins', $off );
+		$found = Updater::check();
+		remove_filter( 'pre_site_transient_update_plugins', $off );
+		E2E::same( 'when another plugin has switched updates off, the release page helps', array( 'version' => '9.0.0', 'url' => 'https://github.com/Frank-Loong/Foldship/releases/tag/v9.0.0' ), $found );
 		$blocked = array( 'api.github.com', 'github.com' );
 		E2E::check( 'the reason is shown', false !== strpos( Updater::check()->get_error_message(), '(cURL error 28: Connection timed out)' ), Updater::check() );
 		E2E::same( 'an update that is known stays known', '9.0.0', Updater::available()['version'] );

@@ -1,6 +1,6 @@
 {
   "name": "foldship",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "description": "Foldship: write in Notion, publish on WordPress.",
   "main": "foldship.php",
   "scripts": {

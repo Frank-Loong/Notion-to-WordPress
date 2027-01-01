@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.6.2
+Stable tag: 2.6.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -120,10 +120,10 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 * Forms are filled in on the website of Notion.
 
 == Changelog ==
-= 2.6.2 =
+= 2.6.3 =
 * The language chosen under **Advanced** works on every site. Before, the settings appeared in English as soon as another plugin loaded its own translation.
 * Choosing a language for this plugin no longer affects the language of other plugins.
-* **Check for updates** asks GitHub directly. Before, it failed on servers that cannot reach WordPress.org quickly, and when GitHub limits the requests of a server. If it does fail, the message names the reason.
+* **Check for updates** asks GitHub directly. Before, it failed on servers that cannot reach WordPress.org quickly, and when GitHub limits the requests of a server. If another plugin has switched updates off, it leads to the release on GitHub. If it does fail, the message names the reason.
 
 = 2.6.0 =
 * New: a Notion page can be published without a database, together with all of its subpages in the same hierarchy.
@@ -171,7 +171,7 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 Earlier versions: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
-= 2.6.2 =
+= 2.6.3 =
 Fixes the choice of language in the settings, and the check for updates on some servers.
 
 = 2.6.0 =
