@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: jv_ID\n"
 "MIME-Version: 1.0\n"
@@ -177,6 +177,9 @@ msgstr "Padha karo Notion"
 
 msgid "Delete"
 msgstr "Busak"
+
+msgid "Copy shortcode"
+msgstr "Salin shortcode"
 
 msgid "Open in Notion"
 msgstr "Bukak ing Notion"
@@ -843,6 +846,21 @@ msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr ""
 "Tèmplèkna pranala tampilan kanggo nganggo saringan, urutan, lan propertine."
 
+msgid "Databases on your own pages"
+msgstr "Basis data ing kacamu dhewe"
+
+msgid "Add a database"
+msgstr "Tambah basis data"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"Tempelna pranala basis data utawa salah siji tampilane, simpen, banjur "
+"lebokna shortcode-e ing kaca utawa widget apa wae. Sapa wae sing bisa "
+"ndeleng kaca iku weruh kabeh larikan tampilan. Saben sinkronisasi nganyari."
+
 msgid "Formulas and diagrams"
 msgstr "Rumus lan diagram"
 
@@ -1410,17 +1428,38 @@ msgstr "Lebokna alamat CDN khusus sing wiwitane https://."
 msgid "The link of an inline database is not valid."
 msgstr "Pranala basis data ing njero kaca ora bener."
 
+msgid "Enter the Notion key and a database first."
+msgstr "Lebokna dhisik kunci Notion lan basis data."
+
 msgid "Previous month"
 msgstr "Sasi sadurunge"
 
 msgid "Next month"
 msgstr "Sasi sabanjure"
 
+msgid "Search"
+msgstr "Golek"
+
+msgid "Show more"
+msgstr "Tuduhna luwih akeh"
+
+msgid "No entries"
+msgstr "Ora ana entri"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "Rumus iki ora bisa dituduhake. Sing katon iku sumbere."
 
 msgid "This diagram could not be rendered"
 msgstr "Diagram iki ora bisa dituduhake"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+"Basis data iki ora ana ing dhaptar Foldship → Isi, mula ora dituduhake."
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr "Basis data iki lagi diwaca saka Notion. Muat ulang kaca semenit maneh."
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "Folder plugin ora bisa disiapake."
@@ -1662,16 +1701,10 @@ msgstr "Formulir iki wis ditutup"
 msgid "Fill in the form"
 msgstr "Isinen formulir"
 
-msgid "No entries"
-msgstr "Ora ana entri"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "Tanpa judhul %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "Lebokna dhisik kunci Notion lan basis data."
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "Item iki dudu duweke basis data Notion sing disambungake."

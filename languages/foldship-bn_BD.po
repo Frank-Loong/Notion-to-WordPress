@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: bn_BD\n"
 "MIME-Version: 1.0\n"
@@ -176,6 +176,9 @@ msgstr "Notion-এর মতো"
 
 msgid "Delete"
 msgstr "মুছুন"
+
+msgid "Copy shortcode"
+msgstr "শর্টকোড কপি করুন"
 
 msgid "Open in Notion"
 msgstr "Notion-এ খুলুন"
@@ -827,6 +830,21 @@ msgstr "আলাদা ডেটাবেসের জন্য ভিউ ব�
 msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr "কোনো ভিউ-এর ফিল্টার, ক্রম ও প্রপার্টি ব্যবহার করতে তার লিংক পেস্ট করুন।"
 
+msgid "Databases on your own pages"
+msgstr "আপনার নিজের পাতায় ডেটাবেস"
+
+msgid "Add a database"
+msgstr "ডেটাবেস যোগ করুন"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"কোনো ডেটাবেস বা তার একটি ভিউয়ের লিংক পেস্ট করে সংরক্ষণ করুন, তারপর শর্টকোডটি "
+"যেকোনো পাতা বা উইজেটে বসান। যিনি পাতাটি দেখতে পান, তিনি ভিউয়ের সব সারি দেখতে "
+"পান। প্রতিটি সিঙ্কে এগুলো হালনাগাদ হয়।"
+
 msgid "Formulas and diagrams"
 msgstr "সূত্র ও ডায়াগ্রাম"
 
@@ -1369,17 +1387,37 @@ msgstr "https:// দিয়ে শুরু হওয়া নিজস্ব
 msgid "The link of an inline database is not valid."
 msgstr "পাতার ভেতরের একটি ডেটাবেসের লিংক সঠিক নয়।"
 
+msgid "Enter the Notion key and a database first."
+msgstr "আগে Notion কী ও একটি ডেটাবেস দিন।"
+
 msgid "Previous month"
 msgstr "আগের মাস"
 
 msgid "Next month"
 msgstr "পরের মাস"
 
+msgid "Search"
+msgstr "খুঁজুন"
+
+msgid "Show more"
+msgstr "আরও দেখান"
+
+msgid "No entries"
+msgstr "কিছু নেই"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "এই সূত্রটি দেখানো যায়নি। এর উৎস দেখানো হলো।"
 
 msgid "This diagram could not be rendered"
 msgstr "এই ডায়াগ্রামটি দেখানো যায়নি"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr "এই ডেটাবেসটি Foldship → কনটেন্ট-এর তালিকায় নেই, তাই দেখানো হচ্ছে না।"
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr "এই ডেটাবেসটি Notion থেকে পড়া হচ্ছে। এক মিনিট পরে পাতাটি আবার লোড করুন।"
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "প্লাগইনের ফোল্ডার প্রস্তুত করা যায়নি।"
@@ -1615,16 +1653,10 @@ msgstr "এই ফর্ম বন্ধ"
 msgid "Fill in the form"
 msgstr "ফর্ম পূরণ করুন"
 
-msgid "No entries"
-msgstr "কিছু নেই"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "শিরোনামহীন %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "আগে Notion কী ও একটি ডেটাবেস দিন।"
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "এগুলো কোনো সংযুক্ত Notion ডেটাবেসের নয়।"

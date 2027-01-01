@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   initCalendar,
+  initRows,
   initSortableTable,
   initTabs,
   prepare,
@@ -13,7 +14,13 @@ const all = (selector: string) =>
 const scroll = vi.fn();
 
 beforeEach(() => {
-  window.foldshipContent = { previous: 'Previous', next: 'Next' };
+  window.foldshipContent = {
+    previous: 'Previous',
+    next: 'Next',
+    search: 'Search',
+    more: 'Show more',
+    none: 'No entries',
+  };
   window.location.hash = '';
   Element.prototype.scrollIntoView = scroll.mockClear();
 });
@@ -177,5 +184,80 @@ describe('sortable database table', () => {
     priceButton.click();
     expect(col(1)).toEqual(['$100', '$20', '']);
     expect(all('th')[1].getAttribute('aria-sort')).toBe('descending');
+  });
+});
+
+describe('rows of a database', () => {
+  const show = (count: number, groups = 1) => {
+    const table = Array.from(
+      { length: count },
+      (_, index) =>
+        `<tr><td>Row ${index + 1}</td><td>${index % 2 ? 'Odd' : 'Even'}</td></tr>`
+    ).join('');
+    document.body.innerHTML = `<div class="notion-database"><h4 class="notion-database-title">Title</h4>${`<details class="notion-group" open><div class="notion-table-wrap"><table class="notion-table"><thead><tr><th>Name</th><th>Kind</th></tr></thead><tbody>${table}</tbody></table></div></details>`.repeat(groups)}</div>`;
+    all('table').forEach(element =>
+      initSortableTable(element as HTMLTableElement)
+    );
+    initRows(all('.notion-database')[0]);
+  };
+  const visible = () =>
+    all('tbody tr:not([hidden], .is-later)') as HTMLTableRowElement[];
+  const search = (text: string) => {
+    const input = document.querySelector<HTMLInputElement>('.notion-search')!;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+  };
+
+  test('short lists stay as they are', () => {
+    show(9);
+    expect(all('.notion-search, .notion-more')).toHaveLength(0);
+  });
+
+  test('longer ones can be searched, in every column', () => {
+    show(12);
+    expect(all('.notion-database-title + .notion-search')).toHaveLength(1);
+    expect(all('.notion-more')).toHaveLength(0);
+    search('ROW 1  even');
+    expect(visible().map(row => row.cells[0].textContent)).toEqual([
+      'Row 1',
+      'Row 11',
+    ]);
+    search('missing');
+    expect(visible()).toHaveLength(0);
+    expect(all('.notion-database-note')[0].textContent).toBe('No entries');
+    expect(all('.notion-group')[0].hidden).toBe(true);
+    search('');
+    expect(visible()).toHaveLength(12);
+    expect(all('.notion-database-note')[0].textContent).toBe('');
+  });
+
+  test('long ones appear bit by bit, and are searched as a whole', () => {
+    show(120);
+    const more = all('.notion-more')[0];
+    expect(visible()).toHaveLength(50);
+    search('row 119');
+    expect(visible()).toHaveLength(1);
+    expect(more.hidden).toBe(true);
+    search('');
+    more.click();
+    expect(visible()).toHaveLength(100);
+    more.click();
+    expect(visible()).toHaveLength(120);
+    expect(more.hidden).toBe(true);
+  });
+
+  test('sorting counts all rows, not only the visible ones', () => {
+    show(120);
+    const [name] = all('.notion-table-sort');
+    name.click();
+    name.click();
+    expect(visible()).toHaveLength(50);
+    expect(visible()[0].textContent).toContain('Row 120');
+  });
+
+  test('every group has its own button', () => {
+    show(60, 2);
+    all('.notion-more')[0].click();
+    expect(visible()).toHaveLength(110);
   });
 });

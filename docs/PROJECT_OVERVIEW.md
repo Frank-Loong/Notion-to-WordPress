@@ -50,7 +50,7 @@ Sync_Manager ── Import_Coordinator ── Integrator ──▶ WordPress
 | --- | --- |
 | `includes/services` | Notion API client, block-to-HTML/Gutenberg converter, inline database view renderers, property extraction, media processor, sync job manager |
 | `includes/handlers` | Import orchestration, post/field/SEO/language writers (fields for ACF, Meta Box, and Pods), webhook receiver, permalink write-back, automatic cache purging, chat notifications |
-| `includes/framework` | Bootstrap, activation/uninstall/cron setup, conditional frontend asset loader, `[foldship_nav]` shortcode, 301 redirect tracker, WP-CLI commands, GitHub updater, PSR-4 autoloader |
+| `includes/framework` | Bootstrap, activation/uninstall/cron setup, conditional frontend asset loader, `[foldship_nav]` and `[foldship_database]` shortcodes, abilities for AI assistants, 301 redirect tracker, WP-CLI commands, GitHub updater, PSR-4 autoloader |
 | `includes/core`, `includes/utils` | Settings schema, rich-text/link resolver, KSES & SSRF security guards, rolling logs, atomic sync lock, concurrent HTTP transport, optional `postmeta` index |
 | `admin`, `src` | Admin settings app, post list/editor/toolbar actions, Site Health diagnostics; TypeScript and SCSS sources |
 

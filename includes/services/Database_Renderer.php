@@ -63,9 +63,7 @@ class Database_Renderer {
 	/** @throws API_Exception When the database is temporarily unavailable. */
 	public static function render( string $database_id, string $title, API $api ): string {
 		try {
-			$info       = $api->get_database( $database_id );
-			$info['id'] = $database_id;
-			$snapshots  = self::read_views( $database_id, $api );
+			return self::render_current( $database_id, $title, $api );
 		} catch ( API_Exception $error ) {
 			if ( ! $error->is_inaccessible() ) {
 				throw $error;
@@ -73,6 +71,16 @@ class Database_Renderer {
 			Logger::warning_log( sprintf( 'The integration has no access to the inline database “%s”, so only its title is shown.', $title ), 'Database View' );
 			return '<div class="notion-database notion-database-empty">' . esc_html( '' !== $title ? $title : __( 'Database', 'foldship' ) ) . '</div>';
 		}
+	}
+
+	/**
+	 * @param string $view_id Show this view instead of the ones that the settings choose.
+	 * @throws API_Exception When the database cannot be read.
+	 */
+	public static function render_current( string $database_id, string $title, API $api, string $view_id = '' ): string {
+		$info       = $api->get_database( $database_id );
+		$info['id'] = '' === $view_id ? $database_id : '';
+		$snapshots  = self::read_views( $database_id, $api, $view_id );
 		if ( empty( $info['title'] ) && '' !== $title ) {
 			$info['title'] = array( array( 'plain_text' => $title ) );
 		}
@@ -94,14 +102,14 @@ class Database_Renderer {
 	/**
 	 * @return array<int, array{view: array<string, mixed>, records: array<int, array<string, mixed>>, widgets?: array<string, mixed>}>
 	 */
-	private static function read_views( string $database_id, API $api ): array {
+	private static function read_views( string $database_id, API $api, string $view_id ): array {
 		try {
-			$snapshots = $api->get_database_view_snapshots( $database_id, (bool) Settings::get( 'embedded_database_tabs' ) );
+			$snapshots = $api->get_database_view_snapshots( $database_id, (bool) Settings::get( 'embedded_database_tabs' ), $view_id );
 			if ( $snapshots ) {
 				return $snapshots;
 			}
 		} catch ( API_Exception $error ) {
-			if ( $error->is_retryable() || ! empty( Settings::get( 'embedded_database_view_ids' )[ Database_Config::normalize_hex_id( $database_id ) ] ) ) {
+			if ( $error->is_retryable() || '' !== $view_id || ! empty( Settings::get( 'embedded_database_view_ids' )[ Database_Config::normalize_hex_id( $database_id ) ] ) ) {
 				throw $error;
 			}
 			Logger::warning_log( 'The views cannot be read, so the database appears without them: ' . $error->getMessage(), 'Database View' );

@@ -28,7 +28,7 @@ Paste your Notion integration secret, pick a database or page from the list, and
 
 ## Database views, just like Notion
 
-Inline databases render as tables, boards, galleries, lists, calendars, timelines, charts, maps, forms, and dashboards, keeping your Notion filters, sorts, groups, and colors. Table columns are sortable right in the browser, and turning on **Show all views** lets visitors switch between views with tabs.
+Inline databases render as tables, boards, galleries, lists, calendars, timelines, charts, maps, forms, and dashboards, keeping your Notion filters, sorts, groups, and colors. Visitors can sort table columns, search longer databases, and, with **Show all views** turned on, switch between views with tabs. You can also place a database on any page of your site with `[foldship_database]`.
 
 <img src="images/demo-views.webp" alt="Demo: an inline Notion database rendered as table, board, calendar, timeline, chart, and dashboard" width="100%">
 
@@ -49,6 +49,8 @@ Columns, toggles, callouts, tabs, synced blocks, to-do lists, syntax-highlighted
 
 Slugs, publish dates, authors, nested categories, tags, featured images, passwords, sticky flags, and comment toggles all map cleanly from Notion properties. Foldship also supports custom fields (including Advanced Custom Fields, Meta Box, and Pods), custom taxonomies, custom post types, SEO metadata (Yoast SEO, All in One SEO, Rank Math, SEOPress, The SEO Framework), and multilingual linking via Polylang or WPML.
 
+AI assistants such as Claude can preview a sync, run it, and publish a page for you through WordPress's Abilities API and [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/).
+
 The admin interface is translated into 24 languages, including RTL support.
 
 ## Quick install
@@ -59,7 +61,7 @@ Requires WordPress 6.0+ and PHP 8.0+.
 2. Create an [internal integration](https://www.notion.so/profile/integrations) in Notion and grant it access to your database or page via **··· → Connections**.
 3. Open **Foldship** in WordPress, paste your integration secret, pick a source from the list, and click **Connect and sync**.
 
-Updates appear under **Dashboard → Updates** just like any other plugin. See the [User Guide](docs/Wiki.md) for Notion templates, field mapping, webhooks, `[foldship_nav]`, and troubleshooting.
+Updates appear under **Dashboard → Updates** just like any other plugin. See the [User Guide](docs/Wiki.md) for Notion templates, field mapping, webhooks, shortcodes, AI assistants, and troubleshooting.
 
 > [!TIP]
 > Running on an established site? Test your first sync on a staging site before connecting production.

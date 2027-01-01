@@ -278,6 +278,40 @@ async function viewsPage(browser, urls) {
   await page.close();
 }
 
+/** A long database on a page of the site. */
+async function placedPage(browser, urls) {
+  console.log('\na database on a page of the site');
+  const visit = async ([name, options, style]) => {
+    const check = (label, ...result) => report(`${name}: ${label}`, ...result);
+    const page = await browser.newPage(options);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(urls.placed, { waitUntil: 'load' });
+    if (style) await page.addStyleTag({ content: style });
+    const rows = page.locator('.notion-database tbody tr:visible');
+    const more = page.locator('.notion-more');
+    check('50 rows at first', (await rows.count()) === 50, await rows.count());
+    await screenshot(page, `placed-${name}`);
+    const problems = [...(await page.evaluate(lowContrast, { inside: '.notion-database', except: 'svg' })), ...(await barriers(page, '.notion-database'))];
+    check('readable, for everybody', problems.length === 0, problems.slice(0, 5).join(' | '));
+    check('no horizontal scrolling', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.fill('.notion-search', '福建');
+    check('the search finds rows that were not shown', (await rows.count()) === 20 && !(await more.isVisible()), await rows.count());
+    await page.fill('.notion-search', '没有');
+    check('or says that there are none', (await rows.count()) === 0 && (await page.textContent('.notion-search + .notion-database-note')) !== '');
+    await page.fill('.notion-search', '');
+    await more.click();
+    await more.click();
+    check('all rows after two more steps', (await rows.count()) === 120 && !(await more.isVisible()), await rows.count());
+    await page.reload();
+    await page.emulateMedia({ media: 'print' });
+    check('paper has them all', (await rows.count()) === 120 && !(await more.isVisible()), await rows.count());
+    check('no script errors', errors.length === 0, errors.join(' | '));
+    await page.close();
+  };
+  await Promise.all(variants.map(visit));
+}
+
 /** A CDN that does not answer, a diagram far down the page, and mistakes in formulas and diagrams. */
 async function brokenPage(browser, urls) {
   console.log('\nmissing libraries and mistakes');
@@ -478,6 +512,25 @@ async function settingsPage(browser, urls) {
   await save();
   await page.reload();
   check('a custom field is removed', (await customFields.count()) === 0);
+
+  await open('content');
+  await page.locator('#foldship-placed-databases [data-remove]').click();
+  await page.click('#foldship-placed-databases-add');
+  await page.keyboard.type('nonsense');
+  await toast(() => page.keyboard.press('Control+s'));
+  check('a wrong link of a database for other pages is not saved', await focused('#placed_databases_1_link'));
+  const link = `https://www.notion.so/${'a'.repeat(32)}?v=${'b'.repeat(32)}`;
+  await page.fill('#placed_databases_1_link', `${link}&pvs=4`);
+  await save();
+  await page.reload();
+  check('a right one is saved', (await page.inputValue('#placed_databases_0_link')) === link);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await toast(() => page.click('#foldship-placed-databases [data-shortcode]'));
+  const shortcode = await page.evaluate(() => navigator.clipboard.readText());
+  check('its shortcode can be copied', shortcode === `[foldship_database link="${link}"]` && (await page.inputValue('#placed_databases_0_link')) === link, shortcode);
+  await screenshot(page, 'settings-placed');
+  await page.click('#foldship-placed-databases [data-remove]');
+  await save();
 
   await open('advanced');
   await page.selectOption('#debug_level', '4');
@@ -789,6 +842,7 @@ async function postScreens(browser, urls, storageState) {
       await postScreens(browser, urls, await settingsPage(browser, urls));
     } else {
       await publishedPage(browser, urls);
+      await placedPage(browser, urls);
       await Promise.all([viewsPage(browser, urls), brokenPage(browser, urls), blockEditor(browser, urls)]);
     }
   } finally {

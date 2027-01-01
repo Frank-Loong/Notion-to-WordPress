@@ -210,6 +210,26 @@ final class SettingsTest extends TestCase {
 		$this->assertSame( 'embedded_views_0_link', $this->rejected_field( array( 'embedded_views' => array( array( 'link' => 'x' ) ) ) ) );
 	}
 
+	public function test_links_of_databases_for_other_pages_are_reduced_to_what_matters(): void {
+		$view = str_repeat( 'c', 32 );
+		$this->assertSame(
+			array( self::DATABASE . "?v=$view", self::DATABASE ),
+			$this->submit(
+				array(
+					'placed_databases' => array(
+						array( 'link' => 'https://www.notion.so/team/Prices-' . self::DATABASE . "?pvs=4&v=$view" ),
+						array( 'link' => self::DATABASE ),
+						array( 'link' => 'https://www.notion.so/' . self::DATABASE . '?pvs=4' ),
+						array( 'link' => '' ),
+					),
+				)
+			)['placed_databases']
+		);
+		$this->assertSame( 'placed_databases_0_link', $this->rejected_field( array( 'placed_databases' => array( array( 'link' => 'x' ) ) ) ) );
+		$this->assertSame( self::DATABASE . "?v=$view", Settings::view_address( 'https://www.notion.so/' . self::DATABASE . "?pvs=4&amp;v=$view" ) );
+		$this->assertSame( '', Settings::view_address( 'https://example.com/' ) );
+	}
+
 	public function test_a_cleared_property_name_switches_the_field_off(): void {
 		$mapping = $this->submit(
 			array(

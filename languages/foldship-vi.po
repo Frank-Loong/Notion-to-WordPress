@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
@@ -177,6 +177,9 @@ msgstr "Giống như Notion"
 
 msgid "Delete"
 msgstr "Xóa"
+
+msgid "Copy shortcode"
+msgstr "Sao chép shortcode"
 
 msgid "Open in Notion"
 msgstr "Mở trong Notion"
@@ -842,6 +845,21 @@ msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr ""
 "Dán liên kết của một chế độ xem để dùng bộ lọc, thứ tự và thuộc tính của nó."
 
+msgid "Databases on your own pages"
+msgstr "Cơ sở dữ liệu trên trang của bạn"
+
+msgid "Add a database"
+msgstr "Thêm cơ sở dữ liệu"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"Dán liên kết của một cơ sở dữ liệu hoặc một chế độ xem của nó, lưu lại rồi "
+"đặt shortcode vào trang hoặc widget bất kỳ. Ai xem được trang sẽ thấy mọi "
+"hàng của chế độ xem. Mỗi lần đồng bộ đều cập nhật chúng."
+
 msgid "Formulas and diagrams"
 msgstr "Công thức và sơ đồ"
 
@@ -1400,17 +1418,39 @@ msgstr "Nhập địa chỉ CDN riêng bắt đầu bằng https://."
 msgid "The link of an inline database is not valid."
 msgstr "Liên kết của cơ sở dữ liệu trong trang không hợp lệ."
 
+msgid "Enter the Notion key and a database first."
+msgstr "Hãy nhập khóa Notion và một cơ sở dữ liệu trước."
+
 msgid "Previous month"
 msgstr "Tháng trước"
 
 msgid "Next month"
 msgstr "Tháng sau"
 
+msgid "Search"
+msgstr "Tìm kiếm"
+
+msgid "Show more"
+msgstr "Hiện thêm"
+
+msgid "No entries"
+msgstr "Không có mục nào"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "Không hiển thị được công thức này. Dưới đây là mã nguồn của nó."
 
 msgid "This diagram could not be rendered"
 msgstr "Không hiển thị được sơ đồ này"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+"Cơ sở dữ liệu này không có trong danh sách tại Foldship → Nội dung nên không "
+"được hiển thị."
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr "Đang đọc cơ sở dữ liệu này từ Notion. Hãy tải lại trang sau một phút."
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "Không chuẩn bị được thư mục của plugin."
@@ -1648,16 +1688,10 @@ msgstr "Biểu mẫu này đã đóng"
 msgid "Fill in the form"
 msgstr "Điền biểu mẫu"
 
-msgid "No entries"
-msgstr "Không có mục nào"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "Không có tiêu đề %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "Hãy nhập khóa Notion và một cơ sở dữ liệu trước."
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "Các mục này không thuộc cơ sở dữ liệu Notion nào đã kết nối."

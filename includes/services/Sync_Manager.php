@@ -143,7 +143,43 @@ class Sync_Manager {
 		if ( ! $pages ) {
 			return new WP_Error( 'not_synced', __( 'These items do not belong to a connected Notion database.', 'foldship' ) );
 		}
-		$api   = new API( (string) Settings::get( 'notion_api_key' ) );
+		return self::import_now( new API( (string) Settings::get( 'notion_api_key' ) ), $pages );
+	}
+
+	/**
+	 * Import a single page, which may be new, whether it has changed or not.
+	 *
+	 * @return array<string, mixed>|WP_Error Statistics.
+	 */
+	public static function sync_page( string $page_id ) {
+		$post_id = Integrator::get_post_by_notion_id( $page_id );
+		if ( $post_id > 0 ) {
+			return self::sync_posts( array( $post_id ) );
+		}
+		$api = new API( (string) Settings::get( 'notion_api_key' ) );
+		try {
+			$parent = $api->get_page( $page_id )['parent'] ?? array();
+		} catch ( Throwable $error ) {
+			return new WP_Error( 'failed', $error->getMessage() );
+		}
+		$parent_post = 0;
+		$database    = Database_Config::find( (string) ( $parent['database_id'] ?? '' ) ) ?? Database_Config::find( $page_id );
+		if ( null === $database ) {
+			// A subpage belongs to the database of the page it is in.
+			$parent_post = Integrator::get_post_by_notion_id( (string) ( $parent['page_id'] ?? '' ) );
+			$database    = $parent_post > 0 ? Database_Config::find( (string) get_post_meta( $parent_post, Database_Config::META_DATABASE_ID, true ) ) : null;
+		}
+		if ( null === $database ) {
+			return new WP_Error( 'not_synced', __( 'These items do not belong to a connected Notion database.', 'foldship' ) );
+		}
+		return self::import_now( $api, array( $database['id'] => array( Database_Config::normalize_hex_id( $page_id ) => $parent_post ) ) );
+	}
+
+	/**
+	 * @param array<string, array<string, int>> $pages Parent post ID by Notion ID, by database.
+	 * @return array<string, mixed>|WP_Error Statistics.
+	 */
+	private static function import_now( API $api, array $pages ) {
 		$total = array();
 		foreach ( $pages as $database_id => $ids ) {
 			try {

@@ -10,6 +10,7 @@
 declare(strict_types=1);
 
 use Foldship\Core\Logger;
+use Foldship\Framework\Placed_Databases;
 use Foldship\Services\API;
 use Foldship\Services\Database_Config;
 use Foldship\Services\Sync_Manager;
@@ -83,6 +84,13 @@ if ( true === $connected ) {
 	$again  = $sync()['stats'];
 	$counts = array( $again['imported'] ?? -1, $again['updated'] ?? -1, $again['deleted'] ?? -1, $again['failed'] ?? -1 );
 	$check( 'a second sync changes nothing', array( 0, 0, 0, 0 ) === $counts, vsprintf( '%d imported, %d updated, %d removed, %d failed', $counts ) );
+
+	$option = (array) get_option( 'foldship_options' );
+	update_option( 'foldship_options', array( 'placed_databases' => array( $id ) ) + $option );
+	do_action( Placed_Databases::REFRESH_HOOK );
+	$html = do_shortcode( '[foldship_database link="' . $id . '"]' );
+	$check( 'the database can be shown on a page of the site', false !== strpos( $html, 'class="notion-database' ) && false === strpos( $html, 'notion-database-empty' ), strlen( $html ) . ' bytes' );
+	$check( 'with its files on the site', ! preg_match( '/X-Amz-|prod-files-secure/', $html ) );
 
 	$log      = implode( "\n", array_map( static fn( string $file ): string => (string) Logger::get_log_content( $file ), Logger::get_log_files() ) );
 	$problems = array_filter( explode( "\n", $log ) ); // Level 2 leaves out everything else.

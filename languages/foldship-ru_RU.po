@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ru_RU\n"
 "MIME-Version: 1.0\n"
@@ -177,6 +177,9 @@ msgstr "Как в Notion"
 
 msgid "Delete"
 msgstr "Удалить"
+
+msgid "Copy shortcode"
+msgstr "Скопировать шорткод"
 
 msgid "Open in Notion"
 msgstr "Открыть в Notion"
@@ -848,6 +851,22 @@ msgstr ""
 "Вставьте ссылку на представление, чтобы взять его фильтры, сортировку и "
 "свойства."
 
+msgid "Databases on your own pages"
+msgstr "Базы данных на ваших страницах"
+
+msgid "Add a database"
+msgstr "Добавить базу данных"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"Вставьте ссылку на базу данных или одно из её представлений, сохраните и "
+"поместите шорткод на любую страницу или в виджет. Каждый, кто видит "
+"страницу, видит все строки представления. Они обновляются при каждой "
+"синхронизации."
+
 msgid "Formulas and diagrams"
 msgstr "Формулы и диаграммы"
 
@@ -1410,17 +1429,38 @@ msgstr "Укажите свой адрес CDN, который начинает�
 msgid "The link of an inline database is not valid."
 msgstr "Ссылка на встроенную базу данных неверна."
 
+msgid "Enter the Notion key and a database first."
+msgstr "Сначала укажите ключ Notion и базу данных."
+
 msgid "Previous month"
 msgstr "Предыдущий месяц"
 
 msgid "Next month"
 msgstr "Следующий месяц"
 
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Show more"
+msgstr "Показать ещё"
+
+msgid "No entries"
+msgstr "Записей нет"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "Не удалось показать эту формулу. Ниже её исходный текст."
 
 msgid "This diagram could not be rendered"
 msgstr "Не удалось показать эту диаграмму"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+"Этой базы данных нет в списке Foldship → Содержимое, поэтому она не показана."
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr "База данных загружается из Notion. Обновите страницу через минуту."
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "Не удалось подготовить папку плагина."
@@ -1663,16 +1703,10 @@ msgstr "Эта форма закрыта"
 msgid "Fill in the form"
 msgstr "Заполнить форму"
 
-msgid "No entries"
-msgstr "Записей нет"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "Без названия %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "Сначала укажите ключ Notion и базу данных."
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "Эти записи не относятся к подключённой базе данных Notion."

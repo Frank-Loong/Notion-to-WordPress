@@ -620,12 +620,13 @@ class API {
 	/**
 	 * An embedded database exactly as its views show it.
 	 *
-	 * @param bool $all_views Whether to read every view instead of the first one. A view chosen in the settings is always the only one.
+	 * @param bool   $all_views Whether to read every view instead of the first one. A view chosen in the settings is always the only one.
+	 * @param string $view_id   Read this view, whatever the settings say.
 	 * @return array<int, array{view: array<string, mixed>, records: array<int, array<string, mixed>>, widgets: array<string, array<string, mixed>>}>
 	 */
-	public function get_database_view_snapshots( string $database_id, bool $all_views = false ): array {
+	public function get_database_view_snapshots( string $database_id, bool $all_views = false, string $view_id = '' ): array {
 		$key      = Database_Config::normalize_hex_id( $database_id );
-		$view_ids = array_filter( array( Settings::get( 'embedded_database_view_ids' )[ $key ] ?? '' ) );
+		$view_ids = array_filter( array( '' !== $view_id ? $view_id : ( Settings::get( 'embedded_database_view_ids' )[ $key ] ?? '' ) ) );
 		if ( ! $view_ids ) {
 			$views    = $this->send_request( 'views?database_id=' . rawurlencode( $database_id ) );
 			$view_ids = array_slice( array_column( $views['results'] ?? array(), 'id' ), 0, $all_views ? self::MAX_VIEWS : 1 );

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
@@ -174,6 +174,9 @@ msgstr "跟随 Notion"
 
 msgid "Delete"
 msgstr "删除"
+
+msgid "Copy shortcode"
+msgstr "复制短代码"
 
 msgid "Open in Notion"
 msgstr "在 Notion 中打开"
@@ -809,6 +812,20 @@ msgstr "为单个数据库指定视图"
 msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr "粘贴某个视图的链接，会使用该视图的筛选、排序和属性。"
 
+msgid "Databases on your own pages"
+msgstr "放进自己页面的数据库"
+
+msgid "Add a database"
+msgstr "添加数据库"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"粘贴数据库或某个视图的链接并保存，再把短代码放进任意页面或小工具。能看到页面"
+"的人都能看到视图里的所有行。每次同步都会更新。"
+
 msgid "Formulas and diagrams"
 msgstr "公式和图表"
 
@@ -1335,17 +1352,37 @@ msgstr "请填写以 https:// 开头的自定义 CDN 地址。"
 msgid "The link of an inline database is not valid."
 msgstr "无法识别内嵌数据库的链接。"
 
+msgid "Enter the Notion key and a database first."
+msgstr "请先填写 Notion 密钥和数据库。"
+
 msgid "Previous month"
 msgstr "上个月"
 
 msgid "Next month"
 msgstr "下个月"
 
+msgid "Search"
+msgstr "搜索"
+
+msgid "Show more"
+msgstr "显示更多"
+
+msgid "No entries"
+msgstr "暂无数据"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "公式无法显示，这里是它的源代码。"
 
 msgid "This diagram could not be rendered"
 msgstr "图表无法显示"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr "这个数据库不在“Foldship → 内容”的列表里，因此没有显示。"
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr "正在从 Notion 读取这个数据库，请一分钟后刷新页面。"
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "无法准备插件文件夹。"
@@ -1576,16 +1613,10 @@ msgstr "表单已关闭"
 msgid "Fill in the form"
 msgstr "填写表单"
 
-msgid "No entries"
-msgstr "暂无数据"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "无标题 %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "请先填写 Notion 密钥和数据库。"
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "这些内容不属于已连接的 Notion 数据库。"

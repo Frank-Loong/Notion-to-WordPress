@@ -48,6 +48,10 @@ $form->toggle( 'embedded_database_tabs', __( 'Show all views', 'foldship' ), __(
 $form->repeater( 'embedded-views', array( $form, 'embedded_view_row' ), $views, __( 'Choose a view for individual databases', 'foldship' ) );
 $form->close( __( 'Paste the link of a view to use its filters, sorting and properties.', 'foldship' ) );
 
+$form->open( __( 'Databases on your own pages', 'foldship' ) );
+$form->repeater( 'placed-databases', array( $form, 'placed_database_row' ), (array) $settings['placed_databases'], __( 'Add a database', 'foldship' ) );
+$form->close( __( 'Paste the link of a database or of one of its views, save, and put its shortcode into any page or widget. Everybody who can see the page sees all rows of the view. Every sync updates them.', 'foldship' ) );
+
 // github:start
 $form->open( __( 'Formulas and diagrams', 'foldship' ) );
 $form->toggle( 'enable_cdn', __( 'Load from a CDN', 'foldship' ), __( 'KaTeX and Mermaid come from your site by default. If the CDN cannot be reached, the files on your site are used.', 'foldship' ) );

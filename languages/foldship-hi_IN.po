@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: hi_IN\n"
 "MIME-Version: 1.0\n"
@@ -175,6 +175,9 @@ msgstr "Notion जैसा"
 
 msgid "Delete"
 msgstr "मिटाएँ"
+
+msgid "Copy shortcode"
+msgstr "शॉर्टकोड कॉपी करें"
 
 msgid "Open in Notion"
 msgstr "Notion में खोलें"
@@ -824,6 +827,21 @@ msgstr "अलग-अलग डेटाबेस के लिए व्यू 
 msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr "किसी व्यू का लिंक पेस्ट करें, ताकि उसके फ़िल्टर, क्रम और प्रॉपर्टी इस्तेमाल हों।"
 
+msgid "Databases on your own pages"
+msgstr "आपके अपने पेजों पर डेटाबेस"
+
+msgid "Add a database"
+msgstr "डेटाबेस जोड़ें"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"किसी डेटाबेस या उसके किसी व्यू का लिंक पेस्ट करें, सहेजें और उसका शॉर्टकोड किसी भी पेज या "
+"विजेट में डालें। जो भी पेज देख सकता है, उसे व्यू की सभी पंक्तियाँ दिखती हैं। हर सिंक इन्हें अपडेट "
+"करता है।"
+
 msgid "Formulas and diagrams"
 msgstr "फ़ॉर्मूले और डायग्राम"
 
@@ -1363,17 +1381,37 @@ msgstr "अपना CDN पता डालें जो https:// से शु
 msgid "The link of an inline database is not valid."
 msgstr "पेज के अंदर के डेटाबेस का लिंक सही नहीं है।"
 
+msgid "Enter the Notion key and a database first."
+msgstr "पहले Notion कुंजी और एक डेटाबेस डालें।"
+
 msgid "Previous month"
 msgstr "पिछला महीना"
 
 msgid "Next month"
 msgstr "अगला महीना"
 
+msgid "Search"
+msgstr "खोजें"
+
+msgid "Show more"
+msgstr "और दिखाएँ"
+
+msgid "No entries"
+msgstr "कोई एंट्री नहीं"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "यह फ़ॉर्मूला दिखाया नहीं जा सका। इसका स्रोत दिखाया गया है।"
 
 msgid "This diagram could not be rendered"
 msgstr "यह डायग्राम दिखाया नहीं जा सका"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr "यह डेटाबेस Foldship → कंटेंट की सूची में नहीं है, इसलिए नहीं दिखाया गया।"
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr "यह डेटाबेस Notion से पढ़ा जा रहा है। एक मिनट बाद पेज फिर से लोड करें।"
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "प्लगइन का फ़ोल्डर तैयार नहीं हो सका।"
@@ -1610,16 +1648,10 @@ msgstr "यह फ़ॉर्म बंद है"
 msgid "Fill in the form"
 msgstr "फ़ॉर्म भरें"
 
-msgid "No entries"
-msgstr "कोई एंट्री नहीं"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "बिना शीर्षक %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "पहले Notion कुंजी और एक डेटाबेस डालें।"
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "ये आइटम किसी जुड़े हुए Notion डेटाबेस के नहीं हैं।"

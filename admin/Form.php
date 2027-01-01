@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Foldship\Admin;
 
 use Foldship\Core\Settings;
+use Foldship\Framework\Placed_Databases;
 use Foldship\Services\Database_Config;
 use Foldship\Services\Database_Renderer;
 
@@ -462,6 +463,28 @@ final class Form {
 				)
 			);
 			self::options( $name . '[view]', "embedded_views_{$index}_view", array( '' => __( 'Same as Notion', 'foldship' ) ) + self::database_views(), $view['view'] ?? '' );
+			self::icon_button( __( 'Delete', 'foldship' ), 'trash', array( 'data-remove' => '' ) );
+			?>
+		</div>
+		<?php
+	}
+
+	/** @param string|array{} $address See Settings::view_address(). The template has none. */
+	public function placed_database_row( string $index, $address ): void {
+		?>
+		<div class="foldship-pair" data-row>
+			<?php
+			self::input(
+				array(
+					'type'        => 'text',
+					'id'          => "placed_databases_{$index}_link",
+					'name'        => "placed_databases[$index][link]",
+					'value'       => $address ? 'https://www.notion.so/' . $address : '',
+					'placeholder' => 'https://www.notion.so/…?v=…',
+					'aria-label'  => __( 'Notion link', 'foldship' ),
+				)
+			);
+			self::icon_button( __( 'Copy shortcode', 'foldship' ), 'copy', array( 'data-shortcode' => Placed_Databases::SHORTCODE ) );
 			self::icon_button( __( 'Delete', 'foldship' ), 'trash', array( 'data-remove' => '' ) );
 			?>
 		</div>

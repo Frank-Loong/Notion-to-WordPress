@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: tr_TR\n"
 "MIME-Version: 1.0\n"
@@ -177,6 +177,9 @@ msgstr "Notion’daki gibi"
 
 msgid "Delete"
 msgstr "Sil"
+
+msgid "Copy shortcode"
+msgstr "Kısa kodu kopyala"
 
 msgid "Open in Notion"
 msgstr "Notion’da aç"
@@ -847,6 +850,22 @@ msgstr ""
 "Filtrelerini, sıralamasını ve özelliklerini kullanmak için bir görünümün "
 "bağlantısını yapıştırın."
 
+msgid "Databases on your own pages"
+msgstr "Kendi sayfalarınızdaki veritabanları"
+
+msgid "Add a database"
+msgstr "Veritabanı ekle"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"Bir veritabanının veya görünümlerinden birinin bağlantısını yapıştırın, "
+"kaydedin ve kısa kodunu istediğiniz sayfaya ya da bileşene ekleyin. Sayfayı "
+"görebilen herkes görünümün tüm satırlarını görür. Her eşitleme bunları "
+"günceller."
+
 msgid "Formulas and diagrams"
 msgstr "Formüller ve diyagramlar"
 
@@ -1414,17 +1433,39 @@ msgstr "https:// ile başlayan özel bir CDN adresi girin."
 msgid "The link of an inline database is not valid."
 msgstr "Sayfa içi veritabanının bağlantısı geçerli değil."
 
+msgid "Enter the Notion key and a database first."
+msgstr "Önce Notion anahtarını ve bir veritabanını girin."
+
 msgid "Previous month"
 msgstr "Önceki ay"
 
 msgid "Next month"
 msgstr "Sonraki ay"
 
+msgid "Search"
+msgstr "Ara"
+
+msgid "Show more"
+msgstr "Daha fazla göster"
+
+msgid "No entries"
+msgstr "Kayıt yok"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "Bu formül gösterilemedi. Kaynağı gösteriliyor."
 
 msgid "This diagram could not be rendered"
 msgstr "Bu diyagram gösterilemedi"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+"Bu veritabanı Foldship → İçerik altındaki listede olmadığı için "
+"gösterilmiyor."
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr "Bu veritabanı Notion’dan okunuyor. Bir dakika sonra sayfayı yenileyin."
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "Eklentinin klasörü hazırlanamadı."
@@ -1667,16 +1708,10 @@ msgstr "Bu form kapalı"
 msgid "Fill in the form"
 msgstr "Formu doldur"
 
-msgid "No entries"
-msgstr "Kayıt yok"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "Başlıksız %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "Önce Notion anahtarını ve bir veritabanını girin."
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "Bu öğeler bağlı bir Notion veritabanına ait değil."

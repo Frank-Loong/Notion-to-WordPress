@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -177,6 +177,9 @@ msgstr "Notion と同じ"
 
 msgid "Delete"
 msgstr "削除"
+
+msgid "Copy shortcode"
+msgstr "ショートコードをコピー"
 
 msgid "Open in Notion"
 msgstr "Notion で開く"
@@ -847,6 +850,21 @@ msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr ""
 "ビューのリンクを貼り付けると、そのフィルター、並び順、プロパティを使います。"
 
+msgid "Databases on your own pages"
+msgstr "自分のページに置くデータベース"
+
+msgid "Add a database"
+msgstr "データベースを追加"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"データベースまたはそのビューのリンクを貼り付けて保存し、ショートコードを好き"
+"なページやウィジェットに置きます。ページを見られる人には、ビューのすべての行"
+"が見えます。同期のたびに更新されます。"
+
 msgid "Formulas and diagrams"
 msgstr "数式と図"
 
@@ -1408,17 +1426,40 @@ msgstr "https:// で始まる CDN のアドレスを入力してください。"
 msgid "The link of an inline database is not valid."
 msgstr "ページ内のデータベースのリンクに、正しくないものがあります。"
 
+msgid "Enter the Notion key and a database first."
+msgstr "先に Notion のキーとデータベースを入力してください。"
+
 msgid "Previous month"
 msgstr "前の月"
 
 msgid "Next month"
 msgstr "次の月"
 
+msgid "Search"
+msgstr "検索"
+
+msgid "Show more"
+msgstr "さらに表示"
+
+msgid "No entries"
+msgstr "項目がありません"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "この数式を表示できませんでした。元のテキストを表示しています。"
 
 msgid "This diagram could not be rendered"
 msgstr "この図を表示できませんでした"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+"このデータベースは「Foldship → コンテンツ」の一覧にないため、表示されません。"
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr ""
+"このデータベースを Notion から読み込んでいます。1 分後にページを再読み込みし"
+"てください。"
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "プラグインのフォルダーを準備できませんでした。"
@@ -1661,16 +1702,10 @@ msgstr "このフォームは締め切りました"
 msgid "Fill in the form"
 msgstr "フォームに入力"
 
-msgid "No entries"
-msgstr "項目がありません"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "無題の%s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "先に Notion のキーとデータベースを入力してください。"
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "接続中の Notion データベースに属さない項目です。"

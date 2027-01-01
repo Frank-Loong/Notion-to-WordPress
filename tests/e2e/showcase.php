@@ -145,9 +145,48 @@ function e2e_showcase(): array {
 		'page'   => add_query_arg( 'p', E2E::post( $parent )->ID, $site . '/' ),
 		'views'  => add_query_arg( 'p', E2E::post( $views )->ID, $site . '/' ),
 		'child'  => add_query_arg( 'p', E2E::post( $child['id'] )->ID, $site . '/' ),
+		'placed' => add_query_arg( 'p', e2e_placed_database(), $site . '/' ),
 		'blocks' => $site . '/wp-admin/post.php?action=edit&post=' . $copy,
 		'admin'  => $site . '/wp-admin/admin.php?page=foldship',
 	);
+}
+
+/** A page of the site itself, with 120 rows from Notion. */
+function e2e_placed_database(): int {
+	$id     = 'c0000000-0000-4000-8000-000000000106';
+	$source = 'e0000000-0000-4000-8000-000000000106';
+	$teas   = array( '龙井', '毛峰', '普洱', '铁观音', '大红袍', '正山小种' );
+	$places = array( '杭州', '黄山', '云南', '安溪', '武夷山', '福建' );
+	$rows   = array();
+	for ( $i = 0; $i < 120; ++$i ) {
+		$kind   = $i % 6;
+		$rows[] = E2E::page(
+			E2E::id(),
+			$teas[ $kind ],
+			array(),
+			array(
+				'parent'     => array( 'type' => 'data_source_id', 'database_id' => $id, 'data_source_id' => $source ),
+				'properties' => array(
+					'茶叶' => array( 'id' => 'title', 'type' => 'title', 'title' => E2E::rich( $teas[ $kind ] . ' ' . ( $i + 1 ) ) ),
+					'产地' => array( 'id' => 'o', 'type' => 'select', 'select' => array( 'name' => $places[ $kind ], 'color' => array( 'green', 'blue', 'brown', 'orange', 'red', 'purple' )[ $kind ] ) ),
+					'价格' => array( 'id' => 'n', 'type' => 'number', 'number' => 40 + ( $i * 37 ) % 260 ),
+				),
+			)
+		);
+	}
+	$schema = array( '茶叶' => array( 'id' => 'title', 'type' => 'title' ), '产地' => array( 'id' => 'o', 'type' => 'select' ), '价格' => array( 'id' => 'n', 'type' => 'number', 'number' => array( 'format' => 'yuan' ) ) );
+	E2E::mock(
+		'put',
+		array(
+			'databases' => array( E2E::database( $id, $schema, array( 'title' => E2E::rich( '价目表' ) ) ) ),
+			'sources'   => array( array( 'object' => 'data_source', 'id' => $source, 'properties' => $schema ) ),
+			'pages'     => $rows,
+			'views'     => array( array( 'id' => E2E::id(), 'object' => 'view', 'type' => 'table', 'parent' => array( 'type' => 'database_id', 'database_id' => $id ), 'data_source_id' => $source, 'configuration' => array( 'type' => 'table' ) ) ),
+		)
+	);
+	E2E::set_option( 'placed_databases', array( str_replace( '-', '', $id ) ) );
+	do_action( Foldship\Framework\Placed_Databases::REFRESH_HOOK );
+	return (int) wp_insert_post( array( 'post_title' => '今日茶单', 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<p>价格在 Notion 里更新，这里随之变化。</p>[foldship_database link="https://www.notion.so/' . str_replace( '-', '', $id ) . '"]' ) );
 }
 
 /** Blocks that need the script of the page, and one database with every kind of view. */

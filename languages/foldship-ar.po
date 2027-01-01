@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -176,6 +176,9 @@ msgstr "كما في Notion"
 
 msgid "Delete"
 msgstr "حذف"
+
+msgid "Copy shortcode"
+msgstr "نسخ الرمز المختصر"
 
 msgid "Open in Notion"
 msgstr "فتح في Notion"
@@ -831,6 +834,20 @@ msgstr "اختيار عرض لقواعد بيانات بعينها"
 msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr "ألصق رابط عرض لاستخدام مرشحاته وترتيبه وخصائصه."
 
+msgid "Databases on your own pages"
+msgstr "قواعد البيانات في صفحاتك"
+
+msgid "Add a database"
+msgstr "إضافة قاعدة بيانات"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"الصق رابط قاعدة بيانات أو أحد طرق عرضها، ثم احفظ وضع رمزها المختصر في أي "
+"صفحة أو ودجت. كل من يرى الصفحة يرى جميع صفوف طريقة العرض. تُحدَّث مع كل مزامنة."
+
 msgid "Formulas and diagrams"
 msgstr "المعادلات والمخططات"
 
@@ -1376,17 +1393,38 @@ msgstr "أدخل عنوان CDN مخصصًا يبدأ بـ https://."
 msgid "The link of an inline database is not valid."
 msgstr "رابط قاعدة البيانات المضمّنة غير صالح."
 
+msgid "Enter the Notion key and a database first."
+msgstr "أدخل مفتاح Notion وقاعدة بيانات أولًا."
+
 msgid "Previous month"
 msgstr "الشهر السابق"
 
 msgid "Next month"
 msgstr "الشهر التالي"
 
+msgid "Search"
+msgstr "بحث"
+
+msgid "Show more"
+msgstr "عرض المزيد"
+
+msgid "No entries"
+msgstr "لا توجد عناصر"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "تعذّر عرض هذه المعادلة. يظهر نصها المصدري."
 
 msgid "This diagram could not be rendered"
 msgstr "تعذّر عرض هذا المخطط"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+"قاعدة البيانات هذه غير مدرجة في القائمة ضمن Foldship ← المحتوى، لذلك لا تُعرض."
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr "تجري قراءة قاعدة البيانات هذه من Notion. أعد تحميل الصفحة بعد دقيقة."
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "تعذّر تجهيز مجلد الإضافة."
@@ -1621,16 +1659,10 @@ msgstr "هذا النموذج مغلق"
 msgid "Fill in the form"
 msgstr "تعبئة النموذج"
 
-msgid "No entries"
-msgstr "لا توجد عناصر"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "بلا عنوان %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "أدخل مفتاح Notion وقاعدة بيانات أولًا."
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "هذه العناصر لا تنتمي إلى قاعدة بيانات Notion متصلة."

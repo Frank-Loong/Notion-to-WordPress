@@ -28,7 +28,7 @@ Foldship 是一款免费开源的 WordPress 插件。它既能把 Notion 数据�
 
 ## 原汁原味的数据库视图
 
-内嵌数据库支持表格、看板、画廊、列表、日历、时间线、图表、地图、表单和仪表盘，完整还原你在 Notion 里配好的筛选、排序、分组与配色。表格视图支持访客点击表头排序，开启**显示全部视图**后还能像 Notion 一样用标签页切换视图。
+内嵌数据库支持表格、看板、画廊、列表、日历、时间线、图表、地图、表单和仪表盘，完整还原你在 Notion 里配好的筛选、排序、分组与配色。访客可以点击表头排序、在较长的数据库里搜索；开启**显示全部视图**后，还能像 Notion 一样用标签页切换视图。用 `[foldship_database]` 短代码，也可以把数据库放进站内任意页面。
 
 <img src="images/demo-views-zh_CN.webp" alt="演示：同一个内嵌数据库以表格、看板、日历、时间线、图表和仪表盘视图呈现" width="100%">
 
@@ -49,6 +49,8 @@ Foldship 是一款免费开源的 WordPress 插件。它既能把 Notion 数据�
 
 别名（Slug）、发布日期、作者、多级分类、标签、特色图片、访问密码、置顶和评论开关都支持直接从 Notion 属性映射；同时也支持自定义字段（包括 Advanced Custom Fields、Meta Box 和 Pods）、自定义分类法、自定义文章类型，以及 Yoast SEO、All in One SEO、Rank Math、SEOPress、The SEO Framework 的 SEO 字段。配合 Polylang 或 WPML，还能自动关联多语言译文。
 
+Claude 等 AI 助手可以通过 WordPress 自带的 Abilities API 和 [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) 插件，替你预览同步、执行同步或发布某个页面。
+
 后台设置界面内置 24 种语言，支持阿拉伯语、希伯来语等 RTL 语种。
 
 ## 安装与配置
@@ -59,7 +61,7 @@ Foldship 是一款免费开源的 WordPress 插件。它既能把 Notion 数据�
 2. 前往 Notion 创建一个[内部集成](https://www.notion.so/profile/integrations)，并在目标数据库或页面的「**··· → 连接**」中添加该集成。
 3. 在 WordPress 后台打开 **Foldship**，粘贴密钥、选择要发布的内容，点击**连接并开始同步**即可。
 
-后续新版本会直接出现在「**仪表盘 → 更新**」中，像常规插件一样一键升级。数据库模板、字段映射、Webhook、`[foldship_nav]` 目录树与问题排查详见[使用指南](docs/Wiki.zh_CN.md)。
+后续新版本会直接出现在「**仪表盘 → 更新**」中，像常规插件一样一键升级。数据库模板、字段映射、Webhook、短代码、AI 助手与问题排查详见[使用指南](docs/Wiki.zh_CN.md)。
 
 > [!TIP]
 > 如果你的线上站点已经有大量存量内容，建议先在测试站点试跑一次同步。

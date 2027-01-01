@@ -42,8 +42,9 @@ This reference documents how each Notion block and inline database view maps to 
 - **Card covers**: Gallery and board cards display either the page cover or the first image from the property configured as the view's card preview.
 - **Property types**: All Notion property types are rendered—including formulas, rollups, relations, people, files, unique IDs, places, and buttons (rendered empty).
 - **Multi-view tabs**: Enable **Show all views** under **Content** to let visitors switch between up to 20 Notion views using tabs.
+- **Search**: Databases with 10 or more rows can be searched. Long lists show 50 rows at first; printed pages contain them all.
 - **Row links**: Entries whose Notion pages are synced link straight to your WordPress site; unsynced rows link to Notion.
-- **Refresh cadence**: Because Notion doesn't bump a host page's `last_edited_time` when an embedded database changes, pages with inline databases refresh automatically about once per hour, or immediately on a manual sync.
+- **Refresh cadence**: Because Notion doesn't bump a host page's `last_edited_time` when an embedded database changes, pages with inline databases refresh automatically about once per hour, or immediately on a manual sync. Databases placed with `[foldship_database]` are refreshed by every completed sync.
 
 | Notion view | On WordPress |
 | --- | --- |
