@@ -4,6 +4,7 @@ declare(strict_types=1);
 use Foldship\Core\Logger;
 use Foldship\Framework\I18n;
 use Foldship\Framework\Installer;
+use Foldship\Framework\Updater;
 use Foldship\Services\Sync_Manager;
 
 E2E::scenario( 'the block editor format survives saving in WordPress', static function (): void {
@@ -182,12 +183,20 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 	$release  = static fn( string $version, bool $beta, ?array $asset ): array => array( 'tag_name' => "v$version", 'prerelease' => $beta, 'html_url' => "https://github.com/Frank-Loong/Foldship/releases/tag/v$version", 'assets' => $asset ? array( $asset ) : array() );
 	$releases = array();
 	$agents   = array();
-	$internet = static function ( $answer, array $request, string $url ) use ( &$releases, &$agents ) {
+	$blocked  = array();
+	$checksums = false;
+	$internet = static function ( $answer, array $request, string $url ) use ( &$releases, &$agents, &$blocked, &$checksums ) {
 		$reply = static fn( int $code, string $body ): array => array( 'headers' => array(), 'body' => $body, 'response' => array( 'code' => $code, 'message' => '' ), 'cookies' => array(), 'filename' => null );
+		if ( in_array( wp_parse_url( $url, PHP_URL_HOST ), $blocked, true ) ) {
+			return new WP_Error( 'http_request_failed', 'cURL error 28: Connection timed out' );
+		}
 		if ( false !== strpos( $url, 'api.wordpress.org' ) ) {
 			return $reply( 200, '{"plugins":[],"translations":[],"no_update":[]}' );
 		}
 		$agents[] = $request['user-agent'];
+		if ( false !== strpos( $url, 'checksums.txt' ) ) {
+			return $checksums ? $reply( 200, str_repeat( 'a', 64 ) . "  foldship-9.2.0.zip\n" ) : $reply( 404, 'Not Found' );
+		}
 		if ( false !== strpos( $url, '/releases?' ) ) {
 			return null === $releases ? $reply( 403, '{"message":"API rate limit exceeded"}' ) : $reply( 200, (string) json_encode( $releases ) );
 		}
@@ -221,6 +230,24 @@ E2E::scenario( 'new releases on GitHub are offered as updates', static function 
 		E2E::same( 'other plugins from GitHub are left alone', 'theirs', apply_filters( 'update_plugins_github.com', 'theirs', array( 'UpdateURI' => 'https://github.com/someone/else', 'Version' => '1' ), 'x/x.php', array() ) );
 		$releases = null;
 		E2E::same( 'nothing happens when GitHub does not answer', array( null, null ), $look() );
+		$failure = Updater::check();
+		E2E::check( 'and the administrator learns why', is_wp_error( $failure ) && false !== strpos( $failure->get_error_message(), '(HTTP 404)' ), $failure );
+
+		wp_set_current_user( 1 );
+		$checksums = true;
+		$found     = Updater::check();
+		E2E::same( 'a file without a limit answers when the API refuses', '9.2.0', $found['version'] ?? null );
+		$update = get_site_transient( 'update_plugins' )->response[ $file ] ?? null;
+		E2E::same( 'and names the archive', $asset( '9.2.0' )['browser_download_url'], $update->package ?? null );
+		$checksums = false;
+		$releases  = array( $release( '9.0.0', false, $asset( '9.0.0' ) ) );
+		$blocked   = array( 'api.wordpress.org' );
+		delete_site_transient( 'update_plugins' );
+		$found = Updater::check();
+		E2E::check( 'a server that cannot reach WordPress.org can update, too', '9.0.0' === ( $found['version'] ?? '' ) && false !== strpos( $found['url'], 'upgrade-plugin' ), $found );
+		$blocked = array( 'api.github.com', 'github.com' );
+		E2E::check( 'the reason is shown', false !== strpos( Updater::check()->get_error_message(), '(cURL error 28: Connection timed out)' ), Updater::check() );
+		E2E::same( 'an update that is known stays known', '9.0.0', Updater::available()['version'] );
 	} finally {
 		remove_filter( 'pre_http_request', $internet );
 		delete_site_transient( 'update_plugins' );

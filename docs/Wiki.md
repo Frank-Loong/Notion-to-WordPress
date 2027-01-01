@@ -200,6 +200,7 @@ The language of the settings has nothing to do with this; choose it under **Adva
 - **Subpages** are published as pages of their own. They keep their hierarchy, and share the visibility and password of their parent.
 - **Links** to synced pages point to your site, and links to a block lead to the same block there. Links to other Notion pages still lead to Notion.
 - **Images and files** uploaded to Notion are stored in the media library once each, up to 50 MB, because Notion's links expire after about an hour. Scripts and outside addresses are removed from SVG images. HTML files are shown in a sandbox and not stored.
+| "GitHub did not answer" when checking for updates | The server cannot reach GitHub; the reason is in brackets. Download the ZIP file from the [releases](https://github.com/Frank-Loong/Foldship/releases) and upload it under **Plugins → Add New Plugin**. The settings stay |
 - **Images from other websites** load from their own address. To store them as well, choose **Store images from other websites, too** under **Content**. Featured images are always stored, because WordPress needs a file.
 - **Embeds**: websites that you allow, and those that WordPress supports itself, such as X and Spotify, are shown in place. Other websites appear as a card with title and image.
 - **Format**: HTML or blocks of the block editor. Both look the same to visitors. Texts, lists, quotes, images and dividers become the editor's own blocks, everything else an HTML block.
