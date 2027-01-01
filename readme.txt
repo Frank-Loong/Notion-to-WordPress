@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -110,6 +110,13 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 * Forms are filled in on the website of Notion.
 
 == Changelog ==
+= 2.3.1 =
+* Links to a block in Notion always lead to that block on your site: also when the theme gives headings its own IDs for a table of contents, for list items in the block editor before WordPress 6.7, and when the link names only the block.
+* A bookmark of one of your own Notion pages becomes a link to its post.
+* Dates in the text appear in the date format of your site, for example "May 1, 2026 10:30 am" instead of "2026-05-01T10:30:00.000+08:00".
+* **Show all views** covers up to 20 views of a database instead of 10, and an empty dashboard says so.
+* The first sync after the update imports every page once more.
+
 = 2.3.0 =
 * New: choose which values of the status property publish a page or make it private, for example "Done". The settings show which of them exist in your database. A checkbox works as status, too.
 * New: pages that are not finished can stay in Notion instead of becoming drafts. See **All other pages** under **Fields**.
@@ -189,6 +196,9 @@ See the commit history:
 https://github.com/Frank-Loong/Foldship/commits
 
 == Upgrade Notice ==
+= 2.3.1 =
+Links to blocks work with every theme, and dates follow the format of your site. The first sync after the update imports every page once more.
+
 = 2.3.0 =
 Choose which status publishes a page, leave unfinished pages in Notion, and open Notion from any post. Faster on large sites.
 

@@ -210,7 +210,7 @@ class Database_Renderer {
 				return $self->dashboard( $snapshot['widgets'] ?? array(), $schema, $api );
 		}
 		if ( ! $self->records ) {
-			return '<p class="notion-database-note">' . esc_html__( 'No entries', 'foldship' ) . '</p>';
+			return self::empty_note();
 		}
 		if ( 'chart' === $layout ) {
 			return Database_Chart::render( $self->records, $self->schema, $self->config );
@@ -442,7 +442,11 @@ class Database_Renderer {
 			}
 			$html .= '' === $cells ? '' : '<div class="notion-dashboard-row">' . $cells . '</div>';
 		}
-		return $html;
+		return '' === $html ? self::empty_note() : $html;
+	}
+
+	private static function empty_note(): string {
+		return '<p class="notion-database-note">' . esc_html__( 'No entries', 'foldship' ) . '</p>';
 	}
 
 	// ==================== Pictures ====================

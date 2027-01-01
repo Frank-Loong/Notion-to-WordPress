@@ -31,10 +31,11 @@ else an HTML block.
 | Tabs / 标签页 | Tabs | One after another without JavaScript, and when printed / 没有 JavaScript 或打印时依次显示 |
 | HTML file in an embed / 嵌入的 HTML 文件 | Shown in a sandbox | It cannot reach your site or its cookies / 与网站和 Cookie 隔离 |
 | Embed / 嵌入 | Embedded website, or a link card | Websites that WordPress supports, and those in the list of allowed websites if they permit it / WordPress 支持的网站，以及允许列表中允许嵌入的网站 |
-| Bookmark, link preview / 书签、链接预览 | Card with title, description and image | |
+| Bookmark, link preview / 书签、链接预览 | Card with title, description and image | A bookmark of your own Notion page is a link to it / 指向自己 Notion 页面的书签会变成普通链接 |
 | Inline or linked database / 内嵌数据库、链接数据库 | All views of Notion | See below / 见下文 |
 | Subpage / 子页面 | Link to the page on your site | Published as a page of its own / 作为独立页面发布 |
 | Link to page, page mention / 页面链接、提及 | Link to your site if the page is synced, otherwise to Notion | |
+| Link to a block / 区块链接（锚点） | Leads to the same block on your site | Opens folded sections and tabs on the way / 会自动展开所在的折叠内容或标签页 |
 | Synced block / 同步区块 | Its current content | Checked again about once an hour / 约每小时重新检查 |
 | Template, meeting notes, transcription / 模板、会议记录、转写 | Titled sections, one after another | Not interactive / 不可交互 |
 | Unsupported and future blocks / 不支持或将来新增的区块 | HTML comment that names the type | The rest of the page is imported as usual / 页面其余内容照常导入 |

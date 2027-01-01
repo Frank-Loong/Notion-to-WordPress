@@ -52,6 +52,28 @@ E2E::scenario( 'text arrives as it was written', static function (): void {
 	E2E::same( 'code with an address and a shortcode', "https://www.youtube.com/watch?v=dQw4w9WgXcQ\n[gallery]", trim( $plain( E2E::rendered( $id ) ) ) );
 } );
 
+E2E::scenario( 'dates in a sentence follow the format and time zone of the site', static function (): void {
+	$dates = array(
+		'2026年5月1日'                       => array( 'start' => '2026-05-01', 'end' => null ),
+		'2026年5月1日 → 2026年5月3日'           => array( 'start' => '2026-05-01', 'end' => '2026-05-03' ),
+		'2026年5月2日 06:30 → 08:00'         => array( 'start' => '2026-05-01T22:30:00.000+00:00', 'end' => '2026-05-02T00:00:00.000+00:00' ),
+		'2026年5月2日 06:30 → 2026年5月3日 06:30' => array( 'start' => '2026-05-01T22:30:00.000+00:00', 'end' => '2026-05-02T22:30:00.000+00:00' ),
+	);
+	$text  = array();
+	foreach ( $dates as $date ) {
+		$text[] = E2E::block( 'paragraph', array( 'rich_text' => array( array( 'type' => 'mention', 'mention' => array( 'type' => 'date', 'date' => $date ), 'plain_text' => $date['start'], 'href' => null, 'annotations' => array() ) ) ) );
+	}
+	$former = array( get_option( 'date_format' ), get_option( 'time_format' ) );
+	update_option( 'date_format', 'Y年n月j日' );
+	update_option( 'time_format', 'H:i' );
+	$id = E2E::add( E2E::page( E2E::id(), 'Dates' ), $text );
+	E2E::sync();
+	update_option( 'date_format', $former[0] );
+	update_option( 'time_format', $former[1] );
+	preg_match_all( '#<p [^>]*>([^<]*)</p>#', E2E::content( $id ), $found );
+	E2E::same( 'days, ranges and times', array_keys( $dates ), $found[1] );
+} );
+
 E2E::scenario( 'an automatic excerpt is made of sentences', static function (): void {
 	$id = E2E::add(
 		E2E::page( E2E::id(), 'Excerpt' ),
@@ -236,10 +258,12 @@ E2E::scenario( 'boards, relations and content without access', static function (
 	E2E::check( 'numbered lists keep their start and style', (bool) preg_match( '#<ol[^>]* start="3" type="a"#', $html ), $html );
 	E2E::check( 'Vimeo and Bilibili play', false !== strpos( $html, 'player.vimeo.com/video/76979871?h=abc123' ) && false !== strpos( html_entity_decode( $html ), 'bvid=BV1xx411c7mD&page=2' ), $html );
 
-	E2E::mock( 'put', array( 'views' => array( $board( array( 'type' => 'status', 'group_by' => 'group', 'property_id' => 's', 'sort' => array( 'type' => 'manual' ), 'hide_empty_groups' => true ) ) ) ) );
+	$dashboard = array( 'id' => E2E::id(), 'type' => 'dashboard', 'parent' => array( 'type' => 'database_id', 'database_id' => $empty ), 'data_source_id' => null, 'configuration' => array( 'type' => 'dashboard', 'rows' => array() ) );
+	E2E::mock( 'put', array( 'views' => array( $dashboard, $board( array( 'type' => 'status', 'group_by' => 'group', 'property_id' => 's', 'sort' => array( 'type' => 'manual' ), 'hide_empty_groups' => true ) ) ) ) );
 	Sync_Manager::start( 'manual', true, true );
 	Sync_Manager::step( 60 );
 	E2E::check( 'groups of a status', (bool) preg_match( '#To do.*Row one.*Doing.*Row two#s', E2E::content( $id ) ), E2E::content( $id ) );
+	E2E::check( 'an empty dashboard says so, too', (bool) preg_match( '#<h4 class="notion-database-title">DB</h4><p class="notion-database-note">[^<]+</p>#', E2E::content( $id ) ), E2E::content( $id ) );
 } );
 
 E2E::scenario( 'every kind of view', static function (): void {

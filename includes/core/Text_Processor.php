@@ -6,6 +6,7 @@ namespace Foldship\Core;
 use Foldship\Handlers\Integrator;
 use Foldship\Services\Attachment_Processor;
 use Foldship\Services\Database_Config;
+use Foldship\Services\Property_Formatter;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,13 +47,14 @@ class Text_Processor {
 			$annotations = $part['annotations'] ?? array();
 			$emoji       = $part['mention']['custom_emoji'] ?? array();
 			$website     = $part['mention']['link_mention'] ?? array();
+			$date        = $part['mention']['date'] ?? array();
 			if ( 'equation' === ( $part['type'] ?? '' ) ) {
 				$content = self::process_math_expression( (string) ( $part['equation']['expression'] ?? '' ), 'inline' );
 			} elseif ( ! empty( $emoji['url'] ) ) {
 				$content = '<img class="notion-emoji" src="' . esc_url( Attachment_Processor::resolve_url( $emoji['url'], '', (string) ( $emoji['name'] ?? '' ), 'image' ) ) . '" alt="' . esc_attr( (string) ( $emoji['name'] ?? '' ) ) . '">';
 			} else {
 				// The text of a mentioned website is its address; its title says more.
-				$content = esc_html( (string) ( $website['title'] ?? $part['plain_text'] ?? '' ) );
+				$content = esc_html( $date ? Property_Formatter::date_in_text( $date ) : (string) ( $website['title'] ?? $part['plain_text'] ?? '' ) );
 				if ( ! empty( $annotations['code'] ) ) {
 					// Code is shown, not run: keep WordPress from expanding shortcodes in it.
 					$content = str_replace( '[', '&#91;', $content );
