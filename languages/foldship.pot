@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.14.0\n"
+"Project-Id-Version: Foldship 2.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -258,7 +258,7 @@ msgstr ""
 msgid "Copy shortcode"
 msgstr ""
 
-#: admin/Post_Screens.php
+#: admin/Post_Screens.php admin/Settings_Page.php
 msgid "Open in Notion"
 msgstr ""
 
@@ -1425,6 +1425,10 @@ msgid "Look again"
 msgstr ""
 
 #: admin/views/overview.php
+msgid "No database yet? Copy the template"
+msgstr ""
+
+#: admin/views/overview.php
 msgid "Connect and sync"
 msgstr ""
 
@@ -1438,6 +1442,20 @@ msgstr ""
 
 #: admin/views/overview.php
 msgid "Show details"
+msgstr ""
+
+#: admin/views/overview.php
+msgid "Nothing is public yet"
+msgstr ""
+
+#: admin/views/overview.php
+msgid ""
+"All pages were saved as drafts, because none has a status that publishes it. "
+"Choose your statuses under Fields, then sync again."
+msgstr ""
+
+#: admin/views/overview.php admin/views/page.php
+msgid "Fields"
 msgstr ""
 
 #: admin/views/overview.php
@@ -1457,6 +1475,10 @@ msgstr ""
 
 #: admin/views/overview.php
 msgid "Next sync"
+msgstr ""
+
+#: admin/views/overview.php
+msgid "Recently updated"
 msgstr ""
 
 #: admin/views/overview.php
@@ -1511,10 +1533,6 @@ msgstr ""
 
 #: admin/views/page.php
 msgid "When to update, and what happens when something is deleted in Notion."
-msgstr ""
-
-#: admin/views/page.php
-msgid "Fields"
 msgstr ""
 
 #: admin/views/page.php

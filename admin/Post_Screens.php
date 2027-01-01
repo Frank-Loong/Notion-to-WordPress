@@ -203,7 +203,7 @@ final class Post_Screens {
 	// ==================== Addresses ====================
 
 	/** Address of the Notion page, or nothing for posts from elsewhere. */
-	private static function notion_url( int $post_id ): string {
+	public static function notion_url( int $post_id ): string {
 		$page_id = Database_Config::normalize_hex_id( (string) get_post_meta( $post_id, '_notion_page_id', true ) );
 		return '' === $page_id ? '' : 'https://www.notion.so/' . $page_id;
 	}

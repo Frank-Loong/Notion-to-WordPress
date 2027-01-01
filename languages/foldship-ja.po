@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.14.0\n"
+"Project-Id-Version: Foldship 2.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -1216,6 +1216,9 @@ msgstr ""
 msgid "Look again"
 msgstr "もう一度探す"
 
+msgid "No database yet? Copy the template"
+msgstr "データベースがまだない場合は、テンプレートを複製できます"
+
 msgid "Connect and sync"
 msgstr "接続して同期"
 
@@ -1227,6 +1230,19 @@ msgstr "停止"
 
 msgid "Show details"
 msgstr "詳細を表示"
+
+msgid "Nothing is public yet"
+msgstr "まだ何も公開されていません"
+
+msgid ""
+"All pages were saved as drafts, because none has a status that publishes it. "
+"Choose your statuses under Fields, then sync again."
+msgstr ""
+"公開用のステータスを持つページがないため、すべて下書きとして保存しました。"
+"「フィールド」でステータスを選び、もう一度同期してください。"
+
+msgid "Fields"
+msgstr "フィールド"
 
 msgid "Scheduled tasks are late"
 msgstr "予約処理が遅れています"
@@ -1245,6 +1261,9 @@ msgstr "すべての内容"
 
 msgid "Next sync"
 msgstr "次の同期"
+
+msgid "Recently updated"
+msgstr "最近の更新"
 
 msgid "Recent syncs"
 msgstr "最近の同期"
@@ -1289,9 +1308,6 @@ msgstr "同期"
 
 msgid "When to update, and what happens when something is deleted in Notion."
 msgstr "更新するタイミングと、Notion で削除したときの動作。"
-
-msgid "Fields"
-msgstr "フィールド"
 
 msgid "Which Notion property fills which WordPress field."
 msgstr "Notion のプロパティと WordPress のフィールドの対応。"

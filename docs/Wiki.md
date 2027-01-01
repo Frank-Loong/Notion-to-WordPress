@@ -37,7 +37,9 @@ You can connect any existing database or duplicate one of these ready-made templ
 - [Chinese template](https://frankloong.notion.site/22a7544376be808abbadc3d09fde153d?v=22a7544376be813dba3c000c778c0099&source=copy_link)
 - [NotionNext English template](https://www.notion.so/tanghh/7c1d570661754c8fbc568e00a01fd70e?v=8c801924de3840b3814aea6f13c8484f&pvs=4) — uses the exact same property names, so one database can power both sites
 
-<img src="../images/template.png" alt="English Notion database template" width="600">
+The Foldship templates are a small blog about paper boats. Between them, its pages use nearly everything Foldship can publish: columns, math, code, diagrams, a PDF, a video, a password, subpages, and a database with ten views.
+
+<img src="../images/template.webp" alt="The Foldship template in Notion: one page per row, with type, status, summary, category, tags, password, and date" width="720">
 
 Only a title property is required. If your database has no status property, synced pages default to drafts (configurable per source).
 
@@ -49,13 +51,13 @@ Only a title property is required. If your database has no status property, sync
 2. **Read content** is the only capability required. To match WordPress authors by email, also enable **Read user information including email addresses**. Foldship never modifies Notion unless you opt in to [writing post URLs back to Notion](#writing-post-urls-back-to-notion).
 3. Copy the integration secret (starts with `ntn_` or `secret_`).
 
-<img src="../images/notion-internal-integration-key.png" alt="Copying the Notion integration secret" width="600">
-
 ### 3. Share your database or page with the integration
 
 Open your Notion database or page, click the **···** menu in the top-right corner, go to **Connections**, and add the integration you just created.
 
-<img src="../images/notion-database-id.png" alt="Adding the integration under Connections in Notion" width="600">
+<img src="../images/notion-connect.webp" alt="Demo: creating the integration, copying its secret, and choosing it under Connections" width="600">
+
+*Simplified drawing of steps 2 and 3. Notion itself looks a little different.*
 
 ### 4. Install Foldship
 
@@ -72,7 +74,7 @@ wp plugin install foldship-<version>.zip --activate
 1. Open **Foldship** in WordPress and paste your integration secret. Every database and top-level page shared with that integration appears below; click one to select it. Newly shared items can take a few seconds to appear in Notion's search index. Click **Look again** or paste the Notion link directly if yours isn't listed yet.
 2. Click **Connect and sync**. Any validation or connection errors appear inline right below the relevant field.
 
-Once syncing starts, feel free to close the tab; it keeps running in the background. When it finishes, **Overview** shows counts of imported, updated, removed, and failed pages, along with the exact reason for any failures.
+Once syncing starts, feel free to close the tab; it keeps running in the background. When it finishes, **Overview** shows counts of imported, updated, removed, and failed pages, along with the exact reason for any failures. Below that are the posts that changed last, each with a link to its page in Notion. If everything arrived as drafts, **Overview** tells you why and where to change it.
 
 <img src="../images/settings-overview.png" alt="Foldship Overview screen" width="720">
 

@@ -7,7 +7,7 @@
  *   FOLDSHIP_TEST_WP_ROOT=/path/to/disposable/wp php tests/e2e/run.php [filter]
  *   ... php tests/e2e/run.php --shard=1/4   every 4th scenario, for parallel runs
  *   ... php tests/e2e/run.php --showcase    one page with every kind of content
- *   ... php tests/e2e/run.php --demo en     a small blog for the pictures in the documentation
+ *   ... php tests/e2e/run.php --demo en <folder>  a small blog for the pictures in the documentation
  *   ... php tests/e2e/run.php --benchmark   time, requests and memory of a large database
  *
  * Parallel shards need a database, a mock server and an uploads folder each.
@@ -64,14 +64,20 @@ if ( ( $argv[1] ?? '' ) === '--showcase' ) {
 	exit( 0 );
 }
 if ( ( $argv[1] ?? '' ) === '--demo' ) {
-	require __DIR__ . '/showcase.php';
+	require __DIR__ . '/demo-content.php';
 	require __DIR__ . '/demo.php';
-	echo json_encode( e2e_demo( $argv[2] ), JSON_UNESCAPED_SLASHES ), "\n";
+	echo json_encode( e2e_demo( $argv[2], $argv[3] ), JSON_UNESCAPED_SLASHES ), "\n";
 	exit( 0 );
 }
 if ( ( $argv[1] ?? '' ) === '--export' ) {
 	require __DIR__ . '/demo-export.php';
 	e2e_export_demo( $argv[2], dirname( __DIR__, 2 ) . '/demo/content' );
+	exit( 0 );
+}
+if ( ( $argv[1] ?? '' ) === '--scene' ) {
+	require __DIR__ . '/demo-content.php';
+	require __DIR__ . '/demo.php';
+	echo json_encode( e2e_demo_scene( $argv[2], (int) $argv[3], (array) json_decode( $argv[4], true ) ), JSON_UNESCAPED_SLASHES ), "\n";
 	exit( 0 );
 }
 if ( ( $argv[1] ?? '' ) === '--links' ) {

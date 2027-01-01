@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.14.0\n"
+"Project-Id-Version: Foldship 2.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: bn_BD\n"
 "MIME-Version: 1.0\n"
@@ -1180,6 +1180,9 @@ msgstr ""
 msgid "Look again"
 msgstr "আবার দেখুন"
 
+msgid "No database yet? Copy the template"
+msgstr "এখনো ডেটাবেস নেই? টেমপ্লেটটি কপি করুন"
+
 msgid "Connect and sync"
 msgstr "যুক্ত করে সিঙ্ক করুন"
 
@@ -1191,6 +1194,19 @@ msgstr "থামান"
 
 msgid "Show details"
 msgstr "বিস্তারিত দেখান"
+
+msgid "Nothing is public yet"
+msgstr "এখনো কিছুই প্রকাশ্য নয়"
+
+msgid ""
+"All pages were saved as drafts, because none has a status that publishes it. "
+"Choose your statuses under Fields, then sync again."
+msgstr ""
+"সব পেজ খসড়া হিসেবে সংরক্ষিত হয়েছে, কারণ কোনোটিতেই প্রকাশ করার মতো স্ট্যাটাস নেই। "
+"“ফিল্ড”-এ আপনার স্ট্যাটাস বেছে নিন, তারপর আবার সিঙ্ক করুন।"
+
+msgid "Fields"
+msgstr "ফিল্ড"
 
 msgid "Scheduled tasks are late"
 msgstr "নির্ধারিত কাজ দেরিতে চলছে"
@@ -1208,6 +1224,9 @@ msgstr "সব কনটেন্ট"
 
 msgid "Next sync"
 msgstr "পরের সিঙ্ক"
+
+msgid "Recently updated"
+msgstr "সম্প্রতি হালনাগাদ"
 
 msgid "Recent syncs"
 msgstr "সাম্প্রতিক সিঙ্ক"
@@ -1251,9 +1270,6 @@ msgstr "সিঙ্ক"
 
 msgid "When to update, and what happens when something is deleted in Notion."
 msgstr "কখন হালনাগাদ হবে, আর Notion-এ কিছু মুছলে কী হবে।"
-
-msgid "Fields"
-msgstr "ফিল্ড"
 
 msgid "Which Notion property fills which WordPress field."
 msgstr "কোন Notion প্রপার্টি কোন WordPress ফিল্ড পূরণ করে।"

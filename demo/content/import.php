@@ -9,6 +9,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 require_once ABSPATH . 'wp-admin/includes/image.php';
+require_once ABSPATH . 'wp-admin/includes/media.php';
 
 ( static function (): void {
 	$demo    = json_decode( (string) file_get_contents( __DIR__ . '/' . ( 'zh_CN' === get_locale() ? 'zh_CN' : 'en' ) . '.json' ), true );
@@ -16,7 +17,6 @@ require_once ABSPATH . 'wp-admin/includes/image.php';
 	update_option( 'blogname', $demo['name'] );
 	update_option( 'date_format', $demo['date_format'] );
 	$GLOBALS['wp_rewrite']->set_permalink_structure( '/%postname%/' );
-	wp_update_term( (int) get_option( 'default_category' ), 'category', array( 'name' => $demo['category'] ) );
 	wp_update_user(
 		array(
 			'ID'           => 1,
@@ -31,45 +31,73 @@ require_once ABSPATH . 'wp-admin/includes/image.php';
 		'{{home}}'    => home_url(),
 		'{{uploads}}' => $uploads['url'],
 	);
-	$images  = array();
+	$files   = array();
 	$added   = array();
-	foreach ( $demo['images'] as $id => $file ) {
-		$path  = $uploads['path'] . '/' . $file;
-		$image = array_search( $file, $added, true );
-		if ( ! $image ) {
+	foreach ( $demo['files'] as $id => $file ) {
+		$path = $uploads['path'] . '/' . $file;
+		$copy = array_search( $file, $added, true );
+		if ( ! $copy ) {
 			copy( __DIR__ . '/' . $file, $path );
-			$image = wp_insert_attachment(
+			$copy = wp_insert_attachment(
 				array(
 					'post_title'     => pathinfo( $file, PATHINFO_FILENAME ),
-					'post_mime_type' => 'image/jpeg',
+					'post_mime_type' => (string) wp_check_filetype( $file )['type'],
 				),
 				$path
 			);
-			wp_update_attachment_metadata( $image, wp_generate_attachment_metadata( $image, $path ) );
-			$added[ $image ] = $file;
+			wp_update_attachment_metadata( $copy, wp_generate_attachment_metadata( $copy, $path ) );
+			$added[ $copy ] = $file;
 		}
-		$images[ $id ]               = $image;
-		$replace[ "wp-image-$id\"" ] = "wp-image-$image\"";
+		$files[ $id ]                = $copy;
+		$replace[ "wp-image-$id\"" ] = "wp-image-$copy\"";
 	}
 
+	// The posts link to each other, so all of them have to exist before they get their content.
+	$ids = array();
 	foreach ( $demo['posts'] as $post ) {
+		$categories = array();
+		if ( '' !== $post['category'] && 'post' === $post['type'] ) {
+			$term         = get_term_by( 'name', $post['category'], 'category' );
+			$categories[] = $term ? $term->term_id : (int) wp_insert_term( $post['category'], 'category' )['term_id'];
+		}
 		$id = wp_insert_post(
 			wp_slash(
 				array(
-					'post_title'   => $post['title'],
-					'post_name'    => $post['slug'],
-					'post_content' => strtr( $post['content'], $replace ),
-					'post_status'  => 'publish',
-					'post_author'  => 1,
-					'post_date'    => wp_date( 'Y-m-d H:i:s', time() - $post['days'] * DAY_IN_SECONDS ),
-					'tags_input'   => $post['tags'],
-					'meta_input'   => array( '_notion_page_id' => $post['page'] ),
+					'post_type'     => $post['type'],
+					'post_parent'   => $ids[ $post['parent'] ] ?? 0,
+					'post_title'    => $post['title'],
+					'post_name'     => $post['slug'],
+					'post_excerpt'  => $post['excerpt'],
+					'post_password' => $post['password'],
+					'post_status'   => 'publish',
+					'post_author'   => 1,
+					'post_date'     => wp_date( 'Y-m-d H:i:s', time() - $post['days'] * DAY_IN_SECONDS ),
+					'post_category' => $categories,
+					'tags_input'    => $post['tags'],
+					'menu_order'    => $post['order'],
+					'meta_input'    => array( '_notion_page_id' => $post['page'] ),
 				)
 			)
 		);
-		if ( isset( $images[ $post['image'] ] ) ) {
-			set_post_thumbnail( $id, $images[ $post['image'] ] );
+
+		$ids[ $post['id'] ] = $id;
+		if ( $post['sticky'] ) {
+			stick_post( $id );
 		}
+		if ( isset( $files[ $post['image'] ] ) ) {
+			set_post_thumbnail( $id, $files[ $post['image'] ] );
+		}
+		$replace[ "{{post:{$post['id']}}}" ] = (string) get_permalink( $id );
+	}
+	foreach ( $demo['posts'] as $post ) {
+		wp_update_post(
+			wp_slash(
+				array(
+					'ID'           => $ids[ $post['id'] ],
+					'post_content' => strtr( $post['content'], $replace ),
+				)
+			)
+		);
 	}
 	flush_rewrite_rules();
 } )();

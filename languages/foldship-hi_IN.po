@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.14.0\n"
+"Project-Id-Version: Foldship 2.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: hi_IN\n"
 "MIME-Version: 1.0\n"
@@ -1175,6 +1175,9 @@ msgstr ""
 msgid "Look again"
 msgstr "फिर से देखें"
 
+msgid "No database yet? Copy the template"
+msgstr "अभी तक डेटाबेस नहीं है? टेम्पलेट कॉपी करें"
+
 msgid "Connect and sync"
 msgstr "जोड़ें और सिंक करें"
 
@@ -1186,6 +1189,19 @@ msgstr "रोकें"
 
 msgid "Show details"
 msgstr "विवरण दिखाएँ"
+
+msgid "Nothing is public yet"
+msgstr "अभी कुछ भी सार्वजनिक नहीं है"
+
+msgid ""
+"All pages were saved as drafts, because none has a status that publishes it. "
+"Choose your statuses under Fields, then sync again."
+msgstr ""
+"सभी पेज ड्राफ़्ट के रूप में सहेजे गए, क्योंकि किसी में भी प्रकाशित करने वाली स्थिति नहीं है। "
+"“फ़ील्ड” में अपनी स्थितियाँ चुनें, फिर दोबारा सिंक करें।"
+
+msgid "Fields"
+msgstr "फ़ील्ड"
 
 msgid "Scheduled tasks are late"
 msgstr "तय काम देर से चल रहे हैं"
@@ -1203,6 +1219,9 @@ msgstr "सारा कंटेंट"
 
 msgid "Next sync"
 msgstr "अगला सिंक"
+
+msgid "Recently updated"
+msgstr "हाल में अपडेट किए गए"
 
 msgid "Recent syncs"
 msgstr "हाल के सिंक"
@@ -1244,9 +1263,6 @@ msgstr "सिंक"
 
 msgid "When to update, and what happens when something is deleted in Notion."
 msgstr "कब अपडेट करें, और Notion में कुछ मिटने पर क्या हो।"
-
-msgid "Fields"
-msgstr "फ़ील्ड"
 
 msgid "Which Notion property fills which WordPress field."
 msgstr "कौन सी Notion प्रॉपर्टी कौन सा WordPress फ़ील्ड भरती है।"

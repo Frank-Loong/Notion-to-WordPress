@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.14.0\n"
+"Project-Id-Version: Foldship 2.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: jv_ID\n"
 "MIME-Version: 1.0\n"
@@ -1213,6 +1213,9 @@ msgstr ""
 msgid "Look again"
 msgstr "Golek maneh"
 
+msgid "No database yet? Copy the template"
+msgstr "Durung duwe database? Salin cithakane"
+
 msgid "Connect and sync"
 msgstr "Sambungna lan sinkronna"
 
@@ -1224,6 +1227,19 @@ msgstr "Mandheg"
 
 msgid "Show details"
 msgstr "Tuduhna rincian"
+
+msgid "Nothing is public yet"
+msgstr "Durung ana sing umum"
+
+msgid ""
+"All pages were saved as drafts, because none has a status that publishes it. "
+"Choose your statuses under Fields, then sync again."
+msgstr ""
+"Kabeh kaca disimpen dadi draf, amarga ora ana sing nduweni status kanggo "
+"nerbitake. Pilih status sampeyan ing “Kolom”, banjur sinkronake maneh."
+
+msgid "Fields"
+msgstr "Kolom"
 
 msgid "Scheduled tasks are late"
 msgstr "Tugas miturut jadwal telat"
@@ -1242,6 +1258,9 @@ msgstr "Kabeh isi"
 
 msgid "Next sync"
 msgstr "Sinkronisasi sabanjure"
+
+msgid "Recently updated"
+msgstr "Mentas dianyari"
 
 msgid "Recent syncs"
 msgstr "Sinkronisasi paling anyar"
@@ -1286,9 +1305,6 @@ msgstr "Sinkronisasi"
 msgid "When to update, and what happens when something is deleted in Notion."
 msgstr ""
 "Kapan nganyari, lan apa sing kedadeyan yen ana sing dibusak ing Notion."
-
-msgid "Fields"
-msgstr "Kolom"
 
 msgid "Which Notion property fills which WordPress field."
 msgstr "Properti Notion endi sing ngisi kolom WordPress endi."

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.14.0\n"
+"Project-Id-Version: Foldship 2.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
@@ -1161,6 +1161,9 @@ msgstr ""
 msgid "Look again"
 msgstr "ค้นหาอีกครั้ง"
 
+msgid "No database yet? Copy the template"
+msgstr "ยังไม่มีฐานข้อมูลใช่ไหม คัดลอกเทมเพลตได้เลย"
+
 msgid "Connect and sync"
 msgstr "เชื่อมต่อและซิงค์"
 
@@ -1172,6 +1175,19 @@ msgstr "หยุด"
 
 msgid "Show details"
 msgstr "แสดงรายละเอียด"
+
+msgid "Nothing is public yet"
+msgstr "ยังไม่มีอะไรเผยแพร่"
+
+msgid ""
+"All pages were saved as drafts, because none has a status that publishes it. "
+"Choose your statuses under Fields, then sync again."
+msgstr ""
+"ทุกหน้าถูกบันทึกเป็นฉบับร่าง เพราะไม่มีหน้าใดมีสถานะที่ใช้เผยแพร่ เลือกสถานะของคุณใน “ฟิลด์” "
+"แล้วซิงค์อีกครั้ง"
+
+msgid "Fields"
+msgstr "ฟิลด์"
 
 msgid "Scheduled tasks are late"
 msgstr "งานตามกำหนดเวลาล่าช้า"
@@ -1189,6 +1205,9 @@ msgstr "เนื้อหาทั้งหมด"
 
 msgid "Next sync"
 msgstr "การซิงค์ครั้งถัดไป"
+
+msgid "Recently updated"
+msgstr "อัปเดตล่าสุด"
 
 msgid "Recent syncs"
 msgstr "การซิงค์ล่าสุด"
@@ -1230,9 +1249,6 @@ msgstr "การซิงค์"
 
 msgid "When to update, and what happens when something is deleted in Notion."
 msgstr "อัปเดตเมื่อใด และทำอย่างไรเมื่อมีการลบใน Notion"
-
-msgid "Fields"
-msgstr "ฟิลด์"
 
 msgid "Which Notion property fills which WordPress field."
 msgstr "พร็อพเพอร์ตี Notion ใดเติมฟิลด์ WordPress ใด"

@@ -151,9 +151,13 @@ if [ "${1:-}" = '--demo' ]; then
     curl -fsSL "https://downloads.wordpress.org/translation/core/$release/zh_CN.zip" -o "$folder/chinese.zip"
     unzip -qo "$folder/chinese.zip" -d "$languages"
   fi
-  install 5
+  install 4 & install 5 & wait
+  serve 4
   serve 5
-  lane_env 5 node "$root/tests/e2e/demo.js" "${2:-$root/images}"
+  lane_env 4 node "$root/tests/e2e/demo.js" "${2:-$root/images}" zh &
+  chinese=$!
+  lane_env 5 node "$root/tests/e2e/demo.js" "${2:-$root/images}" en
+  wait "$chinese"
   exit
 fi
 if [ "${1:-}" = '--network' ]; then

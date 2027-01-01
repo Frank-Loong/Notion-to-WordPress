@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.14.0\n"
+"Project-Id-Version: Foldship 2.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
@@ -1201,6 +1201,9 @@ msgstr ""
 msgid "Look again"
 msgstr "دوبارہ دیکھیں"
 
+msgid "No database yet? Copy the template"
+msgstr "ابھی ڈیٹابیس نہیں ہے؟ ٹیمپلیٹ کاپی کریں"
+
 msgid "Connect and sync"
 msgstr "جوڑیں اور ہم وقت کریں"
 
@@ -1212,6 +1215,19 @@ msgstr "روکیں"
 
 msgid "Show details"
 msgstr "تفصیل دکھائیں"
+
+msgid "Nothing is public yet"
+msgstr "ابھی کچھ بھی عوامی نہیں ہے"
+
+msgid ""
+"All pages were saved as drafts, because none has a status that publishes it. "
+"Choose your statuses under Fields, then sync again."
+msgstr ""
+"تمام صفحات مسودے کے طور پر محفوظ ہوئے، کیونکہ کسی کی حالت اسے شائع کرنے والی "
+"نہیں۔ “خانے” میں اپنی حالتیں منتخب کریں، پھر دوبارہ ہم آہنگ کریں۔"
+
+msgid "Fields"
+msgstr "خانے"
 
 msgid "Scheduled tasks are late"
 msgstr "طے شدہ کام تاخیر کا شکار ہیں"
@@ -1229,6 +1245,9 @@ msgstr "تمام مواد"
 
 msgid "Next sync"
 msgstr "اگلی ہم وقت سازی"
+
+msgid "Recently updated"
+msgstr "حال ہی میں اپ ڈیٹ شدہ"
 
 msgid "Recent syncs"
 msgstr "حالیہ ہم وقت سازیاں"
@@ -1272,9 +1291,6 @@ msgstr "ہم وقت سازی"
 
 msgid "When to update, and what happens when something is deleted in Notion."
 msgstr "کب تازہ کرنا ہے، اور Notion میں کچھ حذف ہو تو کیا ہوگا۔"
-
-msgid "Fields"
-msgstr "خانے"
 
 msgid "Which Notion property fills which WordPress field."
 msgstr "Notion کی کون سی خاصیت WordPress کا کون سا خانہ بھرتی ہے۔"
