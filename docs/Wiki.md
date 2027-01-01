@@ -333,6 +333,7 @@ Start with the per-page errors listed on **Overview**, then inspect the logs und
 | Symptom | What to check |
 | --- | --- |
 | Invalid API key | Re-copy the full integration secret from Notion and confirm the integration hasn't been deleted. |
+| Your server cannot reach Notion | Run [foldship-engine](https://github.com/Frank-Loong/foldship-engine#wordpress) on another machine. It reads Notion there and sends the pages to your site. |
 | Database or page not found | Share the database or page with your integration under **··· → Connections**. Wait a few seconds and click **Look again**. |
 | Syncing a database creates one page instead of posts | You pasted the URL of the parent page containing an inline database rather than the database itself. Open the database as a full page and copy its URL. |
 | Pages publish as drafts or don't appear | Verify your status property name and allowed publish values under **Fields**. |

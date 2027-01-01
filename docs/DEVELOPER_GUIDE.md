@@ -105,7 +105,7 @@ The ones that only read, `get-status`, `preview-sync`, and `check-page`, are `GE
 
 ## Pages from another machine
 
-If your server cannot reach Notion, a program elsewhere can read and render the pages and hand them over. It signs in as an administrator with an application password.
+If your server cannot reach Notion, a program elsewhere can read and render the pages and hand them over. It signs in as an administrator with an application password. [foldship-engine](https://github.com/Frank-Loong/foldship-engine#wordpress) does this, and the endpoint is open to programs of your own.
 
 | Request | Purpose |
 | --- | --- |
