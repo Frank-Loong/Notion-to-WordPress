@@ -105,7 +105,7 @@ curl -u "admin:应用程序密码" -H 'Content-Type: application/json' \
 
 ## 由其他机器送来的页面
 
-服务器连不上 Notion 时，可以让别处的程序读取并渲染页面，再交给插件。它用应用程序密码以管理员身份登录。
+服务器连不上 Notion 时，可以让别处的程序读取并渲染页面，再交给插件。它用应用程序密码以管理员身份登录。[foldship-engine](https://github.com/Frank-Loong/foldship-engine/blob/main/README-zh_CN.md#wordpress) 就是这样做的，你也可以自己写程序调用这个接口。
 
 | 请求 | 用途 |
 | --- | --- |
