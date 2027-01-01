@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.11.0\n"
+"Project-Id-Version: Foldship 2.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
@@ -138,6 +138,21 @@ msgstr "Description SEO"
 
 msgid "Focus keyword"
 msgstr "Mot-clé principal"
+
+msgid "Price"
+msgstr "Prix"
+
+msgid "Sale price"
+msgstr "Prix promo"
+
+msgid "SKU"
+msgstr "UGS"
+
+msgid "Stock"
+msgstr "Stock"
+
+msgid "More images"
+msgstr "Autres images"
 
 msgid "Text"
 msgstr "Texte"
@@ -1063,6 +1078,21 @@ msgid ""
 msgstr ""
 "Nécessite Yoast SEO, All in One SEO, Rank Math, SEOPress ou The SEO "
 "Framework."
+
+msgid ""
+"A number, or a checkbox for “in stock”. Orders keep reducing the stock in "
+"the shop, until you change the number in Notion."
+msgstr ""
+"Un nombre, ou une case à cocher pour « en stock ». Les commandes continuent "
+"de réduire le stock de la boutique jusqu’à ce que vous changiez le nombre "
+"dans Notion."
+
+msgid ""
+"For pages of the type “product”. Their categories and tags are those of the "
+"shop."
+msgstr ""
+"Pour les pages du type « product ». Leurs catégories et étiquettes sont "
+"celles de la boutique."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "Valeurs qui publient la page, séparées par des virgules."

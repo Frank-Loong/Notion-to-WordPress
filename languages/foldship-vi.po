@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.11.0\n"
+"Project-Id-Version: Foldship 2.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
@@ -138,6 +138,21 @@ msgstr "Mô tả SEO"
 
 msgid "Focus keyword"
 msgstr "Từ khóa chính"
+
+msgid "Price"
+msgstr "Giá"
+
+msgid "Sale price"
+msgstr "Giá khuyến mãi"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "Stock"
+msgstr "Tồn kho"
+
+msgid "More images"
+msgstr "Thêm hình ảnh"
 
 msgid "Text"
 msgstr "Văn bản"
@@ -1044,6 +1059,20 @@ msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
 msgstr ""
 "Cần Yoast SEO, All in One SEO, Rank Math, SEOPress hoặc The SEO Framework."
+
+msgid ""
+"A number, or a checkbox for “in stock”. Orders keep reducing the stock in "
+"the shop, until you change the number in Notion."
+msgstr ""
+"Một số, hoặc hộp kiểm nghĩa là “còn hàng”. Đơn hàng tiếp tục trừ tồn kho của "
+"cửa hàng cho đến khi bạn đổi số trong Notion."
+
+msgid ""
+"For pages of the type “product”. Their categories and tags are those of the "
+"shop."
+msgstr ""
+"Dành cho trang thuộc loại “product”. Danh mục và thẻ của chúng là của cửa "
+"hàng."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "Các giá trị xuất bản trang, ngăn cách bằng dấu phẩy."

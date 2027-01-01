@@ -41,6 +41,8 @@ class Metadata_Extractor {
 			$found['status']         = null;
 			$defaults['post_status'] = 'draft';
 		}
+		$product = array_filter( array_intersect_key( $found, array_flip( Settings::PRODUCT_FIELDS ) ) );
+		$found   = array_diff_key( $found, array_flip( Settings::PRODUCT_FIELDS ) );
 		foreach ( array( 'sticky', 'comments' ) as $field ) {
 			// A text with such a name is a note, not a switch.
 			if ( null === self::is_checked( $found[ $field ] ) ) {
@@ -98,6 +100,9 @@ class Metadata_Extractor {
 		}
 		if ( $custom_field_mappings ) {
 			$metadata += self::extract_custom_fields( $properties, $custom_field_mappings );
+		}
+		if ( $product && 'product' === $metadata['post_type'] ) {
+			$metadata['product'] = self::extract_product( $product );
 		}
 		if ( '' === Helper::find_post_type( $type ) ) {
 			// "Tutorial" says something about the text, but nothing about the post.
@@ -198,14 +203,40 @@ class Metadata_Extractor {
 
 	/** @param array<string, mixed>|null $property */
 	private static function first_file_url( ?array $property ): string {
-		if ( null === $property ) {
-			return '';
-		}
+		return self::file_urls( $property )[0] ?? '';
+	}
+
+	/**
+	 * @param array<string, mixed>|null $property
+	 * @return array<int, string>
+	 */
+	private static function file_urls( ?array $property ): array {
 		if ( 'url' === ( $property['type'] ?? '' ) ) {
-			return (string) $property['url'];
+			return array_filter( array( (string) $property['url'] ) );
 		}
-		$file = $property['files'][0] ?? array();
-		return (string) ( $file['file']['url'] ?? $file['external']['url'] ?? '' );
+		$urls = array_map( static fn( array $file ): string => (string) ( $file['file']['url'] ?? $file['external']['url'] ?? '' ), $property['files'] ?? array() );
+		return array_values( array_filter( $urls ) );
+	}
+
+	/**
+	 * @param array<string, array<string, mixed>> $properties The properties of Settings::PRODUCT_FIELDS that the database has.
+	 * @return array<string, mixed> Their values. Numbers are text; without a value, it is empty.
+	 */
+	private static function extract_product( array $properties ): array {
+		$product = array();
+		foreach ( $properties as $field => $property ) {
+			$text = trim( Property_Formatter::to_text( $property ) );
+			if ( 'gallery' === $field ) {
+				$product[ $field ] = self::file_urls( $property );
+			} elseif ( 'sku' === $field ) {
+				$product[ $field ] = $text;
+			} elseif ( 'stock' === $field && null !== self::is_checked( $property ) ) {
+				$product[ $field ] = self::is_checked( $property );
+			} else {
+				$product[ $field ] = (string) ( Property_Formatter::to_number( $property ) ?? ( is_numeric( $text ) ? $text : '' ) );
+			}
+		}
+		return $product;
 	}
 
 	/**

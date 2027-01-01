@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.11.0\n"
+"Project-Id-Version: Foldship 2.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
@@ -137,6 +137,21 @@ msgstr "SEO-beschrijving"
 
 msgid "Focus keyword"
 msgstr "Focus-zoekwoord"
+
+msgid "Price"
+msgstr "Prijs"
+
+msgid "Sale price"
+msgstr "Actieprijs"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "Stock"
+msgstr "Voorraad"
+
+msgid "More images"
+msgstr "Meer afbeeldingen"
 
 msgid "Text"
 msgstr "Tekst"
@@ -1060,6 +1075,20 @@ msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
 msgstr ""
 "Vereist Yoast SEO, All in One SEO, Rank Math, SEOPress of The SEO Framework."
+
+msgid ""
+"A number, or a checkbox for “in stock”. Orders keep reducing the stock in "
+"the shop, until you change the number in Notion."
+msgstr ""
+"Een getal, of een selectievakje voor “op voorraad”. Bestellingen blijven de "
+"voorraad in de winkel verlagen, tot je het getal in Notion wijzigt."
+
+msgid ""
+"For pages of the type “product”. Their categories and tags are those of the "
+"shop."
+msgstr ""
+"Voor pagina’s van het type “product”. Hun categorieën en tags zijn die van "
+"de winkel."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "Waarden die de pagina publiceren, gescheiden door komma’s."

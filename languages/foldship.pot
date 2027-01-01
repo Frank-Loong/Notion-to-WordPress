@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.11.0\n"
+"Project-Id-Version: Foldship 2.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -180,6 +180,26 @@ msgstr ""
 
 #: admin/Form.php
 msgid "Focus keyword"
+msgstr ""
+
+#: admin/Form.php
+msgid "Price"
+msgstr ""
+
+#: admin/Form.php
+msgid "Sale price"
+msgstr ""
+
+#: admin/Form.php
+msgid "SKU"
+msgstr ""
+
+#: admin/Form.php
+msgid "Stock"
+msgstr ""
+
+#: admin/Form.php
+msgid "More images"
 msgstr ""
 
 #: admin/Form.php
@@ -1243,6 +1263,18 @@ msgstr ""
 #: admin/views/mapping.php
 msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+
+#: admin/views/mapping.php
+msgid ""
+"A number, or a checkbox for “in stock”. Orders keep reducing the stock in "
+"the shop, until you change the number in Notion."
+msgstr ""
+
+#: admin/views/mapping.php
+msgid ""
+"For pages of the type “product”. Their categories and tags are those of the "
+"shop."
 msgstr ""
 
 #: admin/views/mapping.php

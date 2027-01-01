@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.11.0\n"
+"Project-Id-Version: Foldship 2.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: hi_IN\n"
 "MIME-Version: 1.0\n"
@@ -136,6 +136,21 @@ msgstr "SEO विवरण"
 
 msgid "Focus keyword"
 msgstr "मुख्य कीवर्ड"
+
+msgid "Price"
+msgstr "कीमत"
+
+msgid "Sale price"
+msgstr "ऑफ़र कीमत"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "Stock"
+msgstr "स्टॉक"
+
+msgid "More images"
+msgstr "और छवियाँ"
 
 msgid "Text"
 msgstr "टेक्स्ट"
@@ -1019,6 +1034,18 @@ msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
 msgstr ""
 "Yoast SEO, All in One SEO, Rank Math, SEOPress या The SEO Framework चाहिए।"
+
+msgid ""
+"A number, or a checkbox for “in stock”. Orders keep reducing the stock in "
+"the shop, until you change the number in Notion."
+msgstr ""
+"एक संख्या, या “स्टॉक में है” के लिए चेकबॉक्स। जब तक आप Notion में संख्या नहीं बदलते, ऑर्डर "
+"दुकान का स्टॉक घटाते रहते हैं।"
+
+msgid ""
+"For pages of the type “product”. Their categories and tags are those of the "
+"shop."
+msgstr "“product” प्रकार के पृष्ठों के लिए। उनकी श्रेणियाँ और टैग दुकान के होते हैं।"
 
 msgid "Values that publish the page, separated by commas."
 msgstr "पेज प्रकाशित करने वाले मान, कॉमा से अलग।"

@@ -51,6 +51,11 @@ class Import_Coordinator {
 		'comments'     => true,
 		'language'     => true,
 		'translations' => true,
+		'price'        => true,
+		'sale_price'   => true,
+		'sku'          => true,
+		'stock'        => true,
+		'gallery'      => true,
 	);
 
 	private API $notion_api;

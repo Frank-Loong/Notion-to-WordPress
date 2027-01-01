@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.11.0\n"
+"Project-Id-Version: Foldship 2.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: jv_ID\n"
 "MIME-Version: 1.0\n"
@@ -138,6 +138,21 @@ msgstr "Katrangan SEO"
 
 msgid "Focus keyword"
 msgstr "Tembung kunci utama"
+
+msgid "Price"
+msgstr "Rega"
+
+msgid "Sale price"
+msgstr "Rega obral"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "Stock"
+msgstr "Stok"
+
+msgid "More images"
+msgstr "Gambar liyane"
 
 msgid "Text"
 msgstr "Teks"
@@ -1050,6 +1065,18 @@ msgid ""
 msgstr ""
 "Mbutuhake Yoast SEO, All in One SEO, Rank Math, SEOPress, utawa The SEO "
 "Framework."
+
+msgid ""
+"A number, or a checkbox for “in stock”. Orders keep reducing the stock in "
+"the shop, until you change the number in Notion."
+msgstr ""
+"Angka, utawa kothak centhang kanggo “ana stok”. Pesenan tetep ngurangi stok "
+"ing toko nganti angkane diowahi ing Notion."
+
+msgid ""
+"For pages of the type “product”. Their categories and tags are those of the "
+"shop."
+msgstr "Kanggo kaca jinis “product”. Kategori lan tage nggunakake duweke toko."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "Nilai sing nerbitake kaca, dipisah nganggo koma."

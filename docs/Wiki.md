@@ -216,6 +216,23 @@ Map any Notion property to a WordPress custom field under **Fields → Custom fi
 - **Image or file**: Downloads the first file to the Media Library and stores its attachment ID.
 - **Taxonomy**: Assigns terms to any registered taxonomy (e.g., `product_cat`), creating missing terms automatically.
 
+### WooCommerce products
+
+A page whose type is `product` becomes a product. Set **Product** as the default type of a database, or add a **Type** property. The page is the description, the excerpt is the short description, and the featured image is the product image. Categories and tags are those of the shop. These properties fill the rest:
+
+| Field | Default property name | Notion property type |
+| --- | --- | --- |
+| Price | `Price` | Number |
+| Sale price | `Sale Price` | Number. Empty ends the offer |
+| SKU | `SKU` | Text or Unique ID |
+| Stock | `Stock` | Number, or a checkbox for "in stock" |
+| More images | `Gallery` | Files & media |
+
+- Properties your database does not have stay under your control in WooCommerce.
+- Orders reduce the stock in the shop. Foldship writes the stock again only after you change the number in Notion, so a sync never undoes a sale. The current stock is not sent to Notion.
+- Foldship creates simple products. If you turn one into a variable product in WooCommerce, its variations and their prices are managed there, and the texts and images still come from Notion.
+- If another product already has the SKU, the sync reports it and stores everything else.
+
 ### Writing post URLs back to Notion
 
 Want to see each published permalink directly inside Notion? Add a **URL** or **Text** property to your Notion database and enter its name under **Fields → Address in Notion**. After every sync, Foldship writes the URL of new and updated published posts to that column. This is the only write Foldship ever makes to Notion. It stays off until configured, and requires enabling **Update content** on your Notion integration.

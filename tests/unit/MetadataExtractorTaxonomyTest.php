@@ -109,4 +109,26 @@ final class MetadataExtractorTaxonomyTest extends TestCase {
 			),
 		);
 	}
+
+	public function test_products_get_prices_stock_and_images(): void {
+		$file       = static fn( string $url ): array => array( 'external' => array( 'url' => $url ) );
+		$properties = array(
+			'Type'    => array( 'type' => 'select', 'select' => array( 'name' => 'product' ) ),
+			'Price'   => array( 'type' => 'number', 'number' => 24.5 ),
+			'促销价'  => array( 'type' => 'number', 'number' => null ),
+			'SKU'     => array( 'type' => 'unique_id', 'unique_id' => array( 'prefix' => 'BOAT', 'number' => 7 ) ),
+			'Stock'   => array( 'type' => 'checkbox', 'checkbox' => false ),
+			'Gallery' => array( 'type' => 'files', 'files' => array( $file( 'https://a.test/1.png' ), $file( 'https://a.test/2.png' ) ) ),
+		);
+		$expected   = array(
+			'price'      => '24.5',
+			'sale_price' => '',
+			'sku'        => 'BOAT-7',
+			'stock'      => false,
+			'gallery'    => array( 'https://a.test/1.png', 'https://a.test/2.png' ),
+		);
+		$this->assertSame( $expected, Metadata_Extractor::extract_page_metadata( array( 'properties' => $properties ) )['product'] );
+		$properties['Type']['select']['name'] = 'post';
+		$this->assertArrayNotHasKey( 'product', Metadata_Extractor::extract_page_metadata( array( 'properties' => $properties ) ) );
+	}
 }

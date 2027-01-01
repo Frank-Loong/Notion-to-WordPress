@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.11.0\n"
+"Project-Id-Version: Foldship 2.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: he_IL\n"
 "MIME-Version: 1.0\n"
@@ -135,6 +135,21 @@ msgstr "תיאור SEO"
 
 msgid "Focus keyword"
 msgstr "מילת מפתח מרכזית"
+
+msgid "Price"
+msgstr "מחיר"
+
+msgid "Sale price"
+msgstr "מחיר מבצע"
+
+msgid "SKU"
+msgstr "מק״ט"
+
+msgid "Stock"
+msgstr "מלאי"
+
+msgid "More images"
+msgstr "תמונות נוספות"
 
 msgid "Text"
 msgstr "טקסט"
@@ -1019,6 +1034,18 @@ msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
 msgstr ""
 "דורש Yoast SEO, ‏All in One SEO, ‏Rank Math, ‏SEOPress או The SEO Framework."
+
+msgid ""
+"A number, or a checkbox for “in stock”. Orders keep reducing the stock in "
+"the shop, until you change the number in Notion."
+msgstr ""
+"מספר, או תיבת סימון שמשמעותה ״במלאי״. הזמנות ממשיכות להפחית את המלאי בחנות, "
+"עד שמשנים את המספר ב-Notion."
+
+msgid ""
+"For pages of the type “product”. Their categories and tags are those of the "
+"shop."
+msgstr "לעמודים מסוג ״product״. הקטגוריות והתגיות שלהם הן של החנות."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "ערכים שמפרסמים את הדף, מופרדים בפסיקים."

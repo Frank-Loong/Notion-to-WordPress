@@ -39,7 +39,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | 仅运行名称包含指定关键词的场景 |
 | `tests/e2e/run.sh --browser screenshots` | Playwright 浏览器与无障碍测试，截图保存至指定的已有目录 |
-| `tests/e2e/run.sh --plugins` | 安装 WordPress.org 真实的 ACF、Meta Box、Pods、All in One SEO、Polylang 与 MCP Adapter 跑集成测试 |
+| `tests/e2e/run.sh --plugins` | 安装 WordPress.org 真实的 ACF、Meta Box、Pods、All in One SEO、Polylang、WooCommerce 与 MCP Adapter 跑集成测试 |
 | `tests/e2e/run.sh --packages` | 验证构建出的压缩包：旧版升级、GitHub 版与 WordPress.org 版互切及官方 Plugin Check（需先执行 `npm run build` 并安装 WP-CLI） |
 | `tests/e2e/run.sh --live` | 对接真实 Notion 数据库同步实测（见下文） |
 | `tests/e2e/run.sh --demo images` | 重新录制并生成中英文文档截图与演示动图（需安装 `ffmpeg`） |

@@ -47,7 +47,7 @@ Columns, toggles, callouts, tabs, synced blocks, to-do lists, syntax-highlighted
 - **Your publishing workflow**: Map your own status names, route pages to pending review, or keep drafts out of WordPress completely. Popular page caches are purged automatically after changes, and you get an email alert if syncing ever breaks for a full day. New posts and problems can also be announced in Slack, Discord, Lark, WeCom, DingTalk, or Telegram.
 - **Zero bloat**: No external accounts, no telemetry, no custom database tables. Frontend styles and scripts load only on posts that actually use them.
 
-Slugs, publish dates, authors, nested categories, tags, featured images, passwords, sticky flags, and comment toggles all map cleanly from Notion properties. Foldship also supports custom fields (including Advanced Custom Fields, Meta Box, Pods, and JetEngine), custom taxonomies, custom post types, SEO metadata (Yoast SEO, All in One SEO, Rank Math, SEOPress, The SEO Framework), and multilingual linking via Polylang or WPML.
+Slugs, publish dates, authors, nested categories, tags, featured images, passwords, sticky flags, and comment toggles all map cleanly from Notion properties. Foldship also supports custom fields (including Advanced Custom Fields, Meta Box, Pods, and JetEngine), custom taxonomies, custom post types, WooCommerce products with price and stock, SEO metadata (Yoast SEO, All in One SEO, Rank Math, SEOPress, The SEO Framework), and multilingual linking via Polylang or WPML.
 
 AI assistants such as Claude can preview a sync, run it, and publish a page for you through WordPress's Abilities API and [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/).
 

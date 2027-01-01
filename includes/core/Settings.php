@@ -37,7 +37,15 @@ class Settings {
 		'seo_title'       => 'SEO Title,SEO 标题',
 		'seo_description' => 'SEO Description,SEO 描述',
 		'seo_keyword'     => 'Focus Keyword,焦点关键词',
+		'price'           => 'Price,价格',
+		'sale_price'      => 'Sale Price,促销价',
+		'sku'             => 'SKU,货号',
+		'stock'           => 'Stock,库存',
+		'gallery'         => 'Gallery,图集',
 	);
+
+	/** Those of them that only products of WooCommerce have. */
+	public const PRODUCT_FIELDS = array( 'price', 'sale_price', 'sku', 'stock', 'gallery' );
 
 	/** Values of the status property by the status of the post. All others save a draft. */
 	public const STATUS_NAMES = array(
@@ -241,8 +249,10 @@ class Settings {
 		$settings['custom_field_mappings'] = self::custom_fields( self::rows( $form, 'custom_field_mappings' ) );
 		$settings['field_mapping']         = array();
 		$names                             = is_array( $form['field_mapping'] ?? null ) ? $form['field_mapping'] : array();
+		// Names of fields that the page did not show, because WooCommerce is off, stay as they are.
+		$stored = array_intersect_key( (array) self::get( 'field_mapping' ), array_flip( self::PRODUCT_FIELDS ) );
 		foreach ( self::FIELD_NAMES as $field => $default ) {
-			$settings['field_mapping'][ $field ] = isset( $names[ $field ] ) ? self::text( $names, $field ) : $default;
+			$settings['field_mapping'][ $field ] = isset( $names[ $field ] ) ? self::text( $names, $field ) : ( $stored[ $field ] ?? $default );
 		}
 		$names = is_array( $form['status_names'] ?? null ) ? $form['status_names'] : array();
 		foreach ( self::STATUS_NAMES as $status => $default ) {
