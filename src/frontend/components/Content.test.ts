@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { initCalendar, initTabs, reveal } from './Content';
+import { initCalendar, initTabs, prepare, reveal } from './Content';
 
 const all = (selector: string) =>
   Array.from(document.querySelectorAll<HTMLElement>(selector));
 
+const scroll = vi.fn();
+
 beforeEach(() => {
   window.foldshipContent = { previous: 'Previous', next: 'Next' };
   window.location.hash = '';
-  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.scrollIntoView = scroll.mockClear();
 });
 
 describe('tabs', () => {
@@ -57,6 +59,32 @@ test('links to other parts of the page change nothing', () => {
   window.location.hash = '#menu';
   reveal();
   expect(document.querySelector('details')!.open).toBe(false);
+});
+
+describe('a heading with another ID', () => {
+  const id = 'notion-block-1';
+
+  beforeEach(() => {
+    document.body.innerHTML = `<a href="#${id}"><b>Link</b></a><a href="https://example.com/#${id}">Elsewhere</a><h2 id="toc-1" class="notion-block ${id}">Title</h2>`;
+  });
+
+  test('is found when the page opens', () => {
+    window.location.hash = `#${id}`;
+    reveal();
+    expect(document.getElementById(id)!.parentElement!.id).toBe('toc-1');
+    expect(scroll).toHaveBeenCalledOnce();
+  });
+
+  test('is ready before the theme handles the click', () => {
+    document.addEventListener('click', prepare, true);
+    document.body.onclick = event => event.preventDefault();
+    all('a')[1].click();
+    expect(document.getElementById(id)).toBeNull();
+    all('b')[0].click();
+    all('b')[0].click();
+    expect(all(`#${id}`)).toHaveLength(1);
+    document.removeEventListener('click', prepare, true);
+  });
 });
 
 describe('calendar', () => {

@@ -390,7 +390,8 @@ class Integrator {
 			);
 			foreach ( $posts as $post ) {
 				$last_id = (int) $post->ID;
-				Text_Processor::set_current_page( $post->notion_id );
+				preg_match_all( '/<(?![^>]*notion-child-page)[^>]* id="notion-block-([a-f0-9-]{36})"/', $post->post_content, $blocks );
+				Text_Processor::set_current_page( $post->notion_id, $blocks[1] );
 				$content = self::convert_notion_links_in_content( $post->post_content );
 				if ( $content !== $post->post_content && false !== $wpdb->update( $wpdb->posts, array( 'post_content' => $content ), array( 'ID' => $post->ID ) ) ) {
 					++$updated;

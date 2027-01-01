@@ -289,6 +289,26 @@ class Property_Formatter {
 		return implode( ' → ', array_unique( $parts ) );
 	}
 
+	/**
+	 * A date in a sentence, in the format and language of the site.
+	 *
+	 * @param array<string, mixed> $value Start and end.
+	 */
+	public static function date_in_text( array $value ): string {
+		$parts = array();
+		$last  = '';
+		foreach ( array( $value['start'] ?? '', $value['end'] ?? '' ) as $iso ) {
+			$date = self::date( (string) $iso );
+			if ( null !== $date ) {
+				$day     = wp_date( get_option( 'date_format' ), $date->getTimestamp() );
+				$time    = false === strpos( $iso, 'T' ) ? '' : wp_date( get_option( 'time_format' ), $date->getTimestamp() );
+				$parts[] = ( $time && $day === $last ? '' : $day . ' ' ) . $time;
+				$last    = $day;
+			}
+		}
+		return implode( ' → ', array_unique( array_map( 'trim', $parts ) ) );
+	}
+
 	/** $format is Notion's name for the format of a number. */
 	public static function format_number( float $number, string $format = '' ): string {
 		$currency = self::CURRENCIES[ $format ] ?? '';

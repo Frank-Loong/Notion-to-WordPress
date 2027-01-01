@@ -6,6 +6,7 @@ namespace Foldship\Core;
 use Foldship\Handlers\Integrator;
 use Foldship\Services\Attachment_Processor;
 use Foldship\Services\Database_Config;
+use Foldship\Services\Property_Formatter;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,8 +26,13 @@ class Text_Processor {
 	/** Notion ID of the page being converted; links to it become plain anchors. */
 	private static string $current_page_id = '';
 
-	public static function set_current_page( string $page_id ): void {
+	/** @var array<int|string, int> IDs of the blocks on that page as keys. */
+	private static array $current_blocks = array();
+
+	/** @param array<int, string> $block_ids Blocks that are shown on the page, without those of child pages. */
+	public static function set_current_page( string $page_id, array $block_ids = array() ): void {
 		self::$current_page_id = Database_Config::normalize_hex_id( $page_id );
+		self::$current_blocks  = array_flip( array_map( array( Database_Config::class, 'normalize_hex_id' ), $block_ids ) );
 	}
 
 	/** @param array<int, array<string, mixed>> $rich_text */
@@ -41,13 +47,14 @@ class Text_Processor {
 			$annotations = $part['annotations'] ?? array();
 			$emoji       = $part['mention']['custom_emoji'] ?? array();
 			$website     = $part['mention']['link_mention'] ?? array();
+			$date        = $part['mention']['date'] ?? array();
 			if ( 'equation' === ( $part['type'] ?? '' ) ) {
 				$content = self::process_math_expression( (string) ( $part['equation']['expression'] ?? '' ), 'inline' );
 			} elseif ( ! empty( $emoji['url'] ) ) {
 				$content = '<img class="notion-emoji" src="' . esc_url( Attachment_Processor::resolve_url( $emoji['url'], '', (string) ( $emoji['name'] ?? '' ), 'image' ) ) . '" alt="' . esc_attr( (string) ( $emoji['name'] ?? '' ) ) . '">';
 			} else {
 				// The text of a mentioned website is its address; its title says more.
-				$content = esc_html( (string) ( $website['title'] ?? $part['plain_text'] ?? '' ) );
+				$content = esc_html( $date ? Property_Formatter::date_in_text( $date ) : (string) ( $website['title'] ?? $part['plain_text'] ?? '' ) );
 				if ( ! empty( $annotations['code'] ) ) {
 					// Code is shown, not run: keep WordPress from expanding shortcodes in it.
 					$content = str_replace( '[', '&#91;', $content );
@@ -82,7 +89,7 @@ class Text_Processor {
 	}
 
 	/**
-	 * Local address of a Notion link: the imported post, or an anchor in this page.
+	 * Local address of a Notion link: the imported post, a block in it, or an anchor in this page.
 	 * Links to pages that are not published here point to Notion; other links are returned as they are.
 	 */
 	public static function resolve_href( string $href ): string {
@@ -91,8 +98,17 @@ class Text_Processor {
 			return $href;
 		}
 		list( $page_id, $block_id ) = $target;
-		$anchor                     = '' === $block_id ? '' : '#notion-block-' . Database_Config::format_uuid( $block_id );
-		if ( '' !== $anchor && ( '' === $page_id || '' === self::$current_page_id || $page_id === self::$current_page_id ) ) {
+		// Whatever page a link names, for example the original of a synced block: a block shown here is here.
+		foreach ( array( $block_id, $page_id ) as $id ) {
+			if ( isset( self::$current_blocks[ $id ] ) ) {
+				return '#notion-block-' . Database_Config::format_uuid( $id );
+			}
+		}
+		if ( '' === $page_id ) {
+			return $href;
+		}
+		$anchor = '' === $block_id ? '' : '#notion-block-' . Database_Config::format_uuid( $block_id );
+		if ( '' !== $anchor && $page_id === self::$current_page_id ) {
 			return $anchor;
 		}
 		$post_id   = Integrator::get_post_by_notion_id( $page_id );
@@ -101,6 +117,16 @@ class Text_Processor {
 			return $permalink . $anchor;
 		}
 		return 'https://www.notion.so/' . $page_id . ( '' === $block_id ? '' : '#' . $block_id );
+	}
+
+	/** ID of the Notion page a link leads to, or an empty string for other websites. */
+	public static function linked_page( string $href ): string {
+		return self::parse_notion_link( $href )[0] ?? '';
+	}
+
+	/** Whether only members of the workspace can open a Notion link. Published pages have addresses on notion.site. */
+	public static function is_workspace_link( string $href ): bool {
+		return '' !== self::linked_page( $href ) && ! str_ends_with( strtolower( (string) wp_parse_url( $href, PHP_URL_HOST ) ), '.notion.site' );
 	}
 
 	/** @return array{0: string, 1: string}|null Page ID and block ID, either may be empty. */

@@ -159,10 +159,10 @@ Any Notion property can be saved as a WordPress custom field for your theme or o
 
 - **Formulas and diagrams**: KaTeX, mhchem and Mermaid are part of the plugin and are only loaded on pages that contain formulas or diagrams; Mermaid, which is large, when a diagram comes into view. They can be loaded from a CDN instead.
 - **Code** is highlighted for about 50 languages and has a button to copy it. Other languages are shown as plain text.
-- **Inline databases** keep the layout, filter, order, groups and visible properties of their first view in Notion. Under **Content**, choose **Show all views** to get tabs for all of them, or pick a view or layout for individual databases.
+- **Inline databases** keep the layout, filter, order, groups and visible properties of their first view in Notion. Under **Content**, choose **Show all views** to get tabs for all of them (up to 20), or pick a view or layout for individual databases.
 - **Maps** load their tiles from OpenStreetMap when a visitor scrolls to them.
 - **Subpages** are published as pages of their own. They keep their hierarchy, and share the visibility and password of their parent.
-- **Links** to synced pages point to your site, and links to a block keep their position. Links to other Notion pages still lead to Notion.
+- **Links** to synced pages point to your site, and links to a block lead to the same block there. Links to other Notion pages still lead to Notion.
 - **Images and files** uploaded to Notion are stored in the media library once each, up to 50 MB, because Notion's links expire after about an hour. Scripts and outside addresses are removed from SVG images. HTML files are shown in a sandbox and not stored.
 - **Images from other websites** load from their own address. To store them as well, choose **Store images from other websites, too** under **Content**. Featured images are always stored, because WordPress needs a file.
 - **Embeds**: websites that you allow, and those that WordPress supports itself, such as X and Spotify, are shown in place. Other websites appear as a card with title and image.

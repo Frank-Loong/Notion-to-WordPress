@@ -76,7 +76,7 @@ class ContentConverterTest extends \PHPUnit\Framework\TestCase {
         $html = $this->convert( $blocks, 'gutenberg' );
 
         $this->assertStringContainsString( '<!-- wp:heading {"level":2} -->', $html );
-		$this->assertStringContainsString( '<h2 id="notion-block-b2" class="notion-block notion-heading_2">Title</h2>', $html );
+		$this->assertStringContainsString( '<h2 id="notion-block-b2" class="notion-block notion-heading_2 notion-block-b2">Title</h2>', $html );
     }
 
     /**

@@ -28,7 +28,7 @@ class API {
 	private const MAX_RETRY_WAIT       = 60.0;
 
 	/** Most views of one embedded database, and most pages whose first picture is looked up. */
-	private const MAX_VIEWS    = 10;
+	private const MAX_VIEWS    = 20;
 	private const MAX_PREVIEWS = 100;
 
 	/** Blocks whose children belong to another page, or cannot be read at all. */
