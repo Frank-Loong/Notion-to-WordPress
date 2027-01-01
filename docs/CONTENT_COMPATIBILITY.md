@@ -4,6 +4,8 @@
 
 This reference documents how each Notion block and inline database view maps to WordPress. Content can be stored either as clean HTML or as native Gutenberg blocks—in block mode, paragraphs, headings, lists, quotes, images, and dividers become native core blocks while richer Notion structures use HTML blocks.
 
+To see it all at once, compare [one page in Notion](https://frankloong.notion.site/4487544376be817d8c11e95cff526456) with [the same page in WordPress](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json).
+
 ## Blocks
 
 | Notion block | WordPress output | Notes |
@@ -38,7 +40,7 @@ This reference documents how each Notion block and inline database view maps to 
 
 ## Inline databases
 
-- **View fidelity**: Filters, quick filters, sorts, visible columns, and grouping come directly from your Notion view. By default Foldship uses the database's first view; you can override the view or layout per database under **Content**.
+- **View fidelity**: Filters, quick filters, sorts, visible columns, and grouping come directly from your Notion view. Linked views of a database work like the original. By default Foldship uses the database's first view; you can override the view or layout per database under **Content**.
 - **Card covers**: Gallery and board cards display either the page cover or the first image from the property configured as the view's card preview.
 - **Property types**: All Notion property types are rendered—including formulas, rollups, relations, people, files, unique IDs, places, and buttons (rendered empty).
 - **Multi-view tabs**: Enable **Show all views** under **Content** to let visitors switch between up to 20 Notion views using tabs.

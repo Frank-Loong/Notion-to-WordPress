@@ -121,7 +121,15 @@ function query(sourceKey, body, field) {
       key(page.parent?.[field] || '') === sourceKey &&
       matches(page, body.filter)
   );
-  if (body.sorts?.[0]?.timestamp === 'last_edited_time') {
+  const sort = body.sorts?.[0];
+  if (sort?.property) {
+    const number = page =>
+      Object.values(page.properties).find(({ id }) => id === sort.property)
+        ?.number ?? 0;
+    const order = sort.direction === 'descending' ? -1 : 1;
+    pages.sort((a, b) => order * (number(a) - number(b)));
+  }
+  if (sort?.timestamp === 'last_edited_time') {
     pages.sort((a, b) => a.last_edited_time.localeCompare(b.last_edited_time));
   }
   if (queryLimit === 0 || pages.length <= queryLimit) {
@@ -202,6 +210,12 @@ function route(method, url, body, version) {
   }
   if ((m = path.match(/^databases\/([^/]+)$/)) && method === 'GET') {
     const database = db.databases[key(m[1])];
+    if (database?.__linked && version < '2025-09-03')
+      return error(
+        400,
+        'validation_error',
+        `Database with ID ${database.id} is a linked database. Database retrievals do not support linked databases.`
+      );
     return database ? { status: 200, body: database } : noDatabase(key(m[1]));
   }
   if ((m = path.match(/^data_sources\/([^/]+)\/query$/)) && method === 'POST') {

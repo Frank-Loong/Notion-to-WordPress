@@ -74,12 +74,6 @@ if ( ( $argv[1] ?? '' ) === '--export' ) {
 	e2e_export_demo( $argv[2], dirname( __DIR__, 2 ) . '/demo/content' );
 	exit( 0 );
 }
-if ( ( $argv[1] ?? '' ) === '--scene' ) {
-	require __DIR__ . '/demo-content.php';
-	require __DIR__ . '/demo.php';
-	echo json_encode( e2e_demo_scene( $argv[2], (int) $argv[3], (array) json_decode( $argv[4], true ) ), JSON_UNESCAPED_SLASHES ), "\n";
-	exit( 0 );
-}
 if ( ( $argv[1] ?? '' ) === '--links' ) {
 	echo json_encode( array_map( static fn( string $id ): string => (string) get_permalink( E2E::post( $id )->ID ), array_slice( $argv, 2 ) ), JSON_UNESCAPED_SLASHES ), "\n";
 	exit( 0 );

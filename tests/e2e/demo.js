@@ -13,7 +13,8 @@
 
 const { execFileSync } = require('child_process');
 const fs = require('fs');
-const { boat, waves } = require('./demo-files.js');
+const { blocks, capture } = require('./demo-blocks.js');
+const { Recording } = require('./demo-recording.js');
 const os = require('os');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -24,120 +25,8 @@ const images = path.resolve(process.argv[2] || 'images');
 const directory = '../.wordpress-org';
 const language = process.argv[3];
 const languages = { en: '', zh: '-zh_CN' };
+const webp = name => path.join(images, `${name}.webp`);
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-/** A film, frame by frame, with a drawn pointer. */
-class Recording {
-  constructor(page, clip) {
-    this.page = page;
-    this.clip = clip;
-    this.frames = [];
-    this.pointer = {
-      x: clip.x + clip.width * 0.6,
-      y: clip.y + clip.height * 0.75,
-    };
-  }
-
-  async draw(scale = 1) {
-    await this.page.evaluate(
-      ({ x, y, size }) => {
-        let pointer = document.getElementById('demo-pointer');
-        if (!pointer) {
-          pointer = document.createElement('div');
-          pointer.id = 'demo-pointer';
-          pointer.innerHTML =
-            '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 2.5v17l4.6-4.4 2.9 6.7 3-1.3-2.9-6.5h6.4Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-          pointer.style.cssText =
-            'position:fixed;left:0;top:0;z-index:999999;pointer-events:none;transform-origin:0 0';
-          document.body.append(pointer);
-        }
-        pointer.style.transform = `translate(${x - 5}px, ${y - 2}px) scale(${size})`;
-      },
-      { ...this.pointer, size: scale }
-    );
-  }
-
-  async hold(ms) {
-    this.frames.push({
-      image: await this.page.screenshot({
-        clip: this.clip,
-        animations: 'allow',
-      }),
-      ms,
-    });
-  }
-
-  /** Real time, for example while a sync is running. */
-  async watch(until, ms = 90) {
-    while (!(await until())) await this.hold(ms);
-  }
-
-  async play(count, ms = 40) {
-    for (let index = 0; index < count; index += 1) await this.hold(ms);
-  }
-
-  async click(target) {
-    const box = await target.boundingBox();
-    const from = { ...this.pointer };
-    const to = {
-      x: box.x + Math.min(box.width / 2, 160),
-      y: box.y + box.height / 2,
-    };
-    for (let step = 1; step <= 9; step += 1) {
-      const eased = 0.5 - Math.cos((step / 9) * Math.PI) / 2;
-      this.pointer = {
-        x: from.x + (to.x - from.x) * eased,
-        y: from.y + (to.y - from.y) * eased,
-      };
-      await this.page.mouse.move(this.pointer.x, this.pointer.y);
-      await this.draw();
-      await this.hold(35);
-    }
-    await this.draw(0.82);
-    await this.hold(70);
-    await this.draw();
-    await target.click();
-  }
-
-  save(name, width, quality = 80) {
-    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'foldship-demo-'));
-    const list = this.frames.map(({ image, ms }, index) => {
-      fs.writeFileSync(path.join(folder, `${index}.png`), image);
-      return `file '${index}.png'\nduration ${ms / 1000}`;
-    });
-    fs.writeFileSync(
-      path.join(folder, 'list.txt'),
-      `${list.join('\n')}\nfile '${this.frames.length - 1}.png'\n`
-    );
-    const file = path.join(images, `${name}.webp`);
-    execFileSync('ffmpeg', [
-      '-y',
-      '-v',
-      'error',
-      '-f',
-      'concat',
-      '-i',
-      path.join(folder, 'list.txt'),
-      '-vf',
-      `scale=${width}:-2:flags=lanczos`,
-      '-fps_mode',
-      'vfr',
-      '-c:v',
-      'libwebp_anim',
-      '-quality',
-      String(quality),
-      '-compression_level',
-      '5',
-      '-loop',
-      '0',
-      file,
-    ]);
-    fs.rmSync(folder, { recursive: true });
-    console.log(
-      `${name}.webp  ${this.frames.length} frames, ${Math.round(fs.statSync(file).size / 1024)} KB`
-    );
-  }
-}
 
 async function still(name, image, width) {
   const file = path.join(images, name);
@@ -209,12 +98,6 @@ const run = (...options) =>
 /** What the drawn windows say. */
 const words = {
   en: {
-    title: 'First voyage',
-    category: 'Logbook',
-    text: 'We launched our first paper boat today.',
-    note: 'It floats! The ducks look worried.',
-    image: 'The crew, just before departure',
-    fleet: 'The fleet',
     form: 'New integration',
     name: 'Name',
     type: 'Type',
@@ -235,12 +118,6 @@ const words = {
     done: 'Foldship can read this database',
   },
   zh: {
-    title: '首航',
-    category: '航海日志',
-    text: '今天，我们的第一只纸船下水了。',
-    note: '浮起来了！鸭子们有点担心。',
-    image: '出发前的全体船员',
-    fleet: '船队',
     form: '新建集成',
     name: '名称',
     type: '类型',
@@ -258,141 +135,6 @@ const words = {
   },
 };
 const fonts = 'Inter, "Noto Sans CJK SC", "Helvetica Neue", sans-serif';
-
-/**
- * Someone writes on the left, a boat brings it over, and the real post on the right changes.
- *
- * @param {Buffer[]} posts The real post after each of the three syncs, and before them.
- */
-async function voyage(page, language, posts, files) {
-  const say = words[language];
-  const picture = name =>
-    `data:image/jpeg;base64,${fs.readFileSync(path.join(files, name)).toString('base64')}`;
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.setContent(`<!doctype html><style>
-    * { box-sizing: border-box; }
-    body { margin: 0; width: 1280px; height: 720px; overflow: hidden; position: relative; font-family: ${fonts}; background: linear-gradient(#ffd9c9, #fff0e4 78%); }
-    .window { position: absolute; top: 40px; width: 560px; height: 560px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 26px 60px rgb(120 40 20 / 24%), 0 3px 12px rgb(120 40 20 / 12%); }
-    .bar { height: 38px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: #6b625e; background: #f7f4f2; border-bottom: 1px solid #ece7e4; }
-    .bar i { position: absolute; top: 14px; left: 16px; width: 10px; height: 10px; border-radius: 50%; background: #dcd5d1; } .bar i + i { left: 32px } .bar i + i + i { left: 48px }
-    #site img { position: absolute; top: 38px; left: 0; width: 100%; }
-    #editor main { padding: 34px 44px; color: #37352f; font-size: 19px; line-height: 1.5; }
-    h1 { margin: 0 0 14px; font-size: 38px; line-height: 1.2; } main > * { margin: 0 0 14px; }
-    .note { display: flex; gap: 10px; padding: 13px 15px; border-radius: 6px; background: #e7f3f8; }
-    figure { margin: 0; } figure img { display: block; width: 100%; height: 190px; object-fit: cover; border-radius: 4px; }
-    figcaption { font-size: 15px; color: #787774; margin-top: 5px; }
-    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .cards div { border: 1px solid #e6e3e0; border-radius: 8px; overflow: hidden; font-size: 13px; padding-bottom: 7px; } .cards img { display: block; width: 100%; height: 58px; object-fit: cover; margin-bottom: 6px; } .cards span { padding-left: 9px; }
-    b.caret { display: inline-block; width: 2px; height: 1.15em; margin-left: 1px; background: #ea3f2b; vertical-align: -0.2em; }
-    svg { position: absolute; left: 0; bottom: 0; }
-  </style>
-  <div class="window" id="editor" style="left: 50px"><div class="bar"><i></i><i></i><i></i>Notion</div><main></main></div>
-  <div class="window" id="site" style="right: 50px"><div class="bar"><i></i><i></i><i></i>WordPress</div>${posts.map(post => `<img src="data:image/png;base64,${post.toString('base64')}">`).join('')}</div>
-  <svg width="1280" height="150" viewBox="0 675 1600 187.5"></svg>`);
-  const film = new Recording(page, { x: 0, y: 0, width: 1280, height: 720 });
-  const state = {
-    text: say.text,
-    note: null,
-    image: 0,
-    fleet: 0,
-    caret: 'text',
-    boat: -0.2,
-    post: 0,
-    next: 0,
-  };
-  let time = 0;
-  const show = async (ms = 50) => {
-    const turn = (time / 4000) * 2 * Math.PI;
-    time += ms;
-    const at = -60 + 1720 * state.boat;
-    const sea =
-      waves(728, 7, 4, '#7fbdd3', turn) +
-      boat(
-        at,
-        774 + 5 * Math.sin(2 * turn),
-        140,
-        undefined,
-        4 * Math.cos(2 * turn)
-      ) +
-      waves(757, 9, 3, '#2e80aa', -turn);
-    await page.evaluate(
-      ({ state, say, sea, photos }) => {
-        const caret = name =>
-          state.caret === name ? '<b class="caret"></b>' : '';
-        document.querySelector('svg').innerHTML = sea;
-        document.querySelector('main').innerHTML =
-          `<h1>${say.title}</h1><p>${state.text}${caret('text')}</p>` +
-          (state.note === null
-            ? ''
-            : `<div class="note"><span>⛵</span><span>${state.note}${caret('note')}</span></div>`) +
-          (state.image
-            ? `<figure style="opacity:${state.image};transform:translateY(${(1 - state.image) * 18}px)"><img src="${photos[0]}" style="${state.fleet ? 'height:110px' : ''}">${state.fleet ? '' : `<figcaption>${say.image}</figcaption>`}</figure>`
-            : '') +
-          (state.fleet
-            ? `<div style="opacity:${state.fleet}"><strong>${say.fleet}</strong><div class="cards" style="margin-top:8px">${photos
-                .slice(1)
-                .map(
-                  (photo, index) =>
-                    `<div><img src="${photo}"><span>${say.boats[index]}</span></div>`
-                )
-                .join('')}</div></div>`
-            : '');
-        document.querySelectorAll('#site img').forEach((image, index) => {
-          image.style.opacity =
-            index <= state.post ? 1 : index === state.post + 1 ? state.next : 0;
-        });
-      },
-      {
-        state,
-        say: { ...say, boats: posts.boats },
-        sea,
-        photos: ['harbour.jpg', 'rain.jpg', 'sea.jpg', 'forest.jpg'].map(
-          picture
-        ),
-      }
-    );
-    await film.hold(ms);
-  };
-  const wait = async ms => {
-    for (let rest = ms; rest > 0; rest -= 100) await show(100);
-  };
-  const appear = async name => {
-    for (let step = 1; step <= 5; step += 1) {
-      state[name] = step / 5;
-      await show();
-    }
-  };
-  const sail = async () => {
-    state.caret = '';
-    for (let step = 0; step <= 22; step += 1) {
-      state.boat = 0.5 - Math.cos((step / 22) * Math.PI) / 2;
-      state.next = Math.min(1, Math.max(0, (step - 13) / 3));
-      await show();
-    }
-    Object.assign(state, { boat: -0.2, post: state.post + 1, next: 0 });
-  };
-  await wait(700);
-  state.note = '';
-  state.caret = 'note';
-  const pace = language === 'zh' ? 1 : 2;
-  for (let length = 1; length <= say.note.length; length += pace) {
-    state.note = say.note.slice(0, length + pace - 1);
-    await show(60);
-  }
-  await sail();
-  await wait(700);
-  await appear('image');
-  await wait(200);
-  await sail();
-  await wait(700);
-  await appear('fleet');
-  await wait(200);
-  await sail();
-  await wait(2600);
-  film.save(`hero${languages[language]}`, 1280);
-  const last = film.frames.at(-1).image;
-  await still(`hero-still${languages[language]}.webp`, last, 1280);
-  return last;
-}
 
 /** What to click in Notion, redrawn in a simple way: create an integration, and connect the database. */
 async function connecting(page, language) {
@@ -462,7 +204,7 @@ async function connecting(page, language) {
       await film.hold(1000);
     }
   }
-  film.save(`notion-connect${languages[language]}`, 960);
+  film.save(webp(`notion-connect${languages[language]}`), 960);
 }
 
 async function take(browser, language, files) {
@@ -514,7 +256,7 @@ async function take(browser, language, files) {
   );
   await setup.play(6, 80);
   await setup.hold(3200);
-  setup.save(`demo-setup${suffix}`, 1200);
+  setup.save(webp(`demo-setup${suffix}`), 1200);
   await page.evaluate(() => document.getElementById('demo-pointer').remove());
 
   await page.reload();
@@ -581,7 +323,7 @@ async function take(browser, language, files) {
   );
   await live.play(5, 60);
   await live.hold(2600);
-  live.save(`demo-webhook${suffix}`, 1200);
+  live.save(webp(`demo-webhook${suffix}`), 1200);
   await page.addStyleTag({
     content: '#demo-pointer, #foldship-toast { display: none !important }',
   });
@@ -589,7 +331,9 @@ async function take(browser, language, files) {
   await page.setViewportSize({ width: 1280, height: 760 });
 
   // The published pages. Themes differ in width; this one is a little wider than the default.
-  const links = JSON.parse(run('--links', demo.ids.guide, demo.ids.log));
+  const links = JSON.parse(
+    run('--links', demo.ids.guide, demo.ids.log, demo.ids.all)
+  );
   run('--export', language);
   const reader = await browser.newContext({
     viewport: { width: 1280, height: 900 },
@@ -637,7 +381,7 @@ async function take(browser, language, files) {
     await pause(350);
     await views.hold(1700);
   }
-  views.save(`demo-views${suffix}`, 1200);
+  views.save(webp(`demo-views${suffix}`), 1200);
 
   const canvas = await context.newPage();
   const compose = async (name, windows, options) => {
@@ -655,55 +399,7 @@ async function take(browser, language, files) {
   const top = await article.screenshot({
     clip: { x: 0, y: 0, width: 1280, height: 1000 },
   });
-  const phone = await browser.newContext({
-    viewport: { width: 560, height: 522 },
-    deviceScaleFactor: 2,
-    colorScheme: 'light',
-  });
-  const posts = [];
-  for (const scene of [0, 1, 2, 3]) {
-    const { link, boats } = JSON.parse(
-      run('--scene', language, String(scene), JSON.stringify(words[language]))
-    );
-    const post = await phone.newPage();
-    await post.goto(link, { waitUntil: 'load' });
-    await post.addStyleTag({
-      content:
-        'header.wp-block-template-part, .wp-block-search, body::before { display: none !important } footer.wp-block-template-part { display: none !important } main { margin-top: 0 !important }',
-    });
-    // What the theme puts below the text would only jump around.
-    await post.evaluate(() => {
-      for (
-        let node = document.querySelector('.entry-content');
-        node.tagName !== 'MAIN';
-        node = node.parentElement
-      ) {
-        for (
-          let next = node.nextElementSibling;
-          next;
-          next = next.nextElementSibling
-        )
-          next.style.display = 'none';
-      }
-    });
-    await settle(post);
-    if (scene === 3)
-      await post
-        .locator('.notion-database')
-        .evaluate(node =>
-          window.scrollTo(
-            0,
-            node.getBoundingClientRect().top + window.scrollY - 190
-          )
-        );
-    await pause(200);
-    posts.push(await post.screenshot());
-    posts.boats = boats;
-    await post.close();
-  }
-  await phone.close();
   const stage = await context.newPage();
-  await voyage(stage, language, posts, files);
   await connecting(stage, language);
   if (language === 'en') {
     await compose(
@@ -750,6 +446,36 @@ async function take(browser, language, files) {
   }
   await reader.close();
   await context.close();
+  return links[2];
+}
+
+/** The film at the top of the README, and its last picture for those who want no motion. */
+async function hero(language, post) {
+  // The full browser, because the small one shows no PDF. The scale reaches the frames of other websites.
+  const browser = await chromium.launch({
+    channel: 'chromium',
+    args: ['--force-device-scale-factor=2'],
+    proxy: process.env.HTTPS_PROXY && {
+      server: process.env.HTTPS_PROXY,
+      bypass: new URL(site).hostname,
+    },
+  });
+  try {
+    const shots = await Promise.all([
+      capture(browser, language),
+      capture(browser, language, post),
+    ]);
+    const icon = fs.readFileSync(path.join(root, 'assets/icon.svg'), 'utf8');
+    const film = await blocks(browser, language, shots, icon);
+    film.save(webp(`hero${languages[language]}`), 1120, 74);
+    await still(
+      `hero-still${languages[language]}.webp`,
+      film.frames.at(-1).image,
+      1120
+    );
+  } finally {
+    await browser.close();
+  }
 }
 
 (async () => {
@@ -760,7 +486,7 @@ async function take(browser, language, files) {
   ]);
   const browser = await chromium.launch();
   try {
-    await take(browser, language, files);
+    await hero(language, await take(browser, language, files));
   } finally {
     fs.rmSync(files, { recursive: true });
     await browser.close();

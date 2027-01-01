@@ -29,9 +29,16 @@ function e2e_demo( string $language, string $files ): array {
 	update_option( 'blogname', $content['name'] );
 	update_option( 'date_format', $say( 'F j, Y', 'Y 年 n 月 j 日' ) );
 
+	// Wikipedia limits the requests of an address, and an empty preview would stay for an hour.
+	$bookmark = $say( 'https://en.wikipedia.org/wiki/Duck', 'https://zh.wikipedia.org/wiki/鸭' );
+	for ( $try = 0; $try < 8 && '' === Foldship\Services\Link_Preview::get( $bookmark )['title']; ++$try ) {
+		delete_transient( 'foldship_link_' . md5( $bookmark ) );
+		sleep( 5 );
+	}
+
 	$stored = array();
 	foreach ( (array) glob( "$files/*" ) as $file ) {
-		$types = array( 'jpg' => 'image/jpeg', 'pdf' => 'application/pdf', 'mp4' => 'video/mp4' );
+		$types = array( 'jpg' => 'image/jpeg', 'pdf' => 'application/pdf', 'mp4' => 'video/mp4', 'mp3' => 'audio/mpeg', 'csv' => 'text/csv', 'html' => 'text/html' );
 		$stored[ basename( $file ) ] = array( 'type' => $types[ pathinfo( $file, PATHINFO_EXTENSION ) ], 'base64' => base64_encode( (string) file_get_contents( $file ) ) );
 	}
 	$options = static fn( string ...$names ): array => array( 'type' => 'select', 'select' => array( 'options' => array_map( static fn( string $name ): array => array( 'name' => $name ), $names ) ) );
@@ -46,8 +53,8 @@ function e2e_demo( string $language, string $files ): array {
 	$turn  = static function ( array $nodes, string $page ) use ( &$turn, &$ids, &$pages, $content ): array {
 		$blocks = array();
 		foreach ( $nodes as $node ) {
-			if ( 'fleet' === $node['type'] ) {
-				$blocks[] = array( 'id' => e2e_demo_fleet( $content['fleet'] ) ) + E2E::block( 'child_database', array( 'title' => $content['fleet']['title'] ) );
+			if ( in_array( $node['type'], array( 'fleet', 'linked', 'form', 'crew' ), true ) ) {
+				array_push( $blocks, ...( 'e2e_demo_' . $node['type'] )( $content, $node['data'] ) );
 				continue;
 			}
 			$is_page = 'child_page' === $node['type'];
@@ -103,124 +110,255 @@ function e2e_demo( string $language, string $files ): array {
 function e2e_demo_resolve( string $json, array $ids ): string {
 	$hex = static fn( string $id ): string => str_replace( '-', '', $id );
 	return (string) preg_replace_callback(
-		'/\{\{(file|page):([^}#]+)(?:#([^}]+))?\}\}/',
-		static fn( array $match ): string => 'file' === $match[1]
-			? E2E::mock_origin() . "/files/$match[2]?X-Amz-Algorithm=AWS4"
-			: 'https://www.notion.so/' . $hex( $ids[ $match[2] ] ) . ( isset( $match[3] ) ? '#' . $hex( $ids[ "$match[2]#$match[3]" ] ) : '' ),
+		'/\{\{(file|page|id):([^}#]+)(?:#([^}]+))?\}\}/',
+		static function ( array $match ) use ( $ids, $hex ): string {
+			if ( 'file' === $match[1] ) {
+				return E2E::mock_origin() . "/files/$match[2]?X-Amz-Algorithm=AWS4";
+			}
+			$block = isset( $match[3] ) ? $ids[ "$match[2]#$match[3]" ] : '';
+			return 'id' === $match[1]
+				? ( '' === $block ? $ids[ $match[2] ] : $block )
+				: 'https://www.notion.so/' . $hex( $ids[ $match[2] ] ) . ( '' === $block ? '' : '#' . $hex( $block ) );
+		},
 		$json
 	);
 }
 
-/** The database of the fleet with all its views. Returns its ID. */
-function e2e_demo_fleet( array $fleet ): string {
-	$id     = 'c0000000-0000-4000-8000-000000000201';
-	$source = 'e0000000-0000-4000-8000-000000000201';
-	$fields = $fleet['fields'];
-	$names  = $fleet['views'];
-	$option = static fn( array $option ): array => array( 'id' => md5( $option[0] ), 'name' => $option[0], 'color' => $option[1] );
-	$papers = array_combine( array_column( $fleet['papers'], 0 ), array_map( $option, $fleet['papers'] ) );
-	$states = array_combine( array_column( $fleet['states'], 0 ), array_map( $option, $fleet['states'] ) );
+/** A fixed ID, so that the sample databases can refer to each other. */
+function e2e_demo_id( string $kind, int $number ): string {
+	return sprintf( '%s0000000-0000-4000-8000-%012d', $kind, $number );
+}
+
+/**
+ * The fields of a database as Notion describes them.
+ *
+ * @param array<string, string>        $names Names by key.
+ * @param array<string, array<mixed>>  $types Type and more by the same keys. The key is the ID of the property, too.
+ * @return array<string, array<string, mixed>>
+ */
+function e2e_demo_schema( array $names, array $types ): array {
+	$schema = array();
+	foreach ( $types as $key => list( $type, $more ) ) {
+		$schema[ $names[ $key ] ] = array( 'id' => 'title' === $type ? 'title' : $key, 'type' => $type, $type => $more );
+	}
+	return $schema;
+}
+
+/** Options of a select, by name. */
+function e2e_demo_options( array $options ): array {
+	$list = array();
+	foreach ( $options as list( $name, $color ) ) {
+		$list[ $name ] = array( 'id' => md5( $name ), 'name' => $name, 'color' => $color );
+	}
+	return $list;
+}
+
+/** Which properties a view shows. */
+function e2e_demo_columns( array $keys, string ...$shown ): array {
+	return array_map( static fn( string $key ): array => array( 'property_id' => 'name' === $key ? 'title' : $key, 'visible' => in_array( $key, $shown, true ) ), $keys );
+}
+
+function e2e_demo_file( string $name ): array {
+	return array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . "/files/$name?X-Amz-Algorithm=AWS4" ) );
+}
+
+/** A row of a database. Each value is the type of the property and its content. */
+function e2e_demo_row( string $id, string $source, string $icon, string $photo, array $names, array $values ): array {
+	$properties = array();
+	foreach ( $values as $key => list( $type, $value ) ) {
+		$properties[ $names[ $key ] ] = array( 'id' => 'title' === $type ? 'title' : $key, 'type' => $type, $type => $value );
+	}
+	return E2E::page(
+		$id,
+		$values['name'][1][0]['plain_text'],
+		array(),
+		array(
+			'parent'     => array( 'type' => 'data_source_id', 'data_source_id' => $source ),
+			'icon'       => array( 'type' => 'emoji', 'emoji' => $icon ),
+			'cover'      => e2e_demo_file( $photo ),
+			'properties' => $properties,
+		)
+	);
+}
+
+/**
+ * Puts a database on a page.
+ *
+ * @param array<int, array<string, mixed>> $views
+ * @param array<string, mixed>             $more  Further properties of the database.
+ * @return array<string, mixed> Its block.
+ */
+function e2e_demo_place( string $id, string $title, string $source, array $views, array $more = array() ): array {
+	foreach ( $views as &$view ) {
+		$view += array( 'id' => E2E::id(), 'object' => 'view', 'url' => 'https://www.notion.so/' . $view['type'], 'parent' => array( 'type' => 'database_id', 'database_id' => $id ), 'data_source_id' => 'dashboard' === $view['type'] ? null : $source );
+	}
+	E2E::mock( 'put', array( 'views' => $views, 'databases' => array( E2E::database( $id, array(), $more + array( 'title' => E2E::rich( $title ) ) ) ) ) );
+	return array( 'id' => $id ) + E2E::block( 'child_database', array( 'title' => $title ) );
+}
+
+/** The database of the fleet with all its views. */
+function e2e_demo_fleet( array $content ): array {
+	$fleet  = $content['fleet'];
+	$source = e2e_demo_id( 'e', 201 );
+	$names  = $fleet['fields'];
+	$papers = e2e_demo_options( $fleet['papers'] );
+	$states = e2e_demo_options( $fleet['states'] );
 	$groups = array();
 	foreach ( array_values( $states ) as $index => $state ) {
 		$groups[] = array( 'name' => array( 'To-do', 'In progress', 'Complete' )[ $index ], 'option_ids' => array( $state['id'] ) );
 	}
-	$schema = array(
-		$fields['name']     => array( 'id' => 'title', 'type' => 'title', 'title' => array() ),
-		$fields['state']    => array( 'id' => 's', 'type' => 'status', 'status' => array( 'options' => array_values( $states ), 'groups' => $groups ) ),
-		$fields['paper']    => array( 'id' => 'k', 'type' => 'select', 'select' => array( 'options' => array_values( $papers ) ) ),
-		$fields['date']     => array( 'id' => 'd', 'type' => 'date', 'date' => array() ),
-		$fields['distance'] => array( 'id' => 'n', 'type' => 'number', 'number' => array( 'format' => 'number', 'show_as' => array() ) ),
-		$fields['goal']     => array( 'id' => 'p', 'type' => 'number', 'number' => array( 'format' => 'percent' ) ),
-		$fields['pond']     => array( 'id' => 'l', 'type' => 'place', 'place' => array() ),
-		$fields['photo']    => array( 'id' => 'f', 'type' => 'files', 'files' => array() ),
+	$schema = e2e_demo_schema(
+		$names,
+		array(
+			'name'     => array( 'title', array() ),
+			'state'    => array( 'status', array( 'options' => array_values( $states ), 'groups' => $groups ) ),
+			'paper'    => array( 'select', array( 'options' => array_values( $papers ) ) ),
+			'date'     => array( 'date', array() ),
+			'distance' => array( 'number', array( 'format' => 'number' ) ),
+			'goal'     => array( 'number', array( 'format' => 'percent' ) ),
+			'pond'     => array( 'place', array() ),
+			'photo'    => array( 'files', array() ),
+		)
 	);
-	$file   = static fn( string $name ): array => array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . "/files/$name?X-Amz-Algorithm=AWS4" ) );
 	$pages  = array();
-	foreach ( $fleet['rows'] as $row ) {
-		$pages[] = E2E::page(
-			E2E::id(),
-			$row['name'],
-			array(),
+	foreach ( $fleet['rows'] as $index => $row ) {
+		$pages[] = e2e_demo_row(
+			e2e_demo_id( 'b', 201 + $index ),
+			$source,
+			$row['icon'],
+			$row['photo'],
+			$names,
 			array(
-				'parent'     => array( 'type' => 'data_source_id', 'database_id' => $id, 'data_source_id' => $source ),
-				'icon'       => array( 'type' => 'emoji', 'emoji' => $row['icon'] ),
-				'cover'      => $file( $row['photo'] ),
-				'properties' => array(
-					$fields['name']     => array( 'id' => 'title', 'type' => 'title', 'title' => E2E::rich( $row['name'] ) ),
-					$fields['state']    => array( 'id' => 's', 'type' => 'status', 'status' => $states[ $row['state'] ] ),
-					$fields['paper']    => array( 'id' => 'k', 'type' => 'select', 'select' => $papers[ $row['paper'] ] ),
-					$fields['date']     => array( 'id' => 'd', 'type' => 'date', 'date' => array( 'start' => $row['start'], 'end' => '' === $row['end'] ? null : $row['end'] ) ),
-					$fields['distance'] => array( 'id' => 'n', 'type' => 'number', 'number' => $row['distance'] ),
-					$fields['goal']     => array( 'id' => 'p', 'type' => 'number', 'number' => $row['goal'] ),
-					$fields['pond']     => array( 'id' => 'l', 'type' => 'place', 'place' => null === $row['pond'] ? null : array( 'name' => $row['pond'][0], 'lat' => $row['pond'][1], 'lon' => $row['pond'][2], 'address' => null ) ),
-					$fields['photo']    => array( 'id' => 'f', 'type' => 'files', 'files' => array( array( 'name' => $row['photo'] ) + $file( $row['photo'] ) ) ),
-				),
+				'name'     => array( 'title', E2E::rich( $row['name'] ) ),
+				'state'    => array( 'status', $states[ $row['state'] ] ),
+				'paper'    => array( 'select', $papers[ $row['paper'] ] ),
+				'date'     => array( 'date', array( 'start' => $row['start'], 'end' => '' === $row['end'] ? null : $row['end'] ) ),
+				'distance' => array( 'number', $row['distance'] ),
+				'goal'     => array( 'number', $row['goal'] ),
+				'pond'     => array( 'place', null === $row['pond'] ? null : array( 'name' => $row['pond'][0], 'lat' => $row['pond'][1], 'lon' => $row['pond'][2], 'address' => null ) ),
+				'photo'    => array( 'files', array( array( 'name' => $row['photo'] ) + e2e_demo_file( $row['photo'] ) ) ),
 			)
 		);
 	}
-	$show  = static fn( string ...$shown ): array => array_map( static fn( string $property ): array => array( 'property_id' => $property, 'visible' => in_array( $property, $shown, true ) ), array( 'title', 's', 'k', 'd', 'n', 'p', 'l', 'f' ) );
-	$by    = static fn( string $type, string $property, array $more = array() ): array => array( 'type' => $type, 'property_id' => $property, 'sort' => array( 'type' => 'ascending' ), 'hide_empty_groups' => false ) + $more;
-	$sum   = array( 'aggregator' => 'sum', 'property_id' => 'n' );
-	$cover = array( 'type' => 'page_cover' );
-	$month = $by( 'date', 'd', array( 'group_by' => 'month' ) );
-	$far   = array( array( 'property' => 'n', 'direction' => 'descending' ) );
-	$views = array(
-		array( 'gallery', 'gallery', array( 'properties' => $show( 'title', 's', 'k' ), 'cover' => $cover ) ),
-		array( 'board', 'board', array( 'properties' => $show( 'title', 'k', 'n' ), 'group_by' => $by( 'status', 's', array( 'group_by' => 'option' ) ), 'cover' => $cover ) ),
-		array( 'table', 'table', array( 'properties' => $show( 'title', 's', 'k', 'd', 'n', 'p' ) ), $far ),
-		array( 'calendar', 'calendar', array( 'properties' => $show( 'title', 's' ), 'date_property_id' => 'd', 'view_range' => 'month', 'show_weekends' => true ) ),
-		array( 'timeline', 'timeline', array( 'properties' => $show( 'title', 'k' ), 'date_property_id' => 'd', 'color_by' => true, 'preference' => array( 'zoom_level' => 'month' ) ) ),
-		array( 'list', 'list', array( 'properties' => $show( 'title', 's', 'd' ) ) ),
-		array( 'chart', 'chart', array( 'chart_type' => 'column', 'x_axis' => $month, 'y_axis' => $sum, 'stack_by' => $by( 'select', 'k' ), 'reference_lines' => array( array( 'value' => 86, 'label' => $names['record'], 'color' => 'red', 'dash_style' => 'dash' ) ) ) ),
-		array( 'map', 'map', array( 'properties' => $show( 'title', 'k' ), 'map_by' => 'l', 'height' => 'medium' ) ),
-		array( 'form', 'form', array( 'is_form_closed' => false ) ),
-		array( 'dashboard', 'dashboard', array( 'rows' => array( array( 'id' => 'r1', 'widgets' => array( array( 'view_id' => 'w1', 'width' => 3 ), array( 'view_id' => 'w2', 'width' => 9 ) ) ), array( 'id' => 'r2', 'widgets' => array( array( 'view_id' => 'w3', 'width' => 6 ), array( 'view_id' => 'w4', 'width' => 6 ) ) ) ) ) ),
-		array( 'total', 'chart', array( 'chart_type' => 'number', 'value' => $sum ) ),
-		array( 'months', 'chart', array( 'chart_type' => 'line', 'x_axis' => $month, 'y_axis' => $sum, 'cumulative' => true, 'smooth_line' => true, 'height' => 'small' ) ),
-		array( 'kinds', 'chart', array( 'chart_type' => 'donut', 'x_axis' => $by( 'select', 'k' ), 'y_axis' => array( 'aggregator' => 'count' ), 'height' => 'small' ) ),
-		array( 'average', 'chart', array( 'chart_type' => 'bar', 'x_axis' => $by( 'select', 'k' ), 'y_axis' => array( 'aggregator' => 'average', 'property_id' => 'n' ), 'show_data_labels' => true ) ),
-	);
-	$items = array();
-	foreach ( $views as $index => $view ) {
-		$widget  = $index - 9;
-		$items[] = array_merge(
-			array( 'id' => $widget > 0 ? "w$widget" : E2E::id(), 'object' => 'view', 'name' => $names[ $view[0] ], 'type' => $view[1], 'url' => 'https://www.notion.so/' . $view[1], 'parent' => array( 'type' => 'database_id', 'database_id' => $id ), 'data_source_id' => 'dashboard' === $view[1] ? null : $source, 'sorts' => $view[3] ?? array(), 'configuration' => array( 'type' => $view[1] ) + $view[2] ),
-			$widget > 0 ? array( 'dashboard_view_id' => 'dashboard' ) : array()
-		);
-	}
-	E2E::mock(
-		'put',
-		array(
-			'databases' => array( E2E::database( $id, $schema, array( 'title' => E2E::rich( $fleet['title'] ) ) ) ),
-			'sources'   => array( array( 'object' => 'data_source', 'id' => $source, 'properties' => $schema ) ),
-			'pages'     => $pages,
-			'views'     => $items,
-		)
-	);
-	return $id;
+	E2E::mock( 'put', array( 'sources' => array( array( 'object' => 'data_source', 'id' => $source, 'properties' => $schema ) ), 'pages' => $pages ) );
+	return array( e2e_demo_place( e2e_demo_id( 'c', 201 ), $fleet['title'], $source, e2e_demo_views( $fleet ), array( 'properties' => $schema ) ) );
 }
 
 /**
- * A post that grows, for the film at the top of the README: first a line, then a note, a picture,
- * and a database. Syncs after each step.
+ * The views of the fleet, and the widgets of its dashboard.
  *
- * @param array<string, string> $words The same words that demo.js types on the left.
- * @return array{link: string, boats: string[]}
+ * @param string $only The name of a single view.
+ * @return array<int, array<string, mixed>>
  */
-function e2e_demo_scene( string $language, int $step, array $words ): array {
-	$id     = 'f0000000-0000-4000-8000-000000000301';
-	$fleet  = e2e_demo_content( $language )['fleet'];
-	$text   = static fn( string $content ): array => array( 'rich_text' => E2E::rich( $content ) );
-	$blocks = array(
-		E2E::block( 'paragraph', $text( $words['text'] ) ),
-		E2E::block( 'callout', $text( $words['note'] ) + array( 'icon' => array( 'type' => 'emoji', 'emoji' => '⛵' ), 'color' => 'blue_background' ) ),
-		E2E::block( 'image', array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . '/files/harbour.jpg?X-Amz-Algorithm=AWS4' ), 'caption' => E2E::rich( $words['image'] ) ) ),
-		array( 'id' => 'c0000000-0000-4000-8000-000000000201' ) + E2E::block( 'child_database', array( 'title' => $fleet['title'] ) ),
+function e2e_demo_views( array $fleet, string $only = '' ): array {
+	$names = $fleet['views'];
+	$show  = static fn( string ...$shown ): array => e2e_demo_columns( array_keys( $fleet['fields'] ), ...$shown );
+	$by    = static fn( string $type, string $property, array $more = array() ): array => array( 'type' => $type, 'property_id' => $property, 'sort' => array( 'type' => 'ascending' ), 'hide_empty_groups' => false ) + $more;
+	$sum   = array( 'aggregator' => 'sum', 'property_id' => 'distance' );
+	$cover = array( 'type' => 'page_cover' );
+	$month = $by( 'date', 'date', array( 'group_by' => 'month' ) );
+	$views = array(
+		'gallery'   => array( 'gallery', array( 'properties' => $show( 'name', 'state', 'paper' ), 'cover' => $cover ) ),
+		'board'     => array( 'board', array( 'properties' => $show( 'name', 'paper', 'distance' ), 'group_by' => $by( 'status', 'state', array( 'group_by' => 'option' ) ), 'cover' => $cover ) ),
+		'table'     => array( 'table', array( 'properties' => $show( 'name', 'state', 'paper', 'date', 'distance', 'goal' ) ) ),
+		'calendar'  => array( 'calendar', array( 'properties' => $show( 'name', 'state' ), 'date_property_id' => 'date', 'view_range' => 'month', 'show_weekends' => true ) ),
+		'timeline'  => array( 'timeline', array( 'properties' => $show( 'name', 'paper' ), 'date_property_id' => 'date', 'color_by' => true, 'preference' => array( 'zoom_level' => 'month' ) ) ),
+		'list'      => array( 'list', array( 'properties' => $show( 'name', 'state', 'date' ) ) ),
+		'chart'     => array( 'chart', array( 'chart_type' => 'column', 'x_axis' => $month, 'y_axis' => $sum, 'stack_by' => $by( 'select', 'paper' ), 'reference_lines' => array( array( 'value' => 86, 'label' => $names['record'], 'color' => 'red', 'dash_style' => 'dash' ) ) ) ),
+		'map'       => array( 'map', array( 'properties' => $show( 'name', 'paper' ), 'map_by' => 'pond', 'height' => 'medium' ) ),
+		'form'      => array( 'form', array( 'is_form_closed' => false ) ),
+		'dashboard' => array( 'dashboard', array( 'rows' => array( array( 'id' => 'r1', 'widgets' => array( array( 'view_id' => 'w0', 'width' => 3 ), array( 'view_id' => 'w1', 'width' => 9 ) ) ), array( 'id' => 'r2', 'widgets' => array( array( 'view_id' => 'w2', 'width' => 6 ), array( 'view_id' => 'w3', 'width' => 6 ) ) ) ) ) ),
 	);
-	E2E::add( E2E::page( $id, $words['title'], array( 'Status' => E2E::select( 'Published' ), 'Type' => E2E::select( 'Post' ), 'Category' => E2E::select( $words['category'] ) ), array( 'last_edited_time' => gmdate( 'c', time() + 60 * $step ) ) ), array_slice( $blocks, 0, $step + 1 ) );
-	E2E::sync();
+	$items = array();
+	foreach ( '' === $only ? $views : array( $only => $views[ $only ] ) as $key => list( $type, $configuration ) ) {
+		$items[] = array( 'name' => $names[ $key ], 'type' => $type, 'sorts' => 'table' === $key ? array( array( 'property' => 'distance', 'direction' => 'descending' ) ) : array(), 'configuration' => array( 'type' => $type ) + $configuration );
+	}
+	if ( '' === $only ) {
+		foreach ( array(
+			'total'   => array( 'chart_type' => 'number', 'value' => $sum ),
+			'months'  => array( 'chart_type' => 'line', 'x_axis' => $month, 'y_axis' => $sum, 'cumulative' => true, 'smooth_line' => true, 'height' => 'small' ),
+			'kinds'   => array( 'chart_type' => 'donut', 'x_axis' => $by( 'select', 'paper' ), 'y_axis' => array( 'aggregator' => 'count' ), 'height' => 'small' ),
+			'average' => array( 'chart_type' => 'bar', 'x_axis' => $by( 'select', 'paper' ), 'y_axis' => array( 'aggregator' => 'average', 'property_id' => 'distance' ), 'show_data_labels' => true ),
+		) as $key => $configuration ) {
+			$items[] = array( 'id' => 'w' . ( count( $items ) - count( $views ) ), 'name' => $names[ $key ], 'type' => 'chart', 'dashboard_view_id' => 'dashboard', 'configuration' => array( 'type' => 'chart' ) + $configuration );
+		}
+	}
+	return $items;
+}
+
+/** One view of the fleet, on another page. */
+function e2e_demo_linked( array $content, array $data ): array {
+	$source = e2e_demo_id( 'e', 201 );
+	return array( e2e_demo_place( E2E::id(), $data['title'], $source, e2e_demo_views( $content['fleet'], $data['view'] ), array( 'data_sources' => array( array( 'id' => $source, 'name' => $content['fleet']['title'] ) ), 'show_data_source_title' => false, '__linked' => true ) ) );
+}
+
+/** A database that only shows its form. */
+function e2e_demo_form( array $content ): array {
+	return array( e2e_demo_place( e2e_demo_id( 'c', 203 ), $content['form']['title'], e2e_demo_id( 'e', 203 ), array( array( 'name' => $content['form']['title'], 'type' => 'form', 'configuration' => array( 'type' => 'form', 'is_form_closed' => false ) ) ) ) );
+}
+
+/** The crew, with one property of each type, in two tables that fit on a page. */
+function e2e_demo_crew( array $content ): array {
+	$crew   = $content['crew'];
+	$source = e2e_demo_id( 'e', 202 );
+	$names  = $crew['fields'];
+	$ranks  = e2e_demo_options( $crew['ranks'] );
+	$skills = e2e_demo_options( $crew['skills'] );
+	$boats  = $content['fleet']['rows'];
+	$schema = e2e_demo_schema(
+		$names,
+		array(
+			'name'    => array( 'title', array() ),
+			'rank'    => array( 'select', array( 'options' => array_values( $ranks ) ) ),
+			'skills'  => array( 'multi_select', array( 'options' => array_values( $skills ) ) ),
+			'joined'  => array( 'date', array() ),
+			'swims'   => array( 'checkbox', array() ),
+			'raisins' => array( 'number', array( 'format' => 'number' ) ),
+			'note'    => array( 'rich_text', array() ),
+			'photo'   => array( 'files', array() ),
+			'number'  => array( 'unique_id', array( 'prefix' => 'CREW' ) ),
+			'boat'    => array( 'relation', array( 'data_source_id' => e2e_demo_id( 'e', 201 ) ) ),
+			'metres'  => array( 'rollup', array( 'function' => 'sum' ) ),
+			'year'    => array( 'formula', array( 'expression' => '' ) ),
+			'mail'    => array( 'email', array() ),
+			'phone'   => array( 'phone_number', array() ),
+			'site'    => array( 'url', array() ),
+			'edited'  => array( 'last_edited_time', array() ),
+		)
+	);
+	$pages  = array();
+	foreach ( $crew['rows'] as $index => $row ) {
+		$boat    = (int) array_search( $row['boat'], array_column( $boats, 'name' ), true );
+		$pages[] = e2e_demo_row(
+			e2e_demo_id( 'a', 201 + $index ),
+			$source,
+			$row['icon'],
+			$row['photo'],
+			$names,
+			array(
+				'name'    => array( 'title', E2E::rich( $row['name'] ) ),
+				'rank'    => array( 'select', $ranks[ $row['rank'] ] ),
+				'skills'  => array( 'multi_select', array_map( static fn( string $skill ): array => $skills[ $skill ], $row['skills'] ) ),
+				'joined'  => array( 'date', array( 'start' => $row['joined'], 'end' => null ) ),
+				'swims'   => array( 'checkbox', $row['swims'] ),
+				'raisins' => array( 'number', $row['raisins'] ),
+				'note'    => array( 'rich_text', e2e_demo_text( $crew['note'] ) ),
+				'photo'   => array( 'files', array( array( 'name' => $row['photo'] ) + e2e_demo_file( $row['photo'] ) ) ),
+				'number'  => array( 'unique_id', array( 'prefix' => 'CREW', 'number' => $index + 1 ) ),
+				'boat'    => array( 'relation', array( array( 'id' => e2e_demo_id( 'b', 201 + $boat ) ) ) ),
+				'metres'  => array( 'rollup', array( 'type' => 'number', 'number' => $boats[ $boat ]['distance'], 'function' => 'sum' ) ),
+				'year'    => array( 'formula', array( 'type' => 'number', 'number' => 52 * $row['raisins'] ) ),
+				'mail'    => array( 'email', $row['mail'] ),
+				'phone'   => array( 'phone_number', $row['phone'] ),
+				'site'    => array( 'url', $row['site'] ),
+				'edited'  => array( 'last_edited_time', '2026-12-24T08:00:00.000Z' ),
+			)
+		);
+	}
+	E2E::mock( 'put', array( 'sources' => array( array( 'object' => 'data_source', 'id' => $source, 'properties' => $schema ) ), 'pages' => $pages ) );
+	$table = static fn( string ...$shown ): array => array( array( 'name' => $crew['title'], 'type' => 'table', 'configuration' => array( 'type' => 'table', 'properties' => e2e_demo_columns( array_keys( $names ), ...$shown ) ) ) );
 	return array(
-		'link'  => (string) get_permalink( E2E::post( $id )->ID ),
-		'boats' => array_slice( array_column( $fleet['rows'], 'name' ), 0, 3 ),
+		e2e_demo_place( e2e_demo_id( 'c', 202 ), $crew['title'], $source, $table( 'name', 'rank', 'skills', 'joined', 'swims', 'raisins', 'note', 'photo' ), array( 'properties' => $schema ) ),
+		e2e_demo_place( E2E::id(), $crew['more'], $source, $table( 'name', 'number', 'boat', 'metres', 'year', 'mail', 'phone', 'site', 'edited' ), array( 'data_sources' => array( array( 'id' => $source, 'name' => $crew['title'] ) ), 'show_data_source_title' => false, '__linked' => true ) ),
 	);
 }

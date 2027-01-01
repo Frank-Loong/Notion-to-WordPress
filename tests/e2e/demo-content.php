@@ -10,10 +10,13 @@ declare(strict_types=1);
  * {{file:name}} for a file, and {{page:key}} or {{page:key#block}} for a page or a block.
  */
 
-/** Text with **bold**, *italic*, ~~struck~~, `code`, ==marked==, $formula$ and [links](address) as Notion stores it. */
+/**
+ * Text as Notion stores it, from **bold**, *italic*, __underlined__, ~~struck~~, `code`, ==marked==, {red|colored},
+ * $formula$, [links](address), and mentions of a date, [[2026-10-02]], or of a page, [[key|title]].
+ */
 function e2e_demo_text( string $text ): array {
-	$parts  = preg_split( '/(\*\*.+?\*\*|\*.+?\*|~~.+?~~|`.+?`|==.+?==|\$.+?\$|\[.+?\]\(.+?\))/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
-	$styles = array( '**' => 'bold', '~~' => 'strikethrough', '==' => 'mark', '*' => 'italic', '`' => 'code' );
+	$parts  = preg_split( '/(\*\*.+?\*\*|\*.+?\*|__.+?__|~~.+?~~|`.+?`|==.+?==|\$.+?\$|\[\[.+?\]\]|\{[a-z]+\|.+?\}|\[.+?\]\(.+?\))/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+	$styles = array( '**' => 'bold', '__' => 'underline', '~~' => 'strikethrough', '==' => 'mark', '*' => 'italic', '`' => 'code' );
 	return array_map(
 		static function ( string $part ) use ( $styles ): array {
 			$item = static fn( string $content, array $annotations = array(), ?string $href = null ): array => array(
@@ -23,6 +26,15 @@ function e2e_demo_text( string $text ): array {
 				'plain_text'  => $content,
 				'href'        => $href,
 			);
+			if ( preg_match( '/^\[\[(\d{4}-\d\d-\d\d)\]\]$/', $part, $match ) ) {
+				return array( 'type' => 'mention', 'mention' => array( 'type' => 'date', 'date' => array( 'start' => $match[1], 'end' => null ) ), 'plain_text' => $match[1], 'annotations' => array(), 'href' => null );
+			}
+			if ( preg_match( '/^\[\[(.+)\|(.+)\]\]$/u', $part, $match ) ) {
+				return array( 'type' => 'mention', 'mention' => array( 'type' => 'page', 'page' => array( 'id' => "{{id:$match[1]}}" ) ), 'plain_text' => $match[2], 'annotations' => array(), 'href' => "{{page:$match[1]}}" );
+			}
+			if ( preg_match( '/^\{([a-z]+)\|(.+)\}$/u', $part, $match ) ) {
+				return $item( $match[2], array( 'color' => $match[1] ) );
+			}
 			if ( preg_match( '/^\[(.+)\]\((.+)\)$/u', $part, $match ) ) {
 				return $item( $match[1], array(), $match[2] );
 			}
@@ -60,6 +72,94 @@ function e2e_demo_content( string $language ): array {
 	$code   = static fn( string $code_language, string $code, string $caption = '' ): array => $block( 'code', array( 'language' => $code_language, 'rich_text' => array( array( 'type' => 'text', 'text' => array( 'content' => $code ), 'plain_text' => $code, 'annotations' => array(), 'href' => null ) ), 'caption' => '' === $caption ? array() : e2e_demo_text( $caption ) ) );
 	$column = static fn( array ...$columns ): array => $block( 'column_list', array(), array_map( static fn( array $blocks ): array => $block( 'column', array( 'width_ratio' => 1 / count( $columns ) ), $blocks ), $columns ) );
 	$table  = static fn( array ...$rows ): array => $block( 'table', array( 'table_width' => count( $rows[0] ), 'has_column_header' => true, 'has_row_header' => false ), array_map( static fn( array $row ): array => $block( 'table_row', array( 'cells' => array_map( 'e2e_demo_text', $row ) ) ), $rows ) );
+
+	// Every kind of block on one page.
+	$paper = static fn( string $english, string $chinese, string $color ): array => array( $text( 'callout', $english, $chinese, array( 'icon' => array( 'type' => 'emoji', 'emoji' => '⛵' ), 'color' => $color . '_background' ) ) );
+	$tab   = static fn( string $emoji, string $english, string $chinese, array ...$blocks ): array => $text( 'paragraph', $english, $chinese, array( 'icon' => array( 'type' => 'emoji', 'emoji' => $emoji ) ), $blocks );
+	$rule  = static fn(): array => array( $text( 'callout', '**Synced block.** Change it here, and every copy follows.', '**同步块**，改一处，处处都变。', array( 'icon' => array( 'type' => 'emoji', 'emoji' => '🔁' ), 'color' => 'red_background' ) ) );
+	$view  = static fn( string $name, string $english, string $chinese ): array => $block( 'linked', array( 'view' => $name, 'title' => $say( $english, $chinese ) ) );
+	$all   = array(
+		$note( '⛵', 'blue', 'This page is written in Notion. Foldship made it a WordPress post: **the text, the media, the math, and all ten database views**.', '这一页写在 Notion 里，由 Foldship 变成 WordPress 文章：**文字、媒体、公式，还有全部十种数据库视图**。' ),
+		$block( 'table_of_contents', array( 'color' => 'gray' ) ),
+
+		$h( 'Text', '文字', 'text' ),
+		$p( '**Bold**, *italic*, __underlined__, ~~struck out~~, `code`, a [link](https://github.com/Frank-Loong/Foldship), $E = mc^2$, {red|red}, {blue|blue}, {green|green}, and ==highlighted==.', '**粗体**、*斜体*、__下划线__、~~删除线~~、`行内代码`、[链接](https://github.com/Frank-Loong/Foldship)、$E = mc^2$、{red|红色}、{blue|蓝色}、{green|绿色}，还有==高亮==。' ),
+		$p( 'Mention a page, [[log|The launch log]], or a date, [[2026-10-02]].', '提到一个页面：[[log|下水记录]]，或者一个日期：[[2026-10-02]]。' ),
+		$p( 'A whole paragraph in color.', '整段都可以有颜色。', array( 'color' => 'purple_background' ) ),
+		$text( 'quote', 'A quote. *Ducks have the right of way.*', '引用。*鸭子优先。*' ),
+		$note( '💡', 'yellow', 'A callout, with more blocks inside:', '标注，里面还能放别的区块：', array( $li( 'a list', '列表' ), $li( 'or anything else', '或者任何内容' ) ) ),
+		$h( 'Heading 1', '一级标题', '', 1 ),
+		$h( 'Heading 2', '二级标题' ),
+		$h( 'Heading 3', '三级标题', '', 3 ),
+		$h( 'Heading 4', '四级标题', '', 4 ),
+		$block( 'divider' ),
+
+		$h( 'Lists', '列表', 'lists' ),
+		$column(
+			array( $li( 'Bullets', '项目符号', array( $li( 'inside bullets', '里面还有一层', array( $li( 'as deep as you like', '想嵌多深都行' ) ) ) ) ), $li( 'Paper', '纸' ), $li( 'Water', '水' ) ),
+			array( $step( 'Numbers', '编号', array( $step( 'then letters', '接着是字母', array( $step( 'then numerals', '再是罗马数字' ) ) ) ) ), $step( 'Fold', '折' ), $step( 'Float', '放' ) )
+		),
+		$todo( 'A to-do that is done', '做完的待办', true ),
+		$todo( 'A to-do that is not', '没做完的待办', false ),
+		$text( 'toggle', 'A toggle', '折叠列表', array(), array( $p( 'You found the hidden text.', '你找到了藏起来的字。' ) ) ),
+		$text( 'heading_3', 'A toggle heading', '折叠标题', array( 'is_toggleable' => true ), array( $p( 'A whole chapter fits in here.', '这里能放下一整章。' ) ) ),
+
+		$h( 'Layout', '布局', 'layout' ),
+		$column( $paper( 'Three', '三栏', 'red' ), $paper( 'in a row', '并排摆放', 'yellow' ), $paper( 'or a stack, on a phone', '手机上叠成一列', 'green' ) ),
+		$block( 'tab', array(), array(
+			$tab( '📄', 'Tabs', '标签页', $p( 'Each tab holds its own blocks. Click the next one.', '每个标签里都有自己的内容。点点下一个。' ) ),
+			$tab( '🕯️', 'Wax', '打蜡', $p( 'Rub a candle over the paper before you fold it.', '折之前，先用蜡烛在纸上涂一遍。' ) ),
+			$tab( '🌊', 'Launch', '下水', $p( 'Bow first. Then let go.', '船头朝前，然后松手。' ) ),
+		) ),
+		array( 'key' => 'synced' ) + $block( 'synced_block', array( 'synced_from' => null ), $rule() ),
+		$block( 'synced_block', array( 'synced_from' => array( 'type' => 'block_id', 'block_id' => '{{id:all#synced}}' ) ), $rule() ),
+		array( 'data' => array( 'table_width' => 3, 'has_column_header' => true, 'has_row_header' => true ) ) + $table(
+			array( $say( 'A table', '表格' ), $say( 'Floats', '能浮' ), $say( 'Sinks', '会沉' ) ),
+			array( $say( 'Paper', '纸' ), $say( 'for an hour', '一小时' ), $say( 'after that', '之后' ) ),
+			array( $say( 'Duck', '鸭子' ), $say( '==always==', '==一直能==' ), $say( '~~never~~', '~~从不~~' ) )
+		),
+
+		$h( 'Code, math, and diagrams', '代码、公式和图表', 'code' ),
+		$code( 'python', $say( "def launch(boat):\n    while boat.floats:  # about an hour\n        boat.sail()\n    return \"swim\"", "def launch(boat):\n    while boat.floats:  # 大约一小时\n        boat.sail()\n    return \"游回来\"" ), $say( 'Code with colors, and a button to copy it', '代码有高亮，还能一键复制' ) ),
+		$column(
+			array( $block( 'equation', array( 'expression' => 'F_b = \\rho g \\int_V \\mathrm{d}V' ) ) ),
+			array( $block( 'equation', array( 'expression' => '\\ce{2H2 + O2 -> 2H2O}' ) ) )
+		),
+		$code( 'mermaid', $say( "graph LR\n  A[Notion] --> B{Changed?}\n  B -->|Yes| C[Foldship]\n  C --> D[WordPress]\n  B -->|No| E[Nap]", "graph LR\n  A[Notion] --> B{有改动?}\n  B -->|有| C[Foldship]\n  C --> D[WordPress]\n  B -->|没有| E[打盹]" ) ),
+
+		$h( 'Pictures and files', '图片和文件', 'media' ),
+		$column(
+			array( $file( 'image', 'forest.jpg', 'An image, kept in your media library', '图片，存进你的媒体库' ) ),
+			array( $file( 'video', 'voyage.mp4', 'A video', '视频' ) )
+		),
+		$file( 'audio', 'horn.mp3', 'Audio: a very small ship', '音频：一艘很小的船' ),
+		array( 'data' => array( 'name' => 'ducks.csv' ) + $file( 'file', 'ducks.csv' )['data'] ) + $file( 'file', 'ducks.csv' ),
+		$file( 'pdf', 'paper-boat.pdf', 'A PDF, to read right here', 'PDF，直接在页面里看' ),
+
+		$h( 'Links and embeds', '链接和嵌入', 'embeds' ),
+		$block( 'bookmark', array( 'url' => $say( 'https://en.wikipedia.org/wiki/Duck', 'https://zh.wikipedia.org/wiki/鸭' ), 'caption' => e2e_demo_text( $say( 'A bookmark', '书签' ) ) ) ),
+		$block( 'embed', array( 'type' => 'file', 'url' => '{{file:pond.html}}', 'caption' => e2e_demo_text( $say( 'An embedded HTML file. Click the water!', '嵌入的 HTML 文件。点一下水面！' ) ) ) ),
+		$block( 'video', array( 'type' => 'external', 'external' => array( 'url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' ), 'caption' => e2e_demo_text( $say( 'A video from YouTube: Big Buck Bunny, Blender Foundation, CC BY 3.0', 'YouTube 视频：Big Buck Bunny，Blender Foundation，CC BY 3.0' ) ) ) ),
+		$block( 'link_to_page', array( 'type' => 'page_id', 'page_id' => '{{id:story}}' ) ),
+		$block( 'child_page', array( 'title' => $say( 'A subpage, which becomes a page of its own', '子页面，会成为独立的页面' ) ), array( $block( 'breadcrumb' ), $p( 'The line above is a breadcrumb. It knows the way back.', '上面那一行是面包屑，顺着它就能回去。' ), $p( 'Or jump straight to [the lists]({{page:all#lists}}).', '也可以直接跳到[列表]({{page:all#lists}})那一节。' ) ), 'margin' ),
+
+		$h( 'One database, ten views', '一个数据库，十种视图', 'views' ),
+		$p( 'These are linked views of the fleet from [the launch log]({{page:log}}). Filters, sorting, and colors come from Notion.', '下面都是[下水记录]({{page:log}})里那支船队的关联视图。筛选、排序和颜色都来自 Notion。' ),
+		$view( 'gallery', 'Gallery', '画廊' ),
+		$view( 'board', 'Board', '看板' ),
+		$view( 'table', 'Table', '表格' ),
+		$view( 'list', 'List', '列表' ),
+		$view( 'calendar', 'Calendar', '日历' ),
+		$view( 'timeline', 'Timeline', '时间线' ),
+		$view( 'chart', 'Chart', '图表' ),
+		$view( 'map', 'Map', '地图' ),
+		$view( 'dashboard', 'Dashboard', '仪表盘' ),
+		$block( 'form', array( 'title' => $say( 'Form', '表单' ) ) ),
+
+		$h( 'Every kind of property', '各种属性', 'properties' ),
+		$block( 'crew' ),
+		$note( '👉', 'green', 'Your turn: change a line in Notion and sync, as in [this page]({{page:edit}}).', '该你了：在 Notion 里改一行字再同步，就像[这一页]({{page:edit}})说的那样。' ),
+	);
 
 	$guide = array(
 		$p( 'One sheet, four folds, no glue. Here is how to make a boat that floats, why it does, and [what sinks it]({{page:guide#sink}}).', '一张纸，四步，不用胶水。这里讲怎样折一只能浮的船、它为什么能浮，以及[它怎么沉]({{page:guide#sink}})。' ),
@@ -148,7 +248,8 @@ function e2e_demo_content( string $language ): array {
 		$more
 	);
 	$pages = array(
-		$page( 'guide', '⛵', 'sea.jpg', $say( 'A field guide to paper boats', '纸船折法指南' ), $say( 'One sheet, four folds, and the physics of staying dry.', '一张纸，四步，以及不湿透的物理学。' ), 1, $guide, array( 'category' => $say( 'Folding', '折纸' ), 'tags' => array( $say( 'Guide', '教程' ), $say( 'Physics', '物理' ) ), 'slug' => 'paper-boats', 'sticky' => true ) ),
+		$page( 'all', '🧭', 'sea.jpg', $say( 'Every Notion block, on one page', '一页看完 Notion 的所有区块' ), $say( 'Text, media, math, tabs, and ten database views, as they arrive in WordPress.', '文字、媒体、公式、标签页和十种数据库视图，看看它们到了 WordPress 是什么样。' ), 0, $all, array( 'category' => $say( 'Folding', '折纸' ), 'tags' => array( $say( 'Guide', '教程' ), $say( 'Database', '数据库' ) ), 'slug' => 'every-block', 'sticky' => true ) ),
+		$page( 'guide', '⛵', 'dawn.jpg', $say( 'A field guide to paper boats', '纸船折法指南' ), $say( 'One sheet, four folds, and the physics of staying dry.', '一张纸，四步，以及不湿透的物理学。' ), 1, $guide, array( 'category' => $say( 'Folding', '折纸' ), 'tags' => array( $say( 'Guide', '教程' ), $say( 'Physics', '物理' ) ), 'slug' => 'paper-boats' ) ),
 		$page( 'log', '📒', 'harbour.jpg', $say( 'The launch log', '下水记录' ), $say( 'Every boat, every metre, every duck.', '每一只船，每一米，每一只鸭子。' ), 3, $log, array( 'tags' => array( $say( 'Database', '数据库' ) ), 'slug' => 'launch-log' ) ),
 		$page( 'story', '🦆', 'forest.jpg', $say( 'Forty minutes on the pond', '池塘上的四十分钟' ), $say( 'The voyage of the Tax Return, minute by minute.', '“报税单号”航行实录，精确到分钟。' ), 6, $story, array( 'tags' => array( $say( 'Story', '故事' ) ), 'slug' => 'forty-minutes' ) ),
 		$page( 'handbook', '⚓', 'dawn.jpg', $say( 'The harbour handbook', '港务手册' ), $say( 'For harbours up to one pond in size.', '适用于不超过一个池塘的港口。' ), 9, $handbook, array( 'type' => 'Page', 'category' => $say( 'Folding', '折纸' ), 'slug' => 'handbook' ) ),
@@ -181,6 +282,19 @@ function e2e_demo_content( string $language ): array {
 		$fleet[] = array( 'icon' => $icon, 'name' => $say( $english, $chinese ), 'paper' => $papers[ $paper ][0], 'state' => $states[ $state ][0], 'start' => $start, 'end' => $start === $end ? '' : $end, 'distance' => $distance, 'goal' => $share, 'pond' => null === $pond ? null : $ponds[ $pond ], 'photo' => $photo );
 	}
 
+	// One property of each type.
+	$crew = array(
+		array( '🐭', 'Pip', '小皮', array( 'Captain', '船长' ), array( array( 'Navigation', '领航' ), array( 'Cheese', '奶酪' ) ), '2026-08-03', true, 12, 'Wax Museum', '打蜡号' ),
+		array( '🐸', 'Olive', '阿绿', array( 'Engineer', '轮机长' ), array( array( 'Swimming', '游泳' ), array( 'Repairs', '修补' ) ), '2026-09-05', true, 8, 'Tax Return', '报税单号' ),
+		array( '🐌', 'Turbo', '闪电', array( 'Lookout', '瞭望员' ), array( array( 'Patience', '耐心' ) ), '2026-10-14', false, 5, 'Pizza Box', '披萨盒' ),
+	);
+	$ranks  = array( array( $say( 'Captain', '船长' ), 'red' ), array( $say( 'Engineer', '轮机长' ), 'green' ), array( $say( 'Lookout', '瞭望员' ), 'purple' ) );
+	$skills = array( array( $say( 'Navigation', '领航' ), 'blue' ), array( $say( 'Cheese', '奶酪' ), 'yellow' ), array( $say( 'Swimming', '游泳' ), 'green' ), array( $say( 'Repairs', '修补' ), 'orange' ), array( $say( 'Patience', '耐心' ), 'pink' ) );
+	$sailors = array();
+	foreach ( $crew as $index => list( $icon, $english, $chinese, $rank, $can, $joined, $swims, $raisins, $boat, $ship ) ) {
+		$sailors[] = array( 'icon' => $icon, 'name' => $say( $english, $chinese ), 'rank' => $say( ...$rank ), 'skills' => array_map( static fn( array $skill ): string => $say( ...$skill ), $can ), 'joined' => $joined, 'swims' => $swims, 'raisins' => $raisins, 'boat' => $say( $boat, $ship ), 'mail' => strtolower( $english ) . '@example.com', 'phone' => '555-010' . ( $index + 1 ), 'site' => 'https://example.com/' . strtolower( $english ), 'photo' => array( 'sea.jpg', 'harbour.jpg', 'rain.jpg' )[ $index ] );
+	}
+
 	return array(
 		'name'  => $say( 'Paper Boat', '纸船笔记' ),
 		'pages' => $pages,
@@ -192,5 +306,15 @@ function e2e_demo_content( string $language ): array {
 			'rows'   => $fleet,
 			'views'  => array( 'gallery' => $say( 'Fleet', '船队' ), 'board' => $say( 'Status', '状态' ), 'table' => $say( 'Logbook', '日志' ), 'calendar' => $say( 'Calendar', '日历' ), 'timeline' => $say( 'Voyages', '航期' ), 'list' => $say( 'List', '清单' ), 'chart' => $say( 'Metres', '航程' ), 'map' => $say( 'Ponds', '水域' ), 'form' => $say( 'Register', '登记' ), 'dashboard' => $say( 'Harbour', '港口' ), 'total' => $say( 'Metres in total', '总航程（米）' ), 'months' => $say( 'Metres so far', '累计航程' ), 'kinds' => $say( 'What they are made of', '都是什么纸' ), 'average' => $say( 'Average by paper', '各种纸的平均航程' ), 'record' => $say( 'Record', '纪录' ) ),
 		),
+		'crew'  => array(
+			'title'  => $say( 'The crew', '船员' ),
+			'more'   => $say( 'The crew, continued', '船员（续）' ),
+			'fields' => array( 'name' => $say( 'Name', '姓名' ), 'rank' => $say( 'Select', '单选' ), 'skills' => $say( 'Multi-select', '多选' ), 'joined' => $say( 'Date', '日期' ), 'swims' => $say( 'Checkbox', '勾选' ), 'raisins' => $say( 'Number', '数字' ), 'note' => $say( 'Text', '文本' ), 'photo' => $say( 'Files', '文件' ), 'number' => $say( 'ID', '编号' ), 'boat' => $say( 'Relation', '关联' ), 'metres' => $say( 'Rollup', '汇总' ), 'year' => $say( 'Formula', '公式' ), 'mail' => $say( 'Email', '邮箱' ), 'phone' => $say( 'Phone', '电话' ), 'site' => $say( 'URL', '网址' ), 'edited' => $say( 'Last edited', '最后编辑' ) ),
+			'note'   => $say( '**Paid** in raisins', '工资是**葡萄干**' ),
+			'ranks'  => $ranks,
+			'skills' => $skills,
+			'rows'   => $sailors,
+		),
+		'form'  => array( 'title' => $say( 'Form', '表单' ), 'fields' => array( $say( 'Name of your boat', '船名' ), $say( 'Any ducks?', '附近有鸭子吗？' ) ) ),
 	);
 }

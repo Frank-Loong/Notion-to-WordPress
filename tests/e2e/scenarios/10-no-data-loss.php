@@ -114,3 +114,23 @@ E2E::scenario( 'an inline database with several data sources', static function (
 	$html = E2E::content( $id );
 	E2E::check( 'rows of all of them', false !== strpos( $html, 'From source 0' ) && false !== strpos( $html, 'From source 1' ), $html );
 } );
+
+E2E::scenario( 'a linked view of a database', static function (): void {
+	$inline = 'c0000000-0000-4000-8000-0000000000d0';
+	$source = 'e0000000-0000-4000-8000-0000000000d1';
+	$schema = array( 'Title' => array( 'id' => 'title', 'type' => 'title' ) );
+	E2E::mock(
+		'put',
+		array(
+			'databases' => array( E2E::database( $inline, array(), array( 'title' => E2E::rich( 'Untitled' ), 'data_sources' => array( array( 'id' => $source, 'name' => 'The original' ) ), 'show_data_source_title' => true, '__linked' => true ) ) ),
+			'sources'   => array( array( 'object' => 'data_source', 'id' => $source, 'properties' => $schema ) ),
+			'pages'     => array( E2E::page( E2E::id(), 'A row of it', array(), array( 'parent' => array( 'type' => 'data_source_id', 'data_source_id' => $source ) ) ) ),
+			'views'     => array( array( 'id' => E2E::id(), 'object' => 'view', 'type' => 'list', 'parent' => array( 'type' => 'database_id', 'database_id' => $inline ), 'data_source_id' => $source, 'configuration' => array( 'type' => 'list' ) ) ),
+		)
+	);
+	$id = E2E::add( E2E::page( E2E::id(), 'Host' ), array( array_merge( E2E::block( 'child_database', array( 'title' => 'Untitled' ) ), array( 'id' => $inline ) ) ) );
+	E2E::sync();
+	$html = E2E::content( $id );
+	E2E::check( 'its rows', false !== strpos( $html, 'A row of it' ), $html );
+	E2E::check( 'and the name of the original', false !== strpos( $html, 'The original' ) && false === strpos( $html, 'Untitled' ), $html );
+} );

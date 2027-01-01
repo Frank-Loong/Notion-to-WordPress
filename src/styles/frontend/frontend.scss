@@ -36,6 +36,15 @@
   }
 }
 
+/* Nested numbers look as in Notion, unless a format was chosen there: 1, a, i. */
+ol > .notion-block ol:not([type]) {
+  list-style-type: lower-alpha;
+}
+
+ol > .notion-block ol > .notion-block ol:not([type]) {
+  list-style-type: lower-roman;
+}
+
 /* Some themes also outline what was clicked. */
 :is(.notion-tab-list, .notion-calendar-buttons, .notion-code)
   button:focus:not(:focus-visible) {
@@ -318,6 +327,12 @@ $tokens: (
 
   > :last-child {
     margin-bottom: 0;
+  }
+
+  /* Three stand in one row, or below each other, but never two and one. */
+  &:first-child:nth-last-child(3),
+  &:first-child:nth-last-child(3) ~ & {
+    min-width: clamp(min(9em, 100%), (31em - 100%) * 999, 100%);
   }
 
   /* Four stand in one row, or two by two, but never three and one. */

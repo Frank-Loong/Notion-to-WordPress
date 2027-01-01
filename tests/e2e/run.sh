@@ -69,7 +69,7 @@ define( 'AUTOMATIC_UPDATER_DISABLED', true );
 if ( getenv( 'FOLDSHIP_NOTION_API_BASE' ) ) { // Otherwise the real Notion.
 	define( 'FOLDSHIP_NOTION_API_BASE', getenv( 'FOLDSHIP_NOTION_API_BASE' ) );
 	define( 'WP_HTTP_BLOCK_EXTERNAL', true );
-	define( 'WP_ACCESSIBLE_HOSTS', '127.0.0.1,localhost' );
+	define( 'WP_ACCESSIBLE_HOSTS', '127.0.0.1,localhost' . getenv( 'FOLDSHIP_MORE_HOSTS' ) );
 }
 $table_prefix = 'wp_';
 if ( ! defined( 'ABSPATH' ) ) {
@@ -151,6 +151,7 @@ if [ "${1:-}" = '--demo' ]; then
     curl -fsSL "https://downloads.wordpress.org/translation/core/$release/zh_CN.zip" -o "$folder/chinese.zip"
     unzip -qo "$folder/chinese.zip" -d "$languages"
   fi
+  export FOLDSHIP_MORE_HOSTS=',*.wikipedia.org' # For the preview of a bookmark.
   install 4 & install 5 & wait
   serve 4
   serve 5

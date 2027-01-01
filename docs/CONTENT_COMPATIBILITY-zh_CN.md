@@ -4,6 +4,8 @@
 
 本页列出了各类 Notion 区块和内嵌数据库视图在 WordPress 中的呈现效果。正文支持保存为纯 HTML，也支持保存为原生区块编辑器（Gutenberg）区块：选择区块格式时，段落、标题、列表、引用、图片和分割线会转为 WordPress 核心区块，更复杂的 Notion 结构则保存在 HTML 区块中。
 
+想一次看全，可以对照同一篇文章：[Notion 里的原文](https://frankloong.notion.site/4487544376be818c869ff088c7cba625)和 [WordPress 里的效果](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint-zh_CN.json)。
+
 ## 区块对照表
 
 | Notion 区块 | WordPress 呈现 | 说明 |
@@ -38,7 +40,7 @@
 
 ## 内嵌数据库
 
-- **视图还原**：筛选条件、快捷筛选、排序、可见列与分组均直接读取 Notion 视图配置。默认渲染第一个视图，也可以在「**内容**」设置中为单个数据库指定视图链接或布局。
+- **视图还原**：筛选条件、快捷筛选、排序、可见列与分组均直接读取 Notion 视图配置。链接数据库视图同样支持。默认渲染第一个视图，也可以在「**内容**」设置中为单个数据库指定视图链接或布局。
 - **卡片封面**：画廊和看板卡片会自动使用页面封面，或视图中“卡片预览”所选属性里的第一张图片。
 - **属性类型**：支持 Notion 全部属性类型，包括公式、汇总（Rollup）、关联、人员、文件、唯一 ID、地点以及按钮（留空显示）。
 - **多视图切换**：在「**内容**」中开启**显示全部视图**后，访客可通过标签页切换最多 20 个视图。

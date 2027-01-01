@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Draws the pictures, the PDF and the film of the sample content (demo-content.php), so that
+ * Makes the pictures, the sound and the other files of the sample content (demo-content.php), so that
  * nothing in it belongs to somebody else:
  *
  *   node tests/e2e/demo-files.js <folder>
@@ -156,8 +156,54 @@ const sheet = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" wid
   <g fill="none" stroke="#ea3f2b" stroke-width=".5" stroke-dasharray="3 2.4"><path d="M0 148.5h210M105 0v297M0 43.5 105 148.5 210 43.5M0 253.5 105 148.5 210 253.5"/></g>
   <g transform="translate(70 96) scale(.55)">${boat(64, 98, 104, ['#fff', '#ffeae4', '#ffd9cf']).replace('<g ', '<g stroke="#ea8a74" stroke-width="1.4" stroke-linejoin="round" ')}</g></svg>`;
 
+// A pond to play with: a click launches a boat.
+const pond = `<!doctype html>
+<meta charset="utf-8">
+<style>
+  html { height: 100%; }
+  body { margin: 0; height: 100%; overflow: hidden; position: relative; cursor: pointer; background: linear-gradient(#96d0e2, #e8f4f0 30%, #2e80aa 30%, #246a90); }
+  svg { position: absolute; width: 92px; margin: -74px 0 0 -46px; animation: sail 14s linear infinite, roll 2.4s ease-in-out infinite alternate; }
+  @keyframes sail { 60% { left: 110%; opacity: 1; } 60.1% { left: -10%; opacity: 0; } 61% { left: -10%; opacity: 1; } }
+  @keyframes roll { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(4px); } }
+</style>
+<body>
+<script>
+  const papers = ${JSON.stringify([['#fff', '#ffeae4', '#ffd9cf'], papers.yellow, papers.green, papers.blue].map(paper => boat(64, 98, 104, paper)))};
+  let count = 0;
+  // In percent, because the script can run before the page has its size.
+  const launch = (x, y, age = 0) => {
+    document.body.insertAdjacentHTML('beforeend', '<svg viewBox="8 20 112 82" style="left:' + x + '%;top:' + Math.max(y, 42) + '%;animation-delay:-' + age + 's">' + papers[count++ % papers.length] + '</svg>');
+    if (document.querySelectorAll('svg').length > 12) document.querySelector('svg').remove();
+  };
+  document.addEventListener('click', event => launch((event.clientX / innerWidth) * 100, (event.clientY / innerHeight) * 100));
+  launch(20, 42);
+  launch(50, 58, 5);
+  launch(80, 50, 10);
+</script>
+`;
+const ducks =
+  'Day,Ducks,Mood\nMonday,2,curious\nTuesday,5,hungry\nWednesday,0,suspicious\n';
+
 async function make(folder) {
   fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, 'pond.html'), pond);
+  fs.writeFileSync(path.join(folder, 'ducks.csv'), ducks);
+  // The horn of a very small ship.
+  execFileSync('ffmpeg', [
+    '-y',
+    '-v',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'aevalsrc=0.25*(sin(2*PI*220*t)+sin(2*PI*277*t)+0.5*sin(2*PI*440*t))*(between(t\\,0.1\\,0.7)+between(t\\,1\\,2.4)):d=2.6',
+    '-af',
+    'lowpass=1200,aecho=0.6:0.5:60:0.3',
+    '-b:a',
+    '64k',
+    '-bitexact',
+    path.join(folder, 'horn.mp3'),
+  ]);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width, height } });
   const show = content =>
