@@ -75,6 +75,7 @@ class Integrator {
 		if ( $existing ) {
 			Field_Writer::write_meta( $existing->ID, '_notion_trashed', '' );
 			if ( ! self::has_changes( $existing, $data ) ) {
+				update_post_meta( $existing->ID, '_notion_page_id', $page_id );
 				if ( '' !== $database_id ) {
 					update_post_meta( $existing->ID, Database_Config::META_DATABASE_ID, $database_id );
 				}
@@ -122,6 +123,44 @@ class Integrator {
 			self::$index[ Database_Config::normalize_hex_id( $page_id ) ] = $post_id;
 		}
 		return $post_id;
+	}
+
+	/**
+	 * A post with the address of a new page that was not made from Notion yet, or 0.
+	 * Its text is kept as a revision.
+	 *
+	 * @param array<string, mixed> $metadata
+	 */
+	public static function find_post_to_adopt( array $metadata ): int {
+		$slug = sanitize_title( (string) ( $metadata['slug'] ?? '' ) );
+		if ( '' === $slug ) {
+			return 0;
+		}
+		$posts = get_posts(
+			array(
+				'name'             => $slug,
+				'post_type'        => $metadata['post_type'] ?? 'post',
+				'post_status'      => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+				'post_parent'      => (int) ( $metadata['post_parent'] ?? 0 ),
+				'numberposts'      => 1,
+				'suppress_filters' => false,
+				'meta_query'       => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- The slug has an index.
+					array(
+						'key'     => '_notion_page_id',
+						'compare' => 'NOT EXISTS',
+					),
+				),
+			)
+		);
+		if ( ! $posts ) {
+			return 0;
+		}
+		if ( ! wp_revisions_enabled( $posts[0] ) ) {
+			Logger::warning_log( 'Not taken over, because no revision would keep its text: post ' . $posts[0]->ID, 'Integrator' );
+			return 0;
+		}
+		wp_save_post_revision( $posts[0]->ID );
+		return $posts[0]->ID;
 	}
 
 	/** Notion properties are plain text, WordPress fields are HTML: "a<b" must not start a tag. */

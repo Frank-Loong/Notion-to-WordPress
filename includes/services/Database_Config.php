@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** The databases to sync, how far each one has been synced, and the forms their IDs take. */
+/** The databases to sync, how far each one has been synced, and the forms their IDs take. An entry can also be a single page. */
 class Database_Config {
 
 	public const META_DATABASE_ID = '_notion_database_id';
@@ -91,9 +91,10 @@ class Database_Config {
 	 * - cursor:   UTC time of the last complete sync
 	 * - settings: hash of the settings it used
 	 * - round:    number of complete syncs
+	 * - is_page:  whether the ID is that of a page instead of a database
 	 * - skip:     last edit of the pages that crashed PHP, by page ID; they wait for the next edit
 	 *
-	 * @return array{cursor: string, settings: string, round: int, skip: array<string, string>}
+	 * @return array{cursor: string, settings: string, round: int, is_page: bool, skip: array<string, string>}
 	 */
 	public static function get_sync_state( string $database_id ): array {
 		$state = get_option( self::STATE_OPTION, array() );
@@ -103,6 +104,7 @@ class Database_Config {
 				'cursor'   => '',
 				'settings' => '',
 				'round'    => 0,
+				'is_page'  => false,
 				'skip'     => array(),
 			),
 			$state

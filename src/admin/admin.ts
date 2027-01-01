@@ -5,7 +5,7 @@ import { initSync } from './sync';
 import { initTabs } from './tabs';
 
 const addDatabase = initSettings();
-initDatabases();
+initDatabases(addDatabase);
 initSetup(addDatabase);
 initSync(hasUnsavedChanges);
 initTabs();

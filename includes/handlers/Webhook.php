@@ -131,14 +131,17 @@ class Webhook {
 		if ( isset( $body['challenge'] ) ) {
 			return new WP_REST_Response( array( 'challenge' => $body['challenge'] ), 200 );
 		}
-		if ( $settings['webhook_signature_verification'] ) {
+		// Buttons and automations of a database send the page itself. They cannot sign, so only the secret
+		// address protects them; like every event, this one just makes the plugin read the page.
+		$is_action = ! isset( $body['type'] ) && 'page' === ( $body['data']['object'] ?? '' ) && is_string( $body['data']['id'] ?? null );
+		if ( $settings['webhook_signature_verification'] && ! $is_action ) {
 			$verified = $this->verify_signature( $request, (string) $settings['webhook_verify_token'] );
 			if ( is_wp_error( $verified ) ) {
 				return self::refuse( $verified->get_error_message(), 403 );
 			}
 		}
 
-		$type = (string) ( $body['type'] ?? $body['event']['type'] ?? '' );
+		$type = $is_action ? 'page.action' : (string) ( $body['type'] ?? $body['event']['type'] ?? '' );
 		if ( '' === $type ) {
 			return self::refuse( __( 'The notification does not name its event type.', 'foldship' ), 400 );
 		}
@@ -197,10 +200,10 @@ class Webhook {
 		$parent = $body['data']['parent'] ?? $body['event']['data']['parent'] ?? array();
 		// One row per event: add_option() is atomic, so a repeated delivery is stored once.
 		add_option(
-			self::EVENT_PREFIX . md5( (string) ( $body['id'] ?? $body['event']['id'] ?? $raw ) ),
+			self::EVENT_PREFIX . md5( (string) ( $body['id'] ?? $body['event']['id'] ?? $body['source']['event_id'] ?? $raw ) ),
 			array(
 				'page'     => Database_Config::normalize_hex_id( $this->extract_page_id( $body ) ),
-				'parent'   => 'page' === ( $parent['type'] ?? '' ) ? Database_Config::normalize_hex_id( (string) ( $parent['id'] ?? '' ) ) : '',
+				'parent'   => Database_Config::normalize_hex_id( (string) ( 'page' === ( $parent['type'] ?? '' ) ? $parent['id'] ?? '' : $parent['page_id'] ?? '' ) ),
 				'database' => $this->extract_database_id( $body ),
 				'received' => time(),
 			),
@@ -298,7 +301,7 @@ class Webhook {
 		$databases = array();
 		foreach ( $events as $event ) {
 			$parent   = 0;
-			$database = Database_Config::find( $event['database'] );
+			$database = Database_Config::find( $event['database'] ) ?? Database_Config::find( $event['page'] );
 			if ( '' === $event['page'] ) {
 				if ( null !== $database ) {
 					$databases[ $database['id'] ] = $database['id'];
@@ -339,10 +342,12 @@ class Webhook {
 		}
 		$type       = $entity['type'] ?? '';
 		$parent     = $body['data']['parent'] ?? array();
+		$object     = $body['data']['object'] ?? '';
 		$candidates = array(
 			$body['data']['page_id'] ?? '',
 			$body['event']['data']['page_id'] ?? '',
 			$body['page']['id'] ?? '',
+			'page' === $object ? ( $body['data']['id'] ?? '' ) : '',
 			'block' === $type && 'page' === ( $parent['type'] ?? '' ) ? ( $parent['id'] ?? '' ) : '',
 		);
 		foreach ( $candidates as $id ) {

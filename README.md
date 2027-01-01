@@ -16,11 +16,11 @@
 
 </div>
 
-Foldship is a free, open-source plugin that syncs Notion to WordPress: the pages of a Notion database become posts and stay up to date. Edit in Notion, and your site follows. No copying, no second editor, no service in between.
+Foldship is a free, open-source plugin that syncs Notion to WordPress: the pages of a Notion database become posts and stay up to date, and a page with its subpages becomes a manual or knowledge base. Edit in Notion, and your site follows. No copying, no second editor, no service in between.
 
-## Two fields to start
+## Two steps to start
 
-Paste the key of your integration and the link to your database. The rest has sensible defaults.
+Paste the key of your integration, and choose a database or page from the list. The rest has sensible defaults.
 
 <img src="images/demo-setup.webp" alt="Recording: paste a key and a link, and ten pages are published" width="100%">
 
@@ -42,18 +42,18 @@ Columns, toggles, callouts, tabs, synced blocks, to-dos, code with highlighting,
 - **No lost work.** Syncs run in short steps and resume after timeouts, rate limits and crashes. A page that can't be read completely is never saved half.
 - **No accidental deletions.** A post goes to the trash only when Notion confirms that its page is there. Restore the page, and the post returns.
 - **Images that last.** Files uploaded to Notion are stored in your media library, because their links expire. Images from other websites load from where they are.
-- **You decide what goes live.** Use your own statuses, and leave unfinished pages in Notion. If syncing ever stops, you get an email.
+- **You decide what goes live.** Use your own statuses, let an editor approve pages first, and leave unfinished ones in Notion. If syncing ever stops, you get an email.
 - **Your site stays yours.** No account, no tracking, no extra tables in the database. Scripts load only on pages that need them.
 
-It fills titles, slugs, dates, authors, categories, tags, featured images and passwords, as well as custom fields, Advanced Custom Fields, custom taxonomies, and the SEO data of Yoast SEO, Rank Math, SEOPress and The SEO Framework. You can connect several databases, each with its own post type.
+It fills titles, slugs, dates, authors, categories, tags, featured images and passwords, as well as custom fields, Advanced Custom Fields, custom taxonomies, and the SEO data of Yoast SEO, Rank Math, SEOPress and The SEO Framework. You can connect several databases and pages, each with its own post type. Posts that already exist can be taken over by their slug.
 
 ## Install
 
 You need WordPress 6.0 and PHP 8.0 or later.
 
 1. Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Foldship/releases/latest), and upload it under **Plugins → Add New → Upload Plugin**.
-2. Create an [internal integration](https://www.notion.so/profile/integrations) in Notion, and add it to your database under **··· → Connections**.
-3. Open **Foldship** in WordPress, paste the key and the link, and choose **Connect and sync**.
+2. Create an [internal integration](https://www.notion.so/profile/integrations) in Notion, and add it to your database or page under **··· → Connections**.
+3. Open **Foldship** in WordPress, paste the key, choose what to publish, and press **Connect and sync**.
 
 New versions appear under **Dashboard → Updates**. The [user guide](docs/Wiki.md) covers database templates, field names, the webhook and troubleshooting.
 

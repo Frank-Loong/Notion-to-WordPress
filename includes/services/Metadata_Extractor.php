@@ -124,6 +124,8 @@ class Metadata_Extractor {
 	 */
 	private static function people( array $property ): array {
 		$people = $property['people'] ?? array_filter( array( $property['created_by'] ?? $property['last_edited_by'] ?? array() ) );
+		// A property can also name groups, which have no email address.
+		$people = array_values( array_filter( $people, static fn( array $person ): bool => 'group' !== ( $person['object'] ?? '' ) ) );
 		if ( $people ) {
 			return array_values( array_filter( array( $people[0]['person']['email'] ?? '', $people[0]['name'] ?? '' ) ) );
 		}

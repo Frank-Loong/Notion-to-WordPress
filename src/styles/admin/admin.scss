@@ -488,6 +488,79 @@ body#{$page} {
   }
 }
 
+.foldship-sources {
+  overflow: auto;
+  max-height: 306px;
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+
+  .foldship-steps & {
+    max-height: 255px;
+    margin: 10px 0;
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+}
+
+.foldship-source {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 51px;
+  padding: 8px 16px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  & + &::before {
+    position: absolute;
+    top: 0;
+    height: 1px;
+    background: var(--line);
+    content: "";
+    inset-inline: 16px 0;
+  }
+
+  &:hover {
+    background: var(--fill);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+    border-radius: 14px;
+  }
+
+  > .foldship-icon {
+    color: var(--link);
+  }
+
+  &[aria-pressed="false"] > .foldship-icon {
+    visibility: hidden;
+  }
+
+  &[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+
+  .foldship-row-text > .foldship-help {
+    margin: 2px 0 0;
+  }
+}
+
+.foldship-emoji {
+  flex: none;
+  width: 24px;
+  font-size: 19px;
+  line-height: 24px;
+  text-align: center;
+}
+
 a.foldship-row {
   justify-content: space-between;
   color: inherit;

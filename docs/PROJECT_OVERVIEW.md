@@ -61,7 +61,7 @@ CI runs them on the oldest supported versions (WordPress 6.0, PHP 8.0) and on th
 ## Known limitations
 
 - The automated tests use a simulated Notion API. Before a release, and every week if [set up](DEVELOPER_GUIDE.md#weekly-check-with-the-real-notion), a database of the real Notion is synced as well.
-- Notion does not report changes of subpages with their database. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly.
+- Notion does not report changes of subpages by itself. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly.
 - Forms are filled in on the website of Notion.
 - In a map, places need coordinates, which Notion adds when a place is chosen from its suggestions.
 - Syncs go one way. Changes in WordPress are never written to Notion.

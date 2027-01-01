@@ -56,6 +56,7 @@ $groups     = array(
 );
 $statuses = array(
 	'publish' => array( __( 'Published', 'foldship' ), __( 'Values that publish the page, separated by commas.', 'foldship' ) ),
+	'pending' => array( __( 'Pending review', 'foldship' ), __( 'Values that wait for approval in WordPress.', 'foldship' ) ),
 	'private' => array( __( 'Private', 'foldship' ), __( 'Values that make it private.', 'foldship' ) ),
 );
 ?>
@@ -102,6 +103,9 @@ foreach ( $groups as $index => list( $heading, $fields, $footnote ) ) {
 			),
 			__( 'A post that exists already becomes a draft either way.', 'foldship' )
 		);
+		$form->close();
+		$form->open( __( 'Posts that exist already', 'foldship' ) );
+		$form->toggle( 'adopt_posts', __( 'Take over posts with the same slug', 'foldship' ), __( 'A new page replaces the post that has its slug, instead of creating a second one. The former text stays in the revisions.', 'foldship' ) );
 		$form->close();
 	}
 }

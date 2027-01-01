@@ -60,7 +60,7 @@ CI 在最低支持的版本（WordPress 6.0、PHP 8.0）和最新的 WordPress �
 ## 已知限制
 
 - 自动化测试使用模拟的 Notion API。每次发布之前，以及[设置后](DEVELOPER_GUIDE-zh_CN.md#每周用真实的-notion-检查)的每周，还会同步真实 Notion 中的一个数据库。
-- Notion 不会随数据库一起报告子页面的变化，定时同步每次最多检查 100 个；启用 Webhook 后很快更新。
+- Notion 不会主动报告子页面的变化，定时同步每次最多检查 100 个；启用 Webhook 后很快更新。
 - 表单需要在 Notion 的网页上填写。
 - 地图只显示有坐标的地点；在 Notion 的建议中选择地点时，会自动带上坐标。
 - 同步是单向的，不会把 WordPress 中的修改写回 Notion。

@@ -34,6 +34,7 @@ final class Settings_Page {
 	/** Requests of the page: action suffix => method. */
 	private const ACTIONS = array(
 		'save_settings'       => 'save_settings',
+		'find_sources'        => 'find_sources',
 		'read_database'       => 'read_database',
 		'manual_sync'         => 'start_sync',
 		'sync_step'           => 'continue_sync',
@@ -162,31 +163,74 @@ final class Settings_Page {
 	}
 
 	/**
-	 * Name and properties of a database, which also shows that it can be read.
+	 * Read something with the entered key, or else with the saved one.
 	 *
-	 * @param array<string, mixed> $request
-	 * @return array<string, mixed>|WP_Error
+	 * @param array<string, mixed>             $request
+	 * @param callable(API): array<mixed> $read
+	 * @return array<mixed>|WP_Error
 	 */
-	private function read_database( array $request ) {
-		$api_key = self::text( $request, 'api_key' );
+	private static function read( array $request, callable $read ) {
+		$api_key = Settings::has_fixed_key() ? '' : self::text( $request, 'api_key' );
 		$api_key = '' !== $api_key ? $api_key : (string) Settings::get( 'notion_api_key' );
-		$id      = Database_Config::parse_id( self::text( $request, 'database_id' ) );
 		if ( ! Settings::is_api_key( $api_key ) ) {
 			return new WP_Error( 'invalid', __( 'Enter a valid Notion key first.', 'foldship' ), 'notion_api_key' );
 		}
-		if ( '' === $id ) {
-			return new WP_Error( 'invalid', __( 'That is not a database. Paste a Notion database link or the 32-character database ID.', 'foldship' ), 'database' );
-		}
 		try {
-			$database = ( new API( $api_key ) )->get_database( $id );
+			return $read( new API( $api_key ) );
 		} catch ( API_Exception $error ) {
 			if ( 401 === $error->getCode() ) {
 				return new WP_Error( 'invalid', __( 'Notion does not accept this key. Please copy it again.', 'foldship' ), 'notion_api_key' );
 			}
 			if ( $error->is_inaccessible() ) {
-				return new WP_Error( 'invalid', __( 'Database not found. Open it in Notion and choose your integration under “Connections” in the “···” menu.', 'foldship' ), 'database' );
+				return new WP_Error( 'invalid', __( 'Not found. Open the database or page in Notion and choose your integration under “Connections” in the “···” menu.', 'foldship' ), 'database' );
 			}
 			throw $error;
+		}
+	}
+
+	/**
+	 * Databases and pages to choose from.
+	 *
+	 * @param array<string, mixed> $request
+	 * @return array<mixed>|WP_Error
+	 */
+	private function find_sources( array $request ) {
+		return self::read( $request, static fn( API $api ): array => $api->find_sources() );
+	}
+
+	/**
+	 * Name and properties of a database or page, which also shows that it can be read.
+	 *
+	 * @param array<string, mixed> $request
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private function read_database( array $request ) {
+		$id = Database_Config::parse_id( self::text( $request, 'database_id' ) );
+		if ( '' === $id ) {
+			return new WP_Error( 'invalid', __( 'This is not a Notion link. Paste the link of a database or page, or its 32-character ID.', 'foldship' ), 'database' );
+		}
+		$database = self::read(
+			$request,
+			static function ( API $api ) use ( $id ): array {
+				try {
+					return $api->get_database( $id );
+				} catch ( API_Exception $error ) {
+					if ( ! $error->is_page() ) {
+						throw $error;
+					}
+					return $api->get_page( $id );
+				}
+			}
+		);
+		if ( is_wp_error( $database ) ) {
+			return $database;
+		}
+		if ( 'page' === ( $database['object'] ?? '' ) ) {
+			return array(
+				'type'       => 'page',
+				'title'      => API::page_title( $database ),
+				'properties' => array(),
+			);
 		}
 		$properties = array();
 		foreach ( $database['properties'] ?? array() as $name => $property ) {
@@ -198,6 +242,7 @@ final class Settings_Page {
 			);
 		}
 		return array(
+			'type'       => 'database',
 			'title'      => Text_Processor::get_text_from_rich_text( $database['title'] ?? array() ),
 			'properties' => $properties,
 		);
@@ -299,6 +344,7 @@ final class Settings_Page {
 			self::count_posts(),
 			array(
 				'configured'    => Settings::is_configured(),
+				'key_fixed'     => Settings::has_fixed_key(),
 				'key_hint'      => substr( (string) Settings::get( 'notion_api_key' ), -4 ),
 				'last_sync'     => Sync_Manager::last_success(),
 				'next_run'      => $next_run,
@@ -351,6 +397,9 @@ final class Settings_Page {
 			'log_empty'         => __( '(empty)', 'foldship' ),
 			'close'             => __( 'Close', 'foldship' ),
 			// Dialogs.
+			'page_title'        => __( 'Publish this page?', 'foldship' ),
+			'page_text'         => __( 'This is a page, not a database. It becomes public together with all of its subpages.', 'foldship' ),
+			'page_yes'          => __( 'Publish', 'foldship' ),
 			'full_title'        => __( 'Import everything again?', 'foldship' ),
 			'full_text'         => __( 'Every page is read and updated again. This takes a while when there are many.', 'foldship' ),
 			'full_yes'          => __( 'Full sync', 'foldship' ),
@@ -403,7 +452,14 @@ final class Settings_Page {
 			'checking'          => __( 'Connecting…', 'foldship' ),
 			/* translators: %1$s: number of properties. */
 			'connected'         => __( 'Connected, %1$s properties', 'foldship' ),
-			'new_database'      => __( 'New database', 'foldship' ),
+			'connected_page'    => __( 'Connected, with its subpages', 'foldship' ),
+			'new_database'      => __( 'New database or page', 'foldship' ),
+			'source_database'   => __( 'Database', 'foldship' ),
+			'source_page'       => __( 'Page with its subpages', 'foldship' ),
+			'untitled'          => __( 'Untitled', 'foldship' ),
+			'finding'           => __( 'Looking for what the key can read…', 'foldship' ),
+			'nothing_shared'    => __( 'The key works, but nothing is shared with it yet. In Notion, open the database or page and choose your integration under “Connections” in the “···” menu.', 'foldship' ),
+			'pages_only'        => __( 'Pages without a database have no properties. Their title and cover are used.', 'foldship' ),
 			'reading'           => __( 'Reading properties…', 'foldship' ),
 			'no_properties'     => __( 'The properties of the database could not be read. Check the Connection page.', 'foldship' ),
 			'no_match'          => __( 'Not in the database', 'foldship' ),

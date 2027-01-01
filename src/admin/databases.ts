@@ -2,6 +2,7 @@ import type { NotionDatabase, NotionProperty } from '../shared/types/wordpress';
 import { post, RequestError, t } from '../shared/utils/ajax';
 import { all, byId, icon } from './dom';
 import { matchOptions, matchProperty } from './properties';
+import { findSources, showSources, sourceIcon, sourceLink } from './sources';
 
 /** Databases already read, by what was entered for them. */
 const known = new Map<string, NotionDatabase>();
@@ -21,6 +22,14 @@ export async function readDatabase(
   });
   known.set(link + key, database);
   return database;
+}
+
+/** Pages have neither a type nor a status of their own, so they arrive as public pages. */
+export function useDefaults(row: HTMLElement, database: NotionDatabase): void {
+  if (database.type !== 'page') return;
+  row.querySelector<HTMLSelectElement>('[name$="[post_type]"]')!.value = 'page';
+  row.querySelector<HTMLSelectElement>('[name$="[post_status]"]')!.value =
+    'publish';
 }
 
 const enteredKey = () => byId<HTMLInputElement>('notion_api_key').value.trim();
@@ -45,7 +54,15 @@ async function check(input: HTMLInputElement): Promise<NotionDatabase | null> {
   try {
     const database = await readDatabase(link, enteredKey());
     if (input.value.trim() !== link) return null;
-    show(t('connected', database.properties.length), 'ok');
+    show(
+      database.type === 'page'
+        ? t('connected_page')
+        : t('connected', database.properties.length),
+      'ok'
+    );
+    row
+      .querySelector('.foldship-tile')!
+      .replaceChildren(sourceIcon(database.type));
     name.placeholder = database.title;
     title.textContent = name.value || database.title || link;
     input.removeAttribute('aria-invalid');
@@ -66,11 +83,12 @@ async function matchFields(): Promise<void> {
   if (!databases.length) return;
   status.hidden = false;
   status.textContent = t('reading');
-  const found = (await Promise.all(databases.map(check))).filter(
+  const readable = (await Promise.all(databases.map(check))).filter(
     (database): database is NotionDatabase => database !== null
   );
+  const found = readable.filter(database => database.type === 'database');
   status.hidden = found.length > 0;
-  status.textContent = t('no_properties');
+  status.textContent = t(readable.length ? 'pages_only' : 'no_properties');
 
   const properties = found.flatMap(database => database.properties);
   offer(
@@ -135,20 +153,70 @@ function offer(list: string, values: string[]): void {
   );
 }
 
-export function initDatabases(): void {
+const idOf = (link: string) =>
+  /[a-f0-9]{32}$/.exec(
+    link
+      .trim()
+      .replace(/[?#].*$/, '')
+      .replace(/-/g, '')
+      .toLowerCase()
+  )?.[0];
+
+/** Offer what the key can read and is not in the list yet. */
+async function offerMore(
+  addDatabase: () => HTMLElement,
+  again = false
+): Promise<void> {
+  const group = byId('foldship-more-sources');
+  const key = enteredKey();
+  if (!key && !window.notionToWp.state.key_hint) return;
+  const sources = await findSources(key, again).catch(() => []);
+  const used = new Set(inputs().map(input => idOf(input.value)));
+  const others = sources.filter(source => !used.has(source.id));
+  group.hidden = others.length === 0;
+  showSources(
+    group.querySelector<HTMLElement>('.foldship-sources')!,
+    others,
+    'plus',
+    source => {
+      const input =
+        addDatabase().querySelector<HTMLInputElement>('[data-database]')!;
+      input.value = sourceLink(source);
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      input.focus();
+    }
+  );
+}
+
+export function initDatabases(addDatabase: () => HTMLElement): void {
   const list = byId('foldship-databases');
   list.addEventListener('change', event => {
-    const row = (event.target as Element).closest('[data-row]');
-    const input = row?.querySelector<HTMLInputElement>('[data-database]');
-    if (input) void check(input);
+    const target = event.target as HTMLElement;
+    const row = target.closest<HTMLElement>('[data-row]')!;
+    const input = row.querySelector<HTMLInputElement>('[data-database]')!;
+    void check(input).then(database => {
+      if (database && target === input) useDefaults(row, database);
+    });
+    if (target === input) void offerMore(addDatabase);
   });
-  byId('notion_api_key').addEventListener('change', () =>
-    inputs().forEach(input => void check(input))
-  );
+  list.addEventListener('click', event => {
+    // The row is gone once all listeners have run.
+    if ((event.target as Element).closest('[data-remove]')) {
+      window.setTimeout(() => void offerMore(addDatabase));
+    }
+  });
+  byId('notion_api_key').addEventListener('change', () => {
+    inputs().forEach(input => void check(input));
+    void offerMore(addDatabase);
+  });
 
   byId('foldship-app').addEventListener('foldship:tab', event => {
     const tab = (event as CustomEvent<string>).detail;
-    if (tab === 'connection') inputs().forEach(input => void check(input));
+    if (tab === 'connection') {
+      inputs().forEach(input => void check(input));
+      // Something may have been shared in Notion meanwhile.
+      void offerMore(addDatabase, true);
+    }
     if (tab === 'mapping') void matchFields();
   });
 }

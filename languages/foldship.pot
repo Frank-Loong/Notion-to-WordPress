@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.3.1\n"
+"Project-Id-Version: Foldship 2.4.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: admin/Form.php admin/Settings_Page.php
-msgid "New database"
+msgid "New database or page"
 msgstr ""
 
 #: admin/Form.php
-msgid "Database link"
+msgid "Notion link"
 msgstr ""
 
 #: admin/Form.php
@@ -45,7 +45,7 @@ msgid "Default status"
 msgstr ""
 
 #: admin/Form.php
-msgid "Used when the database has no status property."
+msgid "Used when a page has no status property."
 msgstr ""
 
 #: admin/Form.php
@@ -57,7 +57,7 @@ msgid "Published"
 msgstr ""
 
 #: admin/Form.php
-msgid "Remove this database"
+msgid "Remove from the list"
 msgstr ""
 
 #: admin/Form.php
@@ -168,20 +168,20 @@ msgstr ""
 msgid "Enter a valid Notion key first."
 msgstr ""
 
-#: admin/Settings_Page.php includes/core/Settings.php
-msgid ""
-"That is not a database. Paste a Notion database link or the 32-character "
-"database ID."
-msgstr ""
-
 #: admin/Settings_Page.php
 msgid "Notion does not accept this key. Please copy it again."
 msgstr ""
 
 #: admin/Settings_Page.php
 msgid ""
-"Database not found. Open it in Notion and choose your integration under "
-"“Connections” in the “···” menu."
+"Not found. Open the database or page in Notion and choose your integration "
+"under “Connections” in the “···” menu."
+msgstr ""
+
+#: admin/Settings_Page.php includes/core/Settings.php
+msgid ""
+"This is not a Notion link. Paste the link of a database or page, or its 32-"
+"character ID."
 msgstr ""
 
 #: admin/Settings_Page.php
@@ -284,6 +284,20 @@ msgstr ""
 
 #: admin/Settings_Page.php
 msgid "Close"
+msgstr ""
+
+#: admin/Settings_Page.php
+msgid "Publish this page?"
+msgstr ""
+
+#: admin/Settings_Page.php
+msgid ""
+"This is a page, not a database. It becomes public together with all of its "
+"subpages."
+msgstr ""
+
+#: admin/Settings_Page.php
+msgid "Publish"
 msgstr ""
 
 #: admin/Settings_Page.php
@@ -470,6 +484,39 @@ msgid "Connected, %1$s properties"
 msgstr ""
 
 #: admin/Settings_Page.php
+msgid "Connected, with its subpages"
+msgstr ""
+
+#: admin/Settings_Page.php includes/services/Database_Renderer.php
+msgid "Database"
+msgstr ""
+
+#: admin/Settings_Page.php
+msgid "Page with its subpages"
+msgstr ""
+
+#: admin/Settings_Page.php includes/services/Database_Chart.php
+#: includes/services/Database_Renderer.php
+msgid "Untitled"
+msgstr ""
+
+#: admin/Settings_Page.php
+msgid "Looking for what the key can read…"
+msgstr ""
+
+#: admin/Settings_Page.php
+msgid ""
+"The key works, but nothing is shared with it yet. In Notion, open the "
+"database or page and choose your integration under “Connections” in the "
+"“···” menu."
+msgstr ""
+
+#: admin/Settings_Page.php
+msgid ""
+"Pages without a database have no properties. Their title and cover are used."
+msgstr ""
+
+#: admin/Settings_Page.php
 msgid "Reading properties…"
 msgstr ""
 
@@ -541,7 +588,7 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: admin/Site_Health.php admin/views/connection.php
+#: admin/Site_Health.php
 msgid "Notion databases"
 msgstr ""
 
@@ -689,6 +736,10 @@ msgid "Internal integration secret"
 msgstr ""
 
 #: admin/views/connection.php
+msgid "Set by FOLDSHIP_API_KEY in wp-config.php."
+msgstr ""
+
+#: admin/views/connection.php
 msgid "Show key"
 msgstr ""
 
@@ -705,13 +756,21 @@ msgid "The key stays on your site and is only used to read from Notion."
 msgstr ""
 
 #: admin/views/connection.php
-msgid "Add database"
+msgid "Databases and pages"
+msgstr ""
+
+#: admin/views/connection.php
+msgid "Add database or page"
 msgstr ""
 
 #: admin/views/connection.php
 msgid ""
-"Give access in Notion first: open the database and choose your integration "
-"under “Connections” in the “···” menu."
+"Give access in Notion first: open the database or page and choose your "
+"integration under “Connections” in the “···” menu."
+msgstr ""
+
+#: admin/views/connection.php
+msgid "Also shared with the integration"
 msgstr ""
 
 #: admin/views/content.php
@@ -1012,6 +1071,14 @@ msgid "Values that publish the page, separated by commas."
 msgstr ""
 
 #: admin/views/mapping.php
+msgid "Pending review"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Values that wait for approval in WordPress."
+msgstr ""
+
+#: admin/views/mapping.php
 msgid "Private"
 msgstr ""
 
@@ -1046,6 +1113,20 @@ msgid "A post that exists already becomes a draft either way."
 msgstr ""
 
 #: admin/views/mapping.php
+msgid "Posts that exist already"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid ""
+"A new page replaces the post that has its slug, instead of creating a second "
+"one. The former text stays in the revisions."
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Take over posts with the same slug"
+msgstr ""
+
+#: admin/views/mapping.php
 msgid "Custom fields"
 msgstr ""
 
@@ -1069,7 +1150,7 @@ msgstr ""
 
 #: admin/views/overview.php
 msgid ""
-"Write in Notion, publish here. All it takes is a key and a database link."
+"Write in Notion, publish here. All it takes is a key, and a database or page."
 msgstr ""
 
 #: admin/views/overview.php
@@ -1085,13 +1166,18 @@ msgid "Open Notion integrations"
 msgstr ""
 
 #: admin/views/overview.php
-msgid "Paste the database link"
+msgid "Choose what to publish"
 msgstr ""
 
 #: admin/views/overview.php
 msgid ""
-"Open the database to publish, choose the integration under “Connections” in "
-"the “···” menu, then copy the link."
+"In Notion, open the database or page and choose the integration under "
+"“Connections” in the “···” menu. It then appears here. You can also paste "
+"its link."
+msgstr ""
+
+#: admin/views/overview.php
+msgid "Look again"
 msgstr ""
 
 #: admin/views/overview.php
@@ -1156,7 +1242,7 @@ msgid "Overview"
 msgstr ""
 
 #: admin/views/page.php
-msgid "Choose the Notion databases to publish."
+msgid "Choose what to publish from Notion."
 msgstr ""
 
 #: admin/views/page.php
@@ -1583,20 +1669,12 @@ msgstr ""
 msgid "%s days"
 msgstr ""
 
-#: includes/services/Database_Chart.php includes/services/Database_Renderer.php
-msgid "Untitled"
-msgstr ""
-
 #: includes/services/Database_Chart.php
 msgid "Show data"
 msgstr ""
 
 #: includes/services/Database_Groups.php
 msgid "Uncategorized"
-msgstr ""
-
-#: includes/services/Database_Renderer.php
-msgid "Database"
 msgstr ""
 
 #: includes/services/Database_Renderer.php

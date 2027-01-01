@@ -462,7 +462,31 @@ async function settingsPage(browser, urls) {
   check('a site without a connection shows the first steps', (await page.isVisible('#foldship-setup')) && !(await page.isVisible('#foldship-status')));
   await page.waitForTimeout(300);
   await screenshot(page, 'settings-setup');
+  const handbook = 'a0000000000040008000000000c0de00';
+  const mock = data =>
+    page.request.post(process.env.FOLDSHIP_NOTION_API_BASE.replace(/v1\/?$/, '__put'), { data });
+  const plain = (title, more = {}) => ({
+    id: handbook,
+    parent: { type: 'workspace', workspace: true },
+    icon: { type: 'emoji', emoji: '📘' },
+    url: `https://www.notion.so/${handbook}`,
+    properties: { title: { type: 'title', title: [{ plain_text: title }] } },
+    ...more,
+  });
+  await mock({ pages: [plain('Handbook')], blocks: { [handbook]: [] } });
+  const offered = page.locator('#foldship-setup-sources .foldship-source');
   await page.fill('#foldship-setup-key', `ntn_${'k'.repeat(40)}`);
+  await offered.first().waitFor();
+  const titles = await offered.locator('.foldship-label').allTextContents();
+  check('the key shows what it can read', titles.includes('Handbook') && titles.length >= 2, titles.join());
+  await offered.filter({ hasText: 'Handbook' }).click();
+  check('a click chooses it', (await page.inputValue('#foldship-setup-database')).endsWith(handbook) && (await page.locator('#foldship-setup-sources [aria-pressed=true]').count()) === 1);
+  check('the list has no barriers', (await barriers(page, '#foldship-setup')).length === 0, (await barriers(page, '#foldship-setup')).join(' | '));
+  await page.waitForTimeout(300);
+  await screenshot(page, 'settings-setup-sources');
+  await page.click('#foldship-setup-start');
+  await answer('#foldship-dialog button:not([value=yes])');
+  check('a page is not published without confirmation', await page.isVisible('#foldship-setup'));
   await page.fill('#foldship-setup-database', 'https://www.notion.so/0123456789abcdef0123456789abcdef');
   await toast(() => page.click('#foldship-setup-start'));
   check('a database without access is explained', (await focused('#foldship-setup-database')) && (await invalid('#foldship-setup-database')));
@@ -471,6 +495,23 @@ async function settingsPage(browser, urls) {
   await synced();
   check('key and database are enough to start', !(await page.isVisible('#foldship-setup')), await page.textContent('#foldship-status-title'));
   check('nothing is left to save', await saveIsOff());
+
+  await open('connection');
+  const more = page.locator('#foldship-more-sources .foldship-source');
+  await more.filter({ hasText: 'Handbook' }).waitFor();
+  check('other databases and pages are offered', !(await more.allTextContents()).join().includes(await page.textContent('[data-database-title]')));
+  await screenshot(page, 'settings-more-sources');
+  await more.filter({ hasText: 'Handbook' }).click();
+  const added = page.locator('.foldship-database').last();
+  await added.and(page.locator('[data-result=ok]')).waitFor();
+  check('one click adds a page', /Handbook/.test(await added.locator('[data-database-title]').textContent()) && /subpages/.test(await added.locator('[data-database-status]').textContent()));
+  check('as a public page', (await added.locator('select').nth(0).inputValue()) === 'page' && (await added.locator('select').nth(1).inputValue()) === 'publish');
+  check('and it is no longer offered', (await more.filter({ hasText: 'Handbook' }).count()) === 0);
+  await added.locator('[data-remove]').click();
+  await more.filter({ hasText: 'Handbook' }).waitFor();
+  check('nothing has changed after removing it', await saveIsOff());
+  await mock({ pages: [plain('Handbook', { in_trash: true })] });
+  await open('overview');
 
   await page.click('#foldship-sync-full');
   await answer('#foldship-dialog button:not([value=yes])');

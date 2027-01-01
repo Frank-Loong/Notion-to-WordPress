@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $form  = new Form( $settings );
 $panes = array(
 	'overview'   => array( 'overview', 'blue', __( 'Overview', 'foldship' ), '' ),
-	'connection' => array( 'link', 'graphite', __( 'Connection', 'foldship' ), __( 'Choose the Notion databases to publish.', 'foldship' ) ),
+	'connection' => array( 'link', 'graphite', __( 'Connection', 'foldship' ), __( 'Choose what to publish from Notion.', 'foldship' ) ),
 	'sync'       => array( 'sync', 'green', __( 'Sync', 'foldship' ), __( 'When to update, and what happens when something is deleted in Notion.', 'foldship' ) ),
 	'mapping'    => array( 'fields', 'orange', __( 'Fields', 'foldship' ), __( 'Which Notion property fills which WordPress field.', 'foldship' ) ),
 	'content'    => array( 'document', 'indigo', __( 'Content', 'foldship' ), __( 'How text, inline databases and formulas are shown.', 'foldship' ) ),

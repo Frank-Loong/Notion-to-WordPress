@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.3.1\n"
+"Project-Id-Version: Foldship 2.4.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "POT-Creation-Date: 2025-01-08 17:30+0800\n"
 "PO-Revision-Date: 2025-07-09 20:15+0800\n"
@@ -21,10 +21,6 @@ msgstr ""
 #: admin/Form.php
 msgid "Checkbox"
 msgstr "复选框"
-
-#: admin/Form.php
-msgid "Database link"
-msgstr "数据库链接"
 
 #: admin/Form.php
 msgid "Date"
@@ -67,8 +63,12 @@ msgid "Name"
 msgstr "名称"
 
 #: admin/Form.php admin/Settings_Page.php
-msgid "New database"
-msgstr "新数据库"
+msgid "New database or page"
+msgstr "新的数据库或页面"
+
+#: admin/Form.php
+msgid "Notion link"
+msgstr "Notion 链接"
 
 #: admin/Form.php
 msgid "Notion property"
@@ -83,8 +83,8 @@ msgid "Published"
 msgstr "已发布"
 
 #: admin/Form.php
-msgid "Remove this database"
-msgstr "移除此数据库"
+msgid "Remove from the list"
+msgstr "从列表中移除"
 
 #: admin/Form.php
 msgid "Remove this field"
@@ -103,12 +103,12 @@ msgid "Text"
 msgstr "文本"
 
 #: admin/Form.php
-msgid "Used when a page has no type property."
-msgstr "页面没有类型属性时使用。"
+msgid "Used when a page has no status property."
+msgstr "页面没有状态属性时使用。"
 
 #: admin/Form.php
-msgid "Used when the database has no status property."
-msgstr "数据库没有状态属性时使用。"
+msgid "Used when a page has no type property."
+msgstr "页面没有类型属性时使用。"
 
 #: admin/Form.php
 msgid "View link"
@@ -226,6 +226,10 @@ msgstr "命令行"
 msgid "Connected, %1$s properties"
 msgstr "已连接，%1$s 个属性"
 
+#: admin/Settings_Page.php
+msgid "Connected, with its subpages"
+msgstr "已连接，包含子页面"
+
 #. translators: %1$s: relative time, such as "3 minutes ago".
 #: admin/Settings_Page.php
 #, php-format
@@ -248,18 +252,15 @@ msgstr "已复制"
 msgid "Copying failed. Please copy the text yourself."
 msgstr "复制失败，请手动复制。"
 
+#: admin/Settings_Page.php includes/services/Database_Renderer.php
+msgid "Database"
+msgstr "数据库"
+
 #. translators: 1: number of the current database, 2: number of databases.
 #: admin/Settings_Page.php
 #, php-format
 msgid "Database %1$s of %2$s"
 msgstr "第 %1$s 个数据库，共 %2$s 个"
-
-#: admin/Settings_Page.php
-msgid ""
-"Database not found. Open it in Notion and choose your integration under "
-"“Connections” in the “···” menu."
-msgstr ""
-"找不到数据库。请在 Notion 中打开它，在“···”菜单的“连接”中选择你的集成。"
 
 #: admin/Settings_Page.php
 msgid "Enter a valid Notion key first."
@@ -309,6 +310,10 @@ msgid "Logs cleared"
 msgstr "日志已清除"
 
 #: admin/Settings_Page.php
+msgid "Looking for what the key can read…"
+msgstr "正在查找密钥能读取的内容…"
+
+#: admin/Settings_Page.php
 msgid "Manual sync"
 msgstr "手动同步"
 
@@ -323,6 +328,13 @@ msgstr "没有变化"
 #: admin/Settings_Page.php
 msgid "Not completed"
 msgstr "未能完成"
+
+#: admin/Settings_Page.php
+msgid ""
+"Not found. Open the database or page in Notion and choose your integration "
+"under “Connections” in the “···” menu."
+msgstr ""
+"找不到。请在 Notion 中打开该数据库或页面，在“···”菜单的“连接”中选择你的集成。"
 
 #: admin/Settings_Page.php
 msgid "Not in the database"
@@ -346,11 +358,28 @@ msgstr "已关闭"
 msgid "Page %1$s of %2$s"
 msgstr "第 %1$s 个页面，共 %2$s 个"
 
+#: admin/Settings_Page.php
+msgid "Page with its subpages"
+msgstr "页面及其子页面"
+
 #. translators: %1$s: number of pages.
 #: admin/Settings_Page.php
 #, php-format
 msgid "Pages that could not be synced: %1$s"
 msgstr "%1$s 个页面未能同步"
+
+#: admin/Settings_Page.php
+msgid ""
+"Pages without a database have no properties. Their title and cover are used."
+msgstr "不在数据库中的页面没有属性，只使用标题和封面。"
+
+#: admin/Settings_Page.php
+msgid "Publish"
+msgstr "发布"
+
+#: admin/Settings_Page.php
+msgid "Publish this page?"
+msgstr "发布这个页面？"
 
 #: admin/Settings_Page.php
 msgid "Reading properties…"
@@ -426,12 +455,6 @@ msgstr "同步已停止"
 msgid "Syncing"
 msgstr "正在同步"
 
-#: admin/Settings_Page.php includes/core/Settings.php
-msgid ""
-"That is not a database. Paste a Notion database link or the 32-character "
-"database ID."
-msgstr "无法识别数据库。请粘贴 Notion 数据库链接，或 32 位的数据库 ID。"
-
 #: admin/Settings_Page.php
 msgid ""
 "The current token stops working. Until a new one arrives, change "
@@ -449,6 +472,15 @@ msgid ""
 "The index could not be removed. The database user may lack the INDEX "
 "privilege."
 msgstr "删除索引失败，数据库用户可能缺少 INDEX 权限。"
+
+#: admin/Settings_Page.php
+msgid ""
+"The key works, but nothing is shared with it yet. In Notion, open the "
+"database or page and choose your integration under “Connections” in the "
+"“···” menu."
+msgstr ""
+"密钥有效，但还没有授权任何内容。请在 Notion 中打开数据库或页面，在“···”菜单"
+"的“连接”中选择你的集成。"
 
 #: admin/Settings_Page.php
 msgid "The log file does not exist."
@@ -474,6 +506,23 @@ msgstr "已收到令牌。把它粘贴到 Notion 的验证窗口。"
 #: admin/Settings_Page.php
 msgid "This cannot be undone."
 msgstr "此操作无法撤销。"
+
+#: admin/Settings_Page.php
+msgid ""
+"This is a page, not a database. It becomes public together with all of its "
+"subpages."
+msgstr "这是一个页面，不是数据库。它和所有子页面都会公开。"
+
+#: admin/Settings_Page.php includes/core/Settings.php
+msgid ""
+"This is not a Notion link. Paste the link of a database or page, or its 32-"
+"character ID."
+msgstr "这不是 Notion 链接。请粘贴数据库或页面的链接，或它的 32 位 ID。"
+
+#: admin/Settings_Page.php includes/services/Database_Chart.php
+#: includes/services/Database_Renderer.php
+msgid "Untitled"
+msgstr "无标题"
 
 #: admin/Settings_Page.php
 msgid "Waiting for Notion to send the token…"
@@ -519,7 +568,7 @@ msgstr "上次同步"
 msgid "Notion content is syncing"
 msgstr "Notion 内容正常同步"
 
-#: admin/Site_Health.php admin/views/connection.php
+#: admin/Site_Health.php
 msgid "Notion databases"
 msgstr "Notion 数据库"
 
@@ -694,8 +743,16 @@ msgid "View"
 msgstr "查看"
 
 #: admin/views/connection.php
-msgid "Add database"
-msgstr "添加数据库"
+msgid "Add database or page"
+msgstr "添加数据库或页面"
+
+#: admin/views/connection.php
+msgid "Also shared with the integration"
+msgstr "还可以添加"
+
+#: admin/views/connection.php
+msgid "Databases and pages"
+msgstr "数据库和页面"
 
 #: admin/views/connection.php
 msgid "Get a key"
@@ -703,10 +760,10 @@ msgstr "获取密钥"
 
 #: admin/views/connection.php
 msgid ""
-"Give access in Notion first: open the database and choose your integration "
-"under “Connections” in the “···” menu."
+"Give access in Notion first: open the database or page and choose your "
+"integration under “Connections” in the “···” menu."
 msgstr ""
-"数据库需要先在 Notion 中授权：打开数据库，在“···”菜单的“连接”中选择你的集成。"
+"先在 Notion 中授权：打开数据库或页面，在“···”菜单的“连接”中选择你的集成。"
 
 #: admin/views/connection.php
 msgid "Internal integration secret"
@@ -719,6 +776,10 @@ msgstr "Notion 密钥"
 #: admin/views/connection.php
 msgid "Remove"
 msgstr "移除"
+
+#: admin/views/connection.php
+msgid "Set by FOLDSHIP_API_KEY in wp-config.php."
+msgstr "由 wp-config.php 中的 FOLDSHIP_API_KEY 设定。"
 
 #: admin/views/connection.php
 msgid "Show key"
@@ -942,6 +1003,13 @@ msgid "Why does a page not appear in WordPress?"
 msgstr "页面没有出现在 WordPress 中"
 
 #: admin/views/mapping.php
+msgid ""
+"A new page replaces the post that has its slug, instead of creating a second "
+"one. The former text stays in the revisions."
+msgstr ""
+"新页面会更新别名相同的文章，而不是再建一篇。原来的正文保存在修订版本中。"
+
+#: admin/views/mapping.php
 msgid "A post that exists already becomes a draft either way."
 msgstr "已有的文章在两种情况下都会变为草稿。"
 
@@ -1006,12 +1074,20 @@ msgid "Password"
 msgstr "访问密码"
 
 #: admin/views/mapping.php
+msgid "Pending review"
+msgstr "待审"
+
+#: admin/views/mapping.php
 msgid "Post"
 msgstr "文章"
 
 #: admin/views/mapping.php
 msgid "Post, Page, or the name of a custom post type."
 msgstr "Post、Page，或自定义文章类型的名称。"
+
+#: admin/views/mapping.php
+msgid "Posts that exist already"
+msgstr "已有的文章"
 
 #: admin/views/mapping.php
 msgid "Presentation and organization"
@@ -1071,6 +1147,10 @@ msgstr "状态"
 msgid "Tags"
 msgstr "标签"
 
+#: admin/views/mapping.php
+msgid "Take over posts with the same slug"
+msgstr "接管别名相同的文章"
+
 #: admin/views/mapping.php includes/services/Database_Renderer.php
 msgid "Title"
 msgstr "标题"
@@ -1088,6 +1168,10 @@ msgid "Values that publish the page, separated by commas."
 msgstr "使页面发布的值，用逗号分隔。"
 
 #: admin/views/mapping.php
+msgid "Values that wait for approval in WordPress."
+msgstr "填写这些值的页面，在 WordPress 中等待审核。"
+
+#: admin/views/mapping.php
 msgid "What the status means"
 msgstr "状态的含义"
 
@@ -1100,6 +1184,10 @@ msgstr "没有图片时使用页面的封面。清空名称则两者都不使用
 #: admin/views/overview.php
 msgid "All content"
 msgstr "全部内容"
+
+#: admin/views/overview.php
+msgid "Choose what to publish"
+msgstr "选择要发布的内容"
 
 #: admin/views/overview.php
 msgid "Connect and sync"
@@ -1122,6 +1210,19 @@ msgid "Import everything again"
 msgstr "重新导入全部内容"
 
 #: admin/views/overview.php
+msgid ""
+"In Notion, open the database or page and choose the integration under "
+"“Connections” in the “···” menu. It then appears here. You can also paste "
+"its link."
+msgstr ""
+"在 Notion 中打开数据库或页面，在“···”菜单的“连接”中选择集成，它就会出现在这"
+"里。也可以粘贴链接。"
+
+#: admin/views/overview.php
+msgid "Look again"
+msgstr "重新查找"
+
+#: admin/views/overview.php
 msgid "Next sync"
 msgstr "下次同步"
 
@@ -1136,18 +1237,8 @@ msgid "Open Notion integrations"
 msgstr "打开 Notion 集成页面"
 
 #: admin/views/overview.php
-msgid ""
-"Open the database to publish, choose the integration under “Connections” in "
-"the “···” menu, then copy the link."
-msgstr "打开要发布的数据库，在“···”菜单的“连接”中选择刚才的集成，再复制链接。"
-
-#: admin/views/overview.php
 msgid "Paste the Notion key"
 msgstr "粘贴 Notion 密钥"
-
-#: admin/views/overview.php
-msgid "Paste the database link"
-msgstr "粘贴数据库链接"
 
 #: admin/views/overview.php
 msgid "Recent syncs"
@@ -1184,8 +1275,8 @@ msgstr ""
 
 #: admin/views/overview.php
 msgid ""
-"Write in Notion, publish here. All it takes is a key and a database link."
-msgstr "在 Notion 写作，在这里发布。只需要一个密钥和一个数据库链接。"
+"Write in Notion, publish here. All it takes is a key, and a database or page."
+msgstr "在 Notion 中写作，在这里发布。只需要密钥，以及一个数据库或页面。"
 
 #: admin/views/page.php
 msgid "Advanced"
@@ -1196,8 +1287,8 @@ msgid "Cancel"
 msgstr "取消"
 
 #: admin/views/page.php
-msgid "Choose the Notion databases to publish."
-msgstr "选择要发布的 Notion 数据库。"
+msgid "Choose what to publish from Notion."
+msgstr "选择要从 Notion 发布的内容。"
 
 #: admin/views/page.php
 msgid "Common questions and support."
@@ -1635,10 +1726,6 @@ msgstr "未勾选"
 msgid "Unique values"
 msgstr "不同的值"
 
-#: includes/services/Database_Chart.php includes/services/Database_Renderer.php
-msgid "Untitled"
-msgstr "无标题"
-
 #: includes/services/Database_Groups.php
 msgid "Uncategorized"
 msgstr "未分类"
@@ -1658,10 +1745,6 @@ msgstr "图表"
 #: includes/services/Database_Renderer.php
 msgid "Dashboard"
 msgstr "仪表盘"
-
-#: includes/services/Database_Renderer.php
-msgid "Database"
-msgstr "数据库"
 
 #: includes/services/Database_Renderer.php
 msgid "Database view"

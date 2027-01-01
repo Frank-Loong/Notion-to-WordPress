@@ -4,14 +4,14 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.3.1
+Stable tag: 2.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 Write in Notion, publish on WordPress. Pages, databases, images and formulas arrive complete and stay up to date.
 
 == Description ==
-Foldship turns the pages of a Notion database into WordPress posts and keeps them up to date. Paste a key and a link, and your site follows what you write. It was called Notion-to-WordPress before.
+Foldship turns the pages of a Notion database into WordPress posts and keeps them up to date. It can also publish a single page with all of its subpages. Paste a key, choose what to publish, and your site follows what you write. It was called Notion-to-WordPress before.
 
 *Keeping in sync*
 
@@ -34,13 +34,16 @@ Foldship turns the pages of a Notion database into WordPress posts and keeps the
 * Title, slug, status, date, author, excerpt, categories, tags, featured image, password
 * Custom fields, Advanced Custom Fields, custom taxonomies and custom post types
 * Title, description and keyword of Yoast SEO, Rank Math, SEOPress and The SEO Framework
-* Several databases, each with its own post type
+* Several databases and pages, each with its own post type
 
 *Control*
 
-* Decide which status publishes a page, and whether unfinished pages become drafts or stay in Notion
+* Decide which status publishes a page or sends it to review, and whether unfinished pages become drafts or stay in Notion
 * Open or update the Notion page of a post from the toolbar of your site, the post list or the editor
 * Keep single posts even when their page is deleted
+* Take over posts that already exist, by their slug
+* Publish with a button in Notion
+* Keep the key in wp-config.php
 * WP-CLI: `wp notion sync`, with `--dry-run` to see what would happen, `wp notion update` and `wp notion status`
 * Site Health tells you when the connection or the schedule has a problem, and an email when syncing stops working
 
@@ -48,15 +51,15 @@ Foldship turns the pages of a Notion database into WordPress posts and keeps the
 
 * A post is removed only when Notion confirms that the page is in its trash. Failed requests and revoked access never remove anything
 * Removed posts go to the WordPress trash or become drafts, and return when the page is restored
-* Webhook notifications are checked by secret address and signature
+* Webhook notifications are checked by secret address and signature. Notion does not sign those of buttons, so only the page ID is used from them
 
 Foldship is an independent project, not affiliated with or endorsed by Notion Labs, Inc. or the WordPress Foundation.
 
 == Installation ==
 1. Install the plugin under **Plugins → Add New**, or upload its ZIP there, and activate it.
 2. Create an internal integration at https://www.notion.so/profile/integrations and copy its secret.
-3. In Notion, open the database, choose **··· → Connections** and add the integration.
-4. In WordPress, open **Foldship**, paste the secret and the link to the database, and choose **Connect and sync**.
+3. In Notion, open the database or page, choose **··· → Connections** and add the integration.
+4. In WordPress, open **Foldship**, paste the secret, choose what to publish, and press **Connect and sync**.
 
 The complete guide is on GitHub, in English and Chinese:
 https://github.com/Frank-Loong/Foldship/blob/main/docs/Wiki.md
@@ -98,18 +101,27 @@ https://github.com/Frank-Loong/Foldship
 The files in `assets/dist` are made from `src` with `npm ci && npm run build:assets`. The files in `assets/vendor` are unchanged copies of KaTeX (https://github.com/KaTeX/KaTeX) and Mermaid (https://github.com/mermaid-js/mermaid). Syntax highlighting uses Prism (https://github.com/PrismJS/prism).
 
 == Screenshots ==
-1. Connect a database with a secret and a link.
+1. Paste a secret, and choose what to publish.
 2. The overview shows what is published, and what a sync changed.
 3. A database from Notion, with tabs for its views.
 4. A page with a callout, columns, a formula, code and a diagram.
 5. The webhook connects by itself.
 
 == Known limitations ==
-* Notion does not report changes of subpages with their database, so the scheduled sync checks them individually, up to 100 per run. A webhook updates them right away.
+* Notion does not report changes of subpages by itself, so the scheduled sync checks them individually, up to 100 per run. A webhook updates them right away.
 * Multisite: each site has its own settings. There are no settings for the whole network.
 * Forms are filled in on the website of Notion.
 
 == Changelog ==
+= 2.4.0 =
+* New: a Notion page can be published without a database, together with all of its subpages in the same hierarchy.
+* New: after you paste the key, the databases and pages it can read are listed. Choose one with a click instead of looking for its link. If nothing is shared with the key yet, the settings say so.
+* New: posts that already exist can be taken over. With **Take over posts with the same slug** under **Fields**, a new page updates the post that has its slug instead of creating a second one. The former text stays in the revisions.
+* New: the status "Pending" or "Pending Review" sends a page to review in WordPress.
+* New: a button or automation in Notion can update a page, with the action "Send webhook" and the address of the webhook.
+* New: the key can be in `wp-config.php`, as `FOLDSHIP_API_KEY`.
+* Groups in a person property no longer prevent the author from being found.
+
 = 2.3.1 =
 * Links to a block in Notion always lead to that block on your site: also when the theme gives headings its own IDs for a table of contents, for list items in the block editor before WordPress 6.7, and when the link names only the block.
 * A bookmark of one of your own Notion pages becomes a link to its post.
@@ -196,6 +208,9 @@ See the commit history:
 https://github.com/Frank-Loong/Foldship/commits
 
 == Upgrade Notice ==
+= 2.4.0 =
+Publish a page with its subpages, choose databases from a list, take over posts that already exist, and send pages to review.
+
 = 2.3.1 =
 Links to blocks work with every theme, and dates follow the format of your site. The first sync after the update imports every page once more.
 

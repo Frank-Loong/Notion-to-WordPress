@@ -36,6 +36,8 @@ export interface HistoryEntry {
 /** Times are Unix timestamps, 0 for none. */
 export interface PluginState {
   configured: boolean;
+  /** The key comes from wp-config.php. */
+  key_fixed: boolean;
   /** Last characters of the saved key. */
   key_hint: string;
   imported: number;
@@ -64,7 +66,17 @@ export interface NotionProperty {
   options: string[];
 }
 
+/** A database or page to choose. */
+export interface NotionSource {
+  id: string;
+  type: 'database' | 'page';
+  title: string;
+  /** An emoji, or nothing. */
+  icon: string;
+}
+
 export interface NotionDatabase {
+  type: NotionSource['type'];
   title: string;
   properties: NotionProperty[];
 }

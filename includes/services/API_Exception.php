@@ -36,6 +36,11 @@ class API_Exception extends \RuntimeException {
 		return $this->retry_after;
 	}
 
+	/** A page was found where a database was asked for. Notion has no error code for this. */
+	public function is_page(): bool {
+		return 400 === $this->getCode() && false !== stripos( (string) ( $this->body['message'] ?? '' ), 'is a page, not a database' );
+	}
+
 	public function is_multiple_data_sources(): bool {
 		return 'multiple_data_sources_for_database' === ( $this->body['additional_data']['error_type'] ?? '' )
 			|| false !== stripos( (string) ( $this->body['message'] ?? '' ), 'multiple data sources' );

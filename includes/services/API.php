@@ -5,6 +5,7 @@ namespace Foldship\Services;
 
 use Foldship\Core\Logger;
 use Foldship\Core\Settings;
+use Foldship\Core\Text_Processor;
 use Foldship\Utils\Concurrent_Network_Manager;
 use Throwable;
 use WP_Error;
@@ -30,6 +31,8 @@ class API {
 	/** Most views of one embedded database, and most pages whose first picture is looked up. */
 	private const MAX_VIEWS    = 20;
 	private const MAX_PREVIEWS = 100;
+	/** Requests for each list of find_sources(). */
+	private const MAX_SEARCHES = 3;
 
 	/** Blocks whose children belong to another page, or cannot be read at all. */
 	private const LEAF_TYPES = array( 'child_database', 'child_page', 'link_preview', 'unsupported' );
@@ -304,6 +307,72 @@ class API {
 			$database['properties'] += $this->send_request( 'data_sources/' . $source['id'] )['properties'] ?? array();
 		}
 		return $database;
+	}
+
+	/**
+	 * What the key can read: databases, and pages that do not belong to one of the others. Databases inside of a page come last.
+	 * Notion adds newly shared ones to its index after a moment.
+	 *
+	 * @return array<int, array{id: string, type: string, title: string, icon: string}> Latest edit first.
+	 */
+	public function find_sources(): array {
+		$found = array();
+		foreach ( array( 'database', 'page' ) as $type ) {
+			$data    = array(
+				'page_size' => 100,
+				'filter'    => array(
+					'property' => 'object',
+					'value'    => $type,
+				),
+				'sort'      => array(
+					'timestamp' => 'last_edited_time',
+					'direction' => 'descending',
+				),
+			);
+			$cursor  = null;
+			$request = 0;
+			do {
+				$response = $this->send_request( 'search', 'POST', $data + array_filter( array( 'start_cursor' => $cursor ) ) );
+				foreach ( $response['results'] ?? array() as $entry ) {
+					$found[ Database_Config::normalize_hex_id( (string) ( $entry['id'] ?? '' ) ) ] = array( 'type' => $type ) + $entry;
+				}
+				$cursor = empty( $response['has_more'] ) ? null : self::next_cursor( $response, $cursor );
+			} while ( null !== $cursor && ++$request < self::MAX_SEARCHES );
+		}
+
+		$sources = array();
+		$inline  = array();
+		foreach ( $found as $id => $entry ) {
+			$parent = $entry['parent'] ?? array();
+			$inside = Database_Config::normalize_hex_id( (string) ( $parent['page_id'] ?? '' ) );
+			// Rows belong to their database, subpages to their page.
+			if ( '' === (string) $id || ! empty( $entry['in_trash'] ) || ! empty( $entry['archived'] )
+				|| ( 'page' === $entry['type'] && ( isset( $parent['database_id'] ) || isset( $parent['data_source_id'] ) || isset( $parent['block_id'] ) || isset( $found[ $inside ] ) ) ) ) {
+				continue;
+			}
+			$source = array(
+				'id'    => (string) $id,
+				'type'  => $entry['type'],
+				'title' => 'page' === $entry['type'] ? self::page_title( $entry ) : Text_Processor::get_text_from_rich_text( $entry['title'] ?? array() ),
+				'icon'  => (string) ( $entry['icon']['emoji'] ?? '' ),
+			);
+			if ( empty( $entry['is_inline'] ) ) {
+				$sources[] = $source;
+			} else {
+				$inline[] = $source;
+			}
+		}
+		return array_merge( $sources, $inline );
+	}
+
+	/** @param array<string, mixed> $page */
+	public static function page_title( array $page ): string {
+		foreach ( $page['properties'] ?? array() as $property ) {
+			if ( isset( $property['title'] ) ) {
+				return Text_Processor::get_text_from_rich_text( $property['title'] );
+			}
+		}
+		return '';
 	}
 
 	/** @return array<string, mixed> */

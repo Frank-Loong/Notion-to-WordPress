@@ -22,7 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Imports the pages of one Notion database, including their child pages.
+ * Imports the pages of one Notion database, including their child pages. Instead of
+ * a database, the source can be a single page with its child pages.
  *
  * A run is a plain array that moves through two phases: "list" compares the
  * database with the site and fills a queue, "import" works through that queue.
@@ -209,7 +210,7 @@ class Import_Coordinator {
 		$resumed = null !== $run['position'];
 		while ( true ) {
 			try {
-				$batch = $this->notion_api->query_database( $this->database_id, $run['position'], $run['since'] );
+				$batch = $this->read_batch( $run );
 			} catch ( API_Exception $error ) {
 				if ( ! $resumed || 400 !== $error->getCode() ) {
 					throw $error;
@@ -258,6 +259,29 @@ class Import_Coordinator {
 		$run['seen']  = array();
 		$run['phase'] = 'import';
 		return true;
+	}
+
+	/**
+	 * The next pages of the source.
+	 *
+	 * @param array<string, mixed> $run
+	 * @return array{results: array<int, array<string, mixed>>, next: array<string, mixed>|null}
+	 */
+	private function read_batch( array $run ): array {
+		if ( ! Database_Config::get_sync_state( $this->database_id )['is_page'] ) {
+			try {
+				return $this->notion_api->query_database( $this->database_id, $run['position'], $run['since'] );
+			} catch ( API_Exception $error ) {
+				if ( ! $error->is_page() ) {
+					throw $error;
+				}
+				Database_Config::update_sync_state( $this->database_id, array( 'is_page' => true ) );
+			}
+		}
+		return array(
+			'results' => array( $this->notion_api->get_page( $this->database_id ) ),
+			'next'    => null,
+		);
 	}
 
 	/**
@@ -434,7 +458,10 @@ class Import_Coordinator {
 		// A page moved here from another database keeps its post.
 		$existing = $post['id'] ?? Integrator::get_post_by_notion_id( $id );
 		$existing = null === $post && 'trash' === get_post_status( $existing ) ? 0 : $existing;
-		$post_id  = Integrator::create_or_update_post( $metadata, $content, Integrator::get_default_author_id(), $page['id'], $existing, $this->database_id );
+		if ( 0 === $existing && Settings::get( 'adopt_posts' ) ) {
+			$existing = Integrator::find_post_to_adopt( $metadata );
+		}
+		$post_id = Integrator::create_or_update_post( $metadata, $content, Integrator::get_default_author_id(), $page['id'], $existing, $this->database_id );
 		if ( is_wp_error( $post_id ) ) {
 			throw new \RuntimeException( esc_html( $post_id->get_error_message() ) );
 		}
@@ -444,7 +471,10 @@ class Import_Coordinator {
 
 		$this->remember_import( $id, $page, $parent_id, $metadata, $blocks, $post_id );
 		foreach ( self::child_page_ids( $blocks ) as $child_id ) {
-			$run['queue'][ $child_id ] = $post_id;
+			// A subpage that is in the settings itself is synced from there.
+			if ( null === Database_Config::find( $child_id ) ) {
+				$run['queue'][ $child_id ] = $post_id;
+			}
 		}
 		++$run['stats']['total'];
 

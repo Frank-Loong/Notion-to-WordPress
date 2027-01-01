@@ -157,10 +157,10 @@ async function take(browser, language) {
   await setup.click(page.locator('#foldship-setup-key'));
   await setup.hold(250);
   await page.fill('#foldship-setup-key', demo.key);
-  await setup.hold(600);
-  await setup.click(page.locator('#foldship-setup-database'));
-  await setup.hold(250);
-  await page.fill('#foldship-setup-database', demo.link);
+  const source = page.locator('#foldship-setup-sources .foldship-source').first();
+  await source.waitFor();
+  await setup.hold(900);
+  await setup.click(source);
   await setup.hold(700);
   await setup.click(page.locator('#foldship-setup-start'));
   await setup.watch(() => page.isVisible('#foldship-status[data-result=completed]'));

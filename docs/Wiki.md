@@ -38,6 +38,8 @@ Use a database you already have, or duplicate a template:
 
 A title property is all a database needs. Without a status property, every page is saved as a draft.
 
+You can also do without a database: choose a normal page, and it is published with all of its subpages in the same hierarchy. This suits manuals and knowledge bases. Such pages have no properties, so only their title and cover are used.
+
 ### 2. Create an integration
 
 1. Open the [Notion integrations page](https://www.notion.so/profile/integrations) and create an internal integration in the workspace of the database.
@@ -46,9 +48,9 @@ A title property is all a database needs. Without a status property, every page 
 
 <img src="../images/notion-internal-integration-key.png" alt="Copy the secret" width="600">
 
-### 3. Give it access to the database
+### 3. Give it access to the database or page
 
-Open the database, add the integration under "Connections" in the "···" menu at the top right, then copy the link to the database.
+Open the database or page, and add the integration under "Connections" in the "···" menu at the top right.
 
 <img src="../images/notion-database-id.png" alt="Connect the integration to the database" width="600">
 
@@ -64,7 +66,7 @@ wp plugin install foldship-<version>.zip --activate
 
 ### 5. Connect and sync
 
-1. Open **Foldship** and paste the key and the link to the database.
+1. Open **Foldship** and paste the key. The databases and pages it can read appear below; choose one. Something you have just shared can take a moment to appear: choose **Look again**, or paste its link.
 2. Choose **Connect and sync**. If something is wrong, the reason appears below the field.
 
 You can leave the page once the sync has started; it continues in the background. The overview then shows how many pages were added, updated, removed or failed, with the reason for each failure.
@@ -73,9 +75,19 @@ You can leave the page once the sync has started; it continues in the background
 
 <img src="../images/demo-setup.webp" alt="Recording: connecting a database" width="720">
 
-Add more databases under **Connection**. Each one can have its own post type, and a status for pages without a status property. All databases share the field names.
+Add more databases and pages under **Connection**. Those that are not in use yet are listed there, one click away. Each one can have its own post type, and a status for pages without a status property. All databases share the field names.
 
 <img src="../images/settings-connection.png" alt="Key and databases" width="720">
+
+To keep the key out of the WordPress database, put it in `wp-config.php`:
+
+```php
+define( 'FOLDSHIP_API_KEY', 'ntn_…' );
+```
+
+### If your site already has posts
+
+Normally, every Notion page creates a new post. If a post already exists in WordPress, switch on **Take over posts with the same slug** under **Fields** first, and enter the slug of the post in the slug property in Notion. The sync then updates that post: its address and comments stay, and its former text is kept as a revision. Its status follows Notion, too, so enter the slug once the page is ready to be public. Only posts of the same type that support revisions and are not connected to Notion yet are taken over.
 
 ## Ways to sync
 
@@ -111,6 +123,10 @@ The site must be reachable from the internet through HTTPS.
 
 The line below the token shows whether notifications arrive, and why one was refused. The address contains a secret, so do not publish it. If you create another subscription later, choose **Receive a new one** first.
 
+### Publishing with a button in Notion
+
+Besides the webhook of the integration, you can add the action "Send webhook" to a button or a database automation in Notion, with the same address. One click then updates that page. Notion offers this action on paid plans only. Such requests are not signed, so the plugin only uses the page ID from them, and reads the content from Notion with your key.
+
 Keep the scheduled sync enabled as well: notifications can be late or get lost, and the schedule picks up what they missed.
 
 ## Field mapping
@@ -135,6 +151,7 @@ Keep the scheduled sync enabled as well: notifications can be late or get lost, 
 | Notion status | WordPress |
 | --- | --- |
 | `Published`, `Publish`, `Public`, `Live`, `已发布`, `公开`, `上线`, or a checked box | Published |
+| `Pending`, `Pending Review`, `待审`, `待审核` | Pending review, to be approved in WordPress |
 | `Private`, `私密` | Private |
 | Any other value | Draft |
 | No status property | As chosen for the database; draft by default |
@@ -184,9 +201,10 @@ Look at the reasons in the overview first, then at the log under **Advanced**. *
 | Symptom | Check |
 | --- | --- |
 | The secret is not valid | Copy it again and make sure that the integration still exists |
-| The database is not found | Add the integration to the "Connections" of that database in Notion. Use the link to the original database, not to a page that contains it |
+| The database or page is not found | Add the integration to its "Connections" in Notion. If you have just done so, wait a moment and choose **Look again** |
+| Instead of the posts in a database, a single page appears | The link leads to the page that contains the database. Use the link to the database itself |
 | Pages end up as drafts, or do not appear | Check the name and value of the status property, see [Field mapping](#field-mapping) |
-| Subpages update slowly | Notion does not report changes of subpages with their database. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly |
+| Subpages update slowly | Notion does not report changes of subpages by itself. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly |
 | An image uploaded to Notion is missing | The server could not download the file, its type is not allowed, or it exceeds 50 MB. The log has the reason, and the next sync tries again |
 | An image from another website is missing | That website may refuse to show its images elsewhere. Store them on your site instead, see [How content is shown](#how-content-is-shown) |
 | A formula or diagram shows its source | This happens when the syntax is not valid. Otherwise look at the browser console, and make sure that your theme calls `wp_footer()` |

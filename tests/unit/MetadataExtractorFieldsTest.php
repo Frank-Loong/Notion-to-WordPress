@@ -242,4 +242,24 @@ final class MetadataExtractorFieldsTest extends TestCase {
 		self::assertSame( array( 'photo' => 'https://files.example/photo.png' ), $metadata['custom_files'] );
 		self::assertSame( array( 'topic' => array( 'Tea', 'Coffee' ) ), $metadata['taxonomies'] );
 	}
+
+	public function test_groups_are_not_authors(): void {
+		$people = static fn( array ...$entries ): array => array(
+			'Author' => array(
+				'type'   => 'people',
+				'people' => $entries,
+			),
+		);
+		$group  = array(
+			'object' => 'group',
+			'name'   => 'Editors',
+		);
+		$person = array(
+			'object' => 'user',
+			'name'   => 'Ann',
+			'person' => array( 'email' => 'ann@example.test' ),
+		);
+		self::assertSame( array( 'ann@example.test', 'Ann' ), self::extract( $people( $group, $person ) )['author'] );
+		self::assertSame( array( 'Editors' ), self::extract( $people( $group ) )['author'] );
+	}
 }

@@ -16,11 +16,11 @@
 
 </div>
 
-Foldship 是一个免费开源的插件，把 Notion 同步到 WordPress：数据库中的页面变成文章，并一直保持最新。你只管在 Notion 里写，网站会自己跟上。不用复制粘贴，不用再排一遍版，也不经过第三方服务。
+Foldship 是一个免费开源的插件，把 Notion 同步到 WordPress：数据库中的页面变成文章，一个页面连同子页面也能变成手册或知识库，并一直保持最新。你只管在 Notion 里写，网站会自己跟上。不用复制粘贴，不用再排一遍版，也不经过第三方服务。
 
-## 填两项就能开始
+## 两步就能开始
 
-粘贴集成密钥和数据库链接，其余都有合适的默认值。
+粘贴集成密钥，从列表中选一个数据库或页面，其余都有合适的默认值。
 
 <img src="images/demo-setup-zh_CN.webp" alt="录屏：粘贴密钥和链接，发布十个页面" width="100%">
 
@@ -42,18 +42,18 @@ Foldship 是一个免费开源的插件，把 Notion 同步到 WordPress：数�
 - **不丢内容**：同步分成很多小步，遇到超时、限流或崩溃会接着做。读取不完整的页面不会存成半篇。
 - **不误删**：只有 Notion 确认页面在回收站里，文章才会移入回收站。恢复页面，文章也会回来。
 - **图片不失效**：上传到 Notion 的文件会存进媒体库，因为它们的链接很快过期。其他网站的图片直接引用原地址。
-- **发布由你决定**：状态用什么词由你定，未完成的页面可以只留在 Notion。万一同步中断，会收到邮件。
+- **发布由你决定**：状态用什么词由你定，可以先送审再发布，未完成的页面可以只留在 Notion。万一同步中断，会收到邮件。
 - **网站还是你的**：不用注册，不收集数据，不增加数据表。脚本只在用得到的页面加载。
 
-标题、网址别名、日期、作者、分类、标签、特色图片和密码都能对应到 Notion 属性，也支持自定义字段、Advanced Custom Fields、自定义分类法，以及 Yoast SEO、Rank Math、SEOPress 和 The SEO Framework 的 SEO 信息。可以连接多个数据库，每个数据库使用自己的文章类型。
+标题、网址别名、日期、作者、分类、标签、特色图片和密码都能对应到 Notion 属性，也支持自定义字段、Advanced Custom Fields、自定义分类法，以及 Yoast SEO、Rank Math、SEOPress 和 The SEO Framework 的 SEO 信息。可以连接多个数据库和页面，各自使用自己的文章类型。网站上已有的文章可以按别名接管。
 
 ## 安装
 
 需要 WordPress 6.0 和 PHP 8.0 或更高版本。
 
 1. 在 [Releases](https://github.com/Frank-Loong/Foldship/releases/latest) 下载 `foldship-<版本>.zip`，在“插件 → 安装插件 → 上传插件”中上传并启用。
-2. 在 Notion 中创建一个[内部集成](https://www.notion.so/profile/integrations)，并在数据库的“··· → 连接”中添加它。
-3. 在 WordPress 中打开 **Foldship**，粘贴密钥和链接，点击“连接并开始同步”。
+2. 在 Notion 中创建一个[内部集成](https://www.notion.so/profile/integrations)，并在数据库或页面的“··· → 连接”中添加它。
+3. 在 WordPress 中打开 **Foldship**，粘贴密钥，选择要发布的内容，点击“连接并开始同步”。
 
 新版本会出现在“仪表盘 → 更新”中。数据库模板、字段名称、Webhook 和问题排查见[使用指南](docs/Wiki.zh_CN.md)。
 

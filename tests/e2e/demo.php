@@ -138,7 +138,6 @@ function e2e_demo( string $language ): array {
 	$views   = $post( $say( 'Writing plan', '写作计划' ), 'forest', $say( 'Notes', '随笔' ), 3, array_slice( e2e_all_views(), 0, 1 ) );
 	return array(
 		'key'     => 'ntn_' . str_repeat( 'paperboat', 5 ),
-		'link'    => 'https://www.notion.so/' . str_replace( '-', '', E2E::DB ),
 		'article' => $article,
 		'views'   => $views,
 	);
