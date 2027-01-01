@@ -382,7 +382,7 @@ class Property_Formatter {
 		if ( '' === $url ) {
 			return esc_html( $name );
 		}
-		$label = esc_html( '' !== $name ? $name : basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) );
+		$label = esc_html( '' !== $name ? $name : rawurldecode( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) );
 		if ( self::is_image( $file ) ) {
 			$small = wp_get_attachment_image_url( Attachment_Processor::resolve_attachment( $source, $name, '', 'file' ), 'medium' );
 			$label = '<img class="notion-thumbnail" src="' . esc_url( $small ? $small : $url ) . '" alt="' . $label . '" loading="lazy">';

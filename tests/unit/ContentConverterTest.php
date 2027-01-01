@@ -42,6 +42,27 @@ class ContentConverterTest extends \PHPUnit\Framework\TestCase {
 		return Content_Converter::convert_blocks_to_html( $blocks, $api, null );
 	}
 
+	/** An article about HTML shows what was written, not the characters it stands for. */
+	public function test_entities_in_the_text_stay_as_written(): void {
+		$text   = $this->rich_text( 'Use &lt; and &amp;nbsp; for <b>' );
+		$blocks = array(
+			array(
+				'id'        => 'b1',
+				'type'      => 'paragraph',
+				'paragraph' => array( 'rich_text' => $text ),
+			),
+			array(
+				'id'   => 'b2',
+				'type' => 'code',
+				'code' => array(
+					'rich_text' => $text,
+					'language'  => 'html',
+				),
+			),
+		);
+		$this->assertSame( 2, substr_count( $this->convert( $blocks, 'classic' ), 'Use &amp;lt; and &amp;amp;nbsp; for &lt;b&gt;' ) );
+	}
+
 	/**
 	 * HTML has no block comments.
 	 */

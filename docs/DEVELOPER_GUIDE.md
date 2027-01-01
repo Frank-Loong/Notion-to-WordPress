@@ -103,6 +103,20 @@ curl -u "admin:application password" -H 'Content-Type: application/json' \
 
 The ones that only read, `get-status`, `preview-sync`, and `check-page`, are `GET` requests. MCP Adapter offers all five to AI assistants.
 
+## Pages from another machine
+
+If your server cannot reach Notion, a program elsewhere can read and render the pages and hand them over. It signs in as an administrator with an application password.
+
+| Request | Purpose |
+| --- | --- |
+| `GET /wp-json/foldship/v1/ingest` | Check the connection; returns the version of the plugin |
+| `POST /wp-json/foldship/v1/ingest` | Store a page: `{ "page": {…}, "html": "…", "parent": "…" }` |
+| `DELETE /wp-json/foldship/v1/ingest/{id}` | Handle a page deleted in Notion as set under **Deletions**; the ID has 32 letters and digits |
+
+`page` is the page object of the Notion API. The plugin reads title, status, fields, and everything else from it, with your settings. `html` is the content; it is filtered like all content, files uploaded to Notion are copied to the media library, and links to other Notion pages lead to their posts. `parent` is the Notion ID of the page above, if there is one.
+
+The answer contains `id`, `url` (empty until the post is public), and `result`: `imported`, `updated`, `skipped` if nothing has changed, or `deleted`. Status `409` means that the plugin syncs the page itself, and `502` that a file could not be copied, so the page has to be sent again.
+
 ## Frontend assets
 
 TypeScript and SCSS sources live in `src/` and compile to `assets/dist/`. Compiled files are committed to the repo, so run `npm run build` before committing changes in `src/`. Use `npm run dev` to watch and rebuild on save.

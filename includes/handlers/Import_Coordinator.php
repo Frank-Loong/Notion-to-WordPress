@@ -41,7 +41,7 @@ class Import_Coordinator {
 	private const MAX_CACHED_PAGES = 300;
 	/** Pages without a sign of change that one scheduled sync looks at; the next one continues with others. */
 	private const MAX_ROUTINE_CHECKS  = 100;
-	private const MAX_MEDIA_ATTEMPTS  = 3;
+	public const MAX_MEDIA_ATTEMPTS   = 3;
 	private const MAX_PAGE_CRASHES    = 2;
 	private const MAX_FAILURES_IN_ROW = 3;
 	private const MAX_LISTED_ERRORS   = 20;
@@ -534,10 +534,8 @@ class Import_Coordinator {
 		 * @param array<int, mixed>    $blocks  Its blocks, nested under "children".
 		 */
 		$content = (string) apply_filters( 'foldship_content', $this->render( $page['id'], $blocks ), $page, $blocks );
-		if ( false === strpos( $content, 'notion-breadcrumb' ) && $parent_id > 0 && 'publish' === get_post_status( $parent_id ) ) {
-			$link    = '<nav class="notion-parent-page"><a href="' . esc_url( (string) get_permalink( $parent_id ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $parent_id ) ) ) . '</a></nav>';
-			$content = ( 'gutenberg' === Settings::get( 'output_format' ) ? "<!-- wp:html -->\n{$link}\n<!-- /wp:html -->" : $link ) . $content;
-		}
+		$link    = Integrator::parent_link( $parent_id, $content );
+		$content = ( '' !== $link && 'gutenberg' === Settings::get( 'output_format' ) ? "<!-- wp:html -->\n{$link}\n<!-- /wp:html -->" : $link ) . $content;
 
 		// A page moved here from another database keeps its post.
 		$existing = $post['id'] ?? Integrator::get_post_by_notion_id( $id );
@@ -645,11 +643,23 @@ class Import_Coordinator {
 	 * @return array<string, mixed>
 	 */
 	private function metadata( array $page, int $parent_id ): array {
+		return self::page_metadata( $page, $this->database, $parent_id, false !== $this->is_wanted( $page ) );
+	}
+
+	/**
+	 * What the properties of a page say about its post.
+	 *
+	 * @param array<string, mixed> $page
+	 * @param array<string, mixed> $database  Settings of the database, if it has any.
+	 * @param bool                 $is_wanted Whether the conditions of the database are met.
+	 * @return array<string, mixed>
+	 */
+	public static function page_metadata( array $page, array $database, int $parent_id, bool $is_wanted = true ): array {
 		$settings    = Settings::all();
-		$mapping     = ( $this->database['field_mapping'] ?? array() ) + (array) $settings['field_mapping'];
-		$metadata    = Metadata_Extractor::extract_page_metadata( $page, $mapping, (array) $settings['custom_field_mappings'], $this->database, (array) $settings['status_names'] );
+		$mapping     = ( $database['field_mapping'] ?? array() ) + (array) $settings['field_mapping'];
+		$metadata    = Metadata_Extractor::extract_page_metadata( $page, $mapping, (array) $settings['custom_field_mappings'], $database, (array) $settings['status_names'] );
 		$parent_post = $parent_id > 0 ? get_post( $parent_id ) : null;
-		if ( false === $this->is_wanted( $page ) ) {
+		if ( ! $is_wanted ) {
 			$metadata['status']    = 'draft';
 			$metadata['managed'][] = 'status';
 		}
@@ -667,9 +677,9 @@ class Import_Coordinator {
 		 *
 		 * @param array<string, mixed> $metadata    See Metadata_Extractor::extract_page_metadata().
 		 * @param array<string, mixed> $page        Page as returned by Notion.
-		 * @param string               $database_id
+		 * @param string               $database_id Empty for pages from another machine, see Ingest.
 		 */
-		return (array) apply_filters( 'foldship_metadata', $metadata, $page, $this->database_id );
+		return (array) apply_filters( 'foldship_metadata', $metadata, $page, (string) ( $database['id'] ?? '' ) );
 	}
 
 	/**
@@ -749,37 +759,12 @@ class Import_Coordinator {
 	}
 
 	private function trash_post( string $id, int $post_id ): bool {
-		if ( 'yes' === get_post_meta( $post_id, '_notion_protect_from_deletion', true ) ) {
+		if ( ! empty( $this->posts()[ $id ]['trashed'] ) || ! Integrator::remove_post( $post_id, $id ) ) {
 			return false;
 		}
-		$status = (string) get_post_status( $post_id );
-		if ( ! empty( $this->posts()[ $id ]['trashed'] ) ) {
-			return false;
-		}
-		if ( 'draft' === Settings::get( 'deletion_action' ) ) {
-			wp_update_post(
-				array(
-					'ID'          => $post_id,
-					'post_status' => 'draft',
-				)
-			);
-		} elseif ( ! wp_trash_post( $post_id ) ) {
-			return false;
-		}
-		// Lets the post return when the page is restored in Notion, unlike posts trashed by hand.
-		update_post_meta( $post_id, '_notion_trashed', $status );
-		update_post_meta( $post_id, Incremental_Detector::META_FINGERPRINT, '' );
 		$this->posts[ $id ]['status']      = (string) get_post_status( $post_id );
 		$this->posts[ $id ]['trashed']     = true;
 		$this->posts[ $id ]['fingerprint'] = '';
-
-		/**
-		 * A post has been trashed, or made a draft, because its page was deleted in Notion.
-		 *
-		 * @param int    $post_id
-		 * @param string $page_id
-		 */
-		do_action( 'foldship_page_removed', $post_id, $id );
 		return true;
 	}
 

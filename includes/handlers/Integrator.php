@@ -4,10 +4,12 @@ declare(strict_types=1);
 namespace Foldship\Handlers;
 
 use Foldship\Core\Logger;
+use Foldship\Core\Settings;
 use Foldship\Core\Text_Processor;
 use Foldship\Services\Attachment_Processor;
 use Foldship\Services\Cover_Image;
 use Foldship\Services\Database_Config;
+use Foldship\Services\Incremental_Detector;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -133,6 +135,48 @@ class Integrator {
 			self::$index[ Database_Config::normalize_hex_id( $page_id ) ] = $post_id;
 		}
 		return $post_id;
+	}
+
+	/** The way back from a subpage, unless its content has breadcrumbs. */
+	public static function parent_link( int $parent_id, string $content ): string {
+		if ( $parent_id <= 0 || false !== strpos( $content, 'notion-breadcrumb' ) || 'publish' !== get_post_status( $parent_id ) ) {
+			return '';
+		}
+		return '<nav class="notion-parent-page"><a href="' . esc_url( (string) get_permalink( $parent_id ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $parent_id ) ) ) . '</a></nav>';
+	}
+
+	/**
+	 * Trash the post of a page that was deleted in Notion, or make it a draft, as the settings say.
+	 *
+	 * @return bool False if the post is protected or could not be changed.
+	 */
+	public static function remove_post( int $post_id, string $page_id ): bool {
+		if ( 'yes' === get_post_meta( $post_id, '_notion_protect_from_deletion', true ) ) {
+			return false;
+		}
+		$status = (string) get_post_status( $post_id );
+		if ( 'draft' === Settings::get( 'deletion_action' ) ) {
+			wp_update_post(
+				array(
+					'ID'          => $post_id,
+					'post_status' => 'draft',
+				)
+			);
+		} elseif ( ! wp_trash_post( $post_id ) ) {
+			return false;
+		}
+		// Lets the post return when the page is restored in Notion, unlike posts trashed by hand.
+		update_post_meta( $post_id, '_notion_trashed', $status );
+		update_post_meta( $post_id, Incremental_Detector::META_FINGERPRINT, '' );
+
+		/**
+		 * A post has been trashed, or made a draft, because its page was deleted in Notion.
+		 *
+		 * @param int    $post_id
+		 * @param string $page_id
+		 */
+		do_action( 'foldship_page_removed', $post_id, $page_id );
+		return true;
 	}
 
 	/**
@@ -455,7 +499,7 @@ class Integrator {
 				$last_id = (int) $post->ID;
 				preg_match_all( '/<(?![^>]*notion-child-page)[^>]* id="notion-block-([a-f0-9-]{36})"/', $post->post_content, $blocks );
 				Text_Processor::set_current_page( $post->notion_id, $blocks[1] );
-				$content = self::convert_notion_links_in_content( $post->post_content );
+				$content = self::resolve_links( $post->post_content );
 				if ( $content !== $post->post_content && false !== $wpdb->update( $wpdb->posts, array( 'post_content' => $content ), array( 'ID' => $post->ID ) ) ) {
 					++$updated;
 					clean_post_cache( $last_id );
@@ -467,8 +511,8 @@ class Integrator {
 		return $updated;
 	}
 
-	/** WordPress may have reordered the attributes when it saved the post. */
-	private static function convert_notion_links_in_content( string $content ): string {
+	/** Links to Notion become links to the posts of the pages, if there are any. WordPress may have reordered the attributes when it saved the post. */
+	public static function resolve_links( string $content ): string {
 		return preg_replace_callback(
 			'~<a\b[^>]*\shref="(https?://[^"]*notion\.[^"]*)"[^>]*>~i',
 			static function ( array $matches ): string {

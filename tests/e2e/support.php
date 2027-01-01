@@ -95,12 +95,12 @@ final class E2E {
 		return (array) json_decode( $out, true );
 	}
 
-	/** Run a sync with extra code in WordPress, only for this lane. */
+	/** Run a sync with extra code in WordPress, only for this lane. Inside of the condition, its functions stay there, too. */
 	public static function sync_with( string $code ): void {
 		$lane = (int) getenv( 'FOLDSHIP_LANE' );
 		$file = WPMU_PLUGIN_DIR . "/foldship-e2e-$lane.php";
 		wp_mkdir_p( WPMU_PLUGIN_DIR );
-		file_put_contents( $file, "<?php\nif ( '$lane' !== getenv( 'FOLDSHIP_LANE' ) ) { return; }\n" . $code );
+		file_put_contents( $file, "<?php\nif ( '$lane' === getenv( 'FOLDSHIP_LANE' ) ) {\n$code\n}\n" );
 		try {
 			self::sync();
 		} finally {

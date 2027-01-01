@@ -8,6 +8,7 @@ use Foldship\Admin\Settings_Page;
 use Foldship\Admin\Site_Health;
 use Foldship\Core\Logger;
 use Foldship\Handlers\Cache_Purger;
+use Foldship\Handlers\Ingest;
 use Foldship\Handlers\Integrator;
 use Foldship\Handlers\Notifier;
 use Foldship\Handlers\Webhook;
@@ -33,6 +34,7 @@ class Main {
 		add_action( Webhook::PROCESS_HOOK, array( Webhook::class, 'process_events' ) );
 		add_action( Installer::LOG_CLEANUP_HOOK, array( Logger::class, 'run_log_cleanup' ) );
 		add_action( 'rest_api_init', array( new Webhook(), 'register_routes' ) );
+		add_action( 'rest_api_init', array( Ingest::class, 'register_routes' ) );
 
 		Cache_Purger::register();
 		Notifier::register();

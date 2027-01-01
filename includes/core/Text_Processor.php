@@ -54,7 +54,7 @@ class Text_Processor {
 				$content = '<img class="notion-emoji" src="' . esc_url( Attachment_Processor::resolve_url( $emoji['url'], '', (string) ( $emoji['name'] ?? '' ), 'image' ) ) . '" alt="' . esc_attr( (string) ( $emoji['name'] ?? '' ) ) . '">';
 			} else {
 				// The text of a mentioned website is its address; its title says more.
-				$content = esc_html( $date ? Property_Formatter::date_in_text( $date ) : (string) ( $website['title'] ?? $part['plain_text'] ?? '' ) );
+				$content = self::escape( $date ? Property_Formatter::date_in_text( $date ) : (string) ( $website['title'] ?? $part['plain_text'] ?? '' ) );
 				if ( ! empty( $annotations['code'] ) ) {
 					// Code is shown, not run: keep WordPress from expanding shortcodes in it.
 					$content = str_replace( '[', '&#91;', $content );
@@ -159,6 +159,11 @@ class Text_Processor {
 		return $post_id > 0 ? html_entity_decode( wp_strip_all_tags( get_the_title( $post_id ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
 	}
 
+	/** Unlike esc_html(), this keeps "&lt;" in a text about HTML as it was written. */
+	public static function escape( string $text ): string {
+		return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
+	}
+
 	public static function process_math_expression( string $expression, string $type = 'inline' ): string {
 		if ( '' === trim( $expression ) ) {
 			return '';
@@ -168,7 +173,7 @@ class Text_Processor {
 		$is_block   = 'block' === $type;
 		$tag        = $is_block ? 'div' : 'span';
 		$delimiter  = $is_block ? '$$' : '$';
-		return '<' . $tag . ' class="notion-equation notion-equation-' . ( $is_block ? 'block' : 'inline' ) . '" data-expression="' . esc_attr( $expression ) . '">'
-			. $delimiter . esc_html( $expression ) . $delimiter . '</' . $tag . '>';
+		return '<' . $tag . ' class="notion-equation notion-equation-' . ( $is_block ? 'block' : 'inline' ) . '" data-expression="' . self::escape( $expression ) . '">'
+			. $delimiter . self::escape( $expression ) . $delimiter . '</' . $tag . '>';
 	}
 }
