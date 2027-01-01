@@ -110,7 +110,8 @@ class Frontend {
 
 	private static function enqueue_for_content( string $content ): void {
 		self::enqueue_styles( $content );
-		if ( preg_match( '/<details|class="[^"]*notion-(?:tabs|calendar|heading_)|#notion-block-/', $content ) && ! wp_script_is( 'foldship-content' ) ) {
+		$has_sortable_table = false !== strpos( $content, 'notion-database' ) && false !== strpos( $content, 'notion-table' );
+		if ( ( $has_sortable_table || preg_match( '/<details|class="[^"]*notion-(?:tabs|calendar|heading_)|#notion-block-/', $content ) ) && ! wp_script_is( 'foldship-content' ) ) {
 			self::enqueue_inline_script(
 				'foldship-content',
 				'js/content.js',
@@ -169,8 +170,13 @@ class Frontend {
 		}
 	}
 
-	private static function enqueue_styles( string $content ): void {
+	/** Loads base frontend styles for standalone shortcodes such as [foldship_nav]. */
+	public static function enqueue_base_styles(): void {
 		self::enqueue_style( 'foldship-content', 'css/frontend.css' );
+	}
+
+	private static function enqueue_styles( string $content ): void {
+		self::enqueue_base_styles();
 		if ( false !== strpos( $content, 'notion-database' ) ) {
 			self::enqueue_style( 'foldship-database', 'css/database.css' );
 		}

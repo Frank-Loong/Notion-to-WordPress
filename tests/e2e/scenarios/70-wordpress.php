@@ -376,3 +376,31 @@ E2E::scenario( 'former addresses of pages lead to the present ones', static func
 		$GLOBALS['wp_rewrite']->set_permalink_structure( $former );
 	}
 } );
+
+E2E::scenario( 'knowledge base navigation and cache purging follow synced pages', static function (): void {
+	delete_option( 'foldship_e2e_purged' );
+	$type  = array( 'Type' => E2E::select( 'Page' ) );
+	$child = E2E::block( 'child_page', array( 'title' => 'Setup' ) );
+	$grand = E2E::block( 'child_page', array( 'title' => 'API Key' ) );
+	$root  = E2E::id();
+	$below = static fn( string $id ): array => array( 'parent' => array( 'type' => 'page_id', 'page_id' => $id ) );
+	$bare  = static fn( string $id, string $title, string $above ): array => array_merge( E2E::page( $id, $title ), $below( $above ), array( 'properties' => array( 'title' => array( 'id' => 'title', 'type' => 'title', 'title' => array( array( 'plain_text' => $title ) ) ) ) ) );
+	E2E::add( E2E::page( $root, 'Docs', $type ), array( $child ) );
+	E2E::add( $bare( $child['id'], 'Setup', $root ), array( $grand ) );
+	E2E::add( $bare( $grand['id'], 'API Key', $child['id'] ), array( E2E::p( 'Key guide' ) ) );
+	E2E::sync_with( 'add_action( "foldship_cache_purged", static fn( $ids ) => update_option( "foldship_e2e_purged", array_values( array_unique( array_merge( (array) get_option( "foldship_e2e_purged", array() ), $ids ) ) ) ) );' );
+
+	$purged     = (array) get_option( 'foldship_e2e_purged', array() );
+	$root_post  = E2E::post( $root );
+	$grand_post = E2E::post( $grand['id'] );
+	E2E::check( 'changed posts trigger automatic cache purge', in_array( $root_post->ID, $purged, true ) && in_array( $grand_post->ID, $purged, true ), $purged );
+
+	$GLOBALS['post'] = $grand_post;
+	setup_postdata( $grand_post );
+	$nav = do_shortcode( '[foldship_nav]' );
+	wp_reset_postdata();
+
+	E2E::check( 'shortcode renders nav root', false !== strpos( $nav, 'notion-kb-nav-root' ) && false !== strpos( $nav, 'Docs' ), $nav );
+	E2E::check( 'ancestor branch opens automatically', false !== strpos( $nav, '<details class="notion-kb-nav-group" open>' ), $nav );
+	E2E::check( 'current page is marked active', false !== strpos( $nav, 'aria-current="page">API Key</a>' ), $nav );
+} );

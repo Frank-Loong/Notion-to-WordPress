@@ -724,6 +724,62 @@ pre.mermaid {
   }
 }
 
+.notion-kb-nav {
+  margin-block: 1.5em;
+  padding: 0.9em 1.1em;
+  border: 1px solid var(--notion-line);
+  border-radius: var(--notion-radius);
+  font-size: 0.95em;
+  line-height: 1.55;
+
+  &-root {
+    margin-bottom: 0.55em;
+    padding-bottom: 0.45em;
+    border-bottom: 1px solid var(--notion-line);
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0;
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0.15em 0;
+  }
+
+  a {
+    display: inline-block;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--notion-surface);
+      text-decoration: underline;
+    }
+
+    &[aria-current="page"] {
+      background-color: var(--notion-surface);
+      font-weight: 600;
+    }
+  }
+
+  &-group {
+    > summary {
+      cursor: pointer;
+    }
+
+    > ul {
+      margin-top: 0.15em;
+      padding-inline-start: 1.25em;
+    }
+  }
+}
+
 @media (max-width: 600px) {
   .notion-embed-card-cover {
     width: 34%;
