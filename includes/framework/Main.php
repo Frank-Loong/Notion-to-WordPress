@@ -11,6 +11,7 @@ use Foldship\Handlers\Cache_Purger;
 use Foldship\Handlers\Integrator;
 use Foldship\Handlers\Notifier;
 use Foldship\Handlers\Webhook;
+use Foldship\Services\File_Store;
 use Foldship\Services\Sync_Manager;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,6 +36,7 @@ class Main {
 
 		Cache_Purger::register();
 		Notifier::register();
+		File_Store::register();
 		Integrator::init_featured_image_support();
 		Frontend::register();
 		Navigation::register();

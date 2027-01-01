@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Stores custom fields the way Advanced Custom Fields, Meta Box or Pods expects it, if one of them has the field. */
+/** Stores custom fields the way Advanced Custom Fields, Meta Box, Pods or JetEngine expects it, if one of them has the field. */
 final class Custom_Fields {
 
 	/** Meta Box fields that hold files of the media library. */
@@ -15,7 +15,7 @@ final class Custom_Fields {
 
 	/** @param array<string, mixed> $values Keyed by field name. Empty strings clear a field. Files are attachment IDs. */
 	public static function write( int $post_id, array $values ): void {
-		foreach ( array( 'write_acf', 'write_meta_box', 'write_pods' ) as $plugin ) {
+		foreach ( array( 'write_acf', 'write_meta_box', 'write_pods', 'write_jet_engine' ) as $plugin ) {
 			if ( ! $values ) {
 				return;
 			}
@@ -120,6 +120,75 @@ final class Custom_Fields {
 			$pod->save( $data );
 		}
 		return $values;
+	}
+
+	/**
+	 * @param array<string, mixed> $values
+	 * @return array<string, mixed> Fields that do not belong to this plugin.
+	 */
+	private static function write_jet_engine( int $post_id, array $values ): array {
+		if ( ! function_exists( 'jet_engine' ) || ! isset( jet_engine()->meta_boxes ) || ! is_callable( array( jet_engine()->meta_boxes, 'get_fields_for_context' ) ) ) {
+			return $values;
+		}
+		foreach ( (array) jet_engine()->meta_boxes->get_fields_for_context( 'post_type', (string) get_post_type( $post_id ) ) as $field ) {
+			$name = (string) ( $field['name'] ?? '' );
+			if ( ! isset( $values[ $name ] ) ) {
+				continue;
+			}
+			$value = self::jet_engine_value( $field, $values[ $name ] );
+			unset( $values[ $name ] );
+			if ( null !== $value ) {
+				Field_Writer::write_meta( $post_id, $name, $value );
+			}
+		}
+		return $values;
+	}
+
+	/**
+	 * @param array<string, mixed> $field
+	 * @param mixed                $value
+	 * @return mixed What JetEngine stores for this value, or null if the field cannot hold it.
+	 */
+	private static function jet_engine_value( array $field, $value ) {
+		switch ( $field['type'] ?? 'text' ) {
+			case 'date':
+			case 'datetime-local':
+				$time = self::local_time( $value, 'date' === $field['type'] ? 'Y-m-d' : 'Y-m-d\TH:i' );
+				// JetEngine makes the timestamp from the local time, as if it were UTC.
+				return '' !== $time && filter_var( $field['is_timestamp'] ?? false, FILTER_VALIDATE_BOOLEAN ) ? (int) strtotime( $time . ' UTC' ) : $time;
+			case 'switcher':
+				return '1' === (string) $value || 'true' === $value ? 'true' : 'false';
+			case 'checkbox':
+				$chosen = self::to_list( $value );
+				if ( filter_var( $field['is_array'] ?? false, FILTER_VALIDATE_BOOLEAN ) ) {
+					return $chosen ? $chosen : '';
+				}
+				$options = array_column( (array) ( $field['options'] ?? array() ), 'key' );
+				return array_map( static fn( bool $is_chosen ): string => $is_chosen ? 'true' : 'false', array_replace( array_fill_keys( $options, false ), array_fill_keys( $chosen, true ) ) );
+			case 'select':
+				return filter_var( $field['is_multiple'] ?? false, FILTER_VALIDATE_BOOLEAN ) && '' !== $value ? self::to_list( $value ) : $value;
+			case 'media':
+			case 'gallery':
+				if ( '' === $value ) {
+					return '';
+				}
+				if ( ! is_int( $value ) ) {
+					return null;
+				}
+				$file = array(
+					'id'  => $value,
+					'url' => (string) wp_get_attachment_url( $value ),
+				);
+				if ( 'both' === ( $field['value_format'] ?? 'id' ) ) {
+					return 'gallery' === $field['type'] ? array( $file ) : $file;
+				}
+				return 'url' === ( $field['value_format'] ?? 'id' ) ? $file['url'] : $value;
+			case 'repeater':
+			case 'posts':
+				return null;
+			default:
+				return $value;
+		}
 	}
 
 	/** @param mixed $value Date from Notion, in any time zone. */

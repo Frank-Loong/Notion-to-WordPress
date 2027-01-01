@@ -74,6 +74,7 @@ NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=url FOLDSHIP_DB_USER=root FOLDSHIP
 | `foldship_map_tiles` | `( $url )` — Override the map tile URL template (must include `{z}`, `{x}`, and `{y}`); return `''` to hide map tiles while keeping the place list |
 | `foldship_use_external_featured_image` | `( false )` — Return `true` to store external featured image URLs in `_notion_featured_image_url` instead of downloading them |
 | `foldship_image_width` | `( 1920, $attachment_id )` — Largest width, in pixels, when **Reduce the size of new images** is on; return `0` to keep the width |
+| `foldship_store_file` | `( '', $path, $attachment_id )` — Store a new file elsewhere, such as in S3, and return its public `https://` address. The local copy is deleted. `foldship_file_removed` tells when it is no longer needed |
 | `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — Return `false` to disable automatic page cache purging after syncs |
 | `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — Customize the rendered HTML of the `[foldship_nav]` shortcode |
 | `foldship_notification` | `( $message )` — Change a chat message before it is sent (`event`, `site`, `text`, and `posts` or `errors`); return an empty array to send nothing |
@@ -82,14 +83,15 @@ NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=url FOLDSHIP_DB_USER=root FOLDSHIP
 | --- | --- |
 | `foldship_page_imported` | `( $post_id, $page, $metadata, $is_new )` — After a Notion page, its fields, and its media have been saved |
 | `foldship_page_removed` | `( $post_id, $page_id )` — After a post is trashed or drafted because its Notion page was deleted |
+| `foldship_file_removed` | `( $url, $attachment_id )` — An attachment whose file is stored elsewhere is being deleted |
 | `foldship_sync_finished` | `( $stats, $status, $trigger )` — After a sync job finishes |
 | `foldship_cache_purged` | `( $post_ids, $urls )` — After automatic cache purging runs for changed posts |
 
-`$page` is the raw Notion API page object. Because incremental sync skips unchanged pages, run `wp notion sync --full` once after adding a content or metadata filter.
+`$page` is the raw Notion API page object. On long lists, unchanged pages are compared by the properties named in the settings; as soon as `foldship_metadata` is used, all properties are read. Because incremental sync skips unchanged pages, run `wp notion sync --full` once after adding a content or metadata filter.
 
 ## Abilities
 
-`includes/framework/Abilities.php` registers `foldship/get-status`, `foldship/preview-sync`, `foldship/sync`, and `foldship/publish-page` with the Abilities API of WordPress 6.9. Administrators can call them over REST, with an application password:
+`includes/framework/Abilities.php` registers `foldship/get-status`, `foldship/preview-sync`, `foldship/sync`, `foldship/publish-page`, and `foldship/check-page` with the Abilities API of WordPress 6.9. Administrators can call them over REST, with an application password:
 
 ```bash
 curl -u "admin:application password" -H 'Content-Type: application/json' \
@@ -97,7 +99,7 @@ curl -u "admin:application password" -H 'Content-Type: application/json' \
   https://example.com/wp-json/wp-abilities/v1/abilities/foldship/publish-page/run
 ```
 
-The two that only read, `get-status` and `preview-sync`, are `GET` requests. MCP Adapter offers all four to AI assistants.
+The ones that only read, `get-status`, `preview-sync`, and `check-page`, are `GET` requests. MCP Adapter offers all five to AI assistants.
 
 ## Frontend assets
 

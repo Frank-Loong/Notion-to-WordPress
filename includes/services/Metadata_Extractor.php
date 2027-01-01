@@ -108,6 +108,21 @@ class Metadata_Extractor {
 	}
 
 	/**
+	 * Names of all properties that extract_page_metadata() looks for.
+	 *
+	 * @param array<string, mixed>              $field_mapping
+	 * @param array<int, array<string, string>> $custom_field_mappings
+	 * @return array<int, string>
+	 */
+	public static function property_names( array $field_mapping, array $custom_field_mappings ): array {
+		$names = array_merge( ...array_values( self::resolve_field_mapping( $field_mapping ) ) );
+		foreach ( $custom_field_mappings as $mapping ) {
+			$names = array_merge( $names, array_map( 'trim', explode( ',', (string) ( $mapping['notion_property'] ?? '' ) ) ) );
+		}
+		return array_values( array_unique( array_filter( $names ) ) );
+	}
+
+	/**
 	 * Missing entries use the common names; entries left blank by the user stay disabled.
 	 *
 	 * @param array<string, mixed> $field_mapping

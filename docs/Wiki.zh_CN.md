@@ -131,7 +131,7 @@ define( 'FOLDSHIP_API_KEY', 'ntn_…' );
 
 ### 在飞书、钉钉、Slack 等群里接收通知
 
-在飞书、企业微信、钉钉、Slack 或 Discord 的群里添加 Webhook 机器人，把它的地址填到**同步 → 消息通知**，点**发送测试消息**就能知道通不通。之后会收到：
+在飞书、企业微信、钉钉、Slack 或 Discord 的群里添加 Webhook 机器人，把它的地址填到**同步 → 消息通知**，点**发送测试消息**就能知道通不通。Telegram 填写 `https://api.telegram.org/bot<token>/sendMessage?chat_id=<chat>`，其中 token 由 @BotFather 提供，chat 是机器人已加入的会话 ID，例如 `@mychannel`。之后会收到：
 
 - **新发布的文章**：每次同步合并为一条，包含标题和链接；定时发布的文章到点上线时也会通知。修改已发布的文章不会通知。
 - **同步出错**：定时同步有内容处理失败时发一条，恢复正常之前不再重复。
@@ -212,7 +212,7 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 在「**字段 → 自定义字段**」中，可以把任意 Notion 属性写入 WordPress 自定义字段，供主题或其他插件调用（例如把数字类型的“阅读时间”存入 `reading_time`）。
 
 - **Advanced Custom Fields（ACF）**：直接填 ACF 字段名即可，插件会自动按日期选择器、多选复选框等 ACF 类型做格式转换。
-- **Meta Box 和 Pods**：填写字段 ID（Meta Box）或字段名称（Pods）。日期、文件和多选字段会按各插件的格式保存。关联其他文章或用户的字段，以及 Meta Box 的分类法字段不会写入；需要写入分类项时，请用**分类法**类型。
+- **Meta Box、Pods 和 JetEngine**：填写字段 ID（Meta Box）或字段名称（Pods、JetEngine）。日期、文件和多选字段会按各插件的格式保存。关联其他文章或用户的字段，Meta Box 的分类法字段，以及 JetEngine 的重复器字段不会写入；需要写入分类项时，请用**分类法**类型。
 - **图片或文件**：把属性里的第一个文件存入媒体库，并在字段中写入对应的附件 ID。
 - **分类法**：填写目标分类法名称（如 `product_cat`），插件会自动关联并创建缺失的分类项。
 
@@ -250,6 +250,7 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 | `foldship/preview-sync` | 列出同步会新建或更新哪些页面 |
 | `foldship/sync` | 发布所有有变化的内容 |
 | `foldship/publish-page` | 按 Notion 链接导入一个页面，返回网址、状态和遇到的问题 |
+| `foldship/check-page` | 像访客一样打开已发布的文章，列出缺失的文字、失效的文件和链接、无法显示的内容块，以及仍指向 Notion 的链接 |
 
 只有管理员可以使用。AI 助手无法通过 Foldship 读取集成密钥或修改设置，页面是否公开仍由它在 Notion 中的状态决定。应用程序密码拥有该用户在网站上的全部权限，不再使用时请撤销。
 
@@ -290,6 +291,7 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 - **媒体与附件**：上传到 Notion 的文件在签名链接过期前会自动去重存入媒体库（单文件上限 50 MB）。SVG 会先清洗脚本与外链；嵌入的 HTML 文件运行在沙箱隔离的 `iframe` 中，不写入媒体库。
 - **外链图片**：默认直接引用原地址（带 `loading="lazy"` 与 `referrerpolicy="no-referrer"`）；如需一并本地化，可在**内容**中开启**把外链图片也存到媒体库**。特色图片始终保存在本地，以确保 WordPress 缩略图功能正常。
 - **压缩图片**：在**内容**中打开**压缩新图片**后，JPEG 和 PNG 会转为 WebP，宽度不超过 1920 像素。不保留原图，所以默认关闭。媒体库中已有的图片不变；如果压缩后反而更大，则保留原文件。服务器的 GD 或 Imagick 需要支持 WebP。
+- **文件存进 Cloudflare R2**：配合 [foldship-edge](https://github.com/Frank-Loong/foldship-edge)，新图片和附件可以存进你自己的桶，不占用上传目录。把它的地址填到**内容 → 新文件存到 Cloudflare R2**。媒体库里仍能看到这些文件，在那里删除，R2 里的也会一起删掉。WordPress 不会为它们生成小尺寸。桶连不上时，文件会留在你的服务器上。想用 S3 等其他存储，请看[开发者指南](DEVELOPER_GUIDE-zh_CN.md)中的过滤器 `foldship_store_file`。
 - **网页嵌入**：WordPress 原生支持的 oEmbed 站点（如 X、Spotify、YouTube 等）以及自定义白名单内的网站直接内嵌展示，其他网站渲染为带标题和封面的书签卡片。
 - **保存格式**：可在**内容**中切换 **HTML** 或 **区块（Gutenberg）**。两者前台观感完全一致，区块格式便于在区块编辑器里逐块查看或微调。
 - **页面缓存**：同步后会清理有变化的文章在 WP Rocket、LiteSpeed Cache、W3 Total Cache、WP Super Cache、WP Fastest Cache、FlyingPress、SiteGround Speed Optimizer 和 Cache Enabler 中的缓存。Cloudflare 插件、Nginx Helper 和 Breeze 会自行处理有变化的文章，前提是在它们的设置中启用了自动清理。
@@ -343,6 +345,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
   | `wp notion sync` | 增量同步新增和改动的页面；加 `--full` 执行全量同步 |
   | `wp notion sync --dry-run` | 预览同步计划，不修改任何文章 |
   | `wp notion update 42 43` | 强制从 Notion 重新拉取指定的文章 ID |
+  | `wp notion check 42 43` | 像访客一样打开已发布的文章，列出发现的问题 |
   | `wp notion status` | 检查各数据源连通状态，并显示上次/下次同步时间 |
 
 - **插件更新**：新版本会直接出现在「**仪表盘 → 更新**」中（仅当站点已安装测试版时才会收到测试版推送）。WordPress 每天向 GitHub 查询两次且不携带你的站点域名，也可在「**帮助 → 检查更新**」手动检测。

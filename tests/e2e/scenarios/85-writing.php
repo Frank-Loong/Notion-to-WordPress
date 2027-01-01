@@ -95,3 +95,54 @@ PHP;
 	E2E::same( 'each post has its language', array( 'de', 'en', 'post_post' ), array( $hallo['language_code'] ?? '', $hello['language_code'] ?? '', $hallo['element_type'] ?? '' ) );
 	E2E::check( 'and both belong together', isset( $hallo['trid'], $hello['trid'] ) && $hallo['trid'] === $hello['trid'], $stored );
 } );
+
+E2E::scenario( 'fields of JetEngine', static function (): void {
+	// Not the real plugin, which is not free. The format is that of its importer on WordPress.org.
+	$jet = <<<'PHP'
+class E2E_Jet_Boxes {
+	public function get_fields_for_context( $context, $type ) {
+		return 'post_type' !== $context || 'post' !== $type ? array() : array(
+			array( 'name' => 'day', 'type' => 'date' ),
+			array( 'name' => 'stamp', 'type' => 'datetime-local', 'is_timestamp' => true ),
+			array( 'name' => 'done', 'type' => 'switcher' ),
+			array( 'name' => 'colors', 'type' => 'checkbox', 'options' => array( array( 'key' => 'red', 'value' => 'Red' ), array( 'key' => 'blue', 'value' => 'Blue' ) ) ),
+			array( 'name' => 'sizes', 'type' => 'checkbox', 'is_array' => true ),
+			array( 'name' => 'styles', 'type' => 'select', 'is_multiple' => true ),
+			array( 'name' => 'photo', 'type' => 'media', 'value_format' => 'both' ),
+		);
+	}
+}
+function jet_engine() {
+	static $plugin;
+	return $plugin ??= (object) array( 'meta_boxes' => new E2E_Jet_Boxes() );
+}
+PHP;
+	$types = array( 'day' => 'date', 'stamp' => 'date', 'done' => 'checkbox', 'colors' => 'multi_select', 'sizes' => 'multi_select', 'styles' => 'multi_select', 'photo' => 'file' );
+	E2E::set_option( 'custom_field_mappings', array_map( static fn( string $name, string $type ): array => array( 'notion_property' => $name, 'wp_field' => $name, 'field_type' => $type ), array_keys( $types ), $types ) );
+	E2E::mock( 'put', array( 'files' => array( 'jet.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 15 ) ) ) ) );
+	$moment = array( 'type' => 'date', 'date' => array( 'start' => '2026-01-05T20:00:00.000Z' ) );
+	$id     = E2E::add(
+		E2E::page(
+			E2E::id(),
+			'Jet',
+			array(
+				'day'    => $moment,
+				'stamp'  => $moment,
+				'done'   => array( 'type' => 'checkbox', 'checkbox' => true ),
+				'colors' => E2E::multi( 'red' ),
+				'sizes'  => E2E::multi( 'S', 'L' ),
+				'styles' => E2E::multi( 'old', 'new' ),
+				'photo'  => array( 'type' => 'files', 'files' => array( array( 'type' => 'file', 'name' => 'jet.png', 'file' => array( 'url' => E2E::mock_origin() . '/files/jet.png?X-Amz-Algorithm=AWS4' ) ) ) ),
+			)
+		)
+	);
+	E2E::sync_with( $jet );
+	$post  = E2E::post( $id )->ID;
+	$photo = get_post_meta( $post, 'photo', true );
+	E2E::same(
+		'are stored in its format',
+		array( '2026-01-06', (string) gmmktime( 4, 0, 0, 1, 6, 2026 ), 'true', array( 'red' => 'true', 'blue' => 'false' ), array( 'S', 'L' ), array( 'old', 'new' ) ),
+		array_map( static fn( string $name ) => get_post_meta( $post, $name, true ), array_slice( array_keys( $types ), 0, 6 ) )
+	);
+	E2E::same( 'an image with its ID and address', array( true, wp_get_attachment_url( $photo['id'] ?? 0 ) ), array( ( $photo['id'] ?? 0 ) > 0, $photo['url'] ?? null ) );
+} );

@@ -191,13 +191,16 @@ final class Notifier {
 			return $response->get_error_message();
 		}
 		$status = (int) wp_remote_retrieve_response_code( $response );
+		$answer = json_decode( wp_remote_retrieve_body( $response ), true );
+		if ( 'telegram' === self::format( $url ) && is_string( $answer['description'] ?? null ) ) {
+			return sanitize_text_field( $answer['description'] );
+		}
 		if ( $status < 200 || $status > 299 ) {
 			/* translators: %d: HTTP status code. */
 			return sprintf( __( 'The address answered with error %d.', 'foldship' ), $status );
 		}
 		// Lark, WeCom and DingTalk report their errors with status 200.
-		$answer = json_decode( wp_remote_retrieve_body( $response ), true );
-		$code   = is_array( $answer ) && 'json' !== self::format( $url ) ? ( $answer['errcode'] ?? $answer['code'] ?? 0 ) : 0;
+		$code = is_array( $answer ) && 'json' !== self::format( $url ) ? ( $answer['errcode'] ?? $answer['code'] ?? 0 ) : 0;
 		return 0 === $code ? '' : sanitize_text_field( (string) ( $answer['errmsg'] ?? $answer['msg'] ?? $code ) );
 	}
 
@@ -212,6 +215,9 @@ final class Notifier {
 		}
 		if ( 'open.feishu.cn' === $host || 'open.larksuite.com' === $host ) {
 			return 'lark';
+		}
+		if ( 'api.telegram.org' === $host ) {
+			return 'telegram';
 		}
 		return 'qyapi.weixin.qq.com' === $host || 'oapi.dingtalk.com' === $host ? 'msgtype' : 'json';
 	}
@@ -235,6 +241,12 @@ final class Notifier {
 				return array(
 					'msg_type' => 'text',
 					'content'  => array( 'text' => $text ),
+				);
+			case 'telegram':
+				// The address names the chat.
+				return array(
+					'text'                 => mb_substr( $text, 0, 4096 ),
+					'link_preview_options' => array( 'is_disabled' => true ),
 				);
 			case 'msgtype':
 				return array(

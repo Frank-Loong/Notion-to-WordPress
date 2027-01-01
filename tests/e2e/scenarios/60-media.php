@@ -279,3 +279,30 @@ E2E::scenario( 'new images are made smaller where the owner wants it', static fu
 	E2E::sync();
 	E2E::same( 'they are not stored again', $count, (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->posts} WHERE post_mime_type = 'image/webp'" ) );
 } );
+
+E2E::scenario( 'new files can be stored outside of the site', static function (): void {
+	$url   = static fn( string $name ): array => array( 'type' => 'file', 'file' => array( 'url' => E2E::mock_origin() . "/files/$name?X-Amz-Algorithm=AWS4" ) );
+	$files = array( 'far.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 33 ) ), 'refused.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 77 ) ) );
+	E2E::mock( 'put', array( 'files' => $files ) );
+	E2E::set_option( 'file_store', E2E::mock_origin() . '/store/files' );
+	$id = E2E::add( E2E::page( E2E::id(), 'Far', array(), array( 'cover' => $url( 'far.png' ) ) ), array( E2E::block( 'image', $url( 'far.png' ) ), E2E::block( 'image', $url( 'refused.png' ) ) ) );
+	E2E::sync();
+	$post = E2E::post( $id );
+	preg_match( '#src="([^"]+/files/[0-9a-f-]{36}/far[^"/]*\.png)"#', $post->post_content, $match );
+	$address = $match[1] ?? '';
+	E2E::check( 'the page uses the other address', '' !== $address, $post->post_content );
+	E2E::same( 'the image is complete', $files['far.png']['base64'], base64_encode( (string) file_get_contents( $address ) ) );
+	$thumbnail = (int) get_post_thumbnail_id( $post );
+	E2E::same( 'WordPress uses it, too', array( $address, 600, 400 ), array_slice( (array) wp_get_attachment_image_src( $thumbnail, 'full' ), 0, 3 ) );
+	E2E::check( 'it is not on the site', ! file_exists( (string) get_attached_file( $thumbnail ) ) );
+	E2E::check( 'a file the store refuses stays on the site', (bool) preg_match( '#/uploads[^"]*/refused[^"]*\.png#', $post->post_content ), $post->post_content );
+	E2E::same( 'the size is known to the browser', 1, preg_match( '/<img (?=[^>]*far)[^>]*width="600"/', E2E::rendered( $id ) ) );
+	wp_delete_attachment( $thumbnail, true );
+	E2E::same( 'deleting it removes the file there', false, @file_get_contents( $address ) );
+
+	E2E::set_option( 'file_store', '' );
+	E2E::mock( 'put', array( 'files' => array( 'own.png' => $files['far.png'] ) ) );
+	$own = E2E::add( E2E::page( E2E::id(), 'Own' ), array( E2E::block( 'image', $url( 'own.png' ) ) ) );
+	E2E::sync_with( "add_filter( 'foldship_store_file', static fn( \$url, \$path ) => 'https://bucket.example.com/' . filesize( \$path ) . '.png', 10, 2 );" );
+	E2E::check( 'other code can store files as well', false !== strpos( E2E::content( $own ), 'https://bucket.example.com/' . strlen( base64_decode( $files['far.png']['base64'] ) ) . '.png' ), E2E::content( $own ) );
+} );

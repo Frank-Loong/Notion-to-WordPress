@@ -6,6 +6,7 @@ namespace Foldship\Framework;
 use Foldship\Core\Settings;
 use Foldship\Services\API;
 use Foldship\Services\Database_Config;
+use Foldship\Services\Page_Check;
 use Foldship\Services\Sync_Manager;
 use WP_CLI;
 
@@ -110,6 +111,39 @@ final class Commands {
 		$next = (int) wp_next_scheduled( Sync_Manager::CRON_HOOK );
 		WP_CLI::log( 'Last sync: ' . ( $last > 0 ? wp_date( 'Y-m-d H:i', $last ) : 'never' ) );
 		WP_CLI::log( 'Next sync: ' . ( $next > 0 ? wp_date( 'Y-m-d H:i', $next ) : 'not scheduled' ) );
+	}
+
+	/**
+	 * Opens published posts the way a visitor does, and lists their problems.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <id>...
+	 * : One or more post IDs.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     $ wp notion check 42
+	 *     Success: No problems found.
+	 *
+	 * @param array<int, string> $args
+	 */
+	public function check( array $args ): void {
+		$count = 0;
+		foreach ( array_map( 'intval', $args ) as $post_id ) {
+			$result = Page_Check::run( $post_id );
+			if ( is_wp_error( $result ) ) {
+				WP_CLI::error( $result );
+			}
+			foreach ( $result['problems'] as $problem ) {
+				++$count;
+				WP_CLI::warning( implode( "\n  ", array_merge( array( $result['url'] . ': ' . $problem['details'] ), $problem['items'] ?? array() ) ) );
+			}
+		}
+		if ( $count > 0 ) {
+			WP_CLI::error( 1 === $count ? 'One problem found.' : sprintf( '%d problems found.', $count ) );
+		}
+		WP_CLI::success( 'No problems found.' );
 	}
 
 	private static function require_configuration(): void {

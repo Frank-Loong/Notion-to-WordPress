@@ -35,6 +35,15 @@ $form->segments(
 );
 $form->toggle( 'store_external_images', __( 'Store images from other websites, too', 'foldship' ), __( 'Images uploaded to Notion are always stored, because their addresses expire. By default, images from other websites load from there.', 'foldship' ) );
 $form->toggle( 'compress_images', __( 'Reduce the size of new images', 'foldship' ), __( 'Converts JPEG and PNG to WebP, and limits the width to 1920 pixels. The original is not kept. Images that are already in the media library stay as they are.', 'foldship' ) );
+$form->text(
+	'file_store',
+	__( 'Store new files in Cloudflare R2', 'foldship' ),
+	__( 'File address of your foldship-edge Worker. New images and attachments go there instead of the uploads folder, and the media library still lists them. Leave empty to keep them on your server.', 'foldship' ),
+	array(
+		'type'        => 'url',
+		'placeholder' => 'https://foldship-edge.example.workers.dev/…/files',
+	)
+);
 $form->open_row( __( 'Websites allowed in embeds', 'foldship' ), 'iframe_whitelist', __( 'Separate with commas. Websites that WordPress itself supports, such as X and Spotify, need no entry; all others are shown as link cards. Enter * to allow every website (not recommended).', 'foldship' ), true );
 ?>
 <textarea id="iframe_whitelist" name="iframe_whitelist" rows="3" spellcheck="false"><?php echo esc_textarea( (string) $settings['iframe_whitelist'] ); ?></textarea>
