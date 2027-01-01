@@ -145,6 +145,8 @@ WordPress's built-in `WP-Cron` only triggers when someone visits your site. On l
 */5 * * * * curl -s https://your-domain.com/wp-cron.php >/dev/null
 ```
 
+If you can't add cron jobs to your server, [foldship-edge](https://github.com/Frank-Loong/foldship-edge) does the same from a free Cloudflare Worker.
+
 ### Setting up Notion webhooks
 
 Your site must be publicly reachable over HTTPS.
@@ -156,6 +158,8 @@ Your site must be publicly reachable over HTTPS.
 <img src="../images/demo-webhook.webp" alt="Demo: automatic webhook verification token capture" width="720">
 
 The status line beneath the token reports when notifications arrive and why any request was rejected. Keep your webhook URL private since it contains a secret path token. If you recreate your Notion subscription later, click **Receive a new one** first before resending the verification token.
+
+If several sites use the same Notion integration, [foldship-edge](https://github.com/Frank-Loong/foldship-edge) passes each notification on to all of them.
 
 ### Triggering updates from a Notion button or automation
 

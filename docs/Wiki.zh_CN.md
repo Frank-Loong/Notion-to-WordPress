@@ -145,6 +145,8 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 */5 * * * * curl -s https://你的域名/wp-cron.php >/dev/null
 ```
 
+服务器上加不了定时任务的话，可以用 [foldship-edge](https://github.com/Frank-Loong/foldship-edge)，它在免费的 Cloudflare Worker 上做同样的事。
+
 ### 配置 Notion Webhook
 
 要求站点可从公网通过 HTTPS 访问。
@@ -156,6 +158,8 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 <img src="../images/demo-webhook-zh_CN.webp" alt="演示：自动接收并回填 Notion Webhook 验证令牌" width="720">
 
 令牌下方会实时反馈最近一次通知到达时间，以及请求被拒的具体原因。回调地址包含高熵密钥，请勿对外公开。如果以后在 Notion 中新建了订阅，请先点击**重新接收**再重发验证令牌。
+
+几个网站共用一个 Notion 集成时，可以用 [foldship-edge](https://github.com/Frank-Loong/foldship-edge) 把每条通知转发给所有网站。
 
 ### 通过 Notion 按钮或自动化一键发布
 
