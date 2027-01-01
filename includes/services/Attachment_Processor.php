@@ -364,7 +364,9 @@ class Attachment_Processor {
 			require_once ABSPATH . 'wp-admin/includes/image.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 			$stored = 'image' === $kind && Settings::get( 'compress_images' ) ? self::compress( $attachment_id, $upload['file'] ) : $upload['file'];
-			wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $stored ) );
+			if ( ! File_Store::move( $attachment_id, $stored ) ) {
+				wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $stored ) );
+			}
 			return $attachment_id;
 		} finally {
 			if ( is_file( $path ) ) {

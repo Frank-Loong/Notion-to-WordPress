@@ -16,6 +16,7 @@ final class NotifierTest extends TestCase {
 		$this->assertSame( array( 'text' => $message['text'] ), Notifier::payload( 'https://open.feishu.cn/open-apis/bot/v2/hook/x', $message )['content'] );
 		$this->assertSame( array( 'content' => $message['text'] ), Notifier::payload( 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=x', $message )['text'] );
 		$this->assertSame( array( 'content' => $message['text'] ), Notifier::payload( 'https://oapi.dingtalk.com/robot/send?access_token=x', $message )['text'] );
+		$this->assertSame( $message['text'], Notifier::payload( 'https://api.telegram.org/bot1:x/sendMessage?chat_id=1', $message )['text'] );
 		$this->assertSame( $message, Notifier::payload( 'https://discord.com.example.test/x', $message ) );
 	}
 }

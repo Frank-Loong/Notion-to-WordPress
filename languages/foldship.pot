@@ -987,6 +987,17 @@ msgid "Reduce the size of new images"
 msgstr ""
 
 #: admin/views/content.php
+msgid "Store new files in Cloudflare R2"
+msgstr ""
+
+#: admin/views/content.php
+msgid ""
+"File address of your foldship-edge Worker. New images and attachments go "
+"there instead of the uploads folder, and the media library still lists them. "
+"Leave empty to keep them on your server."
+msgstr ""
+
+#: admin/views/content.php
 msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
 "Spotify, need no entry; all others are shown as link cards. Enter * to allow "
@@ -1296,9 +1307,9 @@ msgstr ""
 
 #: admin/views/mapping.php
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
-"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
-"example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box, Pods and "
+"JetEngine are supported. For the type “Taxonomy”, enter the name of the "
+"taxonomy, for example product_cat."
 msgstr ""
 
 #: admin/views/mapping.php includes/handlers/Import_Coordinator.php
@@ -1556,8 +1567,8 @@ msgstr ""
 
 #: admin/views/sync.php
 msgid ""
-"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
-"an address of your own. Leave empty to send nothing."
+"Webhook address of a channel in Slack, Discord, Lark, WeCom, DingTalk or "
+"Telegram, or an address of your own. Leave empty to send nothing."
 msgstr ""
 
 #: admin/views/sync.php
@@ -1684,6 +1695,10 @@ msgstr ""
 
 #: includes/core/Settings.php
 msgid "The link of an inline database is not valid."
+msgstr ""
+
+#: includes/framework/Abilities.php
+msgid "Check published page"
 msgstr ""
 
 #: includes/framework/Abilities.php includes/services/Sync_Manager.php

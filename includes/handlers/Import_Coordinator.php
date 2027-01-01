@@ -58,7 +58,7 @@ class Import_Coordinator {
 	/** @var array<string, mixed> Settings of the database, see Database_Config::all(). */
 	private array $database;
 
-	/** @var array<int|string, array{page: array<string, mixed>|Throwable, read_at: int}> Pages read in this request. */
+	/** @var array<int|string, array{page: array<string, mixed>|Throwable, read_at: int, is_partial?: bool}> Pages read in this request. A partial one only has the properties that the settings name. */
 	private array $pages = array();
 	/** @var array<string, array<int, array<string, mixed>>|Throwable> Blocks of the next pages of the queue. */
 	private array $contents = array();
@@ -232,7 +232,8 @@ class Import_Coordinator {
 		$resumed = null !== $run['position'];
 		while ( true ) {
 			try {
-				$batch = $this->read_batch( $run );
+				$names = $this->needed_properties( $run );
+				$batch = $this->read_batch( $run, $names );
 			} catch ( API_Exception $error ) {
 				if ( ! $resumed || 400 !== $error->getCode() ) {
 					throw $error;
@@ -243,7 +244,8 @@ class Import_Coordinator {
 				$resumed         = false;
 				continue;
 			}
-			$read_at = time();
+			$read_at    = time();
+			$is_partial = $names && ! empty( $run['position']['properties'] );
 			foreach ( $batch['results'] as $page ) {
 				$id = Database_Config::normalize_hex_id( (string) ( $page['id'] ?? '' ) );
 				if ( '' === $id || self::is_trashed( $page ) ) {
@@ -264,8 +266,9 @@ class Import_Coordinator {
 					$run['queue'][ $id ] = 0;
 					if ( count( $this->pages ) < self::MAX_CACHED_PAGES ) {
 						$this->pages[ $id ] = array(
-							'page'    => $page,
-							'read_at' => $read_at,
+							'page'       => $page,
+							'read_at'    => $read_at,
+							'is_partial' => $is_partial,
 						);
 					}
 				}
@@ -289,12 +292,13 @@ class Import_Coordinator {
 	 * The next pages of the source.
 	 *
 	 * @param array<string, mixed> $run
+	 * @param array<int, string>   $names See needed_properties().
 	 * @return array{results: array<int, array<string, mixed>>, next: array<string, mixed>|null}
 	 */
-	private function read_batch( array $run ): array {
+	private function read_batch( array $run, array $names ): array {
 		if ( ! Database_Config::get_sync_state( $this->database_id )['is_page'] ) {
 			try {
-				return $this->notion_api->query_database( $this->database_id, $run['position'], $run['since'] );
+				return $this->notion_api->query_database( $this->database_id, $run['position'], $run['since'], $names );
 			} catch ( API_Exception $error ) {
 				if ( ! $error->is_page() ) {
 					throw $error;
@@ -305,6 +309,25 @@ class Import_Coordinator {
 		return array(
 			'results' => array( $this->notion_api->get_page( $this->database_id ) ),
 			'next'    => null,
+		);
+	}
+
+	/**
+	 * Names of the properties that tell whether a page has changed. Nothing, for all of them, if most pages
+	 * have to be imported anyway, or if other code looks at them.
+	 *
+	 * @param array<string, mixed> $run
+	 * @return array<int, string>
+	 */
+	private function needed_properties( array $run ): array {
+		if ( 2 * count( $run['queue'] ) > count( $run['seen'] ) || has_filter( 'foldship_metadata' ) ) {
+			return array();
+		}
+		$settings = Settings::all();
+		$mapping  = ( $this->database['field_mapping'] ?? array() ) + (array) $settings['field_mapping'];
+		return array_merge(
+			Metadata_Extractor::property_names( $mapping, (array) $settings['custom_field_mappings'] ),
+			array_column( $this->database['filters'] ?? array(), 'property' )
 		);
 	}
 
@@ -414,12 +437,12 @@ class Import_Coordinator {
 	 * @param array<string, int> $queue
 	 */
 	private function prefetch( array $queue, string $id ): void {
-		if ( isset( $this->pages[ $id ] ) ) {
+		if ( $this->is_read( $id ) ) {
 			return;
 		}
 		$ids = array();
 		foreach ( array_slice( $queue, 0, self::PREFETCH, true ) as $next => $parent_id ) {
-			if ( ! isset( $this->pages[ $next ] ) ) {
+			if ( ! $this->is_read( (string) $next ) ) {
 				$ids[] = (string) $next;
 			}
 		}
@@ -429,6 +452,10 @@ class Import_Coordinator {
 				'read_at' => time(),
 			);
 		}
+	}
+
+	private function is_read( string $id ): bool {
+		return isset( $this->pages[ $id ] ) && empty( $this->pages[ $id ]['is_partial'] );
 	}
 
 	/**
@@ -444,7 +471,7 @@ class Import_Coordinator {
 			// After a crash, or when Notion is failing, one page at a time shows which one is the problem.
 			$limit = 0 === $run['crashes'] + $run['failing'] ? self::PREFETCH_CONTENT : 1;
 			foreach ( $run['queue'] as $next => $parent_id ) {
-				if ( count( $page_ids ) >= $limit || ! isset( $this->pages[ $next ] ) ) {
+				if ( count( $page_ids ) >= $limit || ! $this->is_read( (string) $next ) ) {
 					break;
 				}
 				$next_page = $this->pages[ $next ]['page'];

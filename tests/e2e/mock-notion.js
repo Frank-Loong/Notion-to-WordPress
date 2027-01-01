@@ -84,6 +84,16 @@ const depth = filter => {
   return parts ? 1 + Math.max(0, ...parts.map(depth)) : 0;
 };
 
+/** Notion only returns the named properties. Their IDs are already encoded. */
+function narrow(answer, ids) {
+  if (!ids.length || !answer.body.results) return answer;
+  for (const page of answer.body.results) {
+    const wanted = Object.entries(page.properties).filter(([, value]) => ids.includes(decodeURIComponent(value.id)));
+    page.properties = Object.fromEntries(wanted);
+  }
+  return answer;
+}
+
 function query(sourceKey, body, field) {
   if (depth(body.filter) > 2) {
     return error(400, 'validation_error', 'Compound filters can only be nested up to two levels deep.');
@@ -154,7 +164,7 @@ function route(method, url, body, version) {
         }
       );
     }
-    return query(key(m[1]), body, 'database_id');
+    return narrow(query(key(m[1]), body, 'database_id'), url.searchParams.getAll('filter_properties'));
   }
   if ((m = path.match(/^databases\/([^/]+)$/)) && method === 'GET') {
     const database = db.databases[key(m[1])];
@@ -162,7 +172,7 @@ function route(method, url, body, version) {
   }
   if ((m = path.match(/^data_sources\/([^/]+)\/query$/)) && method === 'POST') {
     if (version < '2025-09-03') return error(400, 'invalid_request_url', 'Invalid request URL.');
-    return query(key(m[1]), body, 'data_source_id');
+    return narrow(query(key(m[1]), body, 'data_source_id'), url.searchParams.getAll('filter_properties'));
   }
   if ((m = path.match(/^data_sources\/([^/]+)$/)) && method === 'GET') {
     const source = db.sources[key(m[1])];
@@ -234,6 +244,7 @@ function put(data) {
     const previous = db.pages[key(item.id)] || {};
     const merged = { object: 'page', ...previous, ...item };
     merged.last_edited_time = toMinute(merged.last_edited_time || new Date());
+    for (const [name, value] of Object.entries(merged.properties || {})) value.id ||= encodeURIComponent(name);
     db.pages[key(item.id)] = merged;
   }
   for (const [parent, blocks] of Object.entries(data.blocks || {})) indexBlocks(parent, blocks);
@@ -246,7 +257,7 @@ const server = http.createServer((req, res) => {
   req.on('end', () => {
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
     const raw = Buffer.concat(chunks).toString();
-    const body = raw ? JSON.parse(raw) : {};
+    const body = raw && !req.url.startsWith('/store/') ? JSON.parse(raw) : {};
     const send = (status, payload, headers = {}) => {
       res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
       res.end(JSON.stringify(payload));
@@ -270,6 +281,18 @@ const server = http.createServer((req, res) => {
       return res.end(
         '<title>Site</title><meta property="og:title" content="网页卡片标题"><meta property="og:description" content="链接会显示网站的标题、简介和封面，离开本站前就能看到内容概要。">'
       );
+    }
+    // What foldship-edge does with files.
+    if (url.pathname.startsWith('/store/files/')) {
+      const name = url.pathname.slice(13);
+      if (req.method === 'DELETE') {
+        delete db.files[name];
+        return send(200, {});
+      }
+      if (name.startsWith('refused')) return send(507, {});
+      const path = `00000000-0000-4000-8000-${String(Object.keys(db.files).length).padStart(12, '0')}/${name}`;
+      db.files[path] = { type: req.headers['content-type'], base64: Buffer.concat(chunks).toString('base64') };
+      return send(200, { url: `http://127.0.0.1:${port}/files/${path}` });
     }
     if (url.pathname.startsWith('/files/')) {
       const file = db.files[url.pathname.slice(7)];

@@ -109,3 +109,26 @@ E2E::scenario( 'the lock changes hands only when it has expired', static functio
 	E2E::check( 'free again', $first->acquire() );
 	$first->release();
 } );
+
+E2E::scenario( 'a long list is read with the needed properties only', static function (): void {
+	$page = static fn( int $n, array $more = array() ): array => E2E::page( sprintf( 'b0000000-0000-4000-8000-%012x', $n ), "Row $n", array( 'Notes' => e2e_text( "Note $n" ), 'Rooms: all' => array( 'type' => 'number', 'number' => $n ) ), $more );
+	E2E::mock( 'put', array( 'pages' => array_map( $page, range( 1, 230 ) ) ) );
+	E2E::set_option( 'custom_field_mappings', array( array( 'notion_property' => 'rooms: ALL', 'wp_field' => 'rooms', 'field_type' => 'number' ) ) );
+	E2E::sync();
+	E2E::same( 'everything arrives', array( 230, '230' ), array( E2E::post_count(), (string) get_post_meta( E2E::post( $page( 230 )['id'] )->ID, 'rooms', true ) ) );
+
+	$api   = new \Foldship\Services\API( str_repeat( 'k', 40 ) );
+	$first = $api->query_database( E2E::DB, null, '', array( 'title', 'rooms: ALL' ) );
+	$names = static fn( array $batch ): array => array_keys( $batch['results'][0]['properties'] );
+	E2E::same( 'the following batches have fewer properties', array( array( 'Title', 'Status', 'Notes', 'Rooms: all' ), array( 'Title', 'Rooms: all' ) ), array( $names( $first ), $names( $api->query_database( E2E::DB, $first['next'], '', array( 'x' ) ) ) ) );
+
+	E2E::mock( 'stats' );
+	E2E::sync();
+	E2E::same( 'nothing looks changed because of that', array( 3, 0 ), array( E2E::mock( 'stats' )['requests']['POST databases/:id/query'] ?? 0, \Foldship\Services\Sync_Manager::status()['stats']['updated'] ) );
+
+	$now = array( 'last_edited_time' => gmdate( 'c', time() - 200 ) );
+	E2E::mock( 'put', array( 'pages' => array( array( 'properties' => array( 'Rooms: all' => array( 'type' => 'number', 'number' => 7 ) ) + $page( 150 )['properties'] ) + $page( 150, $now ) ) ) );
+	E2E::sync_with( "add_action( 'foldship_page_imported', static fn( \$id, \$page ) => update_option( 'foldship_e2e_page', array_keys( \$page['properties'] ) ), 10, 2 );" );
+	E2E::same( 'an edit is found', array( '7', 1 ), array( (string) get_post_meta( E2E::post( $page( 150 )['id'] )->ID, 'rooms', true ), \Foldship\Services\Sync_Manager::status()['stats']['updated'] ) );
+	E2E::check( 'other code still gets all properties', in_array( 'Notes', (array) get_option( 'foldship_e2e_page' ), true ) );
+} );

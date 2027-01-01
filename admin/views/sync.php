@@ -40,7 +40,7 @@ $form->toggle(
 $form->close();
 
 $form->open( __( 'Notifications', 'foldship' ) );
-$form->open_row( __( 'Send messages to', 'foldship' ), 'notify_url', __( 'Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or an address of your own. Leave empty to send nothing.', 'foldship' ), true );
+$form->open_row( __( 'Send messages to', 'foldship' ), 'notify_url', __( 'Webhook address of a channel in Slack, Discord, Lark, WeCom, DingTalk or Telegram, or an address of your own. Leave empty to send nothing.', 'foldship' ), true );
 ?>
 <div class="foldship-input-group">
 	<?php

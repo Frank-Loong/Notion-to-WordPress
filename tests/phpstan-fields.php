@@ -1,5 +1,5 @@
 <?php
-// The functions of Meta Box and Pods that the plugin calls, for PHPStan.
+// The functions of Meta Box, Pods and JetEngine that the plugin calls, for PHPStan.
 
 /**
  * @param string               $key
@@ -50,3 +50,20 @@ function pods( $type, $id ) {}
 
 /** @return PodsAPI */
 function pods_api() {}
+
+class Jet_Engine_Meta_Boxes {
+	/**
+	 * @param string $context
+	 * @param string $object
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function get_fields_for_context( $context, $object ) {}
+}
+
+class Jet_Engine {
+	/** @var Jet_Engine_Meta_Boxes|null */
+	public $meta_boxes;
+}
+
+/** @return Jet_Engine */
+function jet_engine() {}

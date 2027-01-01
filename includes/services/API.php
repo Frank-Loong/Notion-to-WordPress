@@ -191,11 +191,15 @@ class API {
 	 * request. Rows are ordered by edit time: a page edited while the listing runs
 	 * moves to the end instead of slipping through a page boundary.
 	 *
+	 * The first batch has every property and tells their IDs. The following ones only
+	 * have those in $names, which spares Notion the formulas and rollups nobody asked for.
+	 *
 	 * @param array<string, mixed>|null $position Position returned by the previous call.
 	 * @param string                    $since    Only pages edited at or after this UTC time.
+	 * @param array<int, string>        $names    Properties the caller needs from the following batches, and from this one if it is not the first. Without any, all of them.
 	 * @return array{results: array<int, array<string, mixed>>, next: array<string, mixed>|null}
 	 */
-	public function query_database( string $database_id, ?array $position = null, string $since = '' ): array {
+	public function query_database( string $database_id, ?array $position = null, string $since = '', array $names = array() ): array {
 		$position = $position ?? array();
 		$after    = (string) ( $position['since'] ?? $since );
 		$sources  = $position['sources'] ?? array();
@@ -219,12 +223,15 @@ class API {
 		}
 
 		try {
-			$response = $this->send_request( $sources ? 'data_sources/' . $sources[0] . '/query' : 'databases/' . $database_id . '/query', 'POST', $data );
+			$endpoint = ( $sources ? 'data_sources/' . $sources[0] : 'databases/' . $database_id ) . '/query';
+			// Notion provides the IDs already encoded.
+			$filter   = implode( '&', array_map( static fn( string $id ): string => 'filter_properties=' . $id, $names ? $position['properties'] ?? array() : array() ) );
+			$response = $this->send_request( $endpoint . ( '' !== $filter ? '?' . $filter : '' ), 'POST', $data );
 		} catch ( API_Exception $error ) {
 			if ( $sources || ! $error->is_multiple_data_sources() ) {
 				throw $error;
 			}
-			return $this->query_database( $database_id, array( 'sources' => $this->get_data_source_ids( $database_id ) ), $since );
+			return $this->query_database( $database_id, array( 'sources' => $this->get_data_source_ids( $database_id ) ), $since, $names );
 		}
 		if ( ! isset( $response['results'] ) || ! is_array( $response['results'] ) ) {
 			throw new API_Exception( esc_html__( 'Notion returned an incomplete list of pages.', 'foldship' ), 502 );
@@ -233,6 +240,9 @@ class API {
 		$rows = $response['results'];
 		$last = $rows ? (string) ( end( $rows )['last_edited_time'] ?? '' ) : '';
 		$next = null;
+		if ( $names && ! isset( $position['properties'] ) && $rows ) {
+			$position['properties'] = self::property_ids( $rows[0]['properties'] ?? array(), $names );
+		}
 		if ( ! empty( $response['has_more'] ) ) {
 			$next = array_merge( $position, array( 'cursor' => self::next_cursor( $response, $position['cursor'] ?? null ) ) );
 		} elseif ( 'incomplete' === ( $response['request_status']['type'] ?? '' ) ) {
@@ -242,8 +252,9 @@ class API {
 			}
 			$next = array_filter(
 				array(
-					'sources' => $sources,
-					'since'   => $last,
+					'sources'    => $sources,
+					'since'      => $last,
+					'properties' => $position['properties'] ?? array(),
 				)
 			);
 		} elseif ( count( $sources ) > 1 ) {
@@ -253,6 +264,23 @@ class API {
 			'results' => $rows,
 			'next'    => $next,
 		);
+	}
+
+	/**
+	 * @param array<string, array<string, mixed>> $properties Properties of a page.
+	 * @param array<int, string>                  $names
+	 * @return array<int, string> IDs of those with such a name, and of the title.
+	 */
+	private static function property_ids( array $properties, array $names ): array {
+		$names = array_map( 'strtolower', $names );
+		$ids   = array();
+		foreach ( $properties as $name => $property ) {
+			if ( 'title' === ( $property['type'] ?? '' ) || in_array( strtolower( (string) $name ), $names, true ) ) {
+				$ids[] = (string) ( $property['id'] ?? '' );
+			}
+		}
+		// Without an ID for each of them, it is safer to read everything.
+		return in_array( '', $ids, true ) ? array() : $ids;
 	}
 
 	/**

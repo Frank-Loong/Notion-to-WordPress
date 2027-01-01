@@ -131,7 +131,7 @@ If Notion remains unreachable for 24 hours (for instance, after revoking an inte
 
 ### Messages in Slack, Discord, and other chats
 
-Create an incoming webhook for a channel in Slack, Discord, Lark, WeCom, or DingTalk, and paste its address under **Sync → Notifications**. **Send a test** shows right away whether it works. You then hear about:
+Create an incoming webhook for a channel in Slack, Discord, Lark, WeCom, or DingTalk, and paste its address under **Sync → Notifications**. For Telegram, enter `https://api.telegram.org/bot<token>/sendMessage?chat_id=<chat>`, with the token from @BotFather and the ID of a chat that the bot has joined, such as `@mychannel`. **Send a test** shows right away whether it works. You then hear about:
 
 - **Published posts**: one message per sync with titles and links, and one when a scheduled post goes live. Edits to published posts are not announced.
 - **Problems**: one message when a scheduled sync could not process something, and no more until a scheduled sync has worked again.
@@ -212,7 +212,7 @@ Customize status keywords (for example, adding `Done`) under **Fields → What t
 Map any Notion property to a WordPress custom field under **Fields → Custom fields** (for instance, mapping a numeric `Reading time` property to `reading_time`).
 
 - **Advanced Custom Fields (ACF)**: Enter the ACF field name. Foldship automatically formats values (such as date pickers and multi-value checkboxes) to match the ACF field type.
-- **Meta Box and Pods**: Enter the field ID (Meta Box) or field name (Pods). Dates, files, and fields with several options are stored the way each plugin expects. Fields that link to other posts or users, and Meta Box taxonomy fields, are not filled; for terms, use the type **Taxonomy**.
+- **Meta Box, Pods, and JetEngine**: Enter the field ID (Meta Box) or field name (Pods, JetEngine). Dates, files, and fields with several options are stored the way each plugin expects. Fields that link to other posts or users, Meta Box taxonomy fields, and JetEngine repeaters are not filled; for terms, use the type **Taxonomy**.
 - **Image or file**: Downloads the first file to the Media Library and stores its attachment ID.
 - **Taxonomy**: Assigns terms to any registered taxonomy (e.g., `product_cat`), creating missing terms automatically.
 
@@ -250,6 +250,7 @@ On WordPress 6.9 and later, assistants that support the Model Context Protocol (
 | `foldship/preview-sync` | Lists what a sync would create or update |
 | `foldship/sync` | Publishes everything that has changed |
 | `foldship/publish-page` | Imports one page by its Notion link, and returns its address, status, and problems |
+| `foldship/check-page` | Opens a published post like a visitor, and lists missing text, broken files and links, blocks that cannot be shown, and links that still lead to Notion |
 
 Only administrators can use them. An assistant cannot read your integration secret or change settings through Foldship, and whether a page becomes public still depends on its status in Notion. An application password gives access to everything its user may do on the site, so revoke it when you no longer need it.
 
@@ -290,6 +291,7 @@ See [Supported Content](CONTENT_COMPATIBILITY.md) for the complete block-by-bloc
 - **Media & attachments**: Files uploaded to Notion are mirrored once to the Media Library (up to 50 MB) before their signed links expire. SVGs are sanitized to strip scripts and external references; embedded HTML files render inside a sandboxed iframe rather than being stored in uploads.
 - **External images**: Hotlinked directly with `loading="lazy"` and `referrerpolicy="no-referrer"`. Enable **Store images from other websites, too** under **Content** to mirror them locally. Featured images are always stored locally so WordPress thumbnails work properly.
 - **Smaller images**: **Reduce the size of new images** under **Content** converts JPEG and PNG to WebP, and limits the width to 1920 pixels. It is off by default, because the original is not kept. Images already in the media library stay as they are, and so does a file that would not get smaller. The server needs WebP support in GD or Imagick.
+- **Files in Cloudflare R2**: With [foldship-edge](https://github.com/Frank-Loong/foldship-edge), new images and attachments go to a bucket of yours instead of the uploads folder. Enter its address under **Content → Store new files in Cloudflare R2**. The media library still lists them, and deleting one there deletes it in R2. WordPress makes no smaller sizes of them. If the bucket cannot be reached, a file stays on your server. For S3 and others, see the filter `foldship_store_file` in the [Developer guide](DEVELOPER_GUIDE.md).
 - **Embeds**: WordPress core oEmbed providers (X, Spotify, YouTube, etc.) and domains in your allowlist render inline; everything else falls back to a clean bookmark card.
 - **Output format**: Choose **HTML** or **Blocks** (Gutenberg) under **Content**. Both look identical to visitors; **Blocks** lets you inspect individual core blocks inside the block editor.
 - **Page caches**: After a sync, the cached copies of changed posts are cleared in WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, FlyingPress, SiteGround Speed Optimizer, and Cache Enabler. The Cloudflare plugin, Nginx Helper, and Breeze notice changed posts on their own, if clearing on changes is enabled in their settings.
@@ -343,6 +345,7 @@ An HTTP `401` confirms connectivity (expected since the test request sends no to
   | `wp notion sync` | Incremental sync of new and edited pages (`--full` re-imports everything) |
   | `wp notion sync --dry-run` | Lists what a sync would change without modifying any posts |
   | `wp notion update 42 43` | Force-updates specific WordPress post IDs from Notion |
+  | `wp notion check 42 43` | Opens published posts like a visitor and lists their problems |
   | `wp notion status` | Checks Notion connectivity for each source and prints last/next sync times |
 
 - **Updates**: New releases show up under **Dashboard → Updates** (pre-releases are offered only if you're already running one). WordPress checks GitHub twice daily without sending your site URL, or you can check immediately under **Help → Check for updates**.

@@ -6,6 +6,7 @@ namespace Foldship\Framework;
 use Foldship\Core\Settings;
 use Foldship\Handlers\Integrator;
 use Foldship\Services\Database_Config;
+use Foldship\Services\Page_Check;
 use Foldship\Services\Sync_Manager;
 use WP_Error;
 
@@ -79,6 +80,25 @@ final class Abilities {
 					),
 				),
 				'required'             => array( 'page' ),
+				'additionalProperties' => false,
+			)
+		);
+		self::add(
+			'check-page',
+			__( 'Check published page', 'foldship' ),
+			'Opens a published post the way a visitor does, and lists its problems: page errors, missing text, files and link targets that do not work, blocks that visitors cannot see, and links that still lead to Notion. Use it after foldship/publish-page, with the post_id from there.',
+			array( self::class, 'check_page' ),
+			true,
+			array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'post_id' => array(
+						'type'        => 'integer',
+						'description' => 'ID of the post in WordPress.',
+						'minimum'     => 1,
+					),
+				),
+				'required'             => array( 'post_id' ),
 				'additionalProperties' => false,
 			)
 		);
@@ -185,6 +205,14 @@ final class Abilities {
 			'url'     => $post ? (string) get_permalink( $post ) : '',
 			'errors'  => $stats['errors'],
 		);
+	}
+
+	/**
+	 * @param array{post_id: int|string} $input Everything is text in the query of a REST request.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	public static function check_page( array $input ) {
+		return Page_Check::run( (int) $input['post_id'] );
 	}
 
 	private static function not_configured(): WP_Error {

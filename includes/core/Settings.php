@@ -113,6 +113,7 @@ class Settings {
 			'output_format'                  => 'classic',
 			'store_external_images'          => 0,
 			'compress_images'                => 0,
+			'file_store'                     => '',
 			'embedded_database_view'         => 'auto',
 			'embedded_database_tabs'         => 0,
 			'embedded_database_views'        => array(),
@@ -226,6 +227,10 @@ class Settings {
 		$settings['notify_url'] = esc_url_raw( self::text( $form, 'notify_url' ), array( 'https' ) );
 		if ( '' === $settings['notify_url'] && '' !== self::text( $form, 'notify_url' ) ) {
 			return new WP_Error( 'invalid', __( 'Enter an address that starts with https://.', 'foldship' ), 'notify_url' );
+		}
+		$settings['file_store'] = rtrim( esc_url_raw( self::text( $form, 'file_store' ), array( 'https' ) ), '/' );
+		if ( '' === $settings['file_store'] && '' !== self::text( $form, 'file_store' ) ) {
+			return new WP_Error( 'invalid', __( 'Enter an address that starts with https://.', 'foldship' ), 'file_store' );
 		}
 		$settings['concurrent_requests']   = max( 1, min( 10, (int) self::text( $form, 'concurrent_requests' ) ) );
 		$language                          = self::text( $form, 'plugin_language' );

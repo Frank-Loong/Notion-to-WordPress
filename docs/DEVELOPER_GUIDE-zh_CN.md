@@ -74,6 +74,7 @@ NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 FOLDSHIP_DB_USER=root FOLDS
 | `foldship_map_tiles` | `( $url )` — 自定义地图瓦片地址模板（须包含 `{z}`、`{x}`、`{y}`）；返回空字符串可隐藏地图只保留地点列表 |
 | `foldship_use_external_featured_image` | `( false )` — 返回 `true` 时，外部网站的特色图片仅保存链接到 `_notion_featured_image_url`，不下载至媒体库 |
 | `foldship_image_width` | `( 1920, $attachment_id )` — 打开**压缩新图片**时允许的最大宽度（像素）；返回 `0` 则不缩小尺寸 |
+| `foldship_store_file` | `( '', $path, $attachment_id )` — 把新文件存到别处（例如 S3），返回它的公开 `https://` 地址；本地文件随后删除。不再需要时会触发 `foldship_file_removed` |
 | `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — 返回 `false` 可关闭同步后的自动页面缓存清理，改由自定义逻辑接管 |
 | `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — 自定义 `[foldship_nav]` 知识库目录树短代码的输出 HTML |
 | `foldship_notification` | `( $message )` — 修改即将发送的通知（`event`、`site`、`text`，以及 `posts` 或 `errors`）；返回空数组则不发送 |
@@ -82,14 +83,15 @@ NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 FOLDSHIP_DB_USER=root FOLDS
 | --- | --- |
 | `foldship_page_imported` | `( $post_id, $page, $metadata, $is_new )` — 单篇 Notion 页面（含字段与媒体）完成入库后触发 |
 | `foldship_page_removed` | `( $post_id, $page_id )` — 因 Notion 页面被删除而将文章移入回收站或转草稿后触发 |
+| `foldship_file_removed` | `( $url, $attachment_id )` — 文件存在别处的附件即将删除 |
 | `foldship_sync_finished` | `( $stats, $status, $trigger )` — 整个同步任务结束时触发 |
 | `foldship_cache_purged` | `( $post_ids, $urls )` — 自动清理变更文章的页面缓存后触发 |
 
-其中 `$page` 为 Notion API 返回的原始页面对象。新增内容或元数据过滤器后，未发生编辑的页面不会被增量同步重复处理，运行一次 `wp notion sync --full` 即可全量刷新。
+其中 `$page` 为 Notion API 返回的原始页面对象。列表较长时，只用设置中填写的属性来判断页面是否有变化；一旦使用 `foldship_metadata`，就会读取全部属性。新增内容或元数据过滤器后，未发生编辑的页面不会被增量同步重复处理，运行一次 `wp notion sync --full` 即可全量刷新。
 
 ## 能力（Abilities）
 
-`includes/framework/Abilities.php` 用 WordPress 6.9 的 Abilities API 注册了 `foldship/get-status`、`foldship/preview-sync`、`foldship/sync` 和 `foldship/publish-page`。管理员可以用应用程序密码通过 REST 调用：
+`includes/framework/Abilities.php` 用 WordPress 6.9 的 Abilities API 注册了 `foldship/get-status`、`foldship/preview-sync`、`foldship/sync`、`foldship/publish-page` 和 `foldship/check-page`。管理员可以用应用程序密码通过 REST 调用：
 
 ```bash
 curl -u "admin:应用程序密码" -H 'Content-Type: application/json' \
@@ -97,7 +99,7 @@ curl -u "admin:应用程序密码" -H 'Content-Type: application/json' \
   https://example.com/wp-json/wp-abilities/v1/abilities/foldship/publish-page/run
 ```
 
-只读的 `get-status` 和 `preview-sync` 使用 `GET` 请求。MCP Adapter 会把这四项能力提供给 AI 助手。
+只读的 `get-status`、`preview-sync` 和 `check-page` 使用 `GET` 请求。MCP Adapter 会把这五项能力提供给 AI 助手。
 
 ## 前端资源
 
