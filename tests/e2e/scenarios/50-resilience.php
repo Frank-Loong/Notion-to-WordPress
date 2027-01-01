@@ -134,6 +134,33 @@ E2E::scenario( 'links between pages become local once both exist', static functi
 	E2E::check( 'other links are left alone', false !== strpos( $html, 'href="https://example.com/page#0123456789abcdef"' ), $html );
 } );
 
+E2E::scenario( 'links to blocks lead to the same block here', static function (): void {
+	$hex    = static fn( string $id ): string => str_replace( '-', '', $id );
+	$link   = static fn( string $href ): array => E2E::block( 'paragraph', array( 'rich_text' => E2E::rich( 'link', array(), $href ) ) );
+	$page   = E2E::id();
+	$other  = E2E::id();
+	$deep   = E2E::p( 'in a list item' );
+	$item   = E2E::block( 'bulleted_list_item', array( 'rich_text' => E2E::rich( 'item' ) ), array( $deep ) );
+	$far    = E2E::block( 'heading_2', array( 'rich_text' => E2E::rich( 'Far' ) ) );
+	$p      = $hex( $page );
+	$b      = $hex( $deep['id'] );
+	$here   = array( "/$p#$b", "https://www.notion.so/$p?source=copy_link#$b", "https://app.notion.com/p/ws/Title-$p?pvs=4#$b", "https://site.notion.site/Title-$p#$b", "notion://www.notion.so/$p#$b", "https://www.notion.so/$page#{$deep['id']}", "https://www.notion.so/$b", 'https://www.notion.so/' . $hex( E2E::id() ) . "#$b", "https://site.notion.site/own-address#$b" );
+	$there  = 'https://app.notion.com/p/' . $hex( $other ) . '#' . $hex( $far['id'] );
+	$blocks = array( $item, ...array_map( $link, $here ), $link( $there ), E2E::block( 'bookmark', array( 'url' => $there, 'caption' => E2E::rich( 'Caption' ) ) ), $link( 'https://site.notion.site/own-address#' . $hex( $far['id'] ) ) );
+	E2E::add( E2E::page( $page, 'First' ), $blocks );
+	E2E::add( E2E::page( $other, 'Second' ), array( $far ) );
+	E2E::sync();
+	$html   = E2E::content( $page );
+	$target = 'notion-block-' . $deep['id'];
+	E2E::same( 'every way to write a link to a block of the page', count( $here ), substr_count( $html, "href=\"#$target\"" ) );
+	E2E::same( 'which exists once', 1, substr_count( $html, " id=\"$target\"" ) );
+	$address = esc_url( get_permalink( E2E::post( $other )->ID ) ) . '#notion-block-' . $far['id'];
+	E2E::same( 'a block of another page, as a link and a bookmark', 2, substr_count( $html, "href=\"$address\"" ) );
+	E2E::check( 'which has the title of the page', false !== strpos( $html, '>Second</a></div><div class="notion-caption">Caption' ), $html );
+	E2E::check( 'and exists', false !== strpos( E2E::content( $other ), ' id="notion-block-' . $far['id'] . '"' ) );
+	E2E::check( 'an address without the page stays', false !== strpos( $html, 'href="https://site.notion.site/own-address#' . $hex( $far['id'] ) . '"' ), $html );
+} );
+
 E2E::scenario( 'webhooks are authenticated and never lost', static function (): void {
 	foreach ( array( 'webhook_enabled' => 1, 'webhook_token' => 'tok3n', 'webhook_signature_verification' => 1 ) as $key => $value ) {
 		E2E::set_option( $key, $value );

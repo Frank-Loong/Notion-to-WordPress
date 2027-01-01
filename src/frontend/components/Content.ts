@@ -1,4 +1,4 @@
-/** Tabs, calendars, and links that lead into folded content. */
+/** Tabs, calendars, and links to blocks. */
 
 let count = 0;
 
@@ -84,12 +84,26 @@ export function initCalendar(root: HTMLElement): void {
   root.classList.add('is-ready');
 }
 
-/** Open whatever hides the target of the address, then go there. */
-export function reveal(): void {
-  const id = decodeURIComponent(window.location.hash.slice(1));
-  const target = id ? document.getElementById(id) : null;
-  if (!target?.closest('.notion-block, .notion-panel')) return;
-  let isHidden = false;
+/** The theme may have given a heading another ID. Its class still tells which one it was. */
+function find(id: string): HTMLElement | null {
+  const target = document.getElementById(id);
+  if (target || !id.startsWith('notion-block-')) return target;
+  const block = document.getElementsByClassName(id)[0];
+  if (!block) return null;
+  const anchor = document.createElement('span');
+  anchor.id = id;
+  anchor.className = 'notion-anchor';
+  block.prepend(anchor);
+  return anchor;
+}
+
+/** Make the target of a link visible. Returns it if the browser could not go there by itself. */
+function uncover(hash: string): HTMLElement | null {
+  const id = decodeURIComponent(hash.slice(1));
+  const wasFound = document.getElementById(id) !== null;
+  const target = id ? find(id) : null;
+  if (!target?.closest('.notion-block, .notion-panel')) return null;
+  let isHidden = !wasFound;
   for (
     let element: HTMLElement | null = target;
     element;
@@ -106,7 +120,22 @@ export function reveal(): void {
       isHidden = true;
     }
   }
-  if (isHidden) target.scrollIntoView();
+  return isHidden ? target : null;
+}
+
+/** Go to the block that the address names. */
+export function reveal(): void {
+  uncover(window.location.hash)?.scrollIntoView();
+}
+
+/** Prepare the target before the browser or the theme scrolls to it. */
+export function prepare(event: Event): void {
+  const link = (event.target as Element).closest<HTMLAnchorElement>(
+    'a[href*="#"]'
+  );
+  if (link?.href.split('#')[0] === window.location.href.split('#')[0]) {
+    uncover(link.hash);
+  }
 }
 
 export function start(): void {
@@ -114,8 +143,10 @@ export function start(): void {
   document
     .querySelectorAll<HTMLElement>('.notion-calendar')
     .forEach(initCalendar);
-  reveal();
   window.addEventListener('hashchange', reveal);
+  // On the document, so it also works for content that a theme loads later.
+  document.addEventListener('click', prepare, true);
+  reveal();
 }
 
 if (document.readyState === 'loading') {

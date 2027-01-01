@@ -167,6 +167,7 @@ function route(method, url, body, version) {
   }
   if ((m = path.match(/^pages\/([^/]+)$/)) && method === 'GET') {
     const page = db.pages[key(m[1])];
+    if (!page && db.databases[key(m[1])]) return error(400, 'validation_error', 'Provided ID is a database, not a page.');
     return page && !page.__hidden ? { status: 200, body: strip(page) } : error(404, 'object_not_found', 'Could not find page');
   }
   if ((m = path.match(/^blocks\/([^/]+)\/children$/)) && method === 'GET') {

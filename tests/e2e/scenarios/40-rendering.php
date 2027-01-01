@@ -213,6 +213,9 @@ E2E::scenario( 'boards, relations and content without access', static function (
 			E2E::block( 'link_to_page', array( 'type' => 'page_id', 'page_id' => $shared ) ),
 			E2E::block( 'link_to_page', array( 'type' => 'page_id', 'page_id' => E2E::id() ) ),
 			E2E::block( 'link_to_page', array( 'type' => 'database_id', 'database_id' => $inline ) ),
+			E2E::block( 'bookmark', array( 'url' => "https://www.notion.so/$inline?v=" . E2E::id() ) ),
+			E2E::block( 'bookmark', array( 'url' => "https://www.notion.so/$inline" ) ),
+			E2E::block( 'bookmark', array( 'url' => "https://site.notion.site/$inline?v=" . E2E::id() ) ),
 			E2E::block( 'numbered_list_item', array( 'rich_text' => E2E::rich( 'third' ), 'list_start_index' => 3, 'list_format' => 'letters' ) ),
 			E2E::block( 'video', array( 'type' => 'external', 'external' => array( 'url' => 'https://vimeo.com/76979871/abc123' ) ) ),
 			E2E::block( 'video', array( 'type' => 'external', 'external' => array( 'url' => 'https://www.bilibili.com/video/BV1xx411c7mD?p=2' ) ) ),
@@ -228,7 +231,8 @@ E2E::scenario( 'boards, relations and content without access', static function (
 	E2E::check( 'a database without access shows its title', false !== strpos( $html, 'No access' ) );
 	E2E::check( 'an empty database says so', (bool) preg_match( '#<h4 class="notion-database-title">DB</h4><p class="notion-database-note">[^<]+</p>#', $html ), substr( $html, (int) strpos( $html, 'No access' ) ) );
 	E2E::check( 'a linked page has its title', false !== strpos( $html, '>Not published here</a>' ), $html );
-	E2E::check( 'a linked database, too', false !== strpos( $html, '>DB</a>' ), $html );
+	E2E::same( 'a linked database, too', 2, substr_count( $html, '>DB</a>' ) );
+	E2E::same( 'others have a card', 2, substr_count( $html, 'notion-embed-card ' ) );
 	E2E::check( 'numbered lists keep their start and style', (bool) preg_match( '#<ol[^>]* start="3" type="a"#', $html ), $html );
 	E2E::check( 'Vimeo and Bilibili play', false !== strpos( $html, 'player.vimeo.com/video/76979871?h=abc123' ) && false !== strpos( html_entity_decode( $html ), 'bvid=BV1xx411c7mD&page=2' ), $html );
 

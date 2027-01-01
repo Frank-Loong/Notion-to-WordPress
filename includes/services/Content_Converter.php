@@ -72,7 +72,7 @@ class Content_Converter {
 			} elseif ( 'embed' === $type && Attachment_Processor::is_notion_temp_url( (string) ( $data['url'] ?? '' ) ) ) {
 				$kind  = self::embedded_kind( $data['url'] );
 				$files = 'html' === $kind ? $files : array( ...$files, self::resource( $data['url'], '', '', $kind ) );
-			} elseif ( in_array( $type, array( 'bookmark', 'link_preview' ), true ) && ! empty( $data['url'] ) ) {
+			} elseif ( in_array( $type, array( 'bookmark', 'link_preview' ), true ) && ! empty( $data['url'] ) && ! Text_Processor::is_workspace_link( $data['url'] ) ) {
 				$links[] = $data['url'];
 			}
 			$nested = self::collect_resources( $block['children'] ?? array() );
@@ -83,6 +83,23 @@ class Content_Converter {
 			'files' => $files,
 			'links' => $links,
 		);
+	}
+
+	/**
+	 * IDs of the blocks a link can lead to. A child page has an address of its own.
+	 *
+	 * @param array<int, array<string, mixed>> $blocks
+	 * @return array<int, string>
+	 */
+	public static function anchors( array $blocks ): array {
+		$ids = array();
+		foreach ( $blocks as $block ) {
+			if ( 'child_page' !== $block['type'] ) {
+				$ids[] = (string) $block['id'];
+			}
+			array_push( $ids, ...self::anchors( $block['children'] ?? array() ) );
+		}
+		return $ids;
 	}
 
 	/** @return array{url: string, name: string, alt: string, kind: string} */
@@ -183,7 +200,12 @@ class Content_Converter {
 		if ( 'default' !== $color ) {
 			$classes .= ' notion-color-' . $color;
 		}
-		return $this->add_block_markup( self::add_attributes( $html, 'notion-block-' . $block['id'], $classes ), $type, $block );
+		$id = 'notion-block-' . $block['id'];
+		if ( str_starts_with( $type, 'heading_' ) ) {
+			// Themes give headings other IDs for a table of contents. The script of the page finds them by this class.
+			$classes .= ' ' . $id;
+		}
+		return $this->add_block_markup( self::add_attributes( $html, $id, $classes ), $type, $block );
 	}
 
 	/** Add the anchor and classes to the outermost tag. */
@@ -218,7 +240,8 @@ class Content_Converter {
 			$name = 'list-item';
 			$item = \WP_Block_Type_Registry::get_instance()->get_registered( 'core/list-item' );
 			if ( null === $item || ! block_has_support( $item, array( 'anchor' ) ) ) {
-				$html = (string) preg_replace( '/^<li id="[^"]*"/', '<li', $html );
+				// Before WordPress 6.7. The script of the page finds it by this class.
+				$html = (string) preg_replace( '/^<li id="([^"]*)" class="/', '<li class="$1 ', $html );
 			}
 		} elseif ( 'divider' === $type ) {
 			$name = 'separator';
@@ -484,20 +507,41 @@ class Content_Converter {
 		if ( '' === $id ) {
 			return '';
 		}
+		$title = $this->linked_title( $id, ! isset( $data['page_id'] ) );
+		return self::page_link( 'https://www.notion.so/' . Database_Config::normalize_hex_id( $id ), '' === $title ? __( 'View in Notion', 'foldship' ) : $title );
+	}
+
+	private static function page_link( string $url, string $title ): string {
+		return '<div class="notion-link-to-page">' . Text_Processor::link( $url, esc_html( $title ) ) . '</div>';
+	}
+
+	/** Title of a page or database, or an empty string if it is not shared with the connection. */
+	private function linked_title( string $id, bool $is_database = false ): string {
 		$title = Text_Processor::get_linked_title( $id );
-		if ( '' === $title ) {
-			try {
-				$title = isset( $data['page_id'] )
-					? self::page_title( $this->api->get_page( $id ) )
-					: Text_Processor::get_text_from_rich_text( $this->api->get_database( $id )['title'] ?? array() );
-			} catch ( API_Exception $error ) {
-				if ( ! $error->is_inaccessible() ) {
-					throw $error;
-				}
-			}
+		if ( '' !== $title ) {
+			return $title;
 		}
-		$title = '' === $title ? __( 'View in Notion', 'foldship' ) : $title;
-		return '<div class="notion-link-to-page">' . Text_Processor::link( 'https://www.notion.so/' . Database_Config::normalize_hex_id( $id ), esc_html( $title ) ) . '</div>';
+		try {
+			return $is_database
+				? Text_Processor::get_text_from_rich_text( $this->api->get_database( $id )['title'] ?? array() )
+				: self::page_title( $this->api->get_page( $id ) );
+		} catch ( API_Exception $error ) {
+			// 400: the ID belongs to something else, for example to a database instead of a page.
+			if ( ! $error->is_inaccessible() && 400 !== $error->getCode() ) {
+				throw $error;
+			}
+			return '';
+		}
+	}
+
+	/** A linked website, or a page or database of the same workspace, which has no preview without signing in. */
+	private function card( string $url ): string {
+		$id    = Text_Processor::linked_page( $url );
+		$title = '' === $id ? '' : Text_Processor::get_linked_title( $id );
+		if ( '' !== $id && '' === $title && Text_Processor::is_workspace_link( $url ) ) {
+			$title = $this->linked_title( $id, (bool) preg_match( '/[?&]v=/', $url ) );
+		}
+		return '' === $title ? Link_Preview::render( $url ) : self::page_link( $url, $title );
 	}
 
 	/** @param array<string, mixed> $page */
@@ -609,12 +653,12 @@ class Content_Converter {
 
 	private function block_bookmark( array $data ): string {
 		$url = (string) ( $data['url'] ?? '' );
-		return '' === $url ? '' : '<div class="notion-bookmark">' . Link_Preview::render( $url, self::text( $data['caption'] ?? array() ) ) . '</div>';
+		return '' === $url ? '' : '<div class="notion-bookmark">' . $this->card( $url ) . self::caption( $data ) . '</div>';
 	}
 
 	private function block_link_preview( array $data ): string {
 		$url = (string) ( $data['url'] ?? '' );
-		return '' === $url ? '' : '<div class="notion-link-preview">' . Link_Preview::render( $url ) . '</div>';
+		return '' === $url ? '' : '<div class="notion-link-preview">' . $this->card( $url ) . '</div>';
 	}
 
 	private function block_embed( array $data ): string {
@@ -633,7 +677,7 @@ class Content_Converter {
 			// A website that WordPress knows. When it shows the page, it replaces an address on a line of its own.
 			$content = "\n" . esc_html( $url ) . "\n";
 		}
-		return '<div class="notion-embed">' . ( '' === $content ? Link_Preview::render( $url ) : $content ) . self::caption( $data ) . '</div>';
+		return '<div class="notion-embed">' . ( '' === $content ? $this->card( $url ) : $content ) . self::caption( $data ) . '</div>';
 	}
 
 	/**

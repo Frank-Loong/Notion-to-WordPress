@@ -21,11 +21,16 @@
   box-sizing: border-box;
 }
 
-.notion-block {
+.notion-block,
+.notion-anchor {
   scroll-margin-top: var(--notion-scroll-offset);
+}
+
+.notion-block {
   overflow-wrap: break-word;
 
-  &:target {
+  &:target,
+  &:has(> .notion-anchor:target) {
     border-radius: 4px;
     animation: notion-target 2.4s ease-out;
   }
@@ -726,7 +731,8 @@ pre.mermaid {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .notion-block:target {
+  .notion-block:target,
+  .notion-block:has(> .notion-anchor:target) {
     outline: 2px solid;
     outline-offset: 4px;
     animation: none;

@@ -467,7 +467,7 @@ class Import_Coordinator {
 		Attachment_Processor::reset();
 		Attachment_Processor::prefetch( $resources['files'], $concurrency );
 		Link_Preview::prefetch( $resources['links'], $concurrency );
-		Text_Processor::set_current_page( $page_id );
+		Text_Processor::set_current_page( $page_id, Content_Converter::anchors( $blocks ) );
 		try {
 			return Security::custom_kses( Content_Converter::convert_blocks_to_html( $blocks, $this->notion_api ) );
 		} finally {

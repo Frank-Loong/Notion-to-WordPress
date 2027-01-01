@@ -118,8 +118,7 @@ class Link_Preview {
 		return $preview;
 	}
 
-	/** $caption is HTML. */
-	public static function render( string $url, string $caption = '' ): string {
+	public static function render( string $url ): string {
 		$preview = self::get( $url );
 		$host    = preg_replace( '/^www\./', '', (string) wp_parse_url( $url, PHP_URL_HOST ) );
 		$html    = '<a class="notion-embed-card notion-embed-fallback" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer"><span class="notion-embed-card-body">'
@@ -132,6 +131,6 @@ class Link_Preview {
 			$image = Attachment_Processor::resolve_url( $preview['image'], '', '', 'image' );
 			$html .= '<img class="notion-embed-card-cover" src="' . esc_url( $image ) . '" alt="" loading="lazy">';
 		}
-		return $html . '</a>' . ( '' !== $caption ? '<div class="notion-caption">' . $caption . '</div>' : '' );
+		return $html . '</a>';
 	}
 }

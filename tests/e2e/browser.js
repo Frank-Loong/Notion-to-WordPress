@@ -169,6 +169,16 @@ async function publishedPage(browser, urls) {
       await page.click('.notion-table-of-contents a >> text=数据库视图');
       const top = await page.evaluate(() => document.querySelector(':target')?.getBoundingClientRect().top);
       check('table of contents leads to the heading', top >= 0 && top < 300, top);
+      await page.evaluate(() => {
+        document.querySelectorAll('h2.notion-block').forEach((heading, index) => (heading.id = `theme-${index}`));
+        window.scrollTo(0, 0);
+      });
+      await page.click('.notion-table-of-contents a >> text=布局和媒体');
+      const heading = await page.evaluate(() => {
+        const node = document.querySelector(':target')?.closest('h2');
+        return [node?.textContent, node?.getBoundingClientRect().top, getComputedStyle(node ?? document.body).animationName];
+      });
+      check('also when the theme gives headings another ID', heading[0] === '布局和媒体' && heading[1] >= 0 && heading[1] < 300 && heading[2] === 'notion-target', heading.join());
       await page.click('.notion-child-page a');
       await page.waitForLoadState();
       check('child page opens on this site', page.url().startsWith(new URL(urls.page).origin) && (await page.textContent('body')).includes('子页面独立发布'), page.url());

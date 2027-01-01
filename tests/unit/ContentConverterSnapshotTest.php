@@ -92,8 +92,8 @@ final class ContentConverterSnapshotTest extends TestCase {
 
 		$this->assertStringContainsString( '<!-- wp:paragraph -->', $html );
 		$this->assertStringContainsString( '<!-- wp:heading {"level":2} -->', $html );
-		$this->assertMatchesRegularExpression( '/<ul><!-- wp:list-item -->\s*<li class="notion-block notion-bulleted_list_item"/', $html );
-		$this->assertMatchesRegularExpression( '/<ol><!-- wp:list-item -->\s*<li class="notion-block notion-numbered_list_item"/', $html );
+		$this->assertMatchesRegularExpression( '/<ul><!-- wp:list-item -->\s*<li class="notion-block-block-bullet-1 notion-block notion-bulleted_list_item"/', $html );
+		$this->assertMatchesRegularExpression( '/<ol><!-- wp:list-item -->\s*<li class="notion-block-block-numbered notion-block notion-numbered_list_item"/', $html );
 		$this->assertStringNotContainsString( '<ul><div', $html );
 		$this->assertStringNotContainsString( '<ol><div', $html );
 		$this->assertStringContainsString( '<!-- wp:separator -->', $html );

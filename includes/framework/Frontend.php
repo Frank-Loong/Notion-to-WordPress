@@ -110,7 +110,7 @@ class Frontend {
 
 	private static function enqueue_for_content( string $content ): void {
 		self::enqueue_styles( $content );
-		if ( preg_match( '/<details|class="[^"]*notion-(?:tabs|calendar)\b/', $content ) && ! wp_script_is( 'foldship-content' ) ) {
+		if ( preg_match( '/<details|class="[^"]*notion-(?:tabs|calendar|heading_)|#notion-block-/', $content ) && ! wp_script_is( 'foldship-content' ) ) {
 			self::enqueue_inline_script(
 				'foldship-content',
 				'js/content.js',
