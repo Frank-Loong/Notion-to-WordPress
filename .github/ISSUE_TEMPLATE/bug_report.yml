@@ -1,35 +1,35 @@
-name: Bug report · 问题报告
-description: Something does not work as described. 功能与说明不符。
+name: Bug report · 问题反馈
+description: Report something that isn't working as expected. 报告插件异常或与文档不符的行为。
 labels: [bug]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What happens, and what did you expect? · 发生了什么，期望是什么？
+      label: What happened vs. what you expected · 实际表现与预期
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce · 重现步骤
-      description: For content, name the kind of Notion block or property. 如果与内容有关，请写明 Notion 的块或属性类型。
+      label: Steps to reproduce · 复现步骤
+      description: If this is a rendering or mapping issue, mention the Notion block or property type. 若涉及内容或字段问题，请注明对应的 Notion 区块或属性类型。
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: Environment · 环境
-      description: "“Tools → Site Health → Info → Copy” contains all of this. “工具 → 站点健康 → 信息 → 复制”包含全部内容。"
+      label: Environment · 运行环境
+      description: "You can copy this from Tools → Site Health → Info → Copy. 可直接在「工具 → 站点健康 → 信息 → 复制」一键获取。"
       placeholder: |
-        Plugin · 插件版本:
+        Foldship:
         WordPress:
         PHP:
-        Theme and SEO, cache or ACF plugins · 主题和 SEO、缓存、ACF 插件:
+        Theme & active SEO / cache / ACF plugins · 主题及相关插件:
     validations:
       required: true
   - type: textarea
     id: log
     attributes:
-      label: Log · 日志
-      description: "“Foldship → Advanced → Logs”. Choose “Everything” and sync again before copying. Remove page titles you want to keep private. 在“高级 → 日志”中选择“全部”，重新同步后复制；请删除不想公开的页面标题。"
+      label: Relevant log · 相关日志
+      description: "Set Foldship → Advanced → Record to Everything, reproduce the issue, then copy the relevant lines (remove any private page titles or URLs). 可先在「高级 → 日志」中将记录级别设为“全部”，复现后复制关键片段（注意脱敏私密标题或链接）。"
       render: text

@@ -1,75 +1,77 @@
-[Foldship](../README.md) · [User guide](Wiki.md) · [Supported content](CONTENT_COMPATIBILITY.md) · **How it works** · [Developer guide](DEVELOPER_GUIDE.md) · [中文](PROJECT_OVERVIEW-zh_CN.md)
+[Foldship](../README.md) · [User Guide](Wiki.md) · [Supported Content](CONTENT_COMPATIBILITY.md) · **Architecture** · [Developer Guide](DEVELOPER_GUIDE.md) · [中文](PROJECT_OVERVIEW-zh_CN.md)
 
-# How it works
+# Architecture & Design
 
-Foldship publishes Notion pages as WordPress posts and keeps them in sync. This page is for people who want to know what happens inside.
+A concise look under the hood at how Foldship syncs Notion content into WordPress safely, predictably, and without external services.
 
-## Goals
+## Design goals
 
-- Notion is the only source of content. A sync replaces the content that it manages in WordPress.
-- The content is complete and accurate, including formulas, diagrams, inline databases and subpages.
-- Images and files uploaded to Notion are stored on your own site. Images from other websites stay where they are.
-- Syncs run every 10 minutes by default, on demand, or through a webhook.
-- A post is removed only when its source is known to be deleted.
+- **Single source of truth**: Notion owns the content. Syncs update the post body and any mapped fields in WordPress while leaving comments and unmapped fields alone.
+- **High-fidelity rendering**: Formulas, chemistry, Mermaid diagrams, all 10 inline database views, nested blocks, and subpage hierarchies render faithfully on your own site.
+- **Local media durability**: Files uploaded to Notion are mirrored into the WordPress Media Library (deduplicated by stable URL hash); external images stay external unless you opt to mirror them.
+- **Flexible triggers**: Incremental cron sync every 10 minutes by default, on-demand manual/WP-CLI sync, or near-instant updates via Notion webhooks.
+- **Zero accidental data loss**: A post is trashed only when Notion explicitly confirms the source page is in the trash.
 
-Some things are left out on purpose:
+### Deliberate non-goals
 
-- **Sync in both directions.** When both sides can change, one of them loses its edits sooner or later. The only thing that can be written to Notion is the address of a post.
-- **A service in between.** Your server talks to Notion directly.
-- **A paid edition.** Everything is in the plugin.
+- **Two-way sync**: When both Notion and WordPress can mutate the same prose, conflicts and overwritten edits are inevitable. The only optional write back to Notion is storing a published post's permalink.
+- **Middleware / SaaS relays**: Your WordPress server talks straight to `api.notion.com`. No third-party account, proxy, or recurring subscription.
+- **Freemium gating**: Every feature lives in the same open-source codebase.
 
-## How it keeps these promises
+## Reliability guarantees
 
-| What can go wrong | What happens |
+| Failure mode | How Foldship handles it |
 | --- | --- |
-| Rate limits or temporary errors of Notion | Waits as long as Notion asks and tries again. If that fails, the published content stays and the next sync continues |
-| The process times out or crashes | A sync works in short steps and stores its progress, so the next request continues. A page that crashes repeatedly is skipped and reported |
-| Several syncs are triggered at once | A lock in the database allows one at a time, so there are no duplicate posts |
-| Edits during a sync | The start time is recorded, and the next sync checks pages edited since then again |
-| Incomplete reads | If any part of a page cannot be read, incomplete content is never saved |
-| A page disappears from the database | It is read individually, and only acted upon when Notion explicitly reports it as trashed |
-| Links to files expire | Files are stored in the media library. Failed downloads are repeated by later syncs |
-| Forged webhooks | The secret address and signature are checked. Even a forged notification could only trigger a read, not change content |
+| Notion rate limits (`429`) or transient `5xx` errors | Honors `Retry-After` with exponential backoff and automatically halves request concurrency on rate limits. Live posts remain untouched on failure. |
+| PHP execution timeouts or memory crashes | Jobs run in short, checkpointed steps persisted after each page. The next browser poll, cron run, or webhook resumes where the previous one stopped. A page that repeatedly crashes PHP is skipped, recorded, and retried only on its next edit or a full sync. |
+| Concurrent sync triggers | An atomic compare-and-swap lock (`Sync_Lock`) in `wp_options` ensures only one sync runs at a time, preventing duplicate posts. |
+| Edits made while a sync is in progress | Each sync records its start timestamp (with a 2-minute safety overlap) so concurrent edits are picked up on the next run. |
+| Partial or truncated block reads | Block trees are fetched completely before conversion. If any request fails, incomplete HTML is never written to WordPress. |
+| Pages vanishing from a database query | Missing pages are verified individually via `GET /v1/pages/{id}` and acted on only when Notion explicitly returns `in_trash: true` or `archived: true`. Revoked access (`404`/`403`) never deletes posts. |
+| Expiring Notion file URLs | Uploaded media is stored permanently in the Media Library. Failed downloads keep the page's fingerprint unset so later syncs retry (up to 3 attempts). |
+| Forged webhook requests | Endpoints require a random secret path token plus HMAC-SHA256 signature verification (and optional IP allowlisting). Even a valid notification only triggers a fresh read from Notion using your API key—it never writes untrusted payload content. |
 
-## Structure
+## Codebase layout
 
+```text
+Notion API ◀── API (retries, rate-limit backoff, concurrent batches, pagination)
+                  │
+Sync_Manager ── Import_Coordinator ── Integrator ──▶ WordPress
+(job, lock,     (change detection,    (posts, terms,
+ checkpoints)    queue & deletion)     media & links)
+                  │
+   Content_Converter · Database_Renderer · Metadata_Extractor · Attachment_Processor
+         (blocks, inline database views, property mapping, local media)
+                  │
+            Cache_Purger (automatic invalidation for major caching plugins)
 ```
-Notion API ← API (retries, rate limits, concurrency, pagination)
-                │
-Sync_Manager ── Import_Coordinator ── Integrator → WordPress
-(job, lock,      (which pages to       (posts, terms, images)
- progress)        import)
-                │
-       Content_Converter, Database_Renderer, Metadata_Extractor, Attachment_Processor
-                (blocks, inline databases and their views, fields, files)
-```
 
-| Folder | Content |
+| Directory | Responsibility |
 | --- | --- |
-| `includes/services` | Notion API, content conversion, files, and the sync job |
-| `includes/handlers` | Importing pages, writing posts, fields and languages to WordPress, webhook |
-| `includes/framework` | Start, installation and upgrades, front-end assets, WP-CLI, autoloading |
-| `includes/core`, `includes/utils` | Settings, text, security, logs, lock, concurrent requests |
-| `admin`, `src` | Settings app, post list and Site Health; TypeScript and SCSS |
+| `includes/services` | Notion API client, block-to-HTML/Gutenberg converter, inline database view renderers, property extraction, media processor, sync job manager |
+| `includes/handlers` | Import orchestration, post/field/SEO/ACF/language writers, webhook receiver, permalink write-back, automatic cache purging |
+| `includes/framework` | Bootstrap, activation/uninstall/cron setup, conditional frontend asset loader, `[foldship_nav]` shortcode, 301 redirect tracker, WP-CLI commands, GitHub updater, PSR-4 autoloader |
+| `includes/core`, `includes/utils` | Settings schema, rich-text/link resolver, KSES & SSRF security guards, rolling logs, atomic sync lock, concurrent HTTP transport, optional `postmeta` index |
+| `admin`, `src` | Admin settings app, post list/editor/toolbar actions, Site Health diagnostics; TypeScript and SCSS sources |
 
-The plugin has no Composer dependencies at runtime and creates no database tables.
+Foldship has **zero runtime Composer dependencies** and creates **no custom database tables**.
 
-## Tests
+## Test architecture
 
-| Tests | Coverage |
+| Suite | What it verifies |
 | --- | --- |
-| `tests/unit` | Conversion, fields, change detection, evidence for deletion, and settings |
-| `tests/e2e/scenarios` | Real WordPress and MySQL with a simulated Notion API: completeness, incremental syncs, deletion, recovery, media, hierarchy, fields, languages, hooks, WP-CLI, updates and uninstalling |
-| `tests/e2e/browser.js` | Posts, settings, post list and editor in a browser: formulas, diagrams, all views, phone width, dark theme, contrast, languages from left to right and from right to left |
+| `tests/unit` | Block conversion snapshots, property extraction, incremental fingerprinting, deletion evidence, cache purging, `[foldship_nav]` tree rendering, settings validation, and 24-language translation completeness |
+| `tests/e2e/scenarios` | Full integration tests on real WordPress + MySQL against a programmable mock Notion server (`mock-notion.js`): data integrity, incremental sync, deletions, crash/outage recovery, media, page hierarchies, SEO/ACF/Polylang, hooks, WP-CLI, upgrades, multisite, and clean uninstall |
+| `tests/e2e/browser.js` | Real Chromium checks (Playwright + axe-core) covering rendered posts, formulas, Mermaid diagrams, all database views, mobile viewports, light/dark themes, contrast, and LTR/RTL admin screens |
 
-CI runs them on the oldest supported versions (WordPress 6.0, PHP 8.0) and on the latest WordPress.
+CI validates every push and PR across PHP 8.0–8.5 and both the oldest supported WordPress (6.0) and the latest release.
 
 ## Known limitations
 
-- The automated tests use a simulated Notion API. Before a release, and every week if [set up](DEVELOPER_GUIDE.md#weekly-check-with-the-real-notion), a database of the real Notion is synced as well.
-- Notion does not report changes of subpages by itself. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly.
-- Forms are filled in on the website of Notion.
-- In a map, places need coordinates, which Notion adds when a place is chosen from its suggestions.
-- Syncs go one way: edits in WordPress do not appear in Notion.
-- Languages are tested with the real Polylang. WPML is not free, so only the hooks it documents are tested.
-- In a multisite network, every site has its own settings. There are no settings for the whole network.
+- **Simulated API in PR CI**: Standard automated tests run against a mock Notion server. A live Notion database is synced before releases and via the [weekly workflow](DEVELOPER_GUIDE.md#weekly-live-notion-check) once repository secrets are configured.
+- **Subpage change detection**: Notion's API does not surface child-page edits in database queries, so scheduled syncs poll up to 100 subpages per run on a rotating schedule. Enabling webhooks delivers subpage updates right away.
+- **Forms**: Notion form views render a link button that opens the form on Notion.
+- **Map pins**: Only Notion `place` properties with latitude/longitude coordinates (selected from Notion's location picker) appear as map pins.
+- **One-way sync**: Edits made directly in WordPress are not synced back to Notion.
+- **WPML testing**: Polylang is tested end-to-end against the real plugin; because WPML is commercial, integration is verified against its documented hooks.
+- **Multisite**: Each subsite configures its own Notion connection and settings independently; there is no network-wide settings screen.

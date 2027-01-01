@@ -10,78 +10,82 @@
 [![Checks](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml/badge.svg)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/Frank-Loong/Foldship)](LICENSE)
 
-[Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [User guide](docs/Wiki.md) · [What is supported](docs/CONTENT_COMPATIBILITY.md) · [Changelog](https://github.com/Frank-Loong/Foldship/releases) · [中文](README-zh_CN.md)
+[Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [User Guide](docs/Wiki.md) · [Supported Content](docs/CONTENT_COMPATIBILITY.md) · [Changelog](https://github.com/Frank-Loong/Foldship/releases) · [中文](README-zh_CN.md)
 
-<img src="images/hero.webp" alt="A post that was written in Notion, and the settings of the plugin" width="100%">
+<img src="images/hero.webp" alt="A WordPress post synced from Notion alongside the Foldship settings screen" width="100%">
 
 </div>
 
-Foldship is a free, open-source WordPress plugin. It turns the pages of a Notion database into posts, and a page with its subpages into a manual or knowledge base. When you change something in Notion, your site follows. There is nothing to copy, and no other service in between.
+Foldship is a free, open-source WordPress plugin that turns Notion databases into WordPress posts, or turns any Notion page with subpages into a structured handbook or knowledge base. Edit in Notion and your WordPress site stays in sync automatically. No copy-pasting, no third-party middleware, no paywalls.
 
 ## Up and running in two steps
 
-Paste the key of your integration, then pick a database or page from the list. You can leave everything else as it is.
+Paste your Notion integration secret, pick a database or page from the list, and sync. Everything else works out of the box with sensible defaults.
 
-<img src="images/demo-setup.webp" alt="Recording: paste a key and a link, and ten pages are published" width="100%">
+<img src="images/demo-setup.webp" alt="Demo: pasting an integration secret and syncing ten pages" width="100%">
 
-## Databases look like they do in Notion
+## Database views, just like Notion
 
-Tables, boards, galleries, lists, calendars, timelines, charts, maps, forms and dashboards keep your filters, groups and colors. Turn on **Show all views** to let visitors switch between them.
+Inline databases render as tables, boards, galleries, lists, calendars, timelines, charts, maps, forms, and dashboards, keeping your Notion filters, sorts, groups, and colors. Table columns are sortable right in the browser, and turning on **Show all views** lets visitors switch between views with tabs.
 
-<img src="images/demo-views.webp" alt="Recording: a database as table, board, calendar, timeline, chart and dashboard" width="100%">
+<img src="images/demo-views.webp" alt="Demo: an inline Notion database rendered as table, board, calendar, timeline, chart, and dashboard" width="100%">
 
-## So does everything else on the page
+## Full fidelity for the rest of the page
 
-Columns, toggles, callouts, tabs, synced blocks, to-dos, highlighted code, KaTeX formulas, chemistry, Mermaid diagrams, embeds and PDFs all come along, nested as deep as you like. Subpages get a page of their own. Links between pages, even to a single block, work on your site, too.
+Columns, toggles, callouts, tabs, synced blocks, to-do lists, syntax-highlighted code, KaTeX math, chemistry (`\ce` / `\pu`), Mermaid diagrams, embeds, and PDFs all sync cleanly, nested to any depth. Subpages publish as their own WordPress pages (with an optional `[foldship_nav]` sidebar tree), and internal links, including deep links to a specific block, resolve straight to your site.
 
-<img src="images/published-page.webp" alt="A published page with a callout, columns, a formula, code and a diagram" width="100%">
+<img src="images/published-page.webp" alt="A published WordPress post with callouts, columns, KaTeX math, syntax-highlighted code, and a Mermaid diagram" width="100%">
 
-## Safe to leave running
+## Built to run unattended
 
-- **Quick.** Only changed pages are read: every 10 minutes, when you press the button, or right away through a webhook.
-- **Patient.** After a timeout, a rate limit or a crash, a sync continues where it stopped. If a page can't be read completely, your post stays as it was.
-- **Careful with deletions.** A post goes to the trash only when Notion confirms that its page is there. Restore the page, and the post returns.
-- **Images don't disappear.** Notion's file links expire, so uploaded files are stored in your media library. Images from other websites load from where they are.
-- **You decide what goes live.** Use your own status names, have an editor approve pages first, or leave drafts in Notion. If syncing ever stops, you get an email.
-- **No baggage.** No account, no tracking, no extra database tables. Scripts load only on pages that need them.
+- **Fast incremental sync**: Only pages that actually changed are fetched (every 10 minutes by default, on demand, or right away via Notion webhooks).
+- **Resilient and resumable**: Syncs run in short, checkpointed steps. Timeouts, rate limits, and PHP crashes pick up where they left off, and a partial read never overwrites a live post.
+- **Safe deletion handling**: A post is trashed only when Notion explicitly confirms the page is in the trash. Restore the page in Notion and the WordPress post comes right back.
+- **Permanent media**: Because Notion's signed S3 URLs expire in about an hour, uploaded images and files are downloaded to your WordPress Media Library once and deduplicated. External images stay at their original URLs unless you opt to mirror them.
+- **Your publishing workflow**: Map your own status names, route pages to pending review, or keep drafts out of WordPress completely. Popular page caches are purged automatically after changes, and you get an email alert if syncing ever breaks for a full day.
+- **Zero bloat**: No external accounts, no telemetry, no custom database tables. Frontend styles and scripts load only on posts that actually use them.
 
-Slugs, dates, authors, categories, tags, featured images and passwords come from Notion properties, and checkboxes pin a post or close its comments. So do custom fields, Advanced Custom Fields, custom taxonomies, and the SEO data of Yoast SEO, All in One SEO, Rank Math, SEOPress and The SEO Framework. With Polylang or WPML, translations are connected, too.
+Slugs, publish dates, authors, nested categories, tags, featured images, passwords, sticky flags, and comment toggles all map cleanly from Notion properties. Foldship also supports custom fields, Advanced Custom Fields (ACF), custom taxonomies, custom post types, SEO metadata (Yoast SEO, All in One SEO, Rank Math, SEOPress, The SEO Framework), and multilingual linking via Polylang or WPML.
 
-The settings speak 24 languages.
+The admin interface is translated into 24 languages, including RTL support.
 
-## Install
+## Quick install
 
-You need WordPress 6.0 and PHP 8.0 or later.
+Requires WordPress 6.0+ and PHP 8.0+.
 
-1. Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Foldship/releases/latest), and upload it under **Plugins → Add New → Upload Plugin**.
-2. Create an [internal integration](https://www.notion.so/profile/integrations) in Notion, and add it to your database or page under **··· → Connections**.
-3. Open **Foldship** in WordPress, paste the key, choose what to publish, and press **Connect and sync**.
+1. Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Foldship/releases/latest) and upload it under **Plugins → Add New → Upload Plugin**.
+2. Create an [internal integration](https://www.notion.so/profile/integrations) in Notion and grant it access to your database or page via **··· → Connections**.
+3. Open **Foldship** in WordPress, paste your integration secret, pick a source from the list, and click **Connect and sync**.
 
-New versions appear under **Dashboard → Updates**. The [user guide](docs/Wiki.md) covers database templates, field names, the webhook and troubleshooting.
+Updates appear under **Dashboard → Updates** just like any other plugin. See the [User Guide](docs/Wiki.md) for Notion templates, field mapping, webhooks, `[foldship_nav]`, and troubleshooting.
 
 > [!TIP]
-> If your site already has content, try your database on a staging site first.
+> Running on an established site? Test your first sync on a staging site before connecting production.
 
-## Questions
+## FAQ
 
-**Does it change anything in Notion?** No, permission to read is enough. There is one exception, and it is off by default: the plugin can write the address of each post back to its page.
+**Does Foldship modify anything in Notion?**
+No. Read-only access is all it needs. The one optional exception (off by default) is writing each published post's permalink back to a property you choose in Notion.
 
-**What happens to edits in WordPress?** Notion wins: the next change there replaces the text and the mapped fields. Comments and everything else stay.
+**What happens if I edit a synced post in WordPress?**
+Notion is the single source of truth. The next sync overwrites the post body and any mapped properties, while keeping comments and unmapped WordPress fields untouched.
 
-**Which editor and theme?** Any. Pages are stored as plain HTML or as blocks of the block editor, and follow the fonts and colors of your theme, light or dark.
+**Does it work with my theme and editor?**
+Yes. You can store posts as clean HTML or native Gutenberg blocks. Styling inherits your theme's typography and adapts automatically to light and dark modes.
 
-**What if I remove the plugin?** Your posts and images stay.
+**What happens if I uninstall Foldship?**
+Your posts and media stay intact by default. You can opt to delete synced content on uninstall under **Advanced**.
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. So are translations: if something sounds odd in your language, or your language is missing, [here is how to fix it](languages/README.md). The [developer guide](docs/DEVELOPER_GUIDE.md) covers the setup, the hooks and the tests. Please report [security problems](SECURITY.md) privately.
+Bug reports, ideas, and pull requests are always welcome. If a translation reads awkwardly, or your language isn't listed yet, check [languages/README.md](languages/README.md). For local setup, hooks, and tests, see the [Developer Guide](docs/DEVELOPER_GUIDE.md). Please report security issues privately via [SECURITY.md](SECURITY.md).
 
-If Foldship is useful to you, a star helps others find it.
+If Foldship saves you time, a star helps more people find it.
 
 [![Star history](https://api.star-history.com/svg?repos=Frank-Loong/Foldship&type=Date)](https://www.star-history.com/#Frank-Loong/Foldship&Date)
 
-## Thanks
+## Credits
 
-To [NotionNext](https://github.com/tangly1024/NotionNext), [Elog](https://github.com/LetTTGACO/elog) and [notion-content](https://github.com/pchang78/notion-content) for ideas, and to [KaTeX](https://katex.org), [Mermaid](https://mermaid.js.org) and [Prism](https://prismjs.com), which draw the formulas, diagrams and code.
+Inspired by [NotionNext](https://github.com/tangly1024/NotionNext), [Elog](https://github.com/LetTTGACO/elog), and [notion-content](https://github.com/pchang78/notion-content). Formulas, diagrams, and code highlighting are powered by [KaTeX](https://katex.org), [Mermaid](https://mermaid.js.org), and [Prism](https://prismjs.com).
 
-<sub>[GPL-3.0](LICENSE) © Frank-Loong. Foldship is an independent project, not affiliated with or endorsed by Notion Labs, Inc. or the WordPress Foundation. Notion and WordPress are trademarks of their owners.</sub>
+<sub>[GPL-3.0](LICENSE) © Frank-Loong. Foldship is an independent open-source project and is not affiliated with or endorsed by Notion Labs, Inc. or the WordPress Foundation. Notion and WordPress are trademarks of their respective owners.</sub>

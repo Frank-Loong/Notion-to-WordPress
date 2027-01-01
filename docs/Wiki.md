@@ -1,282 +1,295 @@
-[Foldship](../README.md) · **User guide** · [Supported content](CONTENT_COMPATIBILITY.md) · [How it works](PROJECT_OVERVIEW.md) · [Developer guide](DEVELOPER_GUIDE.md) · [中文](Wiki.zh_CN.md)
+[Foldship](../README.md) · **User Guide** · [Supported Content](CONTENT_COMPATIBILITY.md) · [Architecture](PROJECT_OVERVIEW.md) · [Developer Guide](DEVELOPER_GUIDE.md) · [中文](Wiki.zh_CN.md)
 
-# User guide
+# User Guide
 
 - [Requirements](#requirements)
 - [Getting started](#getting-started)
-- [Ways to sync](#ways-to-sync)
+- [Sync modes & webhooks](#sync-modes--webhooks)
 - [Field mapping](#field-mapping)
-- [Several languages](#several-languages)
-- [How content is shown](#how-content-is-shown)
-- [Deleting and restoring](#deleting-and-restoring)
+- [Multilingual sites](#multilingual-sites)
+- [Content rendering & knowledge bases](#content-rendering--knowledge-bases)
+- [Deletions & recovery](#deletions--recovery)
 - [Troubleshooting](#troubleshooting)
 - [Advanced](#advanced)
 - [Getting help](#getting-help)
 
 ## Requirements
 
-| Item | Requirement |
+| Requirement | Details |
 | --- | --- |
 | WordPress | 6.0 or later |
-| PHP | 8.0 or later with `curl`, `mbstring` and `json`; `dom` is recommended (it reads the details for link cards) |
+| PHP | 8.0 or later with `curl`, `mbstring`, and `json`; `dom` is recommended for bookmark link cards |
 | Database | MySQL or MariaDB |
-| Network | The server can reach `api.notion.com` and the file addresses of Notion (`*.amazonaws.com`) |
-| Notion | You can create an integration and connect it to the database |
+| Outbound network | Server can reach `api.notion.com` and Notion's file hosts (`*.amazonaws.com`, `*.notionusercontent.com`) |
+| Notion permissions | Permission to create an internal integration and connect it to your database or page |
 
-If your site already has content, try the first sync on a staging site.
+> [!TIP]
+> If your WordPress site already has live content, test your first sync on a staging site before connecting production.
 
 ## Getting started
 
-### 1. Prepare a Notion database
+### 1. Prepare a Notion database (or root page)
 
-Use a database you already have, or duplicate a template:
+You can connect any existing database or duplicate one of these ready-made templates:
 
 - [English template](https://frankloong.notion.site/22a7544376be80799930fc75da738a5b?v=22a7544376be819793c8000cc2623ae3&source=copy_link)
 - [Chinese template](https://frankloong.notion.site/22a7544376be808abbadc3d09fde153d?v=22a7544376be813dba3c000c778c0099&source=copy_link)
-- The [English template](https://www.notion.so/tanghh/7c1d570661754c8fbc568e00a01fd70e?v=8c801924de3840b3814aea6f13c8484f&pvs=4) of [NotionNext](https://github.com/tangly1024/NotionNext) uses the same property names, so one database can feed both sites
+- [NotionNext English template](https://www.notion.so/tanghh/7c1d570661754c8fbc568e00a01fd70e?v=8c801924de3840b3814aea6f13c8484f&pvs=4) — uses the exact same property names, so one database can power both sites
 
-<img src="../images/template.png" alt="English template" width="600">
+<img src="../images/template.png" alt="English Notion database template" width="600">
 
-A title property is all a database needs. Without a status property, every page is saved as a draft.
+Only a title property is required. If your database has no status property, synced pages default to drafts (configurable per source).
 
-You can also do without a database: choose a normal page, and it is published with all of its subpages in the same hierarchy. This suits manuals and knowledge bases. Such pages have no properties, so only their title and cover are used.
+**No database needed for handbooks:** You can also pick a regular Notion page as a source. Foldship publishes it together with all of its nested subpages in the same hierarchy, which works well for documentation and knowledge bases. Standalone pages have no database properties, so Foldship uses their title and cover image.
 
-### 2. Create an integration
+### 2. Create a Notion internal integration
 
-1. Open the [Notion integrations page](https://www.notion.so/profile/integrations) and create an internal integration in the workspace of the database.
-2. It only needs the capability to read content. To set the author of a post from Notion, also allow it to read user information including email addresses. The plugin changes nothing in Notion, unless you let it [write addresses back](#the-address-of-a-post-in-notion).
-3. Copy the secret of the integration. It starts with `ntn_` or `secret_`.
+1. Open [Notion Integrations](https://www.notion.so/profile/integrations) and create a new **internal integration** inside the workspace that holds your database.
+2. **Read content** is the only capability required. To match WordPress authors by email, also enable **Read user information including email addresses**. Foldship never modifies Notion unless you opt in to [writing post URLs back to Notion](#writing-post-urls-back-to-notion).
+3. Copy the integration secret (starts with `ntn_` or `secret_`).
 
-<img src="../images/notion-internal-integration-key.png" alt="Copy the secret" width="600">
+<img src="../images/notion-internal-integration-key.png" alt="Copying the Notion integration secret" width="600">
 
-### 3. Give it access to the database or page
+### 3. Share your database or page with the integration
 
-Open the database or page, and add the integration under "Connections" in the "···" menu at the top right.
+Open your Notion database or page, click the **···** menu in the top-right corner, go to **Connections**, and add the integration you just created.
 
-<img src="../images/notion-database-id.png" alt="Connect the integration to the database" width="600">
+<img src="../images/notion-database-id.png" alt="Adding the integration under Connections in Notion" width="600">
 
-### 4. Install the plugin
+### 4. Install Foldship
 
-Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Foldship/releases). In WordPress, upload it under **Plugins → Add New → Upload Plugin** and activate it.
+Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Foldship/releases). In WordPress, go to **Plugins → Add New → Upload Plugin**, upload the ZIP, and activate it.
 
-Or use WP-CLI:
+Or install via WP-CLI:
 
 ```bash
 wp plugin install foldship-<version>.zip --activate
 ```
 
-### 5. Connect and sync
+### 5. Connect and run your first sync
 
-1. Open **Foldship** and paste the key. The databases and pages it can read appear below; choose one. Something you have just shared can take a moment to appear: choose **Look again**, or paste its link.
-2. Choose **Connect and sync**. If something is wrong, the reason appears below the field.
+1. Open **Foldship** in WordPress and paste your integration secret. Every database and top-level page shared with that integration appears below; click one to select it. Newly shared items can take a few seconds to appear in Notion's search index. Click **Look again** or paste the Notion link directly if yours isn't listed yet.
+2. Click **Connect and sync**. Any validation or connection errors appear inline right below the relevant field.
 
-You can leave the page once the sync has started; it continues in the background. The overview then shows how many pages were added, updated, removed or failed, with the reason for each failure.
+Once syncing starts, feel free to close the tab; it keeps running in the background. When it finishes, **Overview** shows counts of imported, updated, removed, and failed pages, along with the exact reason for any failures.
 
-<img src="../images/settings-overview.png" alt="Overview" width="720">
+<img src="../images/settings-overview.png" alt="Foldship Overview screen" width="720">
 
-<img src="../images/demo-setup.webp" alt="Recording: connecting a database" width="720">
+<img src="../images/demo-setup.webp" alt="Demo: connecting a Notion database and running the initial sync" width="720">
 
-Add more databases and pages under **Connection**. Those that are not in use yet are listed there, one click away. Each one can have its own post type, and a status for pages without a status property. All databases share the field names.
+You can connect additional databases and pages anytime under **Connection**. Unconnected items shared with your integration are listed there for one-click addition. Each source can define its own default post type and fallback status; field mappings are shared across databases.
 
-<img src="../images/settings-connection.png" alt="Key and databases" width="720">
+<img src="../images/settings-connection.png" alt="Foldship Connection settings" width="720">
 
-### Publishing only some pages of a database
+### Publishing only a subset of a database
 
-Open the database under **Connection**, and enter a property and a value under **Only some pages**. Some examples:
+Expand a database under **Connection** and configure **Only some pages** to filter by any Notion property. Examples:
 
-| Property | Value | Published are |
+| Property | Value | What gets published |
 | --- | --- | --- |
-| `Site` | `Blog` | Pages with the option "Blog", even if they have others, too. Another site can use the same database with the value `Shop` |
-| `Category` | `News, Events` | Pages with at least one of the two |
-| `Publish` | | Pages on which the box is checked. For other types of properties: pages on which it is filled in |
+| `Site` | `Blog` | Pages tagged with `Blog` (even if other options are selected too). Another WordPress site can share the exact same database with `Shop`. |
+| `Category` | `News, Events` | Pages matching at least one of the listed values. |
+| `Publish` | *(empty)* | For checkboxes: checked rows. For any other property type: rows where the property isn't empty. |
 
-Everything else stays in Notion. A page that no longer has the value becomes a draft. If the property is renamed or deleted in Notion, the sync stops with a message, and your posts stay as they are.
+Unmatched pages stay in Notion and are never imported. If a previously published page stops matching the filter, its WordPress post switches to draft. If you rename or delete the filter property in Notion, syncing stops with a clear error message and leaves your existing posts untouched.
 
-### Keeping the key out of the database
+### Keeping the integration secret in `wp-config.php`
 
-To keep the key out of the WordPress database, put it in `wp-config.php`:
+If you prefer not to store your Notion key in the WordPress database, define it in `wp-config.php`:
 
 ```php
 define( 'FOLDSHIP_API_KEY', 'ntn_…' );
 ```
 
-### If your site already has posts
+### Adopting existing WordPress posts
 
-Normally, every Notion page creates a new post. If a post already exists in WordPress, switch on **Take over posts with the same slug** under **Fields** first, and enter the slug of the post in the slug property in Notion. The sync then updates that post: its address and comments stay, and its former text is kept as a revision. Its status follows Notion, too, so enter the slug once the page is ready to be public. Only posts of the same type that support revisions and are not connected to Notion yet are taken over.
+By default, every Notion page creates a new WordPress post. To connect Notion pages to posts that already exist on your site, enable **Take over posts with the same slug** under **Fields**, then enter each existing post's slug in Notion's slug property.
 
-## Ways to sync
+On the next sync, Foldship links and updates that post in place, preserving its URL, comments, and original content (saved automatically as a WordPress revision). Because Notion also controls post status, wait until the page is ready to go live before assigning a live post's slug. Only posts of the same post type that support revisions and aren't already linked to Notion can be adopted.
 
-| Way | Description |
+## Sync modes & webhooks
+
+| Mode | When to use it |
 | --- | --- |
-| **Sync now** | Only processes changed pages. For everyday use |
-| **Preview** | Lists the pages that **Sync now** would add or update, and their status. Changes nothing |
-| **Full sync** | Imports every page again. For when you suspect that something is out of step |
-| **Single posts** | **Update from Notion** in the post list, for one post or for several through the bulk actions. Also in the toolbar when you look at the post on your site |
-| **Scheduled sync** | Every 10 minutes by default. Can be set from hourly to monthly, or to manual only |
-| **Webhook** | Updates a page shortly after it changes in Notion, without waiting for the schedule |
+| **Sync now** | Everyday manual sync. Imports only new and edited pages. |
+| **Preview** | Dry run showing exactly which pages **Sync now** would add, update, or check, without modifying anything. |
+| **Full sync** | Re-imports every page from scratch. Useful after theme changes, filter updates, or backup restores. |
+| **Single-post update** | Click **Update from Notion** in the post list (individually or via bulk actions) or from the WordPress admin bar while viewing a post. |
+| **Scheduled sync** | Runs every 10 minutes by default; configurable from hourly to monthly, or manual-only. |
+| **Webhook** | Pushes edits from Notion to WordPress almost immediately without waiting for the next cron cycle. |
 
-Only one sync runs at a time. It works in short steps and continues where it stopped after a timeout or crash. Rate limits and temporary errors of Notion are retried; pages that still fail are tried again by the next sync.
+Only one sync runs at a time. Jobs execute in short, checkpointed steps so they survive timeouts and crashes cleanly. Rate limits and transient Notion outages are retried automatically, and any page that still fails is retried on the next run.
 
-If Notion cannot be read for a day, for example because the integration was removed, the administrator of the site gets one email with the reason. Turn it off with **Email when syncing stops working** under **Sync**.
+If Notion remains unreachable for 24 hours (for instance, after revoking an integration), Foldship sends a single alert email to the site administrator explaining why. You can toggle this under **Sync → Email when syncing stops working**.
 
-### Scheduled syncs do not run on time
+### Fixing delayed scheduled syncs
 
-Scheduled tasks in WordPress depend on visits to the site. If your site has few visitors, or sets `DISABLE_WP_CRON`, let your server request `wp-cron.php` regularly:
+WordPress's built-in `WP-Cron` only triggers when someone visits your site. On low-traffic sites, or whenever `DISABLE_WP_CRON` is enabled, add a real server cron job to ping `wp-cron.php` every 5 minutes:
 
+```cron
+*/5 * * * * curl -s https://your-domain.com/wp-cron.php >/dev/null
 ```
-*/5 * * * * curl -s https://your-domain/wp-cron.php >/dev/null
-```
 
-### Setting up the webhook
+### Setting up Notion webhooks
 
-The site must be reachable from the internet through HTTPS.
+Your site must be publicly reachable over HTTPS.
 
-1. Under **Sync**, switch on **Receive change notifications from Notion**. It works at once, without saving.
-2. Copy the address that appears. On the **Webhooks** page of your Notion integration, create a subscription with it, and select the events for pages, databases and data sources.
-3. Notion sends a verification token right away. It appears in the settings by itself; copy it, and paste it back into Notion.
+1. Under **Sync**, toggle on **Receive change notifications from Notion**. It activates immediately without clicking Save.
+2. Copy the generated webhook URL. In Notion, open your integration's **Webhooks** tab, create a subscription with that URL, and subscribe to page, database, and data source events.
+3. Notion sends a verification token right away. Foldship catches and displays it automatically; copy it and paste it back into Notion to complete verification.
 
-<img src="../images/demo-webhook.webp" alt="Recording: the token appears by itself" width="720">
+<img src="../images/demo-webhook.webp" alt="Demo: automatic webhook verification token capture" width="720">
 
-The line below the token shows whether notifications arrive, and why one was refused. The address contains a secret, so do not publish it. If you create another subscription later, choose **Receive a new one** first.
+The status line beneath the token reports when notifications arrive and why any request was rejected. Keep your webhook URL private since it contains a secret path token. If you recreate your Notion subscription later, click **Receive a new one** first before resending the verification token.
 
-### Publishing with a button in Notion
+### Triggering updates from a Notion button or automation
 
-Besides the webhook of the integration, you can add the action "Send webhook" to a button or a database automation in Notion, with the same address. One click then updates that page. Notion offers this action on paid plans only. Such requests are not signed, so the plugin only uses the page ID from them, and reads the content from Notion with your key.
+In addition to integration webhooks, you can attach Notion's **Send webhook** action (available on paid Notion plans) to a page button or database automation using the same Foldship webhook URL. Clicking the button updates that specific page immediately. Because Notion does not sign automation webhooks, Foldship extracts only the page ID and fetches the actual content directly from Notion using your API key.
 
-Keep the scheduled sync enabled as well: notifications can be late or get lost, and the schedule picks up what they missed.
+> [!NOTE]
+> Keep scheduled sync enabled alongside webhooks. Webhook deliveries can occasionally be delayed or dropped, and periodic cron sync catches anything missed.
 
 ## Field mapping
 
-**Fields** shows which property of your database is used for each field. To use another one, enter its name. Separate alternatives with commas; the first one that exists is used. Leave a field blank to turn it off.
+Under **Fields**, Foldship shows which property in your Notion database maps to each WordPress field. To customize a mapping, enter your property name (comma-separated fallbacks are checked in order, and the first matching property wins). Leave a field blank to let WordPress manage it instead.
 
-| WordPress field | Default property names | Notion property type | Notes |
+| WordPress field | Default property names | Notion property types | Notes |
 | --- | --- | --- | --- |
-| Title | `Title`, `标题` | Title | Falls back to the title property of the database |
-| Status | `Status`, `状态` | Status, select, checkbox | See below |
-| Post type | `Type`, `类型` | Select | `Post`, `Page`, or the name of a custom post type. Without one, the choice for the database applies. A later change moves the post; words that are not a post type change nothing |
-| Publish date | `Date`, `日期` | Date | A date without a time means midnight in the time zone of the site; future dates are scheduled |
-| Slug | `Slug`, `别名` | Text | The end of the address. If empty, WordPress derives it from the title |
-| Author | `Author`, `作者` | Person, text, select | Matched with WordPress users by email address, user name or display name. Without a match the author stays |
+| Title | `Title`, `标题` | Title | Falls back to the database's title property |
+| Status | `Status`, `状态` | Status, Select, Checkbox | See status table below |
+| Post type | `Type`, `类型` | Select | `Post`, `Page`, or any registered custom post type slug. Falls back to the source's default type; unrecognized values are ignored. Changing it later migrates the post. |
+| Publish date | `Date`, `日期` | Date | Date-only values default to midnight in your site's timezone; future dates schedule the post |
+| Slug | `Slug`, `别名` | Text | URL slug. If left empty, WordPress generates one from the title |
+| Author | `Author`, `作者` | Person, Text, Select | Matches WordPress users by email, username, or unique display name; leaves existing author unchanged if no match is found |
 | Excerpt | `Summary`, `摘要`, `Excerpt` | Text | |
-| Featured image | `Featured Image`, `特色图片` | File, URL | Without a value, the cover of the page is used. An image chosen in WordPress is not replaced by a cover. Leave the name blank to use neither |
-| Categories | `Categories`, `分类`, `Category` | Multi-select, select | Missing categories are created. `Recipes > Cakes`, with spaces around the `>`, is the category "Cakes" in "Recipes" |
-| Tags | `Tags`, `标签`, `Tag` | Multi-select, select | |
-| Password | `Password`, `密码` | Text | If set, the post is published with this password |
-| Stick to the top of the blog | `Sticky`, `置顶`, `Pinned` | Checkbox | For posts, not for pages |
-| Allow comments | `Comments`, `评论` | Checkbox | Without this property, the setting in WordPress applies. A text property of this name is ignored |
-| Language, translations | `Language`, `语言`; `Translations`, `译文` | Select or text; relation | For Polylang or WPML, see [Several languages](#several-languages) |
-| SEO title, description, keyword | `SEO Title`, `SEO Description`, `Focus Keyword` | Text | For Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework, whichever is active |
+| Featured image | `Featured Image`, `特色图片` | Files & media, URL | Falls back to the Notion page cover when empty (won't overwrite an image manually picked in WordPress). Clear the field name to disable both |
+| Categories | `Categories`, `分类`, `Category` | Multi-select, Select | Auto-creates missing terms. Use `Parent > Child` (with spaces around `>`) for nested categories |
+| Tags | `Tags`, `标签`, `Tag` | Multi-select, Select | Auto-creates missing tags |
+| Password | `Password`, `密码` | Text | Publishes the post as password-protected |
+| Stick to the top of the blog | `Sticky`, `置顶`, `Pinned` | Checkbox | Applies to standard posts only |
+| Allow comments | `Comments`, `评论` | Checkbox | Uses WordPress defaults when omitted; non-checkbox properties with this name are ignored |
+| Language & translations | `Language`, `语言`; `Translations`, `译文` | Select or Text; Relation | Works with Polylang and WPML; see [Multilingual sites](#multilingual-sites) |
+| SEO title, description, focus keyword | `SEO Title`, `SEO Description`, `Focus Keyword` (and Chinese equivalents) | Text | Writes automatically to whichever SEO plugin is active: Yoast SEO, All in One SEO, Rank Math, SEOPress, or The SEO Framework |
 
-| Notion status | WordPress |
+| Notion status value | WordPress status |
 | --- | --- |
-| `Published`, `Publish`, `Public`, `Live`, `已发布`, `公开`, `上线`, or a checked box | Published |
-| `Pending`, `Pending Review`, `待审`, `待审核` | Pending review, to be approved in WordPress |
+| `Published`, `Publish`, `Public`, `Live`, `已发布`, `公开`, `上线`, or checked checkbox | Published |
+| `Pending`, `Pending Review`, `待审`, `待审核` | Pending review |
 | `Private`, `私密` | Private |
 | Any other value | Draft |
-| No status property | As chosen for the database; draft by default |
+| No status property in database | Uses the source's default status (Draft unless changed) |
 
-**What the status means** under **Fields** changes these values, for example to `Done`. The page shows which of them your database has. With **All other pages** set to **Do not import**, unfinished pages stay in Notion: they need no requests, and their images are not stored. If such a page has a post already, it becomes a draft.
+Customize status keywords (for example, adding `Done`) under **Fields → What the status means**; Foldship highlights which options exist in your database. Set **All other pages** to **Do not import** if you want unfinished drafts to stay out of WordPress completely (saving API calls and disk space; any previously published post whose status reverts becomes a draft).
 
-<img src="../images/settings-fields.png" alt="Fields: the values that publish a page" width="720">
+<img src="../images/settings-fields.png" alt="Fields screen showing customizable status values" width="720">
 
-**Who wins?** Notion is the only source of content. The text, and every mapped field that exists in the database, always match Notion; clearing one there clears it in WordPress. Fields that the database does not have, comments, and data of other plugins are left alone. An emptied slug is an exception: the address stays, so that links keep working.
+**Who wins on conflicts?** Notion is the single source of truth. The body and every mapped property present in your database always mirror Notion, so clearing a value in Notion clears it in WordPress too. Unmapped fields, comments, and unrelated plugin data are preserved. One intentional exception: clearing a slug keeps the post's existing URL so inbound links never break.
 
-**What if an address changes?** WordPress leads visitors from the former address of a post to the new one. The plugin does the same for pages from Notion, and for the subpages that move with them.
+**What happens when a URL changes?** WordPress already redirects moved posts; Foldship extends that same 301 redirect tracking to synced hierarchical pages and all of their subpages whenever a slug or parent changes in Notion.
 
-### Custom fields
+### Custom fields, ACF & custom taxonomies
 
-Any Notion property can be saved as a WordPress custom field for your theme or other plugins, for example "Reading time" (number) as `reading_time`.
+Map any Notion property to a WordPress custom field under **Fields → Custom fields** (for instance, mapping a numeric `Reading time` property to `reading_time`).
 
-- **Advanced Custom Fields**: enter the name of the field. The value is stored in the format of its type.
-- **File** stores the first file in the media library, and its ID in the field.
-- **Taxonomy** assigns terms. Enter the name of the taxonomy, for example `product_cat`. Missing terms are created.
+- **Advanced Custom Fields (ACF)**: Enter the ACF field name. Foldship automatically formats values (such as date pickers and multi-value checkboxes) to match the ACF field type.
+- **Image or file**: Downloads the first file to the Media Library and stores its attachment ID.
+- **Taxonomy**: Assigns terms to any registered taxonomy (e.g., `product_cat`), creating missing terms automatically.
 
-### The address of a post in Notion
+### Writing post URLs back to Notion
 
-If you would like to see in Notion where a page has been published, add a property of the type URL or text to your database, and enter its name under **Fields → Address in Notion**. After each sync, the plugin writes the address of new and changed posts there. This is the only thing it ever changes in Notion, and it is off until you enter a name. The integration needs the capability to update content for it.
+Want to see each published permalink directly inside Notion? Add a **URL** or **Text** property to your Notion database and enter its name under **Fields → Address in Notion**. After every sync, Foldship writes the URL of new and updated published posts to that column. This is the only write Foldship ever makes to Notion. It stays off until configured, and requires enabling **Update content** on your Notion integration.
 
-## Several languages
+## Multilingual sites
 
-The posts of a site with [Polylang](https://wordpress.org/plugins/polylang/) or [WPML](https://wpml.org/) get their language from Notion:
+Foldship integrates natively with [Polylang](https://wordpress.org/plugins/polylang/) and [WPML](https://wpml.org/):
 
-1. Give the database a property `Language`, and enter the name or code of a language that is set up on your site, for example `English` or `en`.
-2. Add a relation named `Translations` from the database to itself, and connect the pages that say the same in different languages. Connecting one of them is enough.
+1. Add a `Language` property to your database and fill in the name or code of a language configured on your WordPress site (e.g., `English`, `en`, `中文`, `zh`).
+2. Add a self-referencing Relation property named `Translations` and link equivalent pages across languages (linking from one side is enough).
 
-Each page becomes a post of its own, and the language switcher of your site leads from one to the other. With Polylang, categories and tags are created in the language of the post, too. Subpages have the language of their parent.
+Each Notion page syncs as a localized post and connects cleanly in your site's language switcher. With Polylang, categories and tags are created in the matching language as well, and subpages inherit their parent page's language.
 
-The language of the settings has nothing to do with this; choose it under **Advanced → Plugin language**.
+> [!NOTE]
+> The plugin's own admin UI language is independent of post languages; configure it under **Advanced → Plugin language**.
 
-## How content is shown
+## Content rendering & knowledge bases
 
-[Supported content](CONTENT_COMPATIBILITY.md) lists how each kind of Notion block is converted.
+See [Supported Content](CONTENT_COMPATIBILITY.md) for the complete block-by-block reference.
 
-- **Formulas and diagrams**: KaTeX, mhchem and Mermaid are part of the plugin and are only loaded on pages that contain formulas or diagrams; Mermaid, which is large, when a diagram comes into view. They can be loaded from a CDN instead.
-- **Code** is highlighted for about 50 languages and has a button to copy it. Other languages are shown as plain text.
-- **Inline databases** keep the layout, filter, order, groups and visible properties of their first view in Notion. Under **Content**, choose **Show all views** to get tabs for all of them (up to 20), or pick a view or layout for individual databases.
-- **Maps** load their tiles from OpenStreetMap when a visitor scrolls to them.
-- **Subpages** are published as pages of their own. They keep their hierarchy, and share the visibility and password of their parent.
-- **Links** to synced pages point to your site, and links to a block lead to the same block there. Links to other Notion pages still lead to Notion.
-- **Images and files** uploaded to Notion are stored in the media library once each, up to 50 MB, because Notion's links expire after about an hour. Scripts and outside addresses are removed from SVG images. HTML files are shown in a sandbox and not stored.
-- **Images from other websites** load from their own address. To store them as well, choose **Store images from other websites, too** under **Content**. Featured images are always stored, because WordPress needs a file.
-- **Embeds**: websites that you allow, and those that WordPress supports itself, such as X and Spotify, are shown in place. Other websites appear as a card with title and image.
-- **Format**: HTML or blocks of the block editor. Both look the same to visitors. Texts, lists, quotes, images and dividers become the editor's own blocks, everything else an HTML block.
-- **Modification date**: posts have the date of the last edit in Notion, not that of the sync.
+- **Formulas & diagrams**: KaTeX, `mhchem`, and Mermaid are bundled locally and loaded only on posts that use them. Mermaid lazy-loads via `IntersectionObserver` only when a diagram scrolls near the viewport. You can optionally serve them from a CDN under **Content**.
+- **Code highlighting**: Syntax highlighting for ~50 languages with a one-click copy button. Unlisted languages render cleanly as plain text.
+- **Inline databases**: Render with the exact layout, filters, sorts, groups, and visible properties of your first Notion view. Table columns can be sorted client-side by clicking any header. Enable **Show all views** under **Content** for interactive view tabs (up to 20 views), or assign specific view links/layouts per database.
+- **Maps**: Load OpenStreetMap tiles lazily with numbered pins and a linked place list.
+- **Subpages & knowledge base navigation (`[foldship_nav]`)**: Subpages publish as their own WordPress pages, keeping their hierarchy, visibility, and password protection. To display a collapsible navigation tree in a sidebar, template, or page body, insert the shortcode:
+  ```text
+  [foldship_nav]
+  ```
+  By default it detects the root page of the current synced hierarchy, opens the active page's ancestor branches automatically, and works without JavaScript. Optional attributes:
+  - `root`: WordPress post ID or Notion page ID/link (useful when placing the nav on a non-synced page)
+  - `depth`: Maximum nesting levels to display (`0` for unlimited)
+  - `show_root`: Set to `no` to hide the root title header and show only child pages
+- **Internal links & block anchors**: Links to synced pages rewrite automatically to your WordPress permalinks; deep links to a specific block scroll straight to it and auto-expand any enclosing toggles or tabs. Links to unsynced pages still open in Notion.
+- **Media & attachments**: Files uploaded to Notion are mirrored once to the Media Library (up to 50 MB) before their signed links expire. SVGs are sanitized to strip scripts and external references; embedded HTML files render inside a sandboxed iframe rather than being stored in uploads.
+- **External images**: Hotlinked directly with `loading="lazy"` and `referrerpolicy="no-referrer"`. Enable **Store images from other websites, too** under **Content** to mirror them locally. Featured images are always stored locally so WordPress thumbnails work properly.
+- **Embeds**: WordPress core oEmbed providers (X, Spotify, YouTube, etc.) and domains in your allowlist render inline; everything else falls back to a clean bookmark card.
+- **Output format**: Choose **HTML** or **Blocks** (Gutenberg) under **Content**. Both look identical to visitors; **Blocks** lets you inspect individual core blocks inside the block editor.
+- **Automatic cache purging**: After a sync adds, updates, or removes posts, Foldship automatically clears cached pages for major caching plugins (WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, FlyingPress, SiteGround Speed Optimizer, Cache Enabler, Breeze, Nginx Helper, and Cloudflare).
+- **Modified timestamps**: Posts preserve Notion's `last_edited_time` rather than the time the sync ran.
 
-## Deleting and restoring
+## Deletions & recovery
 
-- A post is moved to the WordPress trash (or changed to a draft, or left alone, as you prefer) only when Notion explicitly reports that its page is in the trash.
-- Network errors, rate limits, revoked access and a changed secret never remove a post.
-- If you restore the page in Notion, its post returns with the same address and comments.
-- A post that you put in the trash in WordPress stays there until its page is edited in Notion.
-- To protect a post from being removed, choose so in the **Notion** box of its editor.
+- A post is moved to the WordPress trash (or switched to draft, depending on **Sync → What to do**) only when Notion explicitly confirms the source page is in the trash.
+- Network timeouts, rate limits, revoked access, or swapping API keys never delete posts.
+- Restoring a trashed page in Notion brings the WordPress post back with its original URL and comments intact.
+- Manually trashing a post in WordPress keeps it in the trash until its source page is edited again in Notion.
+- To shield a specific post from deletion permanently, check **Keep when deleted in Notion** in the **Notion** sidebar panel on its edit screen.
 
 ## Troubleshooting
 
-Look at the reasons in the overview first, then at the log under **Advanced**. **Tools → Site Health** also reports problems with the connection. If you need more detail, set **Record** to **Everything**, reproduce the problem, and change it back.
+Start with the per-page errors listed on **Overview**, then inspect the logs under **Advanced**. **Tools → Site Health** also flags connection and cron issues. For deeper diagnostics, temporarily switch **Record** to **Everything (for troubleshooting)**, reproduce the problem, and switch it back when done.
 
-| Symptom | Check |
+| Symptom | What to check |
 | --- | --- |
-| The secret is not valid | Copy it again and make sure that the integration still exists |
-| The database or page is not found | Add the integration to its "Connections" in Notion. If you have just done so, wait a moment and choose **Look again** |
-| Instead of the posts in a database, a single page appears | The link leads to the page that contains the database. Use the link to the database itself |
-| Pages end up as drafts, or do not appear | Check the name and value of the status property, see [Field mapping](#field-mapping) |
-| Subpages update slowly | Notion does not report changes of subpages by itself. The scheduled sync checks up to 100 of them per run; with the webhook they follow quickly |
-| An image uploaded to Notion is missing | The server could not download the file, its type is not allowed, or it exceeds 50 MB. The log has the reason, and the next sync tries again |
-| An image from another website is missing | That website may refuse to show its images elsewhere. Store them on your site instead, see [How content is shown](#how-content-is-shown) |
-| A formula or diagram shows its source | This happens when the syntax is not valid. Otherwise look at the browser console, and make sure that your theme calls `wp_footer()` |
-| "Scheduled tasks are late" | See [Scheduled syncs do not run on time](#scheduled-syncs-do-not-run-on-time) |
-| Notion cannot verify the webhook | The site must be public and use HTTPS. The settings test the address when you switch the webhook on, and tell you if a security plugin, firewall or CDN blocks it |
-| No notifications arrive at all | Compare the address in Notion with the one in the settings. They must be the same |
-| Notifications are refused | The reason is below the token in the settings. After creating a new subscription, choose **Receive a new one** and verify again |
-| Visitors see old content | Clear the cache of your caching plugin or CDN |
-| "GitHub did not answer" when checking for updates | The server cannot reach GitHub; the reason is in brackets. Download the ZIP file from the [releases](https://github.com/Frank-Loong/Foldship/releases) and upload it under **Plugins → Add New Plugin**. The settings stay |
+| Invalid API key | Re-copy the full integration secret from Notion and confirm the integration hasn't been deleted. |
+| Database or page not found | Share the database or page with your integration under **··· → Connections**. Wait a few seconds and click **Look again**. |
+| Syncing a database creates one page instead of posts | You pasted the URL of the parent page containing an inline database rather than the database itself. Open the database as a full page and copy its URL. |
+| Pages publish as drafts or don't appear | Verify your status property name and allowed publish values under **Fields**. |
+| Subpages take a while to update | Notion doesn't emit subpage edits in database queries, so cron checks up to 100 subpages per run. Set up a webhook for instant updates. |
+| An uploaded Notion image is missing | Check **Advanced → Logs**: the download may have timed out, used a disallowed MIME type, or exceeded 50 MB. Failed files retry automatically on the next sync. |
+| An external image doesn't load | The remote host likely blocks hotlinking. Enable **Store images from other websites, too** under **Content**. |
+| Formulas or diagrams show raw source | Check for LaTeX or Mermaid syntax errors first. Otherwise check the browser console and verify your theme calls `wp_footer()`. |
+| "Scheduled tasks are late" warning | Set up a server cron job for `wp-cron.php` (see [Fixing delayed scheduled syncs](#fixing-delayed-scheduled-syncs)). |
+| Notion can't verify the webhook | Your site must be publicly reachable over HTTPS. Foldship self-tests the endpoint when you turn webhooks on and tells you if a firewall, security plugin, or CDN blocks `/wp-json/`. |
+| No webhook notifications arrive | Confirm the webhook URL configured in Notion matches the one shown under **Sync** exactly. |
+| Webhook requests are rejected | Check the rejection reason shown below the verification token. After creating a new Notion subscription, click **Receive a new one** and re-verify. |
+| Visitors still see outdated content | Foldship clears popular page caches automatically; if you use a custom reverse proxy or CDN caching HTML, purge its cache (or hook into `foldship_sync_finished`). |
+| "GitHub did not answer" when checking updates | Your server couldn't reach GitHub (details appear in parentheses). Download the latest ZIP from [Releases](https://github.com/Frank-Loong/Foldship/releases) and upload it under **Plugins → Add New**. Your settings remain intact. |
 
-Check whether your server can reach Notion:
+To verify your server can reach Notion's API from the command line:
 
 ```bash
 curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
 ```
 
-`401` means that it can (the request contains no secret).
+An HTTP `401` confirms connectivity (expected since the test request sends no token).
 
 ## Advanced
 
-- **Simultaneous requests**: 5 by default, and reduced automatically when Notion limits the rate. There is usually no need to change it.
-- **Database index**: with tens of thousands of posts, an index can be created under **Advanced** to find posts faster.
+- **Simultaneous requests**: Defaults to `5` and throttles down automatically if Notion rate-limits your site. Most sites never need to change this.
+- **Database index**: On large sites (tens of thousands of posts), create the optional `postmeta` index under **Advanced** to speed up Notion-ID lookups.
 - **WP-CLI**:
 
-  | Command | Purpose |
+  | Command | Action |
   | --- | --- |
-  | `wp notion sync` | Import new and edited pages; `--full` imports every page |
-  | `wp notion sync --dry-run` | List what a sync would do, without changing anything |
-  | `wp notion update 42 43` | Import single posts again |
-  | `wp notion status` | Show whether Notion can be reached, and when the last sync ran |
+  | `wp notion sync` | Incremental sync of new and edited pages (`--full` re-imports everything) |
+  | `wp notion sync --dry-run` | Lists what a sync would change without modifying any posts |
+  | `wp notion update 42 43` | Force-updates specific WordPress post IDs from Notion |
+  | `wp notion status` | Checks Notion connectivity for each source and prints last/next sync times |
 
-- **New versions** appear under **Dashboard → Updates**, like those of other plugins. Beta versions are only offered if you already use one. WordPress asks GitHub twice a day, without telling it the address of your site. To ask right away, choose **Help → Check for updates**.
-- **Hooks** for developers are described in the [developer guide](DEVELOPER_GUIDE.md#hooks).
-- **Logs** are stored in `wp-content/uploads/foldship-logs/` under names that cannot be guessed, for 30 days by default. The secret is never logged.
-- **Uninstalling** removes settings and logs. Posts and files stay by default, and syncing can continue after a new installation. To remove them too, choose so under **Advanced** first.
+- **Updates**: New releases show up under **Dashboard → Updates** (pre-releases are offered only if you're already running one). WordPress checks GitHub twice daily without sending your site URL, or you can check immediately under **Help → Check for updates**.
+- **Developer hooks**: Filters and actions are documented in the [Developer Guide](DEVELOPER_GUIDE.md#hooks).
+- **Logs**: Stored under `wp-content/uploads/foldship-logs/` with unguessable filenames and rotated automatically (30 days by default). API keys are never written to logs.
+- **Uninstalling**: Removes plugin settings and logs while preserving all synced posts and media so you can reinstall anytime. To wipe synced content as well, enable **Delete all content with the plugin** under **Advanced** before deleting Foldship.
 
 ## Getting help
 
-Report problems in the [GitHub issues](https://github.com/Frank-Loong/Foldship/issues) with your versions of WordPress, PHP and the plugin, the steps to reproduce the problem, and the relevant part of the log. Check the log for page titles or links that you do not want to publish.
+Open an issue on [GitHub Issues](https://github.com/Frank-Loong/Foldship/issues) and include your WordPress, PHP, and Foldship versions, steps to reproduce the problem, and the relevant log snippet (remember to redact any private page titles or URLs before posting).

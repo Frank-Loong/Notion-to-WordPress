@@ -1,9 +1,15 @@
-# Security
+# Security Policy
 
-**Please do not report vulnerabilities in a public issue.** Write to [frankloong@qq.com](mailto:frankloong@qq.com)
-instead. Name the version, what an attacker can do, and the steps to reproduce it, without API keys or webhook tokens.
+**Please do not report security vulnerabilities in public GitHub issues.**
 
-Fixes are made for the latest release. Installed plugins offer it under *Dashboard → Updates*.
+Instead, email [frankloong@qq.com](mailto:frankloong@qq.com) with:
 
-**请不要在公开 issue 中报告安全漏洞**，请发送邮件至上面的地址，写明版本、影响和重现步骤，不要附上 API 密钥或 Webhook
-令牌。只为最新版本提供修复，已安装的插件会在“仪表盘 → 更新”中提示。
+- The affected Foldship version
+- What an attacker could achieve (impact)
+- Steps to reproduce the issue (please strip any API keys or webhook tokens)
+
+Security fixes are shipped against the latest release and delivered through **Dashboard → Updates**.
+
+---
+
+**请勿在公开 Issue 中披露安全漏洞。** 请直接发送邮件至 [frankloong@qq.com](mailto:frankloong@qq.com)，注明插件版本、潜在影响与复现步骤（切勿附带 Notion 密钥或 Webhook 令牌）。安全修复将基于最新版本发布，已安装站点可通过「**仪表盘 → 更新**」及时升级。

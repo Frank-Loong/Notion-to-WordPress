@@ -1,74 +1,77 @@
-[Foldship](../README-zh_CN.md) · [使用指南](Wiki.zh_CN.md) · [支持的内容](CONTENT_COMPATIBILITY.md) · **工作原理** · [开发者指南](DEVELOPER_GUIDE-zh_CN.md) · [English](PROJECT_OVERVIEW.md)
+[Foldship](../README-zh_CN.md) · [使用指南](Wiki.zh_CN.md) · [支持的内容](CONTENT_COMPATIBILITY-zh_CN.md) · **架构与原理** · [开发者指南](DEVELOPER_GUIDE-zh_CN.md) · [English](PROJECT_OVERVIEW.md)
 
-# 工作原理
+# 架构与原理
 
-Foldship 把 Notion 页面发布为 WordPress 文章，并保持同步。这一页写给想了解内部原理的人。
+本文简要介绍 Foldship 的设计目标、核心取舍、可靠性保障以及代码结构，适合想了解插件内部机制的开发者阅读。
 
-## 目标
+## 设计目标
 
-- Notion 是唯一的内容来源，同步覆盖 WordPress 中受管的内容。
-- 内容完整、准确，包括公式、图表、内嵌数据库和子页面。
-- 上传到 Notion 的图片和附件保存在自己的网站上，外链图片仍引用原地址。
-- 默认每 10 分钟自动同步，也可以手动同步或使用 Webhook。
-- 只有确认来源已删除，才移除文章。
+- **单一内容源**：以 Notion 为唯一数据源。每次同步都会更新 WordPress 中受管的正文与映射字段，同时保留评论与未映射字段不动。
+- **高保真呈现**：数学公式、化学式、Mermaid 图表、全部 10 种内嵌数据库视图、任意层级的嵌套区块与子页面树都在本站原生还原。
+- **媒体本地化**：上传至 Notion 的文件会自动转存至 WordPress 媒体库并按稳定链接哈希去重；外链图片默认保持原地址，也可按需开启本地保存。
+- **灵活的同步触发**：默认每 10 分钟增量定时同步，同时支持后台手动同步、WP-CLI 触发以及 Notion Webhook 实时推送。
+- **零误删底线**：只有在 Notion API 明确确认页面已进入回收站时，才处理对应的 WordPress 文章。
 
-有几件事是有意不做的：
+### 刻意不做的功能
 
-- **双向同步**：两边都能改，迟早有一边的修改会丢。唯一能写回 Notion 的，是文章的网址。
-- **经过第三方服务**：你的服务器直接访问 Notion。
-- **付费版**：所有功能都在插件里。
+- **双向同步**：当两端都可以同时编辑同一篇正文时，冲突与互相覆盖迟早会发生。Foldship 唯一可选写回 Notion 的数据，只有已发布文章的固定链接。
+- **第三方中转服务**：你的 WordPress 服务器直接请求 `api.notion.com`，无需注册外部账号，也不依赖任何中间代理或订阅服务。
+- **免费/付费功能阉割**：所有功能全部开源内置于同一个插件中。
 
-## 如何保证
+## 可靠性保障机制
 
-| 可能出现的问题 | 处理方式 |
+| 异常场景 | 处理策略 |
 | --- | --- |
-| Notion 限流或临时故障 | 按 Notion 要求的时间等待并重试。仍然失败时，保留已发布的内容，下次继续 |
-| 进程超时或崩溃 | 同步分成短步骤，并保存进度，由下一个请求继续。反复导致崩溃的页面会被跳过并报告 |
-| 多个同步同时触发 | 数据库中的锁保证同一时间只有一个同步，不会产生重复的文章 |
-| 同步期间又有修改 | 记录开始时间，下一次同步会再次检查这段时间内修改的页面 |
-| 读取不完整 | 页面中任何一部分读取失败时，都不会保存不完整的内容 |
-| 页面从数据库中消失 | 逐个读取，只有 Notion 明确返回“已在回收站”时才处理 |
-| 文件链接过期 | 文件保存到媒体库；下载失败时会在之后的同步中重试 |
-| 伪造的 Webhook | 校验秘密地址和签名；即使通知是伪造的，也只会触发一次读取，不会改变内容 |
+| Notion 限流（`429`）或临时 `5xx` 错误 | 严格遵守 `Retry-After` 并采用指数退避重试；触发限流时自动将并发度减半。重试仍失败时保留线上已有文章，留待下次同步续跑。 |
+| PHP 超时或内存耗尽中断 | 同步按短步骤推进，每处理完一篇即持久化进度；下次前端轮询、Cron 或 Webhook 会从断点接续。连续多次导致崩溃的页面会被自动跳过并记录，直到该页面再次编辑或手动全量同步时才重新尝试。 |
+| 多个同步同时触发 | 通过 `wp_options` 上的原子 CAS 锁（`Sync_Lock`）确保全站同一时刻只有一个同步任务运行，杜绝重复建文。 |
+| 同步进行期间又有新编辑 | 记录本次同步开始时间（并预留 2 分钟重叠窗口），确保同步期间产生的修改一定会被下一次增量同步捕获。 |
+| 页面区块读取不完整 | 完整拉取整棵区块树后才会进入转换与入库阶段；只要任意子请求失败，绝不写入残缺 HTML。 |
+| 页面从数据库列表中消失 | 不做草率删除，而是逐个调用 `GET /v1/pages/{id}` 二次确认；仅当返回 `in_trash: true` 或 `archived: true` 时才移入回收站或转草稿。权限撤销（`404`/`403`）绝不删文。 |
+| Notion 文件签名链接过期 | 上传文件永久存入媒体库；下载失败的页面不会写入完成指纹，后续同步会自动重试（最多 3 次）。 |
+| 伪造 Webhook 请求 | 回调接口同时校验高熵随机路径令牌与 HMAC-SHA256 签名（并支持可选 IP 白名单）。即便请求通过校验，也只会触发插件持自身密钥去 Notion 重新拉取内容，绝不直接写入请求体中的数据。 |
 
-## 结构
+## 代码结构
 
+```text
+Notion API ◀── API（重试、限流降速、并发批请求、分页）
+                  │
+Sync_Manager ── Import_Coordinator ── Integrator ──▶ WordPress
+（任务、锁、      （变更检测、队列、     （文章、分类法、
+ 断点持久化）       删除核验）           媒体与内链重写）
+                  │
+   Content_Converter · Database_Renderer · Metadata_Extractor · Attachment_Processor
+         （区块转换、内嵌数据库视图、属性映射、本地媒体处理）
+                  │
+            Cache_Purger（同步后自动清理主流页面缓存插件）
 ```
-Notion API ← API（重试、限流、并发、分页）
-                │
-Sync_Manager ── Import_Coordinator ── Integrator → WordPress
-（任务、锁、进度） （决定导入哪些页面）  （写入文章、分类、图片）
-                │
-       Content_Converter、Database_Renderer、Metadata_Extractor、Attachment_Processor
-                （区块、内嵌数据库及其视图、字段、文件）
-```
 
-| 目录 | 内容 |
+| 目录 | 职责 |
 | --- | --- |
-| `includes/services` | Notion API、内容转换、文件，以及同步任务 |
-| `includes/handlers` | 导入页面、写入文章、字段和语言、Webhook |
-| `includes/framework` | 启动、安装和升级、前台资源、WP-CLI、自动加载 |
-| `includes/core`、`includes/utils` | 设置、文本、安全、日志、锁、并发请求 |
-| `admin`、`src` | 设置界面、文章列表和站点健康；TypeScript 和 SCSS |
+| `includes/services` | Notion API 客户端、区块转换器、内嵌数据库视图渲染、元数据提取、媒体下载与去重、同步任务管理 |
+| `includes/handlers` | 导入编排、文章/字段/SEO/ACF/多语言写入、Webhook 接收与队列、网址写回 Notion、自动缓存清理 |
+| `includes/framework` | 插件启动、安装/卸载/定时任务维护、前台按需资源加载、`[foldship_nav]` 短代码、旧链接 301 重定向、WP-CLI 命令、GitHub 更新器、PSR-4 自动加载器 |
+| `includes/core`、`includes/utils` | 配置项定义与校验、富文本与站内链解析、KSES 与 SSRF 安全防护、滚动日志、原子同步锁、并发 HTTP 传输、可选 `postmeta` 索引 |
+| `admin`、`src` | 后台设置应用、文章列表/编辑器/工具栏快捷操作、站点健康检查；TypeScript 与 SCSS 源码 |
 
-不需要 Composer 的运行时依赖，也不创建数据表。
+插件**没有任何 Composer 运行时依赖**，也**不创建任何自定义数据表**。
 
-## 测试
+## 测试体系
 
-| 测试 | 范围 |
+| 测试层级 | 覆盖范围 |
 | --- | --- |
-| `tests/unit` | 内容转换、字段、增量判断、删除依据和设置 |
-| `tests/e2e/scenarios` | 真实的 WordPress 和 MySQL，模拟的 Notion API：数据完整性、增量同步、删除、故障恢复、媒体、层级、字段、多语言、钩子、WP-CLI、更新和卸载 |
-| `tests/e2e/browser.js` | 浏览器中的文章、设置界面、文章列表和编辑器：公式、图表、全部视图、手机宽度、深色主题、对比度、从左到右和从右到左的语言 |
+| `tests/unit` | 内容转换快照、属性映射、增量指纹、删除证据、缓存清理、`[foldship_nav]` 目录树、配置校验以及 24 种语言译文完整性 |
+| `tests/e2e/scenarios` | 在真实 WordPress + MySQL 上对接可编程 Mock Notion 服务（`mock-notion.js`）：数据完整性、增量同步、删除与恢复、断网/限流恢复、媒体处理、多层子页面、SEO/ACF/Polylang 集成、钩子、WP-CLI、升级迁移、多站点与彻底卸载 |
+| `tests/e2e/browser.js` | 基于 Playwright + axe-core 的真实 Chromium 测试：文章排版、数学公式、Mermaid 图表、全部数据库视图、移动端宽度、深浅色主题对比度以及 LTR/RTL 后台界面 |
 
-CI 在最低支持的版本（WordPress 6.0、PHP 8.0）和最新的 WordPress 上运行这些测试。
+CI 会在每次推送和 PR 时，覆盖 PHP 8.0–8.5 以及最低支持版本（WordPress 6.0）与最新稳定版 WordPress。
 
 ## 已知限制
 
-- 自动化测试使用模拟的 Notion API。每次发布之前，以及[设置后](DEVELOPER_GUIDE-zh_CN.md#每周用真实的-notion-检查)的每周，还会同步真实 Notion 中的一个数据库。
-- Notion 不会主动报告子页面的变化，定时同步每次最多检查 100 个；启用 Webhook 后很快更新。
-- 表单需要在 Notion 的网页上填写。
-- 地图只显示有坐标的地点；在 Notion 的建议中选择地点时，会自动带上坐标。
-- 同步是单向的，在 WordPress 中的修改不会出现在 Notion 中。
-- 多语言用真实的 Polylang 测试过。WPML 是付费插件，只按它公开的钩子测试。
-- 在 WordPress 多站点网络中，每个站点单独设置，没有整个网络的统一设置。
+- **PR CI 使用 Mock API**：常规自动化测试通过本地 Mock 服务运行；每次发版前以及配置 Secrets 后的[每周实测工作流](DEVELOPER_GUIDE-zh_CN.md#每周实测真实-notion)会同步真实的 Notion 数据库。
+- **子页面变更感知**：Notion 数据库查询不会反映子页面的编辑时间，因此定时同步采用轮询机制（每轮最多检查 100 个子页面）；启用 Webhook 后子页面改动会立即同步。
+- **表单视图**：Notion 表单视图在站点上展示为跳转按钮，提交仍需前往 Notion 页面完成。
+- **地图视图**：仅当 Notion `place` 属性包含经纬度坐标（即通过 Notion 地点下拉建议选定）时才会显示地图图钉。
+- **单向同步**：在 WordPress 后台对文章做的修改不会写回 Notion。
+- **WPML 测试方式**：Polylang 使用真实插件进行端到端测试；WPML 为付费商业插件，测试覆盖其公开文档约定的钩子。
+- **多站点网络（Multisite）**：各子站各自独立维护 Notion 配置，不提供全网络统一设置页。

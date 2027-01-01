@@ -1,164 +1,145 @@
-[Foldship](../README.md) · [User guide](Wiki.md) · [Supported content](CONTENT_COMPATIBILITY.md) · [How it works](PROJECT_OVERVIEW.md) · **Developer guide** · [中文](DEVELOPER_GUIDE-zh_CN.md)
+[Foldship](../README.md) · [User Guide](Wiki.md) · [Supported Content](CONTENT_COMPATIBILITY.md) · [Architecture](PROJECT_OVERVIEW.md) · **Developer Guide** · [中文](DEVELOPER_GUIDE-zh_CN.md)
 
-# Developer guide
+# Developer Guide
 
-[How it works](PROJECT_OVERVIEW.md#structure) explains the structure of the code. Work on the branch `develop`; `main`
-only has what is published.
+See [Architecture & Design](PROJECT_OVERVIEW.md#codebase-layout) for how the codebase is organized. Base all work on the `develop` branch (`main` tracks published releases only).
 
-## Requirements
+## Prerequisites
 
-- PHP 8.0 or later with Composer
-- Node.js 22.15 or later
-- For the tests in WordPress: MySQL or MariaDB, and `curl`, `gd` and `mysqli` for PHP
-- For changed texts: GNU gettext
+- PHP 8.0+ with Composer
+- Node.js 22.15+
+- For WordPress end-to-end tests: MySQL or MariaDB, plus PHP extensions `curl`, `gd`, and `mysqli`
+- For updating translation catalogs: GNU gettext
 
-## Setup
+## Local setup
 
 ```bash
 npm ci
 composer install
 ```
 
-## Checks
+## Static analysis and unit tests
 
 ```bash
 npm run check
-```
-
-```bash
 composer test && composer cs-check && composer analyze
 ```
 
-`npm run check` runs Prettier, ESLint, TypeScript and Vitest. The Composer scripts run PHPUnit, PHPCS (WordPress-Extra
-coding standards) and PHPStan (level 8, with the WordPress stubs). CI runs all of them, and accepts no findings.
+`npm run check` runs Prettier, ESLint, TypeScript type-checking, and Vitest. The Composer scripts run PHPUnit, PHPCS (`WordPress-Extra`), and PHPStan (level 8 with WordPress stubs). CI runs all of these and requires zero findings.
 
-## Tests in WordPress
+## End-to-end tests on WordPress
 
-`tests/e2e/run.sh` downloads WordPress, creates databases named `foldship_e2e_1` to `foldship_e2e_8`, starts a simulated Notion
-API, and runs all scenarios in parallel in less than a minute. It **deletes these databases on every run**; the user
-needs permission to create them.
+`tests/e2e/run.sh` downloads WordPress, spins up disposable databases (`foldship_e2e_1` through `foldship_e2e_8`), starts the mock Notion server, and runs all scenarios in parallel in under a minute. **Those databases are dropped and recreated on every run**, so the MySQL user needs `CREATE`/`DROP` privileges.
 
 ```bash
 FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 ```
 
-| Command | Purpose |
+| Command | What it runs |
 | --- | --- |
-| `tests/e2e/run.sh "links between"` | Only the scenarios whose name contains the text |
-| `tests/e2e/run.sh --browser screenshots` | Browser checks (needs Playwright), with screenshots in this existing folder |
-| `tests/e2e/run.sh --plugins` | Fields and languages with the real Advanced Custom Fields, All in One SEO and Polylang from WordPress.org |
-| `tests/e2e/run.sh --packages` | The built archives: update from an earlier release, switching between the editions, and the official Plugin Check. Run `npm run build` first; needs WP-CLI |
-| `tests/e2e/run.sh --live` | One database of the real Notion, see below |
-| `tests/e2e/run.sh --demo images` | Take the pictures of the documentation again, in both languages (needs ffmpeg) |
-| `FOLDSHIP_WP_VERSION=6.0 tests/e2e/run.sh` | Another version of WordPress; the default is the latest |
-| `UPDATE_SNAPSHOTS=1 composer test` | Accept a changed output of the converter in `tests/snapshots`. Review the difference |
+| `tests/e2e/run.sh "links between"` | Only scenarios matching the substring |
+| `tests/e2e/run.sh --browser screenshots` | Playwright browser and accessibility checks, saving screenshots into an existing directory |
+| `tests/e2e/run.sh --plugins` | Live integration tests against real ACF, All in One SEO, and Polylang installed from WordPress.org |
+| `tests/e2e/run.sh --packages` | Built ZIP verification: upgrades from the previous release, switching between GitHub and WordPress.org editions, and Plugin Check (run `npm run build` first; requires WP-CLI) |
+| `tests/e2e/run.sh --live` | Sync test against a real Notion database (see below) |
+| `tests/e2e/run.sh --demo images` | Regenerates English and Chinese documentation screenshots and demos (requires `ffmpeg`) |
+| `FOLDSHIP_WP_VERSION=6.0 tests/e2e/run.sh` | Runs the suite against a specific WordPress version (defaults to `latest`) |
+| `UPDATE_SNAPSHOTS=1 composer test` | Updates converter HTML snapshots under `tests/snapshots` (review diffs carefully) |
 
-The commands are only tested if WP-CLI is installed as `wp`, or named in `FOLDSHIP_WP_CLI`.
+WP-CLI scenarios run automatically when `wp` is on `PATH` or pointed to via `FOLDSHIP_WP_CLI`.
 
-`tests/e2e/mock-notion.js` is the simulated API. It can also delay, limit and fail requests, which is how the scenarios
-for outages work.
+`tests/e2e/mock-notion.js` implements the mock Notion API and can inject latency, rate limits (`429`), and server failures to test outage recovery.
 
-### Weekly check with the real Notion
+### Weekly live Notion check
 
-`.github/workflows/weekly.yml` repeats all checks every Monday with the newest WordPress, so that a change of WordPress is
-noticed even when this code is the same. With two secrets, it also syncs a database of the real Notion:
+`.github/workflows/weekly.yml` runs the full test suite every Monday against the latest WordPress release to catch upstream regressions early. If you add two repository secrets, it also runs a live sync test against Notion:
 
-1. Create an internal integration in Notion that may only **read content**, and connect it to a database with a few pages.
-2. In the repository on GitHub, open **Settings > Secrets and variables > Actions**, and add `NOTION_TEST_TOKEN` (the
-   secret of the integration) and `NOTION_TEST_DATABASE` (the link to the database).
+1. Create a read-only Notion internal integration and connect it to a test database containing a few sample pages.
+2. In your GitHub repo, go to **Settings → Secrets and variables → Actions** and add `NOTION_TEST_TOKEN` (the integration secret) and `NOTION_TEST_DATABASE` (the database URL).
 
-The output only contains counts and kinds of blocks, because it is public. For details, run the check on your computer:
+Because workflow logs are public, CI prints only block counts and types. To inspect full output locally:
 
 ```bash
-NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=link FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret tests/e2e/run.sh --live
+NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=url FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret tests/e2e/run.sh --live
 ```
 
 ## Hooks
 
-| Filter | Purpose |
+| Filter | Signature & purpose |
 | --- | --- |
-| `foldship_content` `( $content, $page, $blocks )` | Change the HTML or blocks of a page before they are saved |
-| `foldship_metadata` `( $metadata, $page, $database_id )` | Change title, status, fields and so on. Status, excerpt, password, featured image, categories and tags are only stored if `$metadata['managed']` names them |
-| `foldship_load_math_assets` `( true )` | Return `false` to not load KaTeX and Mermaid, for example because your theme provides them |
-| `foldship_highlight_code` `( true )` | Return `false` to leave source code as plain text, for example because another plugin highlights it |
-| `foldship_map_tiles` `( $address )` | Use other tiles for maps. The address contains `{z}`, `{x}` and `{y}` |
-| `foldship_use_external_featured_image` `( false )` | Return `true` to only store the address of featured images on other websites (custom field `_notion_featured_image_url`) |
+| `foldship_content` | `( $content, $page, $blocks )` — Modify converted HTML or block markup before it is saved |
+| `foldship_metadata` | `( $metadata, $page, $database_id )` — Modify mapped title, status, fields, etc. Status, excerpt, password, featured image, categories, and tags are written only if listed in `$metadata['managed']` |
+| `foldship_load_math_assets` | `( true )` — Return `false` to skip loading KaTeX and Mermaid (e.g., if your theme already bundles them) |
+| `foldship_highlight_code` | `( true )` — Return `false` to disable Prism syntax highlighting (e.g., if another plugin handles it) |
+| `foldship_map_tiles` | `( $url )` — Override the map tile URL template (must include `{z}`, `{x}`, and `{y}`); return `''` to hide map tiles while keeping the place list |
+| `foldship_use_external_featured_image` | `( false )` — Return `true` to store external featured image URLs in `_notion_featured_image_url` instead of downloading them |
+| `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — Return `false` to disable automatic page cache purging after syncs |
+| `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — Customize the rendered HTML of the `[foldship_nav]` shortcode |
 
-| Action | When |
+| Action | Signature & when it fires |
 | --- | --- |
-| `foldship_page_imported` `( $post_id, $page, $metadata, $is_new )` | A page has been imported completely, with its fields and images |
-| `foldship_page_removed` `( $post_id, $page_id )` | A post has been removed because its page was deleted |
-| `foldship_sync_finished` `( $stats, $status, $trigger )` | A sync has ended, for example to clear a cache |
+| `foldship_page_imported` | `( $post_id, $page, $metadata, $is_new )` — After a Notion page, its fields, and its media have been saved |
+| `foldship_page_removed` | `( $post_id, $page_id )` — After a post is trashed or drafted because its Notion page was deleted |
+| `foldship_sync_finished` | `( $stats, $status, $trigger )` — After a sync job finishes |
+| `foldship_cache_purged` | `( $post_ids, $urls )` — After automatic cache purging runs for changed posts |
 
-`$page` is the answer of the Notion API. Unchanged pages are not imported again after you add a filter; run
-`wp notion sync --full` once.
+`$page` is the raw Notion API page object. Because incremental sync skips unchanged pages, run `wp notion sync --full` once after adding a content or metadata filter.
 
-## Front end
+## Frontend assets
 
-The sources are in `src`, the compiled files in `assets/dist`. The latter are committed, so run `npm run build` before you
-commit a change in `src`. `npm run dev` compiles after every change.
+TypeScript and SCSS sources live in `src/` and compile to `assets/dist/`. Compiled files are committed to the repo, so run `npm run build` before committing changes in `src/`. Use `npm run dev` to watch and rebuild on save.
 
-KaTeX and Mermaid in `assets/vendor` are copied from npm by the same command, so `npm audit` reports known problems in
-them. To update one, install the exact version and enter it in `includes/framework/Frontend.php`, for sites that use a CDN:
+`npm run build` also copies KaTeX and Mermaid into `assets/vendor/` from `node_modules` so `npm audit` tracks upstream vulnerabilities. When bumping either library, install an exact version and update the matching version constant in `includes/framework/Frontend.php` (used for CDN URLs):
 
 ```bash
 npm install --save-dev --save-exact katex@<version>
 ```
 
-`src/frontend/components/languages.ts` lists the languages that Prism highlights.
+Prism language grammars are configured in `src/frontend/components/languages.ts`.
 
 ## Translations
 
-The texts in the code are English. After changing one, run `bash scripts/i18n.sh`, translate the new entries in
-`languages/*.po`, and run it again. [languages/README.md](../languages/README.md) has the details, and explains how to add
-a language.
+Source UI strings in PHP/TS are written in English. After editing or adding strings, run `bash scripts/i18n.sh`, translate the new entries in `languages/*.po`, and run the script again to recompile `.mo` files. See [languages/README.md](../languages/README.md) for details.
 
-## Build the ZIPs
+## Building release archives
 
 ```bash
 npm run build && npm run build:verify
 ```
 
-| File in `build` | For |
+| Output in `build/` | Target |
 | --- | --- |
-| `foldship-<version>.zip` | The releases on GitHub |
-| `wordpress-org/foldship.zip` | The plugin directory of WordPress.org |
+| `foldship-<version>.zip` | GitHub Releases (full edition with GitHub updater, CDN toggle, and cURL connection sharing) |
+| `wordpress-org/foldship.zip` | WordPress.org Plugin Directory |
 
-The check compares all version numbers and the content of the archives, and makes sure that packing the same files again
-gives the same archives.
+`npm run build:verify` checks version consistency across all manifests, validates archive contents, confirms stripped rules for WordPress.org, and verifies byte-for-byte deterministic builds.
 
-### The edition for WordPress.org
+### WordPress.org edition
 
-`scripts/build.js` makes it from the same files, without what the directory does not accept: `Updater.php` and the
-`Update URI` header, because WordPress.org delivers the updates, scripts from a CDN, and cURL functions. That code stands
-between `// github:start` and `// github:end`.
+`scripts/build.js` generates the WordPress.org ZIP from the same source tree by stripping code that directory guidelines prohibit: `Updater.php`, the `Update URI` header, optional external CDN loading, and direct `curl_*` calls. Those GitHub-only blocks are delimited by `// github:start` and `// github:end`.
 
-Both editions use the same settings and posts. If they are installed in different folders, activating one switches the
-other off, and deleting one keeps the data.
+Both editions share the exact same database options and post metadata. If installed side by side in different folders, activating one automatically deactivates the other without touching synced data.
 
-## Release
+## Releasing a new version
 
-1. Update the version in the plugin header and constant in `foldship.php`, in `package.json`,
-   `package-lock.json` and `readme.txt`, and describe the changes in `readme.txt`.
-2. Run `bash scripts/i18n.sh` and `npm run build`, and commit the result.
-3. Push the tag `v<version>`. The release workflow repeats the checks and creates a GitHub release; a failed check stops it.
+1. Bump the version in `foldship.php` (plugin header and `FOLDSHIP_VERSION`), `package.json`, `package-lock.json`, and `readme.txt`, and add release notes to `readme.txt`.
+2. Run `bash scripts/i18n.sh` and `npm run build`, verify everything passes, and commit.
+3. Push the tag `v<version>`. `.github/workflows/release.yml` re-runs all checks and publishes the GitHub Release with checksums.
 
-### Publish on WordPress.org
+### Publishing to WordPress.org
 
-The first time, upload `build/wordpress-org/foldship.zip` at https://wordpress.org/plugins/developers/add/ with the
-account named under `Contributors` in `readme.txt`. People review it, which can take some weeks. After the approval,
-WordPress.org provides a Subversion repository. For every version, from a folder next to this one:
+For the initial submission, upload `build/wordpress-org/foldship.zip` at https://wordpress.org/plugins/developers/add/ using the account listed under `Contributors` in `readme.txt`. Once approved, WordPress.org provides an SVN repository. For each subsequent release, run from the parent directory of this repo:
 
 ```bash
 svn checkout https://plugins.svn.wordpress.org/foldship foldship-svn
+unzip -o Foldship/build/wordpress-org/foldship.zip -d <version> \
+  && rsync -a --delete <version>/foldship/ foldship-svn/trunk/ \
+  && rsync -a Foldship/.wordpress-org/ foldship-svn/assets/
+cd foldship-svn \
+  && svn add --force trunk assets \
+  && svn status | sed -n 's/^! *//p' | xargs -r svn delete \
+  && svn copy trunk tags/<version> \
+  && svn commit -m "<version>"
 ```
 
-```bash
-unzip -o Foldship/build/wordpress-org/foldship.zip -d <version> && rsync -a --delete <version>/foldship/ foldship-svn/trunk/ && rsync -a Foldship/.wordpress-org/ foldship-svn/assets/
-```
-
-```bash
-cd foldship-svn && svn add --force trunk assets && svn status | sed -n 's/^! *//p' | xargs -r svn delete && svn copy trunk tags/<version> && svn commit -m "<version>"
-```
-
-The pictures of the directory page are in `.wordpress-org`; `tests/e2e/run.sh --demo images` takes them again.
+Directory banners, icons, and screenshots live in `.wordpress-org/` and can be regenerated with `tests/e2e/run.sh --demo images`.
