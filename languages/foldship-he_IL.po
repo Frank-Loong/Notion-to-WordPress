@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: he_IL\n"
 "MIME-Version: 1.0\n"
@@ -174,6 +174,9 @@ msgstr "כמו ב-Notion"
 
 msgid "Delete"
 msgstr "מחיקה"
+
+msgid "Copy shortcode"
+msgstr "העתקת קוד קצר"
 
 msgid "Open in Notion"
 msgstr "פתיחה ב-Notion"
@@ -822,6 +825,21 @@ msgstr "בחירת תצוגה למסדי נתונים מסוימים"
 msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr "הדביקו קישור לתצוגה כדי להשתמש במסננים, במיון ובמאפיינים שלה."
 
+msgid "Databases on your own pages"
+msgstr "מסדי נתונים בדפים שלך"
+
+msgid "Add a database"
+msgstr "הוספת מסד נתונים"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"מדביקים קישור למסד נתונים או לאחת התצוגות שלו, שומרים ומציבים את הקוד הקצר "
+"בכל דף או וידג׳ט. כל מי שרואה את הדף רואה את כל השורות של התצוגה. כל סנכרון "
+"מעדכן אותן."
+
 msgid "Formulas and diagrams"
 msgstr "נוסחאות ותרשימים"
 
@@ -1363,17 +1381,37 @@ msgstr "הזינו כתובת CDN משלכם שמתחילה ב-https://."
 msgid "The link of an inline database is not valid."
 msgstr "הקישור למסד נתונים בתוך הדף אינו תקין."
 
+msgid "Enter the Notion key and a database first."
+msgstr "הזינו קודם את מפתח Notion ומסד נתונים."
+
 msgid "Previous month"
 msgstr "החודש הקודם"
 
 msgid "Next month"
 msgstr "החודש הבא"
 
+msgid "Search"
+msgstr "חיפוש"
+
+msgid "Show more"
+msgstr "הצגת עוד"
+
+msgid "No entries"
+msgstr "אין רשומות"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "לא ניתן היה להציג את הנוסחה. מוצג קוד המקור שלה."
 
 msgid "This diagram could not be rendered"
 msgstr "לא ניתן היה להציג את התרשים"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr "מסד הנתונים הזה אינו ברשימה תחת Foldship ← תוכן, ולכן אינו מוצג."
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr "מסד הנתונים הזה נקרא כעת מ-Notion. יש לטעון את הדף מחדש בעוד דקה."
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "לא ניתן היה להכין את תיקיית התוסף."
@@ -1605,16 +1643,10 @@ msgstr "הטופס הזה סגור"
 msgid "Fill in the form"
 msgstr "מילוי הטופס"
 
-msgid "No entries"
-msgstr "אין רשומות"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "ללא כותרת %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "הזינו קודם את מפתח Notion ומסד נתונים."
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "הפריטים האלה לא שייכים למסד נתונים מחובר ב-Notion."

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ko_KR\n"
 "MIME-Version: 1.0\n"
@@ -177,6 +177,9 @@ msgstr "Notion과 동일"
 
 msgid "Delete"
 msgstr "삭제"
+
+msgid "Copy shortcode"
+msgstr "숏코드 복사"
 
 msgid "Open in Notion"
 msgstr "Notion에서 열기"
@@ -839,6 +842,21 @@ msgstr "데이터베이스별로 보기 선택"
 msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr "보기 링크를 붙여넣으면 그 필터, 정렬, 속성을 사용합니다."
 
+msgid "Databases on your own pages"
+msgstr "내 페이지에 넣는 데이터베이스"
+
+msgid "Add a database"
+msgstr "데이터베이스 추가"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"데이터베이스나 그 보기의 링크를 붙여 넣고 저장한 다음, 숏코드를 원하는 페이지"
+"나 위젯에 넣으세요. 페이지를 볼 수 있는 사람은 보기의 모든 행을 볼 수 있습니"
+"다. 동기화할 때마다 업데이트됩니다."
+
 msgid "Formulas and diagrams"
 msgstr "수식과 다이어그램"
 
@@ -1392,17 +1410,38 @@ msgstr "https://로 시작하는 CDN 주소를 입력하세요."
 msgid "The link of an inline database is not valid."
 msgstr "페이지 안의 데이터베이스 링크 중 올바르지 않은 것이 있습니다."
 
+msgid "Enter the Notion key and a database first."
+msgstr "먼저 Notion 키와 데이터베이스를 입력하세요."
+
 msgid "Previous month"
 msgstr "이전 달"
 
 msgid "Next month"
 msgstr "다음 달"
 
+msgid "Search"
+msgstr "검색"
+
+msgid "Show more"
+msgstr "더 보기"
+
+msgid "No entries"
+msgstr "항목 없음"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "이 수식을 표시하지 못했습니다. 대신 원본을 보여 줍니다."
 
 msgid "This diagram could not be rendered"
 msgstr "이 다이어그램을 표시하지 못했습니다"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr "이 데이터베이스는 Foldship → 콘텐츠의 목록에 없어 표시되지 않습니다."
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr ""
+"Notion에서 이 데이터베이스를 읽고 있습니다. 1분 뒤에 페이지를 새로고침하세요."
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "플러그인 폴더를 준비하지 못했습니다."
@@ -1642,16 +1681,10 @@ msgstr "이 양식은 마감되었습니다"
 msgid "Fill in the form"
 msgstr "양식 작성하기"
 
-msgid "No entries"
-msgstr "항목 없음"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "제목 없는 %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "먼저 Notion 키와 데이터베이스를 입력하세요."
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "연결된 Notion 데이터베이스에 속하지 않는 항목입니다."

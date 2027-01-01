@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.10.0
+Stable tag: 2.11.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -25,7 +25,8 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 * Full block fidelity: headings, lists, simple tables, toggles, callouts, columns, tabs, synced blocks, bookmarks, and embeds, nested to any depth
 * Syntax-highlighted code for ~50 languages (Prism) with a one-click copy button
 * KaTeX math, chemistry (`mhchem`), and Mermaid diagrams bundled locally and loaded only on posts that use them
-* All 10 inline database views (table with client-side column sorting, board, gallery, list, calendar, timeline, chart, map, form, and dashboard), preserving Notion filters, sorts, groups, colors, and multi-view tabs
+* All 10 inline database views (table with sortable columns, board, gallery, list, calendar, timeline, chart, map, form, and dashboard), preserving Notion filters, sorts, groups, colors, and multi-view tabs; longer databases can be searched
+* Shows a Notion database on any page with the `[foldship_database]` shortcode, updated by every sync
 * Recursive subpages published as hierarchical WordPress pages, with a `[foldship_nav]` shortcode for collapsible knowledge base navigation and automatic internal link/block-anchor rewriting
 * Uploaded Notion images and files are mirrored once into the Media Library before their signed links expire; external images stay at their original URLs unless you choose to store them locally
 * Optionally converts new images to WebP and limits their width to save space
@@ -51,6 +52,7 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 * Admin interface in 24 languages, including RTL locales
 * WP-CLI support (`wp notion sync [--full] [--dry-run]`, `wp notion update`, `wp notion status`), Site Health checks, and email alerts if syncing stops working for 24 hours
 * Announce new posts and sync problems in Slack, Discord, Lark, WeCom, DingTalk, or at an address of your own
+* AI assistants can preview, sync, and publish pages through the Abilities API of WordPress 6.9 and the plugin MCP Adapter
 
 *Safety*
 
@@ -115,6 +117,11 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.11.0 =
+* New: The `[foldship_database]` shortcode shows a Notion database on any page. Choose the databases under Content.
+* New: Visitors can search databases with 10 or more rows. Long lists show 50 rows at first.
+* New: AI assistants can preview a sync, run it, and publish a page, through the Abilities API of WordPress 6.9 and the plugin MCP Adapter.
+
 = 2.10.0 =
 * New: Messages about published posts and sync problems in Slack, Discord, Lark, WeCom, DingTalk, or at an address of your own, with the `foldship_notification` filter.
 * New: Custom fields made with Meta Box and Pods are supported, like those of Advanced Custom Fields.
@@ -174,6 +181,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 Earlier releases: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
+= 2.11.0 =
+Shows Notion databases on any page, lets visitors search them, and lets AI assistants publish.
+
 = 2.10.0 =
 Announces published posts and sync problems in a chat channel, and fills fields of Meta Box and Pods.
 

@@ -8,6 +8,7 @@ use Foldship\Core\Settings;
 use Foldship\Core\Text_Processor;
 use Foldship\Framework\I18n;
 use Foldship\Framework\Installer;
+use Foldship\Framework\Placed_Databases;
 // github:start
 use Foldship\Framework\Updater;
 // github:end
@@ -179,6 +180,7 @@ final class Settings_Page {
 		Settings::update( $settings );
 		Logger::init();
 		Installer::ensure_schedules();
+		Placed_Databases::schedule();
 		return $this->state();
 	}
 

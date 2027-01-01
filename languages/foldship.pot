@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -114,7 +114,7 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: admin/Form.php
+#: admin/Form.php includes/framework/Abilities.php
 msgid "Status"
 msgstr ""
 
@@ -234,11 +234,15 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
+#: admin/Form.php
+msgid "Copy shortcode"
+msgstr ""
+
 #: admin/Post_Screens.php
 msgid "Open in Notion"
 msgstr ""
 
-#: admin/Post_Screens.php
+#: admin/Post_Screens.php includes/framework/Abilities.php
 msgid "Update from Notion"
 msgstr ""
 
@@ -1024,6 +1028,21 @@ msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr ""
 
 #: admin/views/content.php
+msgid "Databases on your own pages"
+msgstr ""
+
+#: admin/views/content.php
+msgid "Add a database"
+msgstr ""
+
+#: admin/views/content.php
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+
+#: admin/views/content.php
 msgid "Formulas and diagrams"
 msgstr ""
 
@@ -1344,7 +1363,7 @@ msgstr ""
 msgid "Connect and sync"
 msgstr ""
 
-#: admin/views/overview.php
+#: admin/views/overview.php includes/framework/Abilities.php
 msgid "Sync now"
 msgstr ""
 
@@ -1391,7 +1410,7 @@ msgstr ""
 msgid "See what a sync would do"
 msgstr ""
 
-#: admin/views/overview.php
+#: admin/views/overview.php includes/framework/Abilities.php
 msgid "Preview"
 msgstr ""
 
@@ -1667,6 +1686,10 @@ msgstr ""
 msgid "The link of an inline database is not valid."
 msgstr ""
 
+#: includes/framework/Abilities.php includes/services/Sync_Manager.php
+msgid "Enter the Notion key and a database first."
+msgstr ""
+
 #: includes/framework/Frontend.php
 msgid "Previous month"
 msgstr ""
@@ -1676,11 +1699,33 @@ msgid "Next month"
 msgstr ""
 
 #: includes/framework/Frontend.php
+msgid "Search"
+msgstr ""
+
+#: includes/framework/Frontend.php
+msgid "Show more"
+msgstr ""
+
+#: includes/framework/Frontend.php includes/services/Database_Renderer.php
+msgid "No entries"
+msgstr ""
+
+#: includes/framework/Frontend.php
 msgid "This formula could not be rendered. Its source is shown."
 msgstr ""
 
 #: includes/framework/Frontend.php
 msgid "This diagram could not be rendered"
+msgstr ""
+
+#: includes/framework/Placed_Databases.php
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+
+#: includes/framework/Placed_Databases.php
+msgid "This database is being read from Notion. Reload the page in a minute."
 msgstr ""
 
 #: includes/framework/Updater.php
@@ -1978,18 +2023,10 @@ msgstr ""
 msgid "Fill in the form"
 msgstr ""
 
-#: includes/services/Database_Renderer.php
-msgid "No entries"
-msgstr ""
-
 #. translators: %s: last characters of the Notion page ID.
 #: includes/services/Metadata_Extractor.php
 #, php-format
 msgid "Untitled %s"
-msgstr ""
-
-#: includes/services/Sync_Manager.php
-msgid "Enter the Notion key and a database first."
 msgstr ""
 
 #: includes/services/Sync_Manager.php

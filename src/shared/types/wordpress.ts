@@ -112,7 +112,13 @@ declare global {
   interface Window {
     foldship: FoldshipConfig;
     foldshipCode: { copy: string; copied: string };
-    foldshipContent: { previous: string; next: string };
+    foldshipContent: {
+      previous: string;
+      next: string;
+      search: string;
+      more: string;
+      none: string;
+    };
     foldshipRender: {
       /** Where to find Mermaid: the chosen CDN first, then this site. */
       mermaid: string[];

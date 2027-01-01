@@ -117,6 +117,7 @@ class Settings {
 			'embedded_database_tabs'         => 0,
 			'embedded_database_views'        => array(),
 			'embedded_database_view_ids'     => array(),
+			'placed_databases'               => array(),
 			'iframe_whitelist'               => implode( ', ', Security::DEFAULT_IFRAME_WHITELIST ),
 			// github:start
 			'enable_cdn'                     => 0,
@@ -202,6 +203,18 @@ class Settings {
 		}
 		$settings += $views;
 
+		$settings['placed_databases'] = array();
+		foreach ( self::rows( $form, 'placed_databases' ) as $index => $row ) {
+			$link    = self::text( $row, 'link' );
+			$address = self::view_address( $link );
+			if ( '' !== $address ) {
+				$settings['placed_databases'][] = $address;
+			} elseif ( '' !== $link ) {
+				return new WP_Error( 'invalid', __( 'This is not a Notion link. Paste the link of a database or page, or its 32-character ID.', 'foldship' ), 'placed_databases_' . sanitize_key( (string) $index ) . '_link' );
+			}
+		}
+		$settings['placed_databases'] = array_values( array_unique( $settings['placed_databases'] ) );
+
 		foreach ( self::SWITCHES as $name ) {
 			$settings[ $name ] = empty( $form[ $name ] ) ? 0 : 1;
 		}
@@ -279,6 +292,14 @@ class Settings {
 			}
 		}
 		return array_values( $databases );
+	}
+
+	/** The part of a link to a Notion database that matters: its ID, and that of the view, if there is one. Empty for other links. */
+	public static function view_address( string $link ): string {
+		// The editor writes "&" as an entity.
+		$link = html_entity_decode( $link, ENT_QUOTES );
+		$id   = Database_Config::parse_id( $link );
+		return '' !== $id && preg_match( '/[?&]v=([a-f0-9-]{32,36})/i', $link, $match ) ? $id . '?v=' . Database_Config::normalize_hex_id( $match[1] ) : $id;
 	}
 
 	/**

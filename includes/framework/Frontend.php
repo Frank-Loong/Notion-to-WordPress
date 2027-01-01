@@ -42,7 +42,13 @@ class Frontend {
 	public static function enqueue_for_main_query(): void {
 		global $wp_query;
 		foreach ( $wp_query->posts ?? array() as $post ) {
-			if ( ! $post instanceof \WP_Post || ! self::is_notion_content( $post->post_content ) ) {
+			if ( ! $post instanceof \WP_Post ) {
+				continue;
+			}
+			if ( has_shortcode( $post->post_content, Placed_Databases::SHORTCODE ) ) {
+				self::enqueue_styles( 'notion-database' );
+			}
+			if ( ! self::is_notion_content( $post->post_content ) ) {
 				continue;
 			}
 			if ( is_singular() ) {
@@ -52,6 +58,12 @@ class Frontend {
 				self::enqueue_styles( $post->post_content );
 			}
 		}
+	}
+
+	/** Content that a shortcode adds. Loads what it needs. */
+	public static function prepare_fragment( string $html ): string {
+		self::enqueue_for_content( $html );
+		return self::adapt_foreign_images( $html );
 	}
 
 	/** @param mixed $content */
@@ -110,8 +122,7 @@ class Frontend {
 
 	private static function enqueue_for_content( string $content ): void {
 		self::enqueue_styles( $content );
-		$has_sortable_table = false !== strpos( $content, 'notion-database' ) && false !== strpos( $content, 'notion-table' );
-		if ( ( $has_sortable_table || preg_match( '/<details|class="[^"]*notion-(?:tabs|calendar|heading_)|#notion-block-/', $content ) ) && ! wp_script_is( 'foldship-content' ) ) {
+		if ( ( false !== strpos( $content, 'notion-database' ) || preg_match( '/<details|class="[^"]*notion-(?:tabs|calendar|heading_)|#notion-block-/', $content ) ) && ! wp_script_is( 'foldship-content' ) ) {
 			self::enqueue_inline_script(
 				'foldship-content',
 				'js/content.js',
@@ -119,6 +130,9 @@ class Frontend {
 				array(
 					'previous' => __( 'Previous month', 'foldship' ),
 					'next'     => __( 'Next month', 'foldship' ),
+					'search'   => __( 'Search', 'foldship' ),
+					'more'     => __( 'Show more', 'foldship' ),
+					'none'     => __( 'No entries', 'foldship' ),
 				)
 			);
 		}

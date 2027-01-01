@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
@@ -176,6 +176,9 @@ msgstr "Notion جیسا"
 
 msgid "Delete"
 msgstr "حذف کریں"
+
+msgid "Copy shortcode"
+msgstr "شارٹ کوڈ کاپی کریں"
 
 msgid "Open in Notion"
 msgstr "Notion میں کھولیں"
@@ -839,6 +842,21 @@ msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr ""
 "کسی منظر کا لنک چسپاں کریں تاکہ اس کے فلٹر، ترتیب اور خاصیتیں استعمال ہوں۔"
 
+msgid "Databases on your own pages"
+msgstr "آپ کے اپنے صفحات پر ڈیٹابیس"
+
+msgid "Add a database"
+msgstr "ڈیٹابیس شامل کریں"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"کسی ڈیٹابیس یا اس کے کسی ویو کا لنک پیسٹ کریں، محفوظ کریں اور اس کا شارٹ کوڈ "
+"کسی بھی صفحے یا وجیٹ میں رکھیں۔ جو بھی صفحہ دیکھ سکتا ہے، ویو کی تمام قطاریں "
+"دیکھتا ہے۔ ہر ہم آہنگی انہیں تازہ کرتی ہے۔"
+
 msgid "Formulas and diagrams"
 msgstr "فارمولے اور خاکے"
 
@@ -1391,17 +1409,38 @@ msgstr "CDN کا اپنا پتہ درج کریں جو https:// سے شروع ہ�
 msgid "The link of an inline database is not valid."
 msgstr "صفحے کے اندر ڈیٹابیس کا لنک درست نہیں۔"
 
+msgid "Enter the Notion key and a database first."
+msgstr "پہلے Notion کی کلید اور ایک ڈیٹابیس درج کریں۔"
+
 msgid "Previous month"
 msgstr "پچھلا مہینہ"
 
 msgid "Next month"
 msgstr "اگلا مہینہ"
 
+msgid "Search"
+msgstr "تلاش کریں"
+
+msgid "Show more"
+msgstr "مزید دکھائیں"
+
+msgid "No entries"
+msgstr "کوئی اندراج نہیں"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "یہ فارمولا دکھایا نہ جا سکا۔ اس کا ماخذ دکھایا گیا ہے۔"
 
 msgid "This diagram could not be rendered"
 msgstr "یہ خاکہ دکھایا نہ جا سکا"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+"یہ ڈیٹابیس Foldship ← مواد کی فہرست میں نہیں ہے، اس لیے نہیں دکھایا گیا۔"
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr "یہ ڈیٹابیس Notion سے پڑھا جا رہا ہے۔ ایک منٹ بعد صفحہ دوبارہ لوڈ کریں۔"
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "پلگ ان کا فولڈر تیار نہ ہو سکا۔"
@@ -1641,16 +1680,10 @@ msgstr "یہ فارم بند ہے"
 msgid "Fill in the form"
 msgstr "فارم بھریں"
 
-msgid "No entries"
-msgstr "کوئی اندراج نہیں"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "بے عنوان %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "پہلے Notion کی کلید اور ایک ڈیٹابیس درج کریں۔"
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "یہ اشیا کسی منسلک Notion ڈیٹابیس کی نہیں۔"

@@ -42,7 +42,7 @@ class Installer {
 	}
 
 	public static function deactivate(): void {
-		foreach ( array( Sync_Manager::CRON_HOOK, Sync_Manager::CONTINUE_HOOK, Webhook::PROCESS_HOOK, self::LOG_CLEANUP_HOOK ) as $hook ) {
+		foreach ( array( Sync_Manager::CRON_HOOK, Sync_Manager::CONTINUE_HOOK, Webhook::PROCESS_HOOK, Placed_Databases::REFRESH_HOOK, self::LOG_CLEANUP_HOOK ) as $hook ) {
 			wp_unschedule_hook( $hook );
 		}
 	}

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
@@ -176,6 +176,9 @@ msgstr "Zoals in Notion"
 
 msgid "Delete"
 msgstr "Verwijderen"
+
+msgid "Copy shortcode"
+msgstr "Shortcode kopiëren"
 
 msgid "Open in Notion"
 msgstr "Openen in Notion"
@@ -856,6 +859,21 @@ msgstr ""
 "Plak de link van een weergave om de filters, sortering en eigenschappen "
 "ervan te gebruiken."
 
+msgid "Databases on your own pages"
+msgstr "Databases op je eigen pagina’s"
+
+msgid "Add a database"
+msgstr "Database toevoegen"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"Plak de link van een database of van een van de weergaven, sla op en zet de "
+"shortcode op een pagina of in een widget. Wie de pagina kan zien, ziet alle "
+"rijen van de weergave. Elke synchronisatie werkt ze bij."
+
 msgid "Formulas and diagrams"
 msgstr "Formules en diagrammen"
 
@@ -1425,17 +1443,41 @@ msgstr "Vul een eigen CDN-adres in dat met https:// begint."
 msgid "The link of an inline database is not valid."
 msgstr "De link van een database in de tekst is ongeldig."
 
+msgid "Enter the Notion key and a database first."
+msgstr "Vul eerst de Notion-sleutel en een database in."
+
 msgid "Previous month"
 msgstr "Vorige maand"
 
 msgid "Next month"
 msgstr "Volgende maand"
 
+msgid "Search"
+msgstr "Zoeken"
+
+msgid "Show more"
+msgstr "Meer tonen"
+
+msgid "No entries"
+msgstr "Geen items"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "Deze formule kon niet worden weergegeven. Je ziet de broncode."
 
 msgid "This diagram could not be rendered"
 msgstr "Dit diagram kon niet worden weergegeven"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+"Deze database staat niet in de lijst onder Foldship → Inhoud en wordt daarom "
+"niet getoond."
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr ""
+"Deze database wordt uit Notion gelezen. Laad de pagina over een minuut "
+"opnieuw."
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "De map van de plugin kon niet worden voorbereid."
@@ -1679,16 +1721,10 @@ msgstr "Dit formulier is gesloten"
 msgid "Fill in the form"
 msgstr "Formulier invullen"
 
-msgid "No entries"
-msgstr "Geen items"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "Naamloos %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "Vul eerst de Notion-sleutel en een database in."
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "Deze items horen niet bij een verbonden Notion-database."

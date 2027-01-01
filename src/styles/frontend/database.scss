@@ -14,6 +14,10 @@
 
   &-note {
     color: var(--notion-muted);
+
+    &:empty {
+      display: none;
+    }
   }
 
   &-list-items {
@@ -85,6 +89,54 @@
   th[aria-sort="descending"] .notion-table-sort::after {
     content: "▼";
     opacity: 0.85;
+  }
+}
+
+/* Themes and the rules for these set "display". */
+.notion-gallery-item,
+.notion-board-item,
+.notion-database-list-items > li,
+.notion-more {
+  &[hidden] {
+    display: none;
+  }
+}
+
+@media screen {
+  .notion-database .is-later {
+    display: none;
+  }
+}
+
+.notion-search {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 18em;
+  margin: 0 0 0.9em;
+  padding: 0.45em 0.8em;
+  border: 1px solid var(--notion-line);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9em;
+}
+
+.notion-more {
+  display: block;
+  margin: 0.75em auto;
+  padding: 0.45em 1.2em;
+  border: 1px solid var(--notion-line);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--notion-surface);
   }
 }
 
@@ -941,7 +993,9 @@ $series: (
     display: revert;
   }
 
-  .notion-calendar-buttons {
+  .notion-calendar-buttons,
+  .notion-search,
+  .notion-more {
     display: none;
   }
 

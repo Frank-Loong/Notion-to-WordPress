@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
@@ -177,6 +177,9 @@ msgstr "Come in Notion"
 
 msgid "Delete"
 msgstr "Elimina"
+
+msgid "Copy shortcode"
+msgstr "Copia shortcode"
 
 msgid "Open in Notion"
 msgstr "Apri in Notion"
@@ -853,6 +856,21 @@ msgstr "Scegli una vista per singoli database"
 msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr "Incolla il link di una vista per usarne filtri, ordine e proprietà."
 
+msgid "Databases on your own pages"
+msgstr "Database nelle tue pagine"
+
+msgid "Add a database"
+msgstr "Aggiungi un database"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"Incolla il link di un database o di una sua vista, salva e inserisci lo "
+"shortcode in una pagina o in un widget. Chi può vedere la pagina vede tutte "
+"le righe della vista. Ogni sincronizzazione le aggiorna."
+
 msgid "Formulas and diagrams"
 msgstr "Formule e diagrammi"
 
@@ -1421,17 +1439,41 @@ msgstr "Inserisci un indirizzo CDN personalizzato che inizi con https://."
 msgid "The link of an inline database is not valid."
 msgstr "Il link di un database in linea non è valido."
 
+msgid "Enter the Notion key and a database first."
+msgstr "Inserisci prima la chiave Notion e un database."
+
 msgid "Previous month"
 msgstr "Mese precedente"
 
 msgid "Next month"
 msgstr "Mese successivo"
 
+msgid "Search"
+msgstr "Cerca"
+
+msgid "Show more"
+msgstr "Mostra altro"
+
+msgid "No entries"
+msgstr "Nessuna voce"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "Impossibile mostrare questa formula. Ne vedi il codice."
 
 msgid "This diagram could not be rendered"
 msgstr "Impossibile mostrare questo diagramma"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+"Questo database non è nell’elenco in Foldship → Contenuto, quindi non viene "
+"mostrato."
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr ""
+"Questo database è in fase di lettura da Notion. Ricarica la pagina tra un "
+"minuto."
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "Impossibile preparare la cartella del plugin."
@@ -1673,16 +1715,10 @@ msgstr "Questo modulo è chiuso"
 msgid "Fill in the form"
 msgstr "Compila il modulo"
 
-msgid "No entries"
-msgstr "Nessuna voce"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "Senza titolo %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "Inserisci prima la chiave Notion e un database."
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "Questi elementi non appartengono a un database di Notion connesso."

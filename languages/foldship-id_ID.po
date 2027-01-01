@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.10.0\n"
+"Project-Id-Version: Foldship 2.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: id_ID\n"
 "MIME-Version: 1.0\n"
@@ -177,6 +177,9 @@ msgstr "Sama seperti Notion"
 
 msgid "Delete"
 msgstr "Hapus"
+
+msgid "Copy shortcode"
+msgstr "Salin shortcode"
 
 msgid "Open in Notion"
 msgstr "Buka di Notion"
@@ -849,6 +852,21 @@ msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr ""
 "Tempel tautan sebuah tampilan untuk memakai filter, urutan, dan propertinya."
 
+msgid "Databases on your own pages"
+msgstr "Basis data di halaman Anda sendiri"
+
+msgid "Add a database"
+msgstr "Tambahkan basis data"
+
+msgid ""
+"Paste the link of a database or of one of its views, save, and put its "
+"shortcode into any page or widget. Everybody who can see the page sees all "
+"rows of the view. Every sync updates them."
+msgstr ""
+"Tempel tautan basis data atau salah satu tampilannya, simpan, lalu letakkan "
+"shortcode-nya di halaman atau widget mana pun. Siapa pun yang dapat melihat "
+"halaman itu melihat semua baris tampilan. Setiap sinkronisasi memperbaruinya."
+
 msgid "Formulas and diagrams"
 msgstr "Rumus dan diagram"
 
@@ -1419,17 +1437,40 @@ msgstr "Masukkan alamat CDN khusus yang diawali https://."
 msgid "The link of an inline database is not valid."
 msgstr "Tautan basis data dalam halaman tidak valid."
 
+msgid "Enter the Notion key and a database first."
+msgstr "Masukkan dulu kunci Notion dan basis data."
+
 msgid "Previous month"
 msgstr "Bulan sebelumnya"
 
 msgid "Next month"
 msgstr "Bulan berikutnya"
 
+msgid "Search"
+msgstr "Cari"
+
+msgid "Show more"
+msgstr "Tampilkan lebih banyak"
+
+msgid "No entries"
+msgstr "Tidak ada entri"
+
 msgid "This formula could not be rendered. Its source is shown."
 msgstr "Rumus ini tidak bisa ditampilkan. Yang terlihat adalah sumbernya."
 
 msgid "This diagram could not be rendered"
 msgstr "Diagram ini tidak bisa ditampilkan"
+
+msgid ""
+"This database is not in the list under Foldship → Content, so it is not "
+"shown."
+msgstr ""
+"Basis data ini tidak ada dalam daftar di Foldship → Konten, jadi tidak "
+"ditampilkan."
+
+msgid "This database is being read from Notion. Reload the page in a minute."
+msgstr ""
+"Basis data ini sedang dibaca dari Notion. Muat ulang halaman satu menit lagi."
 
 msgid "The folder of the plugin could not be prepared."
 msgstr "Folder plugin tidak bisa disiapkan."
@@ -1672,16 +1713,10 @@ msgstr "Formulir ini ditutup"
 msgid "Fill in the form"
 msgstr "Isi formulir"
 
-msgid "No entries"
-msgstr "Tidak ada entri"
-
 #. translators: %s: last characters of the Notion page ID.
 #, php-format
 msgid "Untitled %s"
 msgstr "Tanpa judul %s"
-
-msgid "Enter the Notion key and a database first."
-msgstr "Masukkan dulu kunci Notion dan basis data."
 
 msgid "These items do not belong to a connected Notion database."
 msgstr "Item ini bukan bagian dari basis data Notion yang terhubung."

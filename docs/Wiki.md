@@ -6,6 +6,7 @@
 - [Getting started](#getting-started)
 - [Sync modes & webhooks](#sync-modes--webhooks)
 - [Field mapping](#field-mapping)
+- [Publishing with an AI assistant](#publishing-with-an-ai-assistant)
 - [Multilingual sites](#multilingual-sites)
 - [Content rendering & knowledge bases](#content-rendering--knowledge-bases)
 - [Deletions & recovery](#deletions--recovery)
@@ -219,6 +220,39 @@ Map any Notion property to a WordPress custom field under **Fields → Custom fi
 
 Want to see each published permalink directly inside Notion? Add a **URL** or **Text** property to your Notion database and enter its name under **Fields → Address in Notion**. After every sync, Foldship writes the URL of new and updated published posts to that column. This is the only write Foldship ever makes to Notion. It stays off until configured, and requires enabling **Update content** on your Notion integration.
 
+## Publishing with an AI assistant
+
+On WordPress 6.9 and later, assistants that support the Model Context Protocol (MCP), such as Claude, can work with Foldship. Ask one to "publish this page", and it answers with the address of the post.
+
+1. Install the plugin [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/).
+2. Create an application password for an administrator under **Users → Profile → Application Passwords**.
+3. Add the site to the configuration of your assistant. It needs Node.js:
+
+```json
+{
+  "mcpServers": {
+    "my-site": {
+      "command": "npx",
+      "args": ["-y", "@automattic/mcp-wordpress-remote@latest"],
+      "env": {
+        "WP_API_URL": "https://example.com/wp-json/mcp/mcp-adapter-default-server",
+        "WP_API_USERNAME": "admin",
+        "WP_API_PASSWORD": "xxxx xxxx xxxx xxxx xxxx xxxx"
+      }
+    }
+  }
+}
+```
+
+| Ability | What it does |
+| --- | --- |
+| `foldship/get-status` | Shows the connection, the sources, and the result of the last sync |
+| `foldship/preview-sync` | Lists what a sync would create or update |
+| `foldship/sync` | Publishes everything that has changed |
+| `foldship/publish-page` | Imports one page by its Notion link, and returns its address, status, and problems |
+
+Only administrators can use them. An assistant cannot read your integration secret or change settings through Foldship, and whether a page becomes public still depends on its status in Notion. An application password gives access to everything its user may do on the site, so revoke it when you no longer need it.
+
 ## Multilingual sites
 
 Foldship integrates natively with [Polylang](https://wordpress.org/plugins/polylang/) and [WPML](https://wpml.org/):
@@ -237,7 +271,12 @@ See [Supported Content](CONTENT_COMPATIBILITY.md) for the complete block-by-bloc
 
 - **Formulas & diagrams**: KaTeX, `mhchem`, and Mermaid are bundled locally and loaded only on posts that use them. Mermaid lazy-loads via `IntersectionObserver` only when a diagram scrolls near the viewport. You can optionally serve them from a CDN under **Content**.
 - **Code highlighting**: Syntax highlighting for ~50 languages with a one-click copy button. Unlisted languages render cleanly as plain text.
-- **Inline databases**: Render with the exact layout, filters, sorts, groups, and visible properties of your first Notion view. Table columns can be sorted client-side by clicking any header. Enable **Show all views** under **Content** for interactive view tabs (up to 20 views), or assign specific view links/layouts per database.
+- **Inline databases**: Render with the exact layout, filters, sorts, groups, and visible properties of your first Notion view. Table columns can be sorted by clicking any header. Databases with 10 or more rows get a search box, and lists show 50 rows at first, with a **Show more** button for the rest. Enable **Show all views** under **Content** for interactive view tabs (up to 20 views), or assign specific view links/layouts per database.
+- **Databases on your own pages (`[foldship_database]`)**: Show a price list, a schedule, or a team directory on a page that does not come from Notion. Under **Content → Databases on your own pages**, paste the link of a database or of one of its views, save, and copy its shortcode:
+  ```text
+  [foldship_database link="https://www.notion.so/…?v=…"]
+  ```
+  Only databases in this list can be shown, and everybody who can see the page sees all rows of the view. Scheduled syncs update the rows; after a manual sync they follow in the background. If Notion cannot be reached, the last state stays.
 - **Maps**: Load OpenStreetMap tiles lazily with numbered pins and a linked place list.
 - **Subpages & knowledge base navigation (`[foldship_nav]`)**: Subpages publish as their own WordPress pages, keeping their hierarchy, visibility, and password protection. To display a collapsible navigation tree in a sidebar, template, or page body, insert the shortcode:
   ```text

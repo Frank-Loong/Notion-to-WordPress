@@ -39,7 +39,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | 仅运行名称包含指定关键词的场景 |
 | `tests/e2e/run.sh --browser screenshots` | Playwright 浏览器与无障碍测试，截图保存至指定的已有目录 |
-| `tests/e2e/run.sh --plugins` | 安装 WordPress.org 真实的 ACF、Meta Box、Pods、All in One SEO 与 Polylang 跑集成测试 |
+| `tests/e2e/run.sh --plugins` | 安装 WordPress.org 真实的 ACF、Meta Box、Pods、All in One SEO、Polylang 与 MCP Adapter 跑集成测试 |
 | `tests/e2e/run.sh --packages` | 验证构建出的压缩包：旧版升级、GitHub 版与 WordPress.org 版互切及官方 Plugin Check（需先执行 `npm run build` 并安装 WP-CLI） |
 | `tests/e2e/run.sh --live` | 对接真实 Notion 数据库同步实测（见下文） |
 | `tests/e2e/run.sh --demo images` | 重新录制并生成中英文文档截图与演示动图（需安装 `ffmpeg`） |
@@ -86,6 +86,18 @@ NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 FOLDSHIP_DB_USER=root FOLDS
 | `foldship_cache_purged` | `( $post_ids, $urls )` — 自动清理变更文章的页面缓存后触发 |
 
 其中 `$page` 为 Notion API 返回的原始页面对象。新增内容或元数据过滤器后，未发生编辑的页面不会被增量同步重复处理，运行一次 `wp notion sync --full` 即可全量刷新。
+
+## 能力（Abilities）
+
+`includes/framework/Abilities.php` 用 WordPress 6.9 的 Abilities API 注册了 `foldship/get-status`、`foldship/preview-sync`、`foldship/sync` 和 `foldship/publish-page`。管理员可以用应用程序密码通过 REST 调用：
+
+```bash
+curl -u "admin:应用程序密码" -H 'Content-Type: application/json' \
+  -d '{"input":{"page":"https://www.notion.so/…"}}' \
+  https://example.com/wp-json/wp-abilities/v1/abilities/foldship/publish-page/run
+```
+
+只读的 `get-status` 和 `preview-sync` 使用 `GET` 请求。MCP Adapter 会把这四项能力提供给 AI 助手。
 
 ## 前端资源
 

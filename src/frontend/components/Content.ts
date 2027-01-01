@@ -176,6 +176,7 @@ export function initSortableTable(table: HTMLTableElement): void {
       );
     });
     tbody.append(...rows);
+    table.dispatchEvent(new Event('notion-sorted', { bubbles: true }));
     headers.forEach((header, idx) => {
       if (idx === index) header.setAttribute('aria-sort', direction);
       else header.removeAttribute('aria-sort');
@@ -198,6 +199,98 @@ export function initSortableTable(table: HTMLTableElement): void {
   });
 }
 
+const ROWS =
+  '.notion-table > tbody > tr, .notion-gallery-item, .notion-board-item, .notion-database-list-items > li';
+
+/** Longer lists can be searched. */
+const SEARCH_FROM = 10;
+/** Show this many rows at first, and as many more at each press of the button. */
+const PAGE = 50;
+
+/** Make the rows of a view searchable, and show long lists bit by bit. */
+export function initRows(view: HTMLElement): void {
+  const lists = new Map<
+    HTMLElement,
+    { rows: HTMLElement[]; limit: number; more?: HTMLButtonElement }
+  >();
+  const rows = Array.from(view.querySelectorAll<HTMLElement>(ROWS)).filter(
+    row => !row.closest('.notion-chart-data')
+  );
+  rows.forEach(row => {
+    const list = row.parentElement!;
+    if (!lists.has(list)) lists.set(list, { rows: [], limit: PAGE });
+    lists.get(list)!.rows.push(row);
+  });
+  if (rows.length < SEARCH_FROM) return;
+
+  const texts = new Map(
+    rows.map(row => [row, (row.textContent ?? '').toLocaleLowerCase()])
+  );
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.className = 'notion-search';
+  search.placeholder = window.foldshipContent.search;
+  search.setAttribute('aria-label', window.foldshipContent.search);
+  const note = document.createElement('p');
+  note.className = 'notion-database-note';
+  note.setAttribute('role', 'status');
+
+  const update = () => {
+    const words = search.value.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    let found = 0;
+    lists.forEach((list, element) => {
+      let count = 0;
+      // In the order on the page, which sorting changes.
+      (Array.from(element.children) as HTMLElement[]).forEach(row => {
+        const matches = words.every(word => texts.get(row)?.includes(word));
+        if (matches) count += 1;
+        row.hidden = !matches;
+        // Hidden by the stylesheet, and only on the screen: paper has room for all.
+        row.classList.toggle('is-later', matches && count > list.limit);
+      });
+      if (list.more) list.more.hidden = count <= list.limit;
+      const group = element.closest<HTMLElement>('.notion-group');
+      if (group) group.hidden = !count;
+      found += count;
+    });
+    note.textContent = found ? '' : window.foldshipContent.none;
+  };
+
+  lists.forEach((list, element) => {
+    if (list.rows.length <= PAGE) return;
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'notion-more';
+    more.textContent = window.foldshipContent.more;
+    more.addEventListener('click', () => {
+      list.limit += PAGE;
+      update();
+    });
+    list.more = more;
+    (element.closest('.notion-table-wrap') ?? element).after(more);
+  });
+  search.addEventListener('input', update);
+  view.addEventListener('notion-sorted', update);
+  const title = view.querySelector(
+    ':scope > .notion-database-title, :scope > .notion-dashboard-title'
+  );
+  if (title) title.after(search, note);
+  else view.prepend(search, note);
+  update();
+}
+
+/** The views of a database: its tabs, the parts of a dashboard, or the database itself. */
+function views(database: HTMLElement): HTMLElement[] {
+  const parts = Array.from(
+    database.querySelectorAll<HTMLElement>(
+      '.notion-panel, .notion-dashboard-widget'
+    )
+  );
+  return parts.length
+    ? parts.filter(part => !part.querySelector('.notion-dashboard-widget'))
+    : [database];
+}
+
 export function start(): void {
   document.querySelectorAll<HTMLElement>('.notion-tabs').forEach(initTabs);
   document
@@ -206,6 +299,9 @@ export function start(): void {
   document
     .querySelectorAll<HTMLTableElement>('.notion-database .notion-table')
     .forEach(initSortableTable);
+  document
+    .querySelectorAll<HTMLElement>('.notion-database')
+    .forEach(database => views(database).forEach(initRows));
   window.addEventListener('hashchange', reveal);
   // On the document, so it also works for content that a theme loads later.
   document.addEventListener('click', prepare, true);

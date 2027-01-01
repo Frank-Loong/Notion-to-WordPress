@@ -39,7 +39,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | Only scenarios matching the substring |
 | `tests/e2e/run.sh --browser screenshots` | Playwright browser and accessibility checks, saving screenshots into an existing directory |
-| `tests/e2e/run.sh --plugins` | Live integration tests against real ACF, Meta Box, Pods, All in One SEO, and Polylang installed from WordPress.org |
+| `tests/e2e/run.sh --plugins` | Live integration tests against real ACF, Meta Box, Pods, All in One SEO, Polylang, and MCP Adapter installed from WordPress.org |
 | `tests/e2e/run.sh --packages` | Built ZIP verification: upgrades from the previous release, switching between GitHub and WordPress.org editions, and Plugin Check (run `npm run build` first; requires WP-CLI) |
 | `tests/e2e/run.sh --live` | Sync test against a real Notion database (see below) |
 | `tests/e2e/run.sh --demo images` | Regenerates English and Chinese documentation screenshots and demos (requires `ffmpeg`) |
@@ -86,6 +86,18 @@ NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=url FOLDSHIP_DB_USER=root FOLDSHIP
 | `foldship_cache_purged` | `( $post_ids, $urls )` — After automatic cache purging runs for changed posts |
 
 `$page` is the raw Notion API page object. Because incremental sync skips unchanged pages, run `wp notion sync --full` once after adding a content or metadata filter.
+
+## Abilities
+
+`includes/framework/Abilities.php` registers `foldship/get-status`, `foldship/preview-sync`, `foldship/sync`, and `foldship/publish-page` with the Abilities API of WordPress 6.9. Administrators can call them over REST, with an application password:
+
+```bash
+curl -u "admin:application password" -H 'Content-Type: application/json' \
+  -d '{"input":{"page":"https://www.notion.so/…"}}' \
+  https://example.com/wp-json/wp-abilities/v1/abilities/foldship/publish-page/run
+```
+
+The two that only read, `get-status` and `preview-sync`, are `GET` requests. MCP Adapter offers all four to AI assistants.
 
 ## Frontend assets
 

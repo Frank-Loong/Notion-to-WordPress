@@ -106,24 +106,41 @@ export async function save(): Promise<void> {
 
 // ==================== Other controls ====================
 
-function initCopyButtons(): void {
-  all<HTMLButtonElement>('[data-copy]').forEach(button =>
-    button.addEventListener('click', () => {
-      const source = byId<HTMLInputElement>(button.dataset.copy!);
-      source.select();
-      // The clipboard API is missing on sites without HTTPS.
-      const copied = navigator.clipboard
-        ? navigator.clipboard.writeText(source.value)
-        : // eslint-disable-next-line @typescript-eslint/no-deprecated -- No other way there.
-          document.execCommand('copy')
-          ? Promise.resolve()
-          : Promise.reject(new Error());
-      copied.then(
-        () => toast(t('copied'), 'success'),
-        () => toast(t('copy_failed'), 'error')
-      );
-    })
+/** Copy the text of an input, or what stands for it. */
+function copy(input: HTMLInputElement, text = input.value): void {
+  const original = input.value;
+  input.value = text;
+  input.select();
+  // The clipboard API is missing on sites without HTTPS.
+  const copied = navigator.clipboard
+    ? navigator.clipboard.writeText(text)
+    : // eslint-disable-next-line @typescript-eslint/no-deprecated -- No other way there.
+      document.execCommand('copy')
+      ? Promise.resolve()
+      : Promise.reject(new Error());
+  input.value = original;
+  copied.then(
+    () => toast(t('copied'), 'success'),
+    () => toast(t('copy_failed'), 'error')
   );
+}
+
+function initCopyButtons(): void {
+  form.addEventListener('click', event => {
+    const button = (event.target as Element).closest<HTMLButtonElement>(
+      '[data-copy], [data-shortcode]'
+    );
+    if (!button) return;
+    const { copy: id, shortcode } = button.dataset;
+    if (id) {
+      copy(byId<HTMLInputElement>(id));
+      return;
+    }
+    const input = button.parentElement!.querySelector('input')!;
+    const link = input.value.trim();
+    if (link) copy(input, `[${shortcode} link="${link}"]`);
+    else input.focus();
+  });
 }
 
 /** Settings that only matter when another one is on. */
@@ -188,6 +205,7 @@ export function initSettings(): () => HTMLElement {
   initTools();
   initList('custom-fields', updateSaveStatus);
   initList('embedded-views', updateSaveStatus);
+  initList('placed-databases', updateSaveStatus);
   const addDatabase = initList('databases', updateSaveStatus);
   byId('foldship-reset-mapping').addEventListener('click', () => {
     all<HTMLInputElement>('[data-default]').forEach(input => {

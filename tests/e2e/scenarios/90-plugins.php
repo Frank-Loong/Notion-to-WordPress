@@ -257,3 +257,38 @@ E2E::scenario( 'with the real Pods: shows what is in Notion', static function ()
 	E2E::same( 'without files that were there before', '0', $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->prefix}podsrel WHERE item_id = %d", $post ) ) );
 	$api->delete_pod( array( 'name' => 'post' ) );
 } );
+
+E2E::scenario( 'with the real MCP Adapter: an assistant publishes a page', static function (): void {
+	wp_set_current_user( 1 );
+	$session = '';
+	$call    = static function ( string $method, array $params ) use ( &$session ): array {
+		$request = new WP_REST_Request( 'POST', '/mcp/mcp-adapter-default-server' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_header( 'Accept', 'application/json, text/event-stream' );
+		$request->set_header( 'Mcp-Session-Id', $session );
+		$request->set_body( (string) wp_json_encode( array( 'jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => (object) $params ) ) );
+		$answer  = rest_do_request( $request );
+		$session = $answer->get_headers()['Mcp-Session-Id'] ?? $session;
+		return (array) json_decode( (string) wp_json_encode( $answer->get_data() ), true );
+	};
+	$tool    = static fn( string $name, array $input = array() ): array => $call( 'tools/call', array( 'name' => "mcp-adapter-$name", 'arguments' => (object) $input ) )['result'] ?? array();
+	$run     = static fn( string $ability, array $input = array() ): array => $tool( 'execute-ability', array( 'ability_name' => "foldship/$ability", 'parameters' => (object) $input ) )['structuredContent'] ?? array();
+
+	$call( 'initialize', array( 'protocolVersion' => '2025-06-18', 'capabilities' => (object) array(), 'clientInfo' => array( 'name' => 'test', 'version' => '1' ) ) );
+	$found = (string) wp_json_encode( $tool( 'discover-abilities' ), JSON_UNESCAPED_SLASHES );
+	foreach ( array( 'get-status', 'preview-sync', 'sync', 'publish-page' ) as $ability ) {
+		E2E::check( "it finds $ability", false !== strpos( $found, "foldship/$ability" ), $found );
+	}
+	$page = E2E::add( E2E::page( E2E::id(), 'From a chat', array( 'Status' => E2E::select( 'Published' ) ) ), array( E2E::p( 'x' ) ) );
+	$done = $run( 'publish-page', array( 'page' => $page ) );
+	wp_cache_flush();
+	E2E::same( 'it gets the address', array( true, get_permalink( E2E::post( $page )->ID ?? 0 ) ), array( $done['success'] ?? null, $done['data']['url'] ?? null ) );
+	$next = E2E::add( E2E::page( E2E::id(), 'Another' ), array( E2E::p( 'x' ) ) );
+	$done = $run( 'sync' );
+	wp_cache_flush();
+	E2E::check( 'it syncs', 'completed' === ( $done['data']['status'] ?? null ) && null !== E2E::post( $next ), $done );
+	E2E::check( 'it reads the state', true === ( $run( 'get-status' )['data']['connected'] ?? null ), $run( 'get-status' ) );
+	$done = $tool( 'execute-ability', array( 'ability_name' => 'foldship/publish-page', 'parameters' => array( 'page' => 'x' ) ) );
+	E2E::check( 'it learns what is wrong', ! empty( $done['isError'] ), $done );
+	wp_set_current_user( 0 );
+} );

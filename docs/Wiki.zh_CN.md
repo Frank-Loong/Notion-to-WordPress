@@ -6,6 +6,7 @@
 - [快速开始](#快速开始)
 - [同步方式与 Webhook](#同步方式与-webhook)
 - [字段映射](#字段映射)
+- [让 AI 助手帮你发布](#让-ai-助手帮你发布)
 - [多语言站点](#多语言站点)
 - [内容渲染与知识库](#内容渲染与知识库)
 - [删除与恢复](#删除与恢复)
@@ -219,6 +220,39 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 
 如果想在 Notion 表格里直接看到每篇页面的线上链接，只需在数据库里加一个 **URL** 或**文本**类型的属性，再填进「**字段 → 把网址写回 Notion**」。每次同步结束后，新增和更新的已发布文章会自动把固定链接回写到该列。这是插件唯一会写入 Notion 的操作，默认关闭，开启前需要在 Notion 集成设置中勾选**更新内容**权限。
 
+## 让 AI 助手帮你发布
+
+在 WordPress 6.9 及以上版本中，支持 MCP（Model Context Protocol）的 AI 助手（例如 Claude）可以操作 Foldship。对它说“发布这个页面”，它会回复文章的网址。
+
+1. 安装插件 [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/)。
+2. 在「**用户 → 个人资料 → 应用程序密码**」中，为一位管理员创建应用程序密码。
+3. 把网站加入 AI 助手的配置（需要 Node.js）：
+
+```json
+{
+  "mcpServers": {
+    "my-site": {
+      "command": "npx",
+      "args": ["-y", "@automattic/mcp-wordpress-remote@latest"],
+      "env": {
+        "WP_API_URL": "https://example.com/wp-json/mcp/mcp-adapter-default-server",
+        "WP_API_USERNAME": "admin",
+        "WP_API_PASSWORD": "xxxx xxxx xxxx xxxx xxxx xxxx"
+      }
+    }
+  }
+}
+```
+
+| 能力 | 作用 |
+| --- | --- |
+| `foldship/get-status` | 查看连接、来源和上次同步的结果 |
+| `foldship/preview-sync` | 列出同步会新建或更新哪些页面 |
+| `foldship/sync` | 发布所有有变化的内容 |
+| `foldship/publish-page` | 按 Notion 链接导入一个页面，返回网址、状态和遇到的问题 |
+
+只有管理员可以使用。AI 助手无法通过 Foldship 读取集成密钥或修改设置，页面是否公开仍由它在 Notion 中的状态决定。应用程序密码拥有该用户在网站上的全部权限，不再使用时请撤销。
+
 ## 多语言站点
 
 当站点启用了 [Polylang](https://wordpress.org/plugins/polylang/) 或 [WPML](https://wpml.org/) 时，可以直接在 Notion 里管理多语言文章：
@@ -237,7 +271,12 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 
 - **公式与图表**：KaTeX、`mhchem` 和 Mermaid 均内置随插件分发，仅在包含公式或图表的页面按需加载；体积较大的 Mermaid 通过 `IntersectionObserver` 在图表接近视口时才延迟加载。你也可以在**内容**中改为通过 CDN 加载。
 - **代码高亮**：内置约 50 种语言的 Prism 语法高亮与一键复制按钮，未收录的语言干净展示为纯文本。
-- **内嵌数据库**：忠实还原 Notion 第一个视图的布局、筛选、排序、分组和可见列。表格视图支持访客点击表头进行前端排序；在**内容**中开启**显示全部视图**可展示多视图切换标签（最多 20 个），也可以为单个数据库指定特定视图链接或布局。
+- **内嵌数据库**：忠实还原 Notion 第一个视图的布局、筛选、排序、分组和可见列。表格可以点击表头排序。达到 10 行的数据库带有搜索框；列表先显示 50 行，其余的点**显示更多**查看。在**内容**中开启**显示全部视图**可展示多视图切换标签（最多 20 个），也可以为单个数据库指定特定视图链接或布局。
+- **把数据库放进自己的页面（`[foldship_database]`）**：在不是来自 Notion 的页面里展示价目表、日程或成员名单。在「**内容 → 放进自己页面的数据库**」中粘贴数据库或某个视图的链接并保存，再复制它的短代码：
+  ```text
+  [foldship_database link="https://www.notion.so/…?v=…"]
+  ```
+  只有列表中的数据库才能显示；能看到页面的人都能看到视图里的所有行。定时同步会更新内容，手动同步后则在后台更新。Notion 无法访问时，保留上次的内容。
 - **地图**：按需懒加载 OpenStreetMap 瓦片，附带编号图钉与地点清单。
 - **子页面与知识库目录树（`[foldship_nav]`）**：子页面自动发布为独立 WordPress 页面，保持完整的上下级层级、公开状态与访问密码。若要在侧边栏、主题模板或页面正文中展示可折叠的知识库目录树，只需插入短代码：
   ```text
