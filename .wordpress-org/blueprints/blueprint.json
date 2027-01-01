@@ -1,0 +1,36 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/a-field-guide-to-paper-boats/",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "login": true,
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "foldship"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "writeFiles",
+      "writeToPath": "/tmp/foldship-demo",
+      "filesTree": {
+        "resource": "git:directory",
+        "url": "https://github.com/Frank-Loong/Foldship",
+        "ref": "main",
+        "refType": "branch",
+        "path": "demo/content"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; require '/tmp/foldship-demo/import.php';"
+    }
+  ]
+}

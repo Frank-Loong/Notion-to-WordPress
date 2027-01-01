@@ -144,4 +144,4 @@ cd foldship-svn \
   && svn commit -m "<version>"
 ```
 
-插件目录页的 Banner、图标与截图保存在 `.wordpress-org/`，可通过 `tests/e2e/run.sh --demo images` 重新生成。
+插件目录页的 Banner、图标与截图保存在 `.wordpress-org/`，可通过 `tests/e2e/run.sh --demo images` 重新生成。这条命令也会更新 `demo/content` 里的示例文章，在线演示和目录页的 **Live Preview** 都通过 WordPress Playground 的 Blueprint 读取它们（`demo/blueprint.json`、`demo/blueprint-zh_CN.json` 和 `.wordpress-org/blueprints/blueprint.json`）。要让所有人看到预览按钮，需在插件页的 **Advanced** 中把预览设为公开。

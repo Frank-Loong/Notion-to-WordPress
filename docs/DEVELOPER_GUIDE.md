@@ -144,4 +144,4 @@ cd foldship-svn \
   && svn commit -m "<version>"
 ```
 
-Directory banners, icons, and screenshots live in `.wordpress-org/` and can be regenerated with `tests/e2e/run.sh --demo images`.
+Directory banners, icons, and screenshots live in `.wordpress-org/` and can be regenerated with `tests/e2e/run.sh --demo images`. The same command writes the sample posts in `demo/content`, which the live demo and the directory's **Live Preview** load through a WordPress Playground blueprint (`demo/blueprint.json`, `demo/blueprint-zh_CN.json`, and `.wordpress-org/blueprints/blueprint.json`). To show the preview button to everyone, set the preview to public under **Advanced** on the plugin page.

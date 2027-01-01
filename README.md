@@ -10,13 +10,15 @@
 [![Checks](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml/badge.svg)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/Frank-Loong/Foldship)](LICENSE)
 
-[Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [User Guide](docs/Wiki.md) · [Supported Content](docs/CONTENT_COMPATIBILITY.md) · [Changelog](https://github.com/Frank-Loong/Foldship/releases) · [中文](README-zh_CN.md)
+[Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [Live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) · [User Guide](docs/Wiki.md) · [Supported Content](docs/CONTENT_COMPATIBILITY.md) · [Changelog](https://github.com/Frank-Loong/Foldship/releases) · [中文](README-zh_CN.md)
 
 <img src="images/hero.webp" alt="A WordPress post synced from Notion alongside the Foldship settings screen" width="100%">
 
 </div>
 
 Foldship is a free, open-source WordPress plugin that turns Notion databases into WordPress posts, or turns any Notion page with subpages into a structured handbook or knowledge base. Edit in Notion and your WordPress site stays in sync automatically. No copy-pasting, no third-party middleware, no paywalls.
+
+Want a look first? The [live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) opens a WordPress site with sample posts in your browser. Nothing to install, and it is gone when you close the tab.
 
 ## Up and running in two steps
 
