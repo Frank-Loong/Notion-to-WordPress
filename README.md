@@ -14,20 +14,20 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/hero-still.webp">
-  <img src="images/hero.webp" alt="Text, a picture, and a database are added in Notion, and a paper boat carries each change to the WordPress post" width="100%">
+  <img src="images/hero.webp" alt="The same page in Notion and in WordPress, side by side: text, lists, columns, tabs, code, math, media, embeds, and every database view" width="100%">
 </picture>
 
 </div>
 
 Foldship is a free, open-source WordPress plugin that turns Notion databases into WordPress posts, or turns any Notion page with subpages into a structured handbook or knowledge base. Edit in Notion and your WordPress site stays in sync automatically. No copy-pasting, no third-party middleware, no paywalls.
 
-Want a look first? The [live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) opens *Paper Boat* in your browser, a small blog that was written in Notion. Nothing to install, and it is gone when you close the tab.
+Want a look first? The [live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) runs in your browser, with nothing to install, and opens an article that holds every kind of block in the film above. Compare it with [the page in Notion](https://frankloong.notion.site/4487544376be817d8c11e95cff526456).
 
 ## Up and running in two steps
 
 Paste your Notion integration secret, pick a database or page from the list, and sync. Everything else works out of the box with sensible defaults.
 
-<img src="images/demo-setup.webp" alt="Demo: pasting an integration secret and syncing eleven pages" width="100%">
+<img src="images/demo-setup.webp" alt="Demo: pasting an integration secret and syncing a whole blog" width="100%">
 
 ## Database views, just like Notion
 
@@ -39,7 +39,7 @@ Inline databases render as tables, boards, galleries, lists, calendars, timeline
 
 Columns, toggles, callouts, tabs, synced blocks, to-do lists, syntax-highlighted code, KaTeX math, chemistry (`\ce` / `\pu`), Mermaid diagrams, embeds, and PDFs all sync cleanly, nested to any depth. Subpages publish as their own WordPress pages (with an optional `[foldship_nav]` sidebar tree), and internal links, including deep links to a specific block, resolve straight to your site.
 
-<img src="images/published-page.webp" alt="A published WordPress post with callouts, columns, KaTeX math, syntax-highlighted code, and a Mermaid diagram" width="100%">
+<img src="images/published-page.webp" alt="A published WordPress post with a cover, a callout, columns, a to-do list, KaTeX math, highlighted code, and a table" width="100%">
 
 ## Built to run unattended
 

@@ -325,7 +325,8 @@ class API {
 		try {
 			return $this->send_request( 'databases/' . $database_id );
 		} catch ( API_Exception $error ) {
-			if ( ! $error->is_multiple_data_sources() ) {
+			$is_linked = $error->is_linked_database();
+			if ( ! $is_linked && ! $error->is_multiple_data_sources() ) {
 				throw $error;
 			}
 		}
@@ -339,6 +340,10 @@ class API {
 		}
 		foreach ( $this->get_all( $endpoints ) as $source ) {
 			$database['properties'] += $source['properties'] ?? array();
+		}
+		if ( $is_linked && ( $database['show_data_source_title'] ?? true ) ) {
+			// The name of the original, as in Notion.
+			$database['title'] = array( array( 'plain_text' => (string) ( $database['data_sources'][0]['name'] ?? '' ) ) );
 		}
 		return $database;
 	}

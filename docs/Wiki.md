@@ -37,7 +37,7 @@ You can connect any existing database or duplicate one of these ready-made templ
 - [Chinese template](https://frankloong.notion.site/22a7544376be808abbadc3d09fde153d?v=22a7544376be813dba3c000c778c0099&source=copy_link)
 - [NotionNext English template](https://www.notion.so/tanghh/7c1d570661754c8fbc568e00a01fd70e?v=8c801924de3840b3814aea6f13c8484f&pvs=4) — uses the exact same property names, so one database can power both sites
 
-The Foldship templates are a small blog about paper boats. Between them, its pages use nearly everything Foldship can publish: columns, math, code, diagrams, a PDF, a video, a password, subpages, and a database with ten views.
+The Foldship templates are a small blog about paper boats. One of its pages, *Every Notion block, on one page*, shows each kind of content Foldship can publish, down to all ten database views. The others show subpages, a password, drafts, and private posts.
 
 <img src="../images/template.webp" alt="The Foldship template in Notion: one page per row, with type, status, summary, category, tags, password, and date" width="720">
 

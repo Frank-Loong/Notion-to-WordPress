@@ -37,7 +37,7 @@
 - [英文模板](https://frankloong.notion.site/22a7544376be80799930fc75da738a5b?v=22a7544376be819793c8000cc2623ae3&source=copy_link)
 - [NotionNext 中文模板](https://tanghh.notion.site/02ab3b8678004aa69e9e415905ef32a5?v=b7eb215720224ca5827bfaa5ef82cf2d)——字段名称完全兼容，同一个数据库可以同时喂给两个站点
 
-Foldship 模板是一个写纸船的小博客，几乎用到了 Foldship 能发布的所有内容：分栏、公式、代码、流程图、PDF、视频、密码、子页面，还有一个带十种视图的数据库。
+Foldship 模板是一个写纸船的小博客，其中《一页看完 Notion 的所有区块》列出了 Foldship 能发布的每种内容，包括全部十种数据库视图；其余几篇演示子页面、访问密码、草稿和私密文章。
 
 <img src="../images/template-zh_CN.webp" alt="Notion 里的 Foldship 模板：每行一个页面，带有类型、状态、摘要、分类、标签、密码和日期" width="720">
 

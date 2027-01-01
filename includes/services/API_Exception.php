@@ -50,4 +50,9 @@ class API_Exception extends \RuntimeException {
 		return 'multiple_data_sources_for_database' === ( $this->body['additional_data']['error_type'] ?? '' )
 			|| false !== stripos( (string) ( $this->body['message'] ?? '' ), 'multiple data sources' );
 	}
+
+	/** A view of a database that is somewhere else. Notion has no error code for this. */
+	public function is_linked_database(): bool {
+		return 400 === $this->getCode() && false !== stripos( (string) ( $this->body['message'] ?? '' ), 'is a linked database' );
+	}
 }

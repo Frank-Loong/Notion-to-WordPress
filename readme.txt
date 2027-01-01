@@ -124,8 +124,11 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 = 2.16.0 =
 * New: The overview lists the posts that changed last, with links to the post and to its page in Notion.
 * New: When a sync has saved everything as drafts, the overview says why, and leads to the setting.
-* New: A link to the Notion template in the first steps. The template is new as well: a small blog about paper boats that shows nearly everything Foldship can publish.
+* New: A link to the Notion template in the first steps. The template is new as well: a small blog about paper boats, with one article that shows every kind of content Foldship can publish.
 * Changed: A paper boat shows how far a sync has come.
+* Fixed: A page with a linked view of a database could not be synced.
+* Fixed: Numbered lists inside each other now count 1, a, i, like in Notion.
+* Fixed: Three columns could appear as two and one.
 * Fixed: Four columns could appear as three and one. They now stand in one row, or two by two.
 
 = 2.15.0 =

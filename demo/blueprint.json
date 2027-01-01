@@ -1,6 +1,6 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
-  "landingPage": "/paper-boats/",
+  "landingPage": "/every-block/",
   "preferredVersions": { "php": "8.3", "wp": "latest" },
   "login": true,
   "steps": [

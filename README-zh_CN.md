@@ -14,20 +14,20 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/hero-still-zh_CN.webp">
-  <img src="images/hero-zh_CN.webp" alt="在 Notion 里依次加入文字、图片和数据库，一只纸船把每次改动送到 WordPress 文章里" width="100%">
+  <img src="images/hero-zh_CN.webp" alt="同一个页面在 Notion 和 WordPress 里的对照：文字、列表、分栏、标签页、代码、公式、媒体、嵌入和所有数据库视图" width="100%">
 </picture>
 
 </div>
 
 Foldship 是一款免费开源的 WordPress 插件。它既能把 Notion 数据库同步成 WordPress 文章，也能把单个 Notion 页面连同所有子页面同步成结构化的手册或知识库。平时只管在 Notion 里专心写作，WordPress 站点会自动保持更新——不用复制粘贴，不经过任何第三方中转服务，也没有付费墙。
 
-想先看看效果，可以打开[在线演示](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint-zh_CN.json)：它会在浏览器里打开“纸船笔记”，一个用 Notion 写成的小博客，不用安装，关掉页面就没了。
+想先看看效果，可以打开[在线演示](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint-zh_CN.json)：不用安装，浏览器里就会打开一篇文章，上面动图里的每种区块都在其中。也可以和 [Notion 里的原文](https://frankloong.notion.site/4487544376be818c869ff088c7cba625)对照着看。
 
 ## 两步即可上手
 
 粘贴 Notion 内部集成密钥，从列表里勾选数据库或页面即可开始同步。其余配置都已设好默认值，不改也能直接用。
 
-<img src="images/demo-setup-zh_CN.webp" alt="演示：粘贴集成密钥并一键同步十一个 Notion 页面" width="100%">
+<img src="images/demo-setup-zh_CN.webp" alt="演示：粘贴集成密钥并一键同步整个博客" width="100%">
 
 ## 原汁原味的数据库视图
 
@@ -39,7 +39,7 @@ Foldship 是一款免费开源的 WordPress 插件。它既能把 Notion 数据�
 
 分栏、折叠列表、标注块、标签页、同步块、待办清单、代码语法高亮、KaTeX 数学公式、化学方程式（`\ce` / `\pu`）、Mermaid 图表、网页嵌入和 PDF 均可还原，嵌套多少层都没问题。子页面会按原层级发布为独立页面（并支持用 `[foldship_nav]` 输出知识库目录树），站内页面互链——哪怕精确指向某一个区块——也能直接跳转。
 
-<img src="images/published-page-zh_CN.webp" alt="同步后的文章效果：包含标注块、分栏、KaTeX 公式、代码块与 Mermaid 流程图" width="100%">
+<img src="images/published-page-zh_CN.webp" alt="同步后的文章效果：包含封面、标注、分栏、待办、KaTeX 公式、代码高亮和表格" width="100%">
 
 ## 挂在后台就能放心忘掉它
 
