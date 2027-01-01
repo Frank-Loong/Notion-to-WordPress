@@ -305,11 +305,13 @@ class Webhook {
 				}
 				continue;
 			}
+			$page_post_id = null;
 			if ( null === $database ) {
 				// A child page belongs to the database of its parent.
-				$parent   = '' === $event['parent'] ? 0 : Integrator::get_post_by_notion_id( $event['parent'] );
-				$post_id  = $parent > 0 ? $parent : Integrator::get_post_by_notion_id( $event['page'] );
-				$database = $post_id > 0 ? Database_Config::find( (string) get_post_meta( $post_id, Database_Config::META_DATABASE_ID, true ) ) : null;
+				$parent       = '' === $event['parent'] ? 0 : Integrator::get_post_by_notion_id( $event['parent'] );
+				$page_post_id = $parent > 0 ? null : Integrator::get_post_by_notion_id( $event['page'] );
+				$post_id      = $parent > 0 ? $parent : (int) $page_post_id;
+				$database     = $post_id > 0 ? Database_Config::find( (string) get_post_meta( $post_id, Database_Config::META_DATABASE_ID, true ) ) : null;
 			}
 			if ( null === $database && '' !== $event['database'] ) {
 				// Newer events name the data source, the settings name the database.
@@ -323,8 +325,12 @@ class Webhook {
 				Logger::info_log( 'Ignored an event for a page outside of the databases in the settings: ' . $event['page'], 'Notion Webhook' );
 				continue;
 			}
-			$known                                      = (int) get_post_meta( Integrator::get_post_by_notion_id( $event['page'] ), '_notion_parent_post_id', true );
-			$pages[ $database['id'] ][ $event['page'] ] = $parent > 0 ? $parent : $known;
+			if ( $parent > 0 ) {
+				$pages[ $database['id'] ][ $event['page'] ] = $parent;
+			} else {
+				$page_post_id                             ??= Integrator::get_post_by_notion_id( $event['page'] );
+				$pages[ $database['id'] ][ $event['page'] ] = $page_post_id > 0 ? (int) get_post_meta( $page_post_id, '_notion_parent_post_id', true ) : 0;
+			}
 		}
 		return array( $pages, $databases );
 	}
