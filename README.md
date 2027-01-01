@@ -43,7 +43,7 @@ Columns, toggles, callouts, tabs, synced blocks, to-do lists, syntax-highlighted
 - **Fast incremental sync**: Only pages that actually changed are fetched (every 10 minutes by default, on demand, or right away via Notion webhooks).
 - **Resilient and resumable**: Syncs run in short, checkpointed steps. Timeouts, rate limits, and PHP crashes pick up where they left off, and a partial read never overwrites a live post.
 - **Safe deletion handling**: A post is trashed only when Notion explicitly confirms the page is in the trash. Restore the page in Notion and the WordPress post comes right back.
-- **Permanent media**: Because Notion's signed S3 URLs expire in about an hour, uploaded images and files are downloaded to your WordPress Media Library once and deduplicated. External images stay at their original URLs unless you opt to mirror them.
+- **Permanent media**: Because Notion's signed S3 URLs expire in about an hour, uploaded images and files are downloaded to your WordPress Media Library once and deduplicated. External images stay at their original URLs unless you opt to mirror them. Posts without an image can get a cover with their title.
 - **Your publishing workflow**: Map your own status names, route pages to pending review, or keep drafts out of WordPress completely. Popular page caches are purged automatically after changes, and you get an email alert if syncing ever breaks for a full day. New posts and problems can also be announced in Slack, Discord, Lark, WeCom, DingTalk, or Telegram.
 - **Zero bloat**: No external accounts, no telemetry, no custom database tables. Frontend styles and scripts load only on posts that actually use them.
 

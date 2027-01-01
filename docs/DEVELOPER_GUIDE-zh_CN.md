@@ -74,6 +74,8 @@ NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 FOLDSHIP_DB_USER=root FOLDS
 | `foldship_map_tiles` | `( $url )` — 自定义地图瓦片地址模板（须包含 `{z}`、`{x}`、`{y}`）；返回空字符串可隐藏地图只保留地点列表 |
 | `foldship_use_external_featured_image` | `( false )` — 返回 `true` 时，外部网站的特色图片仅保存链接到 `_notion_featured_image_url`，不下载至媒体库 |
 | `foldship_image_width` | `( 1920, $attachment_id )` — 打开**压缩新图片**时允许的最大宽度（像素）；返回 `0` 则不缩小尺寸 |
+| `foldship_cover_image` | `( $make, $post_id )` — 没有图片的文章是否生成带标题的封面 |
+| `foldship_cover_color` | `( $color, $post_id )` — 封面的底色，如 `#3651d4`；默认取区块主题的主色 |
 | `foldship_store_file` | `( '', $path, $attachment_id )` — 把新文件存到别处（例如 S3），返回它的公开 `https://` 地址；本地文件随后删除。不再需要时会触发 `foldship_file_removed` |
 | `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — 返回 `false` 可关闭同步后的自动页面缓存清理，改由自定义逻辑接管 |
 | `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — 自定义 `[foldship_nav]` 知识库目录树短代码的输出 HTML |

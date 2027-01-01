@@ -697,7 +697,10 @@ class Import_Coordinator {
 
 	/** Settings that change the result of an import even when Notion has not changed. */
 	private function settings_hash(): string {
-		$used                      = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'store_external_images', 'embedded_database_view', 'embedded_database_tabs', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
+		$used = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'store_external_images', 'embedded_database_view', 'embedded_database_tabs', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
+		if ( Settings::get( 'cover_images' ) ) {
+			$used[] = 'cover_images';
+		}
 		$settings                  = array_intersect_key( Settings::all(), array_flip( $used ) );
 		$database                  = array_diff_key( $this->database, array_flip( array( 'name', 'filters' ) ) );
 		$settings['field_mapping'] = array_diff_key( (array) $settings['field_mapping'], self::OPTIONAL_FIELDS );

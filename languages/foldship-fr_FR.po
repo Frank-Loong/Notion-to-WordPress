@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.12.0\n"
+"Project-Id-Version: Foldship 2.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
@@ -234,6 +234,18 @@ msgstr "Réglages"
 
 msgid "Your session has expired. Reload the page."
 msgstr "Votre session a expiré. Rechargez la page."
+
+msgid ""
+"Your server cannot do this. It needs the PHP extension GD with FreeType."
+msgstr ""
+"Votre serveur ne le permet pas. Il lui faut l’extension PHP GD avec FreeType."
+
+msgid ""
+"The font could not be downloaded. Your server must be able to reach fonts."
+"gstatic.com."
+msgstr ""
+"La police n’a pas pu être téléchargée. Votre serveur doit pouvoir accéder à "
+"fonts.gstatic.com."
 
 msgid "Enter a valid Notion key first."
 msgstr "Saisissez d’abord une clé Notion valide."
@@ -832,6 +844,18 @@ msgstr ""
 
 msgid "Reduce the size of new images"
 msgstr "Alléger les nouvelles images"
+
+msgid "Make covers for posts without an image"
+msgstr "Créer une couverture pour les articles sans image"
+
+msgid ""
+"With the title, the category and the color of your theme, 1200 × 630 pixels, "
+"as the featured image. The font for your language is downloaded from Google "
+"Fonts once (up to 11 MB) and stays on your site."
+msgstr ""
+"Avec le titre, la catégorie et la couleur de votre thème, en 1200 × 630 "
+"pixels, comme image mise en avant. La police de votre langue est téléchargée "
+"une seule fois depuis Google Fonts (11 Mo au plus) et reste sur votre site."
 
 msgid "Store new files in Cloudflare R2"
 msgstr "Stocker les nouveaux fichiers dans Cloudflare R2"

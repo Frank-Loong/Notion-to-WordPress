@@ -6,6 +6,7 @@ namespace Foldship\Framework;
 use Foldship\Core\Logger;
 use Foldship\Core\Settings;
 use Foldship\Handlers\Webhook;
+use Foldship\Services\Cover_Font;
 use Foldship\Services\Sync_Manager;
 use Foldship\Utils\Database_Index;
 
@@ -88,6 +89,7 @@ class Installer {
 		}
 		array_map( 'delete_option', $names );
 		Logger::delete_log_directory();
+		Cover_Font::delete_all();
 	}
 
 	/** $condition is one of the constant strings above. */

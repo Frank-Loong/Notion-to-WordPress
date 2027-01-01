@@ -236,6 +236,53 @@ E2E::scenario( 'the cover of a page is its featured image', static function (): 
 	E2E::same( 'covers can be turned off', '', $sync( 'b.png' ) );
 } );
 
+E2E::scenario( 'posts without an image get a cover with their title', static function (): void {
+	$refused = 0;
+	$refuse  = static function () use ( &$refused ): array {
+		++$refused;
+		return array( 'headers' => array(), 'body' => 'no font', 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+	};
+	add_filter( 'pre_http_request', $refuse );
+	E2E::same( 'only the expected file is used as a font', array( '', '', 1, false ), array( \Foldship\Services\Cover_Font::path( 'thai' ), \Foldship\Services\Cover_Font::path( 'thai' ), $refused, is_dir( \Foldship\Services\Cover_Font::folder() ) ) );
+	remove_filter( 'pre_http_request', $refuse );
+	wp_mkdir_p( \Foldship\Services\Cover_Font::folder() );
+	copy( dirname( __DIR__ ) . '/files/NotoSans-Bold.ttf', \Foldship\Services\Cover_Font::folder() . '/NotoSans-Bold.ttf' );
+	E2E::mock( 'put', array( 'files' => array( 'own.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 64 ) ) ) ) );
+	$minute = 60;
+	$sync   = static function ( string $id, string $title, array $properties = array(), ?string $cover = null ) use ( &$minute ): int {
+		$file = array( 'type' => 'file', 'name' => 'own.png', 'file' => array( 'url' => E2E::mock_origin() . '/files/own.png?X-Amz-Algorithm=AWS4' ) );
+		E2E::add( E2E::page( $id, $title, $properties, array( 'cover' => null === $cover ? null : $file, 'last_edited_time' => gmdate( 'c', time() - --$minute * 60 ) ) ), array( E2E::p( "v$minute" ) ) );
+		E2E::sync();
+		return (int) get_post_thumbnail_id( E2E::post( $id )->ID );
+	};
+	$id = E2E::id();
+	E2E::same( 'not by default', 0, $sync( $id, 'Paper & boats' ) );
+	E2E::set_option( 'cover_images', 1 );
+	E2E::sync();
+	$first = (int) get_post_thumbnail_id( E2E::post( $id )->ID );
+	$path  = (string) get_attached_file( $first );
+	E2E::same( 'existing posts get one, too', array( 1200, 630, 'image/png', 'Paper & boats' ), array_merge( array_slice( (array) wp_getimagesize( $path ), 0, 2 ), array( get_post_mime_type( $first ), html_entity_decode( get_post_meta( $first, '_wp_attachment_image_alt', true ) ) ) ) );
+	E2E::same( 'an edit of the text keeps it', $first, $sync( $id, 'Paper & boats' ) );
+	$second = $sync( $id, 'Paper & ships', array( 'Category' => E2E::multi( 'Guides > Paper' ) ) );
+	E2E::same( 'another title makes a new one and removes the old one', array( true, true, null, false ), array( $second > 0, $second !== $first, get_post( $first ), file_exists( $path ) ) );
+	$own = $sync( $id, 'Paper & ships', array(), 'own.png' );
+	E2E::same( 'the cover in Notion comes first', array( 'own.png', null ), array( basename( (string) get_post_meta( $own, '_notion_base_url', true ) ), get_post( $second ) ) );
+	$third = $sync( $id, 'Paper & ships' );
+	$mine  = wp_insert_attachment( array( 'post_title' => 'mine', 'post_mime_type' => 'image/png' ), 'mine.png' );
+	set_post_thumbnail( E2E::post( $id )->ID, $mine );
+	E2E::same( 'an image chosen in WordPress stays', array( true, $mine ), array( $third > 0, $sync( $id, 'Paper & more ships' ) ) );
+	$page  = E2E::id();
+	$hindi = E2E::id();
+	E2E::same( 'pages, and titles that cannot be drawn, get none', array( 0, 0 ), array( $sync( $page, 'A page', array( 'Type' => E2E::select( 'Page' ) ) ), $sync( $hindi, 'हिन्दी' ) ) );
+	$other = E2E::id();
+	$made  = $sync( $other, 'Another 🚢' );
+	E2E::set_option( 'cover_images', 0 );
+	E2E::sync();
+	E2E::same( 'switching it off removes them', array( true, 0, null ), array( $made > 0, (int) get_post_thumbnail_id( E2E::post( $other )->ID ), get_post( $made ) ) );
+	\Foldship\Services\Cover_Font::delete_all();
+	E2E::same( 'the fonts can be deleted', false, is_dir( \Foldship\Services\Cover_Font::folder() ) );
+} );
+
 E2E::scenario( 'new images are made smaller where the owner wants it', static function (): void {
 	$picture = static function ( int $width, int $height, bool $noise, bool $jpeg ): string {
 		$image = imagecreatetruecolor( $width, $height );

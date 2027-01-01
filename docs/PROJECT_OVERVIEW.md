@@ -8,7 +8,7 @@ A concise look under the hood at how Foldship syncs Notion content into WordPres
 
 - **Single source of truth**: Notion owns the content. Syncs update the post body and any mapped fields in WordPress while leaving comments and unmapped fields alone.
 - **High-fidelity rendering**: Formulas, chemistry, Mermaid diagrams, all 10 inline database views, nested blocks, and subpage hierarchies render faithfully on your own site.
-- **Local media durability**: Files uploaded to Notion are mirrored into the WordPress Media Library (deduplicated by stable URL hash); external images stay external unless you opt to mirror them.
+- **Local media durability**: Files uploaded to Notion are mirrored into the WordPress Media Library (deduplicated by stable URL hash); external images stay external unless you opt to mirror them. Posts without an image can get a cover that is drawn on your server.
 - **Flexible triggers**: Incremental cron sync every 10 minutes by default, on-demand manual/WP-CLI sync, or near-instant updates via Notion webhooks.
 - **Zero accidental data loss**: A post is trashed only when Notion explicitly confirms the source page is in the trash.
 
