@@ -40,6 +40,15 @@ class Helper {
 	 * WordPress stores any key, but hides posts whose type does not exist, so those become normal posts.
 	 */
 	public static function normalize_post_type( string $notion_post_type ): string {
+		$key = self::find_post_type( $notion_post_type );
+		if ( '' === $key && '' !== trim( $notion_post_type ) ) {
+			Logger::warning_log( sprintf( 'The post type "%s" does not exist, so the page becomes a normal post', $notion_post_type ), 'Metadata Extraction' );
+		}
+		return '' === $key ? 'post' : $key;
+	}
+
+	/** The same, or nothing if there is no such type. */
+	public static function find_post_type( string $notion_post_type ): string {
 		$key     = strtolower( trim( $notion_post_type ) );
 		$aliases = array(
 			'文章'    => 'post',
@@ -50,10 +59,6 @@ class Helper {
 			'pages' => 'page',
 		);
 		$key     = sanitize_key( $aliases[ $key ] ?? $key );
-		if ( '' !== $key && ! post_type_exists( $key ) ) {
-			Logger::warning_log( sprintf( 'The post type "%s" does not exist, so the page becomes a normal post', $key ), 'Metadata Extraction' );
-			$key = '';
-		}
-		return '' === $key ? 'post' : $key;
+		return '' !== $key && post_type_exists( $key ) ? $key : '';
 	}
 }

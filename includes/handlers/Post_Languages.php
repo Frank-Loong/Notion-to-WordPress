@@ -98,9 +98,10 @@ final class Post_Languages {
 	/**
 	 * With Polylang, categories and tags have a language, too. This finds or creates the one in the language of the post.
 	 *
+	 * @param int $parent_id Term that contains it, or 0 for a term anywhere.
 	 * @return int 0 if the name of the term is enough to find it.
 	 */
-	public static function term_id( string $name, string $taxonomy, int $post_id ): int {
+	public static function term_id( string $name, string $taxonomy, int $post_id, int $parent_id = 0 ): int {
 		if ( 'Polylang' !== self::plugin() || ! function_exists( 'pll_insert_term' ) || ! pll_is_translated_taxonomy( $taxonomy ) ) {
 			return 0;
 		}
@@ -108,8 +109,9 @@ final class Post_Languages {
 		if ( '' === $language ) {
 			return 0;
 		}
-		$others = array();
-		$terms  = get_terms(
+		$others  = array();
+		$parents = $parent_id > 0 ? pll_get_term_translations( $parent_id ) : array();
+		$terms   = get_terms(
 			array(
 				'taxonomy'   => $taxonomy,
 				'name'       => $name,
@@ -118,12 +120,24 @@ final class Post_Languages {
 			)
 		);
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
-			$others += pll_get_term_translations( $term->term_id );
+			if ( 0 === $parent_id || in_array( $term->parent, $parents, true ) ) {
+				$others += pll_get_term_translations( $term->term_id );
+			}
 		}
 		if ( isset( $others[ $language ] ) ) {
 			return (int) $others[ $language ];
 		}
-		$term = pll_insert_term( wp_slash( $name ), $taxonomy, $language, array( 'translations' => $others ) );
+		$term = self::with_counts(
+			static fn() => pll_insert_term(
+				wp_slash( $name ),
+				$taxonomy,
+				$language,
+				array(
+					'parent'       => $parent_id,
+					'translations' => $others,
+				)
+			)
+		);
 		return is_array( $term ) ? (int) $term['term_id'] : 0;
 	}
 
@@ -184,7 +198,7 @@ final class Post_Languages {
 			foreach ( $posts as $language => $post_id ) {
 				pll_set_post_language( $post_id, $language );
 			}
-			pll_save_post_translations( $posts );
+			self::with_counts( static fn() => pll_save_post_translations( $posts ) );
 			return;
 		}
 		$original = (string) array_key_first( $posts );
@@ -200,6 +214,22 @@ final class Post_Languages {
 					'source_language_code' => $language === $original ? null : $original,
 				)
 			);
+		}
+	}
+
+	/**
+	 * A sync counts the posts of each category at its end. Polylang needs the numbers at once:
+	 * it deletes a group of translations that seems to be empty.
+	 *
+	 * @return mixed
+	 */
+	private static function with_counts( callable $save ) {
+		$is_deferred = wp_defer_term_counting();
+		wp_defer_term_counting( false );
+		try {
+			return $save();
+		} finally {
+			wp_defer_term_counting( $is_deferred );
 		}
 	}
 

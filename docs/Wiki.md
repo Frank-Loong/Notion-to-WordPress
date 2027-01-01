@@ -138,17 +138,19 @@ Keep the scheduled sync enabled as well: notifications can be late or get lost, 
 | --- | --- | --- | --- |
 | Title | `Title`, `标题` | Title | Falls back to the title property of the database |
 | Status | `Status`, `状态` | Status, select, checkbox | See below |
-| Post type | `Type`, `类型` | Select | `Post`, `Page`, or the name of a custom post type. Without one, the choice for the database applies |
+| Post type | `Type`, `类型` | Select | `Post`, `Page`, or the name of a custom post type. Without one, the choice for the database applies. A later change moves the post; words that are not a post type change nothing |
 | Publish date | `Date`, `日期` | Date | A date without a time means midnight in the time zone of the site; future dates are scheduled |
 | Slug | `Slug`, `别名` | Text | The end of the address. If empty, WordPress derives it from the title |
 | Author | `Author`, `作者` | Person, text, select | Matched with WordPress users by email address, user name or display name. Without a match the author stays |
 | Excerpt | `Summary`, `摘要`, `Excerpt` | Text | |
 | Featured image | `Featured Image`, `特色图片` | File, URL | Without a value, the cover of the page is used. An image chosen in WordPress is not replaced by a cover. Leave the name blank to use neither |
-| Categories | `Categories`, `分类`, `Category` | Multi-select, select | Missing categories are created |
+| Categories | `Categories`, `分类`, `Category` | Multi-select, select | Missing categories are created. `Recipes > Cakes`, with spaces around the `>`, is the category "Cakes" in "Recipes" |
 | Tags | `Tags`, `标签`, `Tag` | Multi-select, select | |
 | Password | `Password`, `密码` | Text | If set, the post is published with this password |
+| Stick to the top of the blog | `Sticky`, `置顶`, `Pinned` | Checkbox | For posts, not for pages |
+| Allow comments | `Comments`, `评论` | Checkbox | Without this property, the setting in WordPress applies. A text property of this name is ignored |
 | Language, translations | `Language`, `语言`; `Translations`, `译文` | Select or text; relation | For Polylang or WPML, see [Several languages](#several-languages) |
-| SEO title, description, keyword | `SEO Title`, `SEO Description`, `Focus Keyword` | Text | For Yoast SEO, Rank Math, SEOPress or The SEO Framework, whichever is active |
+| SEO title, description, keyword | `SEO Title`, `SEO Description`, `Focus Keyword` | Text | For Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework, whichever is active |
 
 | Notion status | WordPress |
 | --- | --- |

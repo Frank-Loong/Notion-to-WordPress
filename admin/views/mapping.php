@@ -30,6 +30,8 @@ $groups          = array(
 			'slug'      => array( __( 'Slug', 'foldship' ), '' ),
 			'author'    => array( __( 'Author', 'foldship' ), __( 'Finds the WordPress user by email, username or display name.', 'foldship' ) ),
 			'password'  => array( __( 'Password', 'foldship' ), '' ),
+			'sticky'    => array( __( 'Stick to the top of the blog', 'foldship' ), __( 'A checkbox.', 'foldship' ) ),
+			'comments'  => array( __( 'Allow comments', 'foldship' ), __( 'A checkbox.', 'foldship' ) ),
 		),
 		'',
 	),
@@ -38,7 +40,7 @@ $groups          = array(
 		array(
 			'excerpt'        => array( __( 'Excerpt', 'foldship' ), '' ),
 			'featured_image' => array( __( 'Featured image', 'foldship' ), __( 'Without an image, the cover of the page is used. Leave the name blank to use neither.', 'foldship' ) ),
-			'categories'     => array( __( 'Categories', 'foldship' ), '' ),
+			'categories'     => array( __( 'Categories', 'foldship' ), __( '“Recipes > Cakes” is the category “Cakes” in “Recipes”.', 'foldship' ) ),
 			'tags'           => array( __( 'Tags', 'foldship' ), '' ),
 		),
 		'',
@@ -64,7 +66,7 @@ $groups          = array(
 		'' !== $seo_plugin
 			/* translators: %s: name of the active plugin. */
 			? sprintf( __( 'Saved to %s.', 'foldship' ), $seo_plugin )
-			: __( 'Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework.', 'foldship' ),
+			: __( 'Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework.', 'foldship' ),
 	),
 );
 $statuses = array(

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: fa_IR\n"
 "MIME-Version: 1.0\n"
@@ -849,6 +849,15 @@ msgstr "کاربر WordPress را با ایمیل، نام کاربری یا ن�
 msgid "Password"
 msgstr "رمز عبور"
 
+msgid "A checkbox."
+msgstr "یک کادر انتخاب."
+
+msgid "Stick to the top of the blog"
+msgstr "سنجاق کردن در بالای وبلاگ"
+
+msgid "Allow comments"
+msgstr "اجازهٔ دیدگاه"
+
 msgid "Presentation and organization"
 msgstr "نمایش و دسته‌بندی"
 
@@ -867,6 +876,9 @@ msgstr ""
 
 msgid "Categories"
 msgstr "دسته‌ها"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "«دستور پخت > کیک» دستهٔ «کیک» درون «دستور پخت» است."
 
 msgid "Tags"
 msgstr "برچسب‌ها"
@@ -906,8 +918,11 @@ msgstr "توضیح سئو"
 msgid "Focus keyword"
 msgstr "کلیدواژهٔ اصلی"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "به Yoast SEO، ‏Rank Math، ‏SEOPress یا The SEO Framework نیاز دارد."
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"به Yoast SEO، ‏All in One SEO، ‏Rank Math، ‏SEOPress یا The SEO Framework نیاز "
+"دارد."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "مقدارهایی که صفحه را منتشر می‌کنند، جداشده با ویرگول."

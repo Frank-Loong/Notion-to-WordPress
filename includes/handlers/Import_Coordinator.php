@@ -44,7 +44,10 @@ class Import_Coordinator {
 	private const MAX_PAGE_CRASHES    = 2;
 	private const MAX_FAILURES_IN_ROW = 3;
 	private const MAX_LISTED_ERRORS   = 20;
-	private const LANGUAGE_FIELDS     = array(
+	/** Fields that few databases have. They only matter for pages whose metadata contains them. */
+	private const OPTIONAL_FIELDS = array(
+		'sticky'       => true,
+		'comments'     => true,
 		'language'     => true,
 		'translations' => true,
 	);
@@ -616,18 +619,17 @@ class Import_Coordinator {
 
 	/** Settings that change the result of an import even when Notion has not changed. */
 	private function settings_hash(): string {
-		$used     = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'store_external_images', 'embedded_database_view', 'embedded_database_tabs', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
-		$settings = array_intersect_key( Settings::all(), array_flip( $used ) );
-		$database = array_diff_key( $this->database, array( 'name' => true ) );
-		// The language of a page is part of its metadata, so this mapping only matters for pages that have one.
-		$settings['field_mapping'] = array_diff_key( (array) $settings['field_mapping'], self::LANGUAGE_FIELDS );
+		$used                      = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'store_external_images', 'embedded_database_view', 'embedded_database_tabs', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
+		$settings                  = array_intersect_key( Settings::all(), array_flip( $used ) );
+		$database                  = array_diff_key( $this->database, array( 'name' => true ) );
+		$settings['field_mapping'] = array_diff_key( (array) $settings['field_mapping'], self::OPTIONAL_FIELDS );
 		return md5( (string) wp_json_encode( array( $database, $settings ) ) );
 	}
 
 	/** Settings that decide which pages are imported. After a change, unchanged pages have to be looked at again. */
 	private function listing_hash(): string {
-		$languages = array_intersect_key( (array) Settings::get( 'field_mapping' ), self::LANGUAGE_FIELDS );
-		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ), $languages ) ) );
+		$optional = array_intersect_key( (array) Settings::get( 'field_mapping' ), self::OPTIONAL_FIELDS );
+		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ), $optional ) ) );
 	}
 
 	/**

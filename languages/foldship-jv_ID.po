@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: jv_ID\n"
 "MIME-Version: 1.0\n"
@@ -862,6 +862,15 @@ msgstr ""
 msgid "Password"
 msgstr "Tembung sandhi"
 
+msgid "A checkbox."
+msgstr "Kothak centhang."
+
+msgid "Stick to the top of the blog"
+msgstr "Semat ing sisih ndhuwur blog"
+
+msgid "Allow comments"
+msgstr "Idini komentar"
+
 msgid "Presentation and organization"
 msgstr "Tampilan lan panataan"
 
@@ -880,6 +889,9 @@ msgstr ""
 
 msgid "Categories"
 msgstr "Kategori"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "“Resep > Kue” iku kategori “Kue” ing njero “Resep”."
 
 msgid "Tags"
 msgstr "Tag"
@@ -919,8 +931,11 @@ msgstr "Katrangan SEO"
 msgid "Focus keyword"
 msgstr "Tembung kunci utama"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "Mbutuhake Yoast SEO, Rank Math, SEOPress, utawa The SEO Framework."
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"Mbutuhake Yoast SEO, All in One SEO, Rank Math, SEOPress, utawa The SEO "
+"Framework."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "Nilai sing nerbitake kaca, dipisah nganggo koma."

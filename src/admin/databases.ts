@@ -32,6 +32,10 @@ export function useDefaults(row: HTMLElement, database: NotionDatabase): void {
     'publish';
 }
 
+/** Fields that are on or off. Other types of properties are ignored for them. */
+const SWITCHES = ['mapping_sticky', 'mapping_comments'];
+const isSwitch = (type: string) => type === 'checkbox' || type === 'formula';
+
 const enteredKey = () => byId<HTMLInputElement>('notion_api_key').value.trim();
 
 /** Show whether the database of a row can be read, and use its name. */
@@ -114,8 +118,10 @@ async function matchFields(): Promise<void> {
     show(
       input,
       found
-        .map(database => matchProperty(input.value, database.properties)?.name)
-        .filter((name): name is string => name !== undefined),
+        .map(database => matchProperty(input.value, database.properties))
+        .filter((property): property is NotionProperty => property !== null)
+        .filter(({ type }) => !SWITCHES.includes(input.id) || isSwitch(type))
+        .map(({ name }) => name),
       found.length ? t(input.value.trim() ? 'no_match' : empty(input)) : ''
     );
   const showStatuses = () => {

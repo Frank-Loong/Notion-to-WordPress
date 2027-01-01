@@ -30,6 +30,8 @@ class Settings {
 		'categories'      => 'Categories,分类,Category',
 		'tags'            => 'Tags,标签,Tag',
 		'password'        => 'Password,密码',
+		'sticky'          => 'Sticky,置顶,Pinned',
+		'comments'        => 'Comments,评论',
 		'language'        => 'Language,语言',
 		'translations'    => 'Translations,译文',
 		'seo_title'       => 'SEO Title,SEO 标题',
@@ -127,7 +129,8 @@ class Settings {
 		$stored   = get_option( self::OPTION, array() );
 		$settings = array_merge( self::defaults(), is_array( $stored ) ? $stored : array() );
 		// Settings saved by an earlier version lack the newer entries.
-		$settings['status_names'] = (array) $settings['status_names'] + self::STATUS_NAMES;
+		$settings['status_names']  = (array) $settings['status_names'] + self::STATUS_NAMES;
+		$settings['field_mapping'] = (array) $settings['field_mapping'] + self::FIELD_NAMES;
 		if ( self::has_fixed_key() ) {
 			$settings['notion_api_key'] = trim( (string) constant( 'FOLDSHIP_API_KEY' ) );
 		}

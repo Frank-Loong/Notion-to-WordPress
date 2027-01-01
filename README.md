@@ -45,7 +45,7 @@ Columns, toggles, callouts, tabs, synced blocks, to-dos, highlighted code, KaTeX
 - **You decide what goes live.** Use your own status names, have an editor approve pages first, or leave drafts in Notion. If syncing ever stops, you get an email.
 - **No baggage.** No account, no tracking, no extra database tables. Scripts load only on pages that need them.
 
-Slugs, dates, authors, categories, tags, featured images and passwords come from Notion properties. So do custom fields, Advanced Custom Fields, custom taxonomies, and the SEO data of Yoast SEO, Rank Math, SEOPress and The SEO Framework. With Polylang or WPML, translations are connected, too.
+Slugs, dates, authors, categories, tags, featured images and passwords come from Notion properties, and checkboxes pin a post or close its comments. So do custom fields, Advanced Custom Fields, custom taxonomies, and the SEO data of Yoast SEO, All in One SEO, Rank Math, SEOPress and The SEO Framework. With Polylang or WPML, translations are connected, too.
 
 The settings speak 24 languages.
 

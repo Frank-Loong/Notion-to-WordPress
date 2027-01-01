@@ -44,7 +44,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | 只运行名称包含该文字的场景 |
 | `tests/e2e/run.sh --browser screenshots` | 浏览器检查（需要 Playwright），截图保存到这个已有的目录 |
-| `tests/e2e/run.sh --plugins` | 用 WordPress.org 上真实的 Advanced Custom Fields 和 Polylang 测试字段和多语言 |
+| `tests/e2e/run.sh --plugins` | 用 WordPress.org 上真实的 Advanced Custom Fields、All in One SEO 和 Polylang 测试字段和多语言 |
 | `tests/e2e/run.sh --packages` | 构建出的安装包：从之前的版本更新、两个版本互相切换，以及官方的 Plugin Check。先运行 `npm run build`；需要 WP-CLI |
 | `tests/e2e/run.sh --live` | 同步真实 Notion 中的一个数据库，见下文 |
 | `tests/e2e/run.sh --demo images` | 重新生成文档中的中英文图片（需要 ffmpeg） |

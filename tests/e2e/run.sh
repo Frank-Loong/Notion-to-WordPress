@@ -4,7 +4,7 @@
 #   tests/e2e/run.sh                      all PHP scenarios, four at a time
 #   tests/e2e/run.sh webhook              scenarios whose name contains "webhook"
 #   tests/e2e/run.sh --network            a network of sites; also part of the first line
-#   tests/e2e/run.sh --plugins            with the real Advanced Custom Fields and Polylang, from WordPress.org
+#   tests/e2e/run.sh --plugins            with the real Advanced Custom Fields, All in One SEO and Polylang
 #   tests/e2e/run.sh --packages           the built archives: update from the last release, both editions, Plugin Check
 #   tests/e2e/run.sh --live               one database in the real Notion, see live.php
 #   tests/e2e/run.sh --benchmark          time, requests and memory for a large database
@@ -197,7 +197,7 @@ if [ "${1:-}" = '--live' ]; then
 fi
 if [ "${1:-}" = '--plugins' ]; then
   plugins="$FOLDSHIP_TEST_WP_ROOT/wp-content/plugins"
-  for plugin in advanced-custom-fields polylang; do
+  for plugin in advanced-custom-fields all-in-one-seo-pack polylang; do
     [ ! -d "$plugins/$plugin" ] || continue
     curl -fsSL "https://downloads.wordpress.org/plugin/$plugin.latest-stable.zip" -o "$folder/$plugin.zip"
     unzip -q "$folder/$plugin.zip" -d "$plugins"
@@ -205,7 +205,7 @@ if [ "${1:-}" = '--plugins' ]; then
   install 1
   lane_env 1 php -r '
     require getenv( "FOLDSHIP_TEST_WP_ROOT" ) . "/wp-load.php";
-    update_option( "active_plugins", array( "advanced-custom-fields/acf.php", "foldship/foldship.php", "polylang/polylang.php" ) );
+    update_option( "active_plugins", array( "advanced-custom-fields/acf.php", "all-in-one-seo-pack/all_in_one_seo_pack.php", "foldship/foldship.php", "polylang/polylang.php" ) );
   '
   lane_env 1 php -r '
     define( "WP_ADMIN", true ); // Polylang only starts here as long as it has no languages.

@@ -41,13 +41,20 @@ class Metadata_Extractor {
 			$found['status']         = null;
 			$defaults['post_status'] = 'draft';
 		}
+		foreach ( array( 'sticky', 'comments' ) as $field ) {
+			// A text with such a name is a note, not a switch.
+			if ( null === self::is_checked( $found[ $field ] ) ) {
+				$found[ $field ] = null;
+			}
+		}
 		$text = static fn( string $field ): string => isset( $found[ $field ] ) ? trim( Property_Formatter::to_text( $found[ $field ] ) ) : '';
 
+		$type     = $text( 'post_type' );
 		$title    = $text( 'title' );
 		$metadata = array(
 			'title'          => '' !== $title ? $title : self::extract_page_title( $page ),
 			'status'         => isset( $found['status'] ) ? self::status( $found['status'], $status_names ) : ( $defaults['post_status'] ?? 'draft' ),
-			'post_type'      => Helper::normalize_post_type( '' !== $text( 'post_type' ) ? $text( 'post_type' ) : ( $defaults['post_type'] ?? '' ) ),
+			'post_type'      => Helper::normalize_post_type( '' !== $type ? $type : ( $defaults['post_type'] ?? '' ) ),
 			'date'           => isset( $found['date'] ) ? Property_Formatter::to_iso_date( $found['date'] ) : '',
 			'modified'       => (string) ( $page['last_edited_time'] ?? '' ),
 			'excerpt'        => $text( 'excerpt' ),
@@ -63,6 +70,11 @@ class Metadata_Extractor {
 		}
 		if ( isset( $found['author'] ) ) {
 			$metadata['author'] = self::people( $found['author'] );
+		}
+		foreach ( array( 'sticky', 'comments' ) as $field ) {
+			if ( isset( $found[ $field ] ) ) {
+				$metadata[ $field ] = self::is_checked( $found[ $field ] );
+			}
 		}
 		if ( '' !== $text( 'language' ) ) {
 			$metadata['language'] = $text( 'language' );
@@ -87,6 +99,10 @@ class Metadata_Extractor {
 		if ( $custom_field_mappings ) {
 			$metadata += self::extract_custom_fields( $properties, $custom_field_mappings );
 		}
+		if ( '' === Helper::find_post_type( $type ) ) {
+			// "Tutorial" says something about the text, but nothing about the post.
+			$found['post_type'] = null;
+		}
 		$metadata['managed'] = array_keys( array_filter( $found, 'is_array' ) );
 		return $metadata;
 	}
@@ -109,7 +125,7 @@ class Metadata_Extractor {
 	 * @param array<string, string> $names
 	 */
 	private static function status( array $property, array $names ): string {
-		$checked = $property['checkbox'] ?? $property['formula']['boolean'] ?? null;
+		$checked = self::is_checked( $property );
 		if ( null !== $checked ) {
 			return $checked ? 'publish' : 'draft';
 		}
@@ -120,6 +136,11 @@ class Metadata_Extractor {
 			}
 		}
 		return 'draft';
+	}
+
+	/** @param array<string, mixed>|null $property */
+	private static function is_checked( ?array $property ): ?bool {
+		return $property['checkbox'] ?? $property['formula']['boolean'] ?? null;
 	}
 
 	/**
@@ -192,7 +213,7 @@ class Metadata_Extractor {
 					$value = Property_Formatter::to_iso_date( $property );
 					break;
 				case 'checkbox':
-					$value = ( $property['checkbox'] ?? $property['formula']['boolean'] ?? false ) ? '1' : '0';
+					$value = self::is_checked( $property ) ? '1' : '0';
 					break;
 				case 'multi_select':
 					$value = implode( ',', self::option_names( $property ) );

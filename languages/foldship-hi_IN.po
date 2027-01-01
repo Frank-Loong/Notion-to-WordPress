@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: hi_IN\n"
 "MIME-Version: 1.0\n"
@@ -837,6 +837,15 @@ msgstr "WordPress यूज़र को ईमेल, यूज़रनेम 
 msgid "Password"
 msgstr "पासवर्ड"
 
+msgid "A checkbox."
+msgstr "एक चेकबॉक्स।"
+
+msgid "Stick to the top of the blog"
+msgstr "ब्लॉग में सबसे ऊपर रखें"
+
+msgid "Allow comments"
+msgstr "टिप्पणियों की अनुमति दें"
+
 msgid "Presentation and organization"
 msgstr "प्रस्तुति और व्यवस्था"
 
@@ -853,6 +862,9 @@ msgstr "इमेज न होने पर पेज का कवर इस�
 
 msgid "Categories"
 msgstr "श्रेणियाँ"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "“रेसिपी > केक” का मतलब “रेसिपी” के अंदर की श्रेणी “केक” है।"
 
 msgid "Tags"
 msgstr "टैग"
@@ -892,8 +904,10 @@ msgstr "SEO विवरण"
 msgid "Focus keyword"
 msgstr "मुख्य कीवर्ड"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "Yoast SEO, Rank Math, SEOPress या The SEO Framework चाहिए।"
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"Yoast SEO, All in One SEO, Rank Math, SEOPress या The SEO Framework चाहिए।"
 
 msgid "Values that publish the page, separated by commas."
 msgstr "पेज प्रकाशित करने वाले मान, कॉमा से अलग।"

@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -1024,6 +1024,18 @@ msgid "Password"
 msgstr ""
 
 #: admin/views/mapping.php
+msgid "A checkbox."
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Stick to the top of the blog"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Allow comments"
+msgstr ""
+
+#: admin/views/mapping.php
 msgid "Presentation and organization"
 msgstr ""
 
@@ -1043,6 +1055,10 @@ msgstr ""
 
 #: admin/views/mapping.php
 msgid "Categories"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
 msgstr ""
 
 #: admin/views/mapping.php
@@ -1096,7 +1112,8 @@ msgid "Focus keyword"
 msgstr ""
 
 #: admin/views/mapping.php
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
 msgstr ""
 
 #: admin/views/mapping.php

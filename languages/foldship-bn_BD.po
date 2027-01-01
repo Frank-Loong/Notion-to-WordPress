@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: bn_BD\n"
 "MIME-Version: 1.0\n"
@@ -840,6 +840,15 @@ msgstr ""
 msgid "Password"
 msgstr "পাসওয়ার্ড"
 
+msgid "A checkbox."
+msgstr "একটি চেকবক্স।"
+
+msgid "Stick to the top of the blog"
+msgstr "ব্লগের শীর্ষে আটকে রাখুন"
+
+msgid "Allow comments"
+msgstr "মন্তব্যের অনুমতি দিন"
+
 msgid "Presentation and organization"
 msgstr "উপস্থাপনা ও বিন্যাস"
 
@@ -856,6 +865,9 @@ msgstr "ছবি না থাকলে পাতার কভার ব্য�
 
 msgid "Categories"
 msgstr "বিভাগ"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "“রেসিপি > কেক” মানে “রেসিপি”-র ভেতরের বিভাগ “কেক”।"
 
 msgid "Tags"
 msgstr "ট্যাগ"
@@ -895,8 +907,10 @@ msgstr "SEO বিবরণ"
 msgid "Focus keyword"
 msgstr "মূল কিওয়ার্ড"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "Yoast SEO, Rank Math, SEOPress বা The SEO Framework লাগবে।"
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"Yoast SEO, All in One SEO, Rank Math, SEOPress বা The SEO Framework লাগবে।"
 
 msgid "Values that publish the page, separated by commas."
 msgstr "যেসব মান পাতা প্রকাশ করে, কমা দিয়ে আলাদা।"

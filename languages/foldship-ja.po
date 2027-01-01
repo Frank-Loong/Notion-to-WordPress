@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -863,6 +863,15 @@ msgstr "メールアドレス、ユーザー名、表示名で WordPress のユ�
 msgid "Password"
 msgstr "パスワード"
 
+msgid "A checkbox."
+msgstr "チェックボックス。"
+
+msgid "Stick to the top of the blog"
+msgstr "ブログの先頭に固定"
+
+msgid "Allow comments"
+msgstr "コメントを許可"
+
 msgid "Presentation and organization"
 msgstr "見せ方と整理"
 
@@ -881,6 +890,9 @@ msgstr ""
 
 msgid "Categories"
 msgstr "カテゴリー"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "「レシピ > ケーキ」は「レシピ」の中のカテゴリー「ケーキ」です。"
 
 msgid "Tags"
 msgstr "タグ"
@@ -920,9 +932,11 @@ msgstr "SEO ディスクリプション"
 msgid "Focus keyword"
 msgstr "フォーカスキーワード"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
 msgstr ""
-"Yoast SEO、Rank Math、SEOPress、The SEO Framework のいずれかが必要です。"
+"Yoast SEO、All in One SEO、Rank Math、SEOPress、The SEO Framework のいずれか"
+"が必要です。"
 
 msgid "Values that publish the page, separated by commas."
 msgstr "ページを公開する値。カンマで区切ります。"

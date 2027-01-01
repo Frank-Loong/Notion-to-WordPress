@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ko_KR\n"
 "MIME-Version: 1.0\n"
@@ -852,6 +852,15 @@ msgstr "이메일, 사용자명 또는 표시 이름으로 WordPress 사용자�
 msgid "Password"
 msgstr "비밀번호"
 
+msgid "A checkbox."
+msgstr "체크박스."
+
+msgid "Stick to the top of the blog"
+msgstr "블로그 상단에 고정"
+
+msgid "Allow comments"
+msgstr "댓글 허용"
+
 msgid "Presentation and organization"
 msgstr "표시와 분류"
 
@@ -870,6 +879,9 @@ msgstr ""
 
 msgid "Categories"
 msgstr "카테고리"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "“레시피 > 케이크”는 “레시피” 안의 카테고리 “케이크”입니다."
 
 msgid "Tags"
 msgstr "태그"
@@ -909,8 +921,11 @@ msgstr "SEO 설명"
 msgid "Focus keyword"
 msgstr "초점 키워드"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "Yoast SEO, Rank Math, SEOPress 또는 The SEO Framework가 필요합니다."
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"Yoast SEO, All in One SEO, Rank Math, SEOPress 또는 The SEO Framework가 필요"
+"합니다."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "페이지를 발행하는 값. 쉼표로 구분합니다."

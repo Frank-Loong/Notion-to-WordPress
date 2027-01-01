@@ -66,10 +66,9 @@ E2E::scenario( 'three levels of pages keep their structure', static function ():
 	E2E::sync();
 	E2E::same( 'and returns as the same post', array( $posts[2]->ID, 'publish' ), array( E2E::post( $grand['id'] )->ID, E2E::post( $grand['id'] )->post_status ) );
 
-	wp_update_post( array( 'ID' => $posts[0]->ID, 'post_type' => 'post' ) );
-	E2E::add( E2E::page( $parent, 'Parent', $type, array( 'last_edited_time' => gmdate( 'c' ) ) ), array( $child ) );
+	E2E::add( E2E::page( $parent, 'Parent', array( 'Type' => E2E::select( 'Post' ) ) + $type, array( 'last_edited_time' => gmdate( 'c' ) ) ), array( $child ) );
 	E2E::sync();
-	E2E::same( 'a type chosen in WordPress is kept', 'post', E2E::post( $parent )->post_type );
+	E2E::same( 'a new type arrives', array( $posts[0]->ID, 'post' ), array( E2E::post( $parent )->ID, E2E::post( $parent )->post_type ) );
 	E2E::same( 'pages are never nested below a post', 0, E2E::post( $child['id'] )->post_parent );
 	E2E::check( 'but still lead back to it', false !== strpos( E2E::content( $child['id'] ), (string) get_permalink( $posts[0]->ID ) ) );
 } );

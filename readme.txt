@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -33,7 +33,7 @@ Foldship turns the pages of a Notion database into WordPress posts and keeps the
 
 * Title, slug, status, date, author, excerpt, categories, tags, featured image, password
 * Custom fields, Advanced Custom Fields, custom taxonomies and custom post types
-* Title, description and keyword of Yoast SEO, Rank Math, SEOPress and The SEO Framework
+* Title, description and keyword of Yoast SEO, All in One SEO, Rank Math, SEOPress and The SEO Framework
 * Languages and translations for Polylang and WPML
 * Several databases and pages, each with its own post type
 
@@ -120,17 +120,21 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 * Forms are filled in on the website of Notion.
 
 == Changelog ==
-= 2.5.0 =
+= 2.6.0 =
 * New: a Notion page can be published without a database, together with all of its subpages in the same hierarchy.
 * New: after you paste the key, the databases and pages it can read are listed. Choose one with a click instead of looking for its link.
 * New: the settings are available in 24 languages, among them Arabic, Persian, Hebrew and Urdu, which are written from right to left.
 * New: with Polylang or WPML, a page gets its language from a property in Notion, and a relation connects it with its translations.
 * New: the address of a post can be written back to its Notion page. This is off until you choose a property for it under **Fields**.
+* New: checkboxes in Notion keep a post at the top of the blog, and allow comments or close them.
+* New: a category such as "Recipes > Cakes" is stored as "Cakes" in "Recipes".
+* New: title, description and keyword are also saved to All in One SEO.
 * New: posts that already exist can be taken over by their slug. Their former text stays in the revisions.
 * New: the status "Pending" or "Pending Review" sends a page to review in WordPress.
 * New: a button or automation in Notion can update a page, with the action "Send webhook" and the address of the webhook.
 * New: the key can be in `wp-config.php`, as `FOLDSHIP_API_KEY`.
 * New: **Help → Check for updates** asks GitHub right away.
+* If you change the type of a page in Notion, for example from Post to Page, its post changes as well. Before, only new posts got the type.
 * Groups in a person property no longer prevent the author from being found.
 * If you set up the webhook before version 2.2, compare its address in Notion with the one under **Sync**, and replace it if they differ.
 
@@ -162,7 +166,7 @@ The files in `assets/dist` are made from `src` with `npm ci && npm run build:ass
 Earlier versions: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
-= 2.5.0 =
+= 2.6.0 =
 Publish pages with their subpages, choose databases from a list, connect translations with Polylang or WPML, and use the settings in 24 languages.
 
 = 2.3.1 =

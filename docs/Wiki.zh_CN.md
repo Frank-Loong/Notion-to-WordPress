@@ -138,17 +138,19 @@ WordPress 的定时任务依赖网站访问。访问量较少，或设置了 `DI
 | --- | --- | --- | --- |
 | 标题 | `Title`、`标题` | 标题 | 找不到时使用数据库的标题属性 |
 | 状态 | `Status`、`状态` | 状态、选择、复选框 | 见下表 |
-| 文章类型 | `Type`、`类型` | 选择 | `Post`、`Page`、`文章`、`页面`，或自定义文章类型的名称。没有该属性时，使用为数据库选择的类型 |
+| 文章类型 | `Type`、`类型` | 选择 | `Post`、`Page`、`文章`、`页面`，或自定义文章类型的名称。没有该属性时，使用为数据库选择的类型。以后修改类型，文章会跟着变；不是文章类型的词不起作用 |
 | 发布日期 | `Date`、`日期` | 日期 | 没有时间的日期按网站时区的零点处理；将来的日期会定时发布 |
 | 网址别名 | `Slug`、`别名` | 文本 | 文章地址的最后一段。留空时由 WordPress 根据标题生成 |
 | 作者 | `Author`、`作者` | 人员、文本、选择 | 按邮箱、用户名或显示名称匹配 WordPress 用户；找不到时作者不变 |
 | 摘要 | `Summary`、`摘要`、`Excerpt` | 文本 | |
 | 特色图片 | `Featured Image`、`特色图片` | 文件、URL | 没有值时使用页面的封面。在 WordPress 中选择的图片不会被封面替换。清空名称则两者都不使用 |
-| 分类 | `Categories`、`分类`、`Category` | 多选、选择 | 不存在的分类会自动创建 |
+| 分类 | `Categories`、`分类`、`Category` | 多选、选择 | 不存在的分类会自动创建。`食谱 > 蛋糕`（`>` 两边有空格）表示“食谱”下的分类“蛋糕” |
 | 标签 | `Tags`、`标签`、`Tag` | 多选、选择 | |
 | 访问密码 | `Password`、`密码` | 文本 | 有值时发布为密码保护的文章 |
+| 在博客首页置顶 | `Sticky`、`置顶`、`Pinned` | 复选框 | 用于文章，不用于页面 |
+| 允许评论 | `Comments`、`评论` | 复选框 | 没有该属性时使用 WordPress 中的设置。同名的文本属性会被忽略 |
 | 语言、译文 | `Language`、`语言`；`Translations`、`译文` | 选择或文本；关联 | 用于 Polylang 或 WPML，见[多语言](#多语言) |
-| SEO 标题、描述、关键词 | `SEO Title`、`SEO Description`、`Focus Keyword`，或对应的中文名称 | 文本 | 写入正在使用的 Yoast SEO、Rank Math、SEOPress 或 The SEO Framework |
+| SEO 标题、描述、关键词 | `SEO Title`、`SEO Description`、`Focus Keyword`，或对应的中文名称 | 文本 | 写入正在使用的 Yoast SEO、All in One SEO、Rank Math、SEOPress 或 The SEO Framework |
 
 | Notion 状态 | WordPress |
 | --- | --- |

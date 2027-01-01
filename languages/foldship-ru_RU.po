@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ru_RU\n"
 "MIME-Version: 1.0\n"
@@ -865,6 +865,15 @@ msgstr "Ищет пользователя WordPress по почте, логин�
 msgid "Password"
 msgstr "Пароль"
 
+msgid "A checkbox."
+msgstr "Флажок."
+
+msgid "Stick to the top of the blog"
+msgstr "Закрепить вверху блога"
+
+msgid "Allow comments"
+msgstr "Разрешить комментарии"
+
 msgid "Presentation and organization"
 msgstr "Оформление и порядок"
 
@@ -883,6 +892,9 @@ msgstr ""
 
 msgid "Categories"
 msgstr "Рубрики"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "«Рецепты > Торты» — это рубрика «Торты» внутри рубрики «Рецепты»."
 
 msgid "Tags"
 msgstr "Метки"
@@ -922,8 +934,10 @@ msgstr "SEO-описание"
 msgid "Focus keyword"
 msgstr "Ключевая фраза"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "Нужен Yoast SEO, Rank Math, SEOPress или The SEO Framework."
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"Нужен Yoast SEO, All in One SEO, Rank Math, SEOPress или The SEO Framework."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "Значения, при которых страница публикуется, через запятую."

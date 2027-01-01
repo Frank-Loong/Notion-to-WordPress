@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
@@ -827,6 +827,15 @@ msgstr "ค้นหาผู้ใช้ WordPress จากอีเมล ช
 msgid "Password"
 msgstr "รหัสผ่าน"
 
+msgid "A checkbox."
+msgstr "ช่องทำเครื่องหมาย"
+
+msgid "Stick to the top of the blog"
+msgstr "ปักหมุดไว้บนสุดของบล็อก"
+
+msgid "Allow comments"
+msgstr "อนุญาตความคิดเห็น"
+
 msgid "Presentation and organization"
 msgstr "การนำเสนอและการจัดหมวดหมู่"
 
@@ -843,6 +852,9 @@ msgstr "หากไม่มีภาพจะใช้ภาพหน้าป
 
 msgid "Categories"
 msgstr "หมวดหมู่"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "“สูตรอาหาร > เค้ก” คือหมวดหมู่ “เค้ก” ใน “สูตรอาหาร”"
 
 msgid "Tags"
 msgstr "แท็ก"
@@ -882,8 +894,10 @@ msgstr "คำอธิบาย SEO"
 msgid "Focus keyword"
 msgstr "คีย์เวิร์ดหลัก"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "ต้องใช้ Yoast SEO, Rank Math, SEOPress หรือ The SEO Framework"
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"ต้องใช้ Yoast SEO, All in One SEO, Rank Math, SEOPress หรือ The SEO Framework"
 
 msgid "Values that publish the page, separated by commas."
 msgstr "ค่าที่ทำให้หน้าเผยแพร่ คั่นด้วยจุลภาค"

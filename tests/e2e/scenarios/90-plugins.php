@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 use Foldship\Handlers\Post_Languages;
 
-if ( ! class_exists( 'ACF' ) || ! defined( 'POLYLANG_VERSION' ) ) {
+if ( ! class_exists( 'ACF' ) || ! defined( 'POLYLANG_VERSION' ) || ! defined( 'AIOSEO_VERSION' ) ) {
 	return; // "tests/e2e/run.sh --plugins" installs them.
 }
 
@@ -116,6 +116,12 @@ E2E::scenario( 'with the real Polylang: posts get their language and their trans
 	E2E::same( 'all three are translations of each other', array( $all, $all, $all ), array( $others( $english ), $others( $french ), $others( $chinese ) ) );
 	E2E::same( 'categories and tags exist in every language', array( array( 'News', 'Notion' ), array( 'News', 'Notion' ) ), array_map( static fn( string $id ): array => array( get_the_category( $post( $id ) )[0]->name ?? '', get_the_tags( $post( $id ) )[0]->name ?? '' ), array( $french, $chinese ) ) );
 	E2E::same( 'and only where a post needs them', array( 'News fr', 'News en', 'News zh' ), array_map( static fn( string $id ): string => get_term( (int) $id )->name . ' ' . pll_get_term_language( (int) $id ), $GLOBALS['wpdb']->get_col( "SELECT term_id FROM {$GLOBALS['wpdb']->terms} WHERE name = 'News' ORDER BY slug" ) ) );
+	$news = static function ( string $id ) use ( $post ): array {
+		$found = pll_get_term_translations( get_the_category( $post( $id ) )[0]->term_id );
+		ksort( $found );
+		return $found;
+	};
+	E2E::same( 'connected with each other', array( array( 'en', 'fr', 'zh' ), $news( $french ), $news( $french ) ), array( array_keys( $news( $french ) ), $news( $english ), $news( $chinese ) ) );
 	$terms = static fn(): int => (int) wp_count_terms( array( 'taxonomy' => array( 'category', 'post_tag' ), 'hide_empty' => false, 'lang' => '' ) );
 	$count = $terms();
 
@@ -129,4 +135,34 @@ E2E::scenario( 'with the real Polylang: posts get their language and their trans
 	E2E::same( 'an emptied relation separates the translation', array( array( 'zh' => $post( $chinese ) ), array( 'en' => $post( $english ), 'fr' => $post( $french ) ) ), array( $others( $chinese ), $others( $english ) ) );
 	E2E::same( 'a language can change', 'fr', $language( $plain ) );
 	E2E::same( 'without more categories or tags', $count, $terms() );
+	E2E::add( $row( $chinese, '你好', '中文', array( $english ), 250 ) );
+	E2E::sync();
+	E2E::same( 'a translation that comes later joins the others', array( $all, $all, $all ), array( $others( $english ), $others( $french ), $others( $chinese ) ) );
+
+	foreach ( array( $english => 'English', $chinese => '中文' ) as $id => $name ) {
+		E2E::add( array_replace_recursive( $row( $id, $name, $name, array(), 200 ), array( 'properties' => array( 'Category' => E2E::select( 'News > Site' ) ) ) ) );
+	}
+	E2E::sync();
+	$path = static function ( string $id ) use ( $post ): string {
+		$term = get_the_category( $post( $id ) )[0];
+		return get_term( $term->parent )->name . '/' . $term->name . ' ' . pll_get_term_language( $term->parent ) . '/' . pll_get_term_language( $term->term_id );
+	};
+	E2E::same( 'a category inside another has the parent of its language', array( 'News/Site en/en', 'News/Site zh/zh' ), array( $path( $english ), $path( $chinese ) ) );
+	E2E::same( 'and is connected, too', get_the_category( $post( $chinese ) )[0]->term_id, pll_get_term( get_the_category( $post( $english ) )[0]->term_id, 'zh' ) );
+} );
+
+E2E::scenario( 'with the real All in One SEO: title, description and keyword arrive', static function (): void {
+	$seo  = static fn( string $title, string $description, string $keyword ): array => array( 'SEO Title' => e2e_text( $title ), 'SEO Description' => e2e_text( $description ), 'Focus Keyword' => e2e_text( $keyword ) );
+	$data = static fn( string $id ) => \AIOSEO\Plugin\Common\Models\Post::getPost( E2E::post( $id )->ID );
+	$id   = E2E::add( E2E::page( E2E::id(), 'Boats', $seo( 'Fold a "boat"', 'Five steps & no glue', 'paper boat' ) ) );
+	E2E::sync();
+	$head = html_entity_decode( (string) strstr( wp_remote_retrieve_body( wp_remote_get( (string) get_permalink( E2E::post( $id )->ID ) ) ), '</head>', true ), ENT_QUOTES );
+	E2E::check( 'visitors get them', false !== strpos( $head, '<title>Fold a "boat"</title>' ) && false !== strpos( $head, '"Five steps & no glue"' ), $head );
+	E2E::same( 'the editor shows the keyword', 'paper boat', $data( $id )->keyphrases->focus->keyphrase );
+	$row                 = $data( $id );
+	$row->robots_noindex = true;
+	$row->save();
+	E2E::add( E2E::page( $id, 'Boats', $seo( '', 'Six steps', '' ), array( 'last_edited_time' => gmdate( 'c' ) ) ) );
+	E2E::sync();
+	E2E::same( 'changes and emptied fields arrive, and its other data stays', array( '', 'Six steps', '', true ), array( (string) $data( $id )->title, $data( $id )->description, $data( $id )->keyphrases->focus->keyphrase, (bool) $data( $id )->robots_noindex ) );
 } );

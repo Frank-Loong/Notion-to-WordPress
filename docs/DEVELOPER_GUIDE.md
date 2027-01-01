@@ -46,7 +46,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | Only the scenarios whose name contains the text |
 | `tests/e2e/run.sh --browser screenshots` | Browser checks (needs Playwright), with screenshots in this existing folder |
-| `tests/e2e/run.sh --plugins` | Fields and languages with the real Advanced Custom Fields and Polylang from WordPress.org |
+| `tests/e2e/run.sh --plugins` | Fields and languages with the real Advanced Custom Fields, All in One SEO and Polylang from WordPress.org |
 | `tests/e2e/run.sh --packages` | The built archives: update from an earlier release, switching between the editions, and the official Plugin Check. Run `npm run build` first; needs WP-CLI |
 | `tests/e2e/run.sh --live` | One database of the real Notion, see below |
 | `tests/e2e/run.sh --demo images` | Take the pictures of the documentation again, in both languages (needs ffmpeg) |

@@ -45,7 +45,7 @@ Foldship 是一个免费开源的 WordPress 插件。它把 Notion 数据库里�
 - **发不发布你说了算**：状态用什么词由你定，可以先送审，也可以把草稿留在 Notion。万一同步停了，会发邮件告诉你。
 - **不添负担**：不用注册，不收集数据，不加数据表。脚本只在用得到的页面加载。
 
-网址别名、日期、作者、分类、标签、特色图片和密码都来自 Notion 属性。自定义字段、Advanced Custom Fields、自定义分类法，以及 Yoast SEO、Rank Math、SEOPress 和 The SEO Framework 的 SEO 信息也可以。装了 Polylang 或 WPML，还能把各语言的译文关联起来。
+网址别名、日期、作者、分类、标签、特色图片和密码都来自 Notion 属性，置顶和评论开关用复选框控制。自定义字段、Advanced Custom Fields、自定义分类法，以及 Yoast SEO、All in One SEO、Rank Math、SEOPress 和 The SEO Framework 的 SEO 信息也可以。装了 Polylang 或 WPML，还能把各语言的译文关联起来。
 
 设置界面有 24 种语言。
 

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
@@ -819,6 +819,15 @@ msgstr "按邮箱、用户名或显示名称匹配 WordPress 用户。"
 msgid "Password"
 msgstr "访问密码"
 
+msgid "A checkbox."
+msgstr "复选框。"
+
+msgid "Stick to the top of the blog"
+msgstr "在博客首页置顶"
+
+msgid "Allow comments"
+msgstr "允许评论"
+
 msgid "Presentation and organization"
 msgstr "展示和归类"
 
@@ -835,6 +844,9 @@ msgstr "没有图片时使用页面的封面。清空名称则两者都不使用
 
 msgid "Categories"
 msgstr "分类"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "“食谱 > 蛋糕”表示“食谱”下的分类“蛋糕”。"
 
 msgid "Tags"
 msgstr "标签"
@@ -874,8 +886,11 @@ msgstr "SEO 描述"
 msgid "Focus keyword"
 msgstr "焦点关键词"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "需要启用 Yoast SEO、Rank Math、SEOPress 或 The SEO Framework。"
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"需要启用 Yoast SEO、All in One SEO、Rank Math、SEOPress 或 The SEO "
+"Framework。"
 
 msgid "Values that publish the page, separated by commas."
 msgstr "使页面发布的值，用逗号分隔。"

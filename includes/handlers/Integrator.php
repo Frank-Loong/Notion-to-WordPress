@@ -48,8 +48,14 @@ class Integrator {
 		if ( ! $existing ) {
 			$data['post_type']   = $metadata['post_type'] ?? 'post';
 			$data['post_author'] = $author > 0 ? $author : $author_id;
-		} elseif ( $author > 0 ) {
-			$data['post_author'] = $author;
+		} else {
+			if ( $author > 0 ) {
+				$data['post_author'] = $author;
+			}
+			// A type that is gone belongs to a plugin that may come back.
+			if ( $managed( 'post_type' ) && post_type_exists( $existing->post_type ) ) {
+				$data['post_type'] = $metadata['post_type'];
+			}
 		}
 		if ( ! empty( $metadata['slug'] ) ) {
 			$data['post_name'] = sanitize_title( (string) $metadata['slug'] );
@@ -64,6 +70,9 @@ class Integrator {
 		}
 		if ( $managed( 'password' ) ) {
 			$data['post_password'] = (string) ( $metadata['password'] ?? '' );
+		}
+		if ( isset( $metadata['comments'] ) ) {
+			$data['comment_status'] = $metadata['comments'] ? 'open' : 'closed';
 		}
 		if ( isset( $metadata['post_parent'] ) ) {
 			$data['post_parent'] = (int) $metadata['post_parent'];

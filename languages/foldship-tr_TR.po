@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: tr_TR\n"
 "MIME-Version: 1.0\n"
@@ -862,6 +862,15 @@ msgstr ""
 msgid "Password"
 msgstr "Parola"
 
+msgid "A checkbox."
+msgstr "Bir onay kutusu."
+
+msgid "Stick to the top of the blog"
+msgstr "Blogun en üstüne sabitle"
+
+msgid "Allow comments"
+msgstr "Yorumlara izin ver"
+
 msgid "Presentation and organization"
 msgstr "Sunum ve düzen"
 
@@ -880,6 +889,9 @@ msgstr ""
 
 msgid "Categories"
 msgstr "Kategoriler"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "“Tarifler > Kekler”, “Tarifler” içindeki “Kekler” kategorisidir."
 
 msgid "Tags"
 msgstr "Etiketler"
@@ -919,8 +931,11 @@ msgstr "SEO açıklaması"
 msgid "Focus keyword"
 msgstr "Odak anahtar kelime"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "Yoast SEO, Rank Math, SEOPress veya The SEO Framework gerekir."
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"Yoast SEO, All in One SEO, Rank Math, SEOPress veya The SEO Framework "
+"gerekir."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "Sayfayı yayımlayan değerler, virgülle ayrılmış."

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
@@ -857,6 +857,15 @@ msgstr "Tìm người dùng WordPress theo email, tên đăng nhập hoặc tên
 msgid "Password"
 msgstr "Mật khẩu"
 
+msgid "A checkbox."
+msgstr "Một ô đánh dấu."
+
+msgid "Stick to the top of the blog"
+msgstr "Ghim lên đầu blog"
+
+msgid "Allow comments"
+msgstr "Cho phép bình luận"
+
 msgid "Presentation and organization"
 msgstr "Trình bày và sắp xếp"
 
@@ -875,6 +884,9 @@ msgstr ""
 
 msgid "Categories"
 msgstr "Chuyên mục"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "“Công thức > Bánh ngọt” là chuyên mục “Bánh ngọt” trong “Công thức”."
 
 msgid "Tags"
 msgstr "Thẻ"
@@ -914,8 +926,10 @@ msgstr "Mô tả SEO"
 msgid "Focus keyword"
 msgstr "Từ khóa chính"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "Cần Yoast SEO, Rank Math, SEOPress hoặc The SEO Framework."
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"Cần Yoast SEO, All in One SEO, Rank Math, SEOPress hoặc The SEO Framework."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "Các giá trị xuất bản trang, ngăn cách bằng dấu phẩy."

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.5.0\n"
+"Project-Id-Version: Foldship 2.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
@@ -871,6 +871,15 @@ msgstr ""
 msgid "Password"
 msgstr "Senha"
 
+msgid "A checkbox."
+msgstr "Uma caixa de seleção."
+
+msgid "Stick to the top of the blog"
+msgstr "Fixar no topo do blog"
+
+msgid "Allow comments"
+msgstr "Permitir comentários"
+
 msgid "Presentation and organization"
 msgstr "Apresentação e organização"
 
@@ -889,6 +898,9 @@ msgstr ""
 
 msgid "Categories"
 msgstr "Categorias"
+
+msgid "“Recipes > Cakes” is the category “Cakes” in “Recipes”."
+msgstr "“Receitas > Bolos” é a categoria “Bolos” dentro de “Receitas”."
 
 msgid "Tags"
 msgstr "Tags"
@@ -928,8 +940,10 @@ msgstr "Descrição de SEO"
 msgid "Focus keyword"
 msgstr "Palavra-chave principal"
 
-msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
-msgstr "Requer Yoast SEO, Rank Math, SEOPress ou The SEO Framework."
+msgid ""
+"Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr ""
+"Requer Yoast SEO, All in One SEO, Rank Math, SEOPress ou The SEO Framework."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "Valores que publicam a página, separados por vírgulas."
