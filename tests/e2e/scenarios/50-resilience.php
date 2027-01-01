@@ -26,6 +26,7 @@ E2E::scenario( 'a sync that is cut off continues where it stopped', static funct
 E2E::scenario( 'a page that crashes PHP is skipped after a few attempts', static function (): void {
 	$bad  = E2E::add( E2E::page( E2E::id(), 'Crash me' ), array( E2E::p( 'x' ) ) );
 	$good = E2E::add( E2E::page( E2E::id(), 'Good' ), array( E2E::p( 'fine' ) ) );
+	$tea  = E2E::add( E2E::page( 'a0000000-0000-4000-8000-000000000000', 'Tea', array( 'Category' => E2E::select( 'Rescued' ) ) ) );
 	update_option( 'foldship_e2e_crash', 'Crash me' );
 	Sync_Manager::start( 'cron', true, true );
 	for ( $i = 0; $i < 4; $i++ ) {
@@ -38,6 +39,7 @@ E2E::scenario( 'a page that crashes PHP is skipped after a few attempts', static
 		}
 	}
 	E2E::check( 'other pages are imported', false !== strpos( E2E::content( $good ), 'fine' ) );
+	E2E::same( 'the category of a page imported before the crash is counted', array( 'publish', 1 ), array( E2E::post( $tea )->post_status, get_term_by( 'name', 'Rescued', 'category' )->count ) );
 	$status = Sync_Manager::status();
 	E2E::same( 'job ends and names the page', array( 'completed', 'Crash me' ), array( $status['status'], $status['stats']['errors'][0]['page'] ?? '' ), $status );
 	E2E::sync();

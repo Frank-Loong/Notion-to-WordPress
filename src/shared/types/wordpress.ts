@@ -60,6 +60,8 @@ export interface WebhookState {
 export interface NotionProperty {
   name: string;
   type: string;
+  /** What can be chosen, for a select or status. */
+  options: string[];
 }
 
 export interface NotionDatabase {

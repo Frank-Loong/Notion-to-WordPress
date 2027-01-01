@@ -58,6 +58,66 @@ final class MetadataExtractorFieldsTest extends TestCase {
 		);
 	}
 
+	/** @dataProvider statuses */
+	public function test_the_status_is_understood( string $expected, array $property, array $names = array() ): void {
+		$metadata = Metadata_Extractor::extract_page_metadata( array( 'properties' => array( 'Status' => $property ) ), array(), array(), array(), $names ? $names : \Foldship\Core\Settings::STATUS_NAMES );
+		self::assertSame( $expected, $metadata['status'] );
+		self::assertContains( 'status', $metadata['managed'] );
+	}
+
+	/** @return array<string, array<int, mixed>> */
+	public function statuses(): array {
+		$select = static fn( string $name ): array => array(
+			'type'   => 'select',
+			'select' => array( 'name' => $name ),
+		);
+		$own    = array(
+			'publish' => ' Done ，已完成 , Fertig',
+			'private' => '',
+		);
+		return array(
+			'usual word'      => array( 'publish', $select( 'published' ) ),
+			'Chinese'         => array( 'publish', $select( '已发布' ) ),
+			'private'         => array( 'private', $select( 'Private' ) ),
+			'anything else'   => array( 'draft', $select( 'In progress' ) ),
+			'own word'        => array( 'publish', $select( 'FERTIG' ), $own ),
+			'Chinese comma'   => array( 'publish', $select( '已完成' ), $own ),
+			'usual word off'  => array( 'draft', $select( 'Published' ), $own ),
+			'nothing chosen'  => array(
+				'draft',
+				array(
+					'type'   => 'select',
+					'select' => null,
+				),
+				$own,
+			),
+			'checked box'     => array(
+				'publish',
+				array(
+					'type'     => 'checkbox',
+					'checkbox' => true,
+				),
+			),
+			'box not checked' => array(
+				'draft',
+				array(
+					'type'     => 'checkbox',
+					'checkbox' => false,
+				),
+			),
+			'checked formula' => array(
+				'publish',
+				array(
+					'type'    => 'formula',
+					'formula' => array(
+						'type'    => 'boolean',
+						'boolean' => true,
+					),
+				),
+			),
+		);
+	}
+
 	public function test_an_empty_slug_is_not_reported(): void {
 		self::assertArrayNotHasKey( 'slug', self::extract( array( 'Slug' => self::text( '' ) ) ) );
 	}

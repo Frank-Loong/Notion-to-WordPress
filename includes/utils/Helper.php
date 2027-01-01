@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Paths of the plugin, and the words people use in Notion for WordPress's statuses and types. */
+/** Paths of the plugin, and the words people use in Notion for WordPress's post types. */
 class Helper {
 
 	public static function plugin_path( string $path = '' ): string {
@@ -32,27 +32,6 @@ class Helper {
 		$file     = self::plugin_path( $path );
 		$modified = is_file( $file ) ? filemtime( $file ) : false;
 		return false === $modified ? $fallback : $fallback . '.' . $modified;
-	}
-
-	public static function normalize_post_status( string $notion_status ): string {
-		$mapping = array(
-			'published'    => 'publish',
-			'已发布'          => 'publish',
-			'publish'      => 'publish',
-			'public'       => 'publish',
-			'公开'           => 'publish',
-			'live'         => 'publish',
-			'上线'           => 'publish',
-			'private'      => 'private',
-			'privacy'      => 'private',
-			'私密'           => 'private',
-			'private_post' => 'private',
-			'draft'        => 'draft',
-			'草稿'           => 'draft',
-			'unpublished'  => 'draft',
-			'未发布'          => 'draft',
-		);
-		return $mapping[ strtolower( trim( $notion_status ) ) ] ?? 'draft';
 	}
 
 	/**

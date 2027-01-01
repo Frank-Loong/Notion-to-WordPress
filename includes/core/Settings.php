@@ -34,6 +34,12 @@ class Settings {
 		'seo_keyword'     => 'Focus Keyword,焦点关键词',
 	);
 
+	/** Values of the status property that make a page visible. All others save a draft. */
+	public const STATUS_NAMES = array(
+		'publish' => 'Published,Publish,Public,Live,已发布,公开,上线',
+		'private' => 'Private,私密',
+	);
+
 	/** How a Notion property is stored in a custom field. */
 	public const FIELD_TYPES = array( 'text', 'number', 'date', 'checkbox', 'multi_select', 'rich_text', 'file', 'taxonomy' );
 
@@ -51,12 +57,14 @@ class Settings {
 		// github:start
 		'enable_cdn',
 		// github:end
+		'failure_mail',
 		'delete_on_uninstall',
 	);
 
 	private const CHOICES = array(
 		'sync_schedule'          => array( 'foldship_ten_minutes', 'hourly', 'twicedaily', 'daily', 'weekly', 'biweekly', 'monthly', 'manual' ),
 		'deletion_action'        => array( 'trash', 'draft' ),
+		'unpublished_pages'      => array( 'draft', 'skip' ),
 		'output_format'          => array( 'classic', 'gutenberg' ),
 		'embedded_database_view' => array( 'auto', 'table', 'board', 'gallery', 'list', 'calendar', 'timeline' ),
 		// github:start
@@ -76,6 +84,7 @@ class Settings {
 			'cron_incremental_sync'          => 1,
 			'cron_check_deletions'           => 1,
 			'deletion_action'                => 'trash',
+			'failure_mail'                   => 1,
 			'webhook_enabled'                => 0,
 			'webhook_token'                  => '',
 			'webhook_verify_token'           => '',
@@ -84,6 +93,8 @@ class Settings {
 			'webhook_signature_verification' => 1,
 			'webhook_ip_whitelist'           => '',
 			'field_mapping'                  => self::FIELD_NAMES,
+			'status_names'                   => self::STATUS_NAMES,
+			'unpublished_pages'              => 'draft',
 			'custom_field_mappings'          => array(),
 			'output_format'                  => 'classic',
 			'store_external_images'          => 0,
@@ -180,6 +191,10 @@ class Settings {
 		$names                             = is_array( $form['field_mapping'] ?? null ) ? $form['field_mapping'] : array();
 		foreach ( self::FIELD_NAMES as $field => $default ) {
 			$settings['field_mapping'][ $field ] = isset( $names[ $field ] ) ? self::text( $names, $field ) : $default;
+		}
+		$names = is_array( $form['status_names'] ?? null ) ? $form['status_names'] : array();
+		foreach ( self::STATUS_NAMES as $status => $default ) {
+			$settings['status_names'][ $status ] = isset( $names[ $status ] ) ? self::text( $names, $status ) : $default;
 		}
 		// github:start
 		$settings['custom_cdn_url'] = esc_url_raw( self::text( $form, 'custom_cdn_url' ), array( 'https' ) );

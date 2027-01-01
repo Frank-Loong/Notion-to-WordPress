@@ -13,13 +13,48 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Reports problems under Tools → Site Health, and what the plugin does with data in the privacy guide. */
+/** Reports problems under Tools → Site Health and by email, and what the plugin does with data in the privacy guide. */
 final class Site_Health {
+
+	/** Time of the last successful sync when the owner was told about a failure. */
+	private const MAIL_OPTION = 'foldship_failure_mailed';
 
 	public static function register(): void {
 		add_filter( 'site_status_tests', array( self::class, 'add_test' ) );
 		add_filter( 'debug_information', array( self::class, 'add_debug_information' ) );
 		add_action( 'admin_init', array( self::class, 'add_privacy_text' ) );
+		add_action( 'foldship_sync_finished', array( self::class, 'mail_failure' ), 10, 3 );
+	}
+
+	/**
+	 * Nobody looks at a site that has always updated itself. So tell its owner, once,
+	 * when Notion could not be read for a day.
+	 *
+	 * @param array<string, mixed> $stats
+	 */
+	public static function mail_failure( array $stats, string $status, string $trigger ): void {
+		$last_success = Sync_Manager::last_success();
+		if ( 'cron' !== $trigger || 0 === $stats['aborted'] || 0 === $last_success || $last_success > time() - DAY_IN_SECONDS
+			|| ! Settings::get( 'failure_mail' ) || (int) get_option( self::MAIL_OPTION, 0 ) === $last_success ) {
+			return;
+		}
+		update_option( self::MAIL_OPTION, $last_success, false );
+		$site = wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES );
+		wp_mail(
+			(string) get_option( 'admin_email' ),
+			/* translators: %s: name of the site. */
+			sprintf( __( '[%s] Notion content is no longer updated', 'foldship' ), $site ),
+			implode(
+				"\n\n",
+				array(
+					/* translators: 1: name of the site, 2: date and time. */
+					sprintf( __( 'Foldship has not been able to update %1$s from Notion since %2$s. The published posts stay as they are.', 'foldship' ), $site, wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $last_success ) ),
+					implode( "\n", array_unique( array_map( static fn( array $error ): string => $error['page'] . ': ' . $error['message'], $stats['errors'] ) ) ),
+					Settings_Page::url(),
+					__( 'You will not get another message about this until syncing works again. You can turn these messages off under Sync.', 'foldship' ),
+				)
+			)
+		);
 	}
 
 	/**

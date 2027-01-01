@@ -42,6 +42,7 @@ Columns, toggles, callouts, tabs, synced blocks, to-dos, code with highlighting,
 - **No lost work.** Syncs run in short steps and resume after timeouts, rate limits and crashes. A page that can't be read completely is never saved half.
 - **No accidental deletions.** A post goes to the trash only when Notion confirms that its page is there. Restore the page, and the post returns.
 - **Images that last.** Files uploaded to Notion are stored in your media library, because their links expire. Images from other websites load from where they are.
+- **You decide what goes live.** Use your own statuses, and leave unfinished pages in Notion. If syncing ever stops, you get an email.
 - **Your site stays yours.** No account, no tracking, no extra tables in the database. Scripts load only on pages that need them.
 
 It fills titles, slugs, dates, authors, categories, tags, featured images and passwords, as well as custom fields, Advanced Custom Fields, custom taxonomies, and the SEO data of Yoast SEO, Rank Math, SEOPress and The SEO Framework. You can connect several databases, each with its own post type.

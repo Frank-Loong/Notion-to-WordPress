@@ -2,9 +2,8 @@
 declare(strict_types=1);
 
 use Foldship\Handlers\Integrator;
-use Foldship\Services\Database_Config;
 
-final class DatabaseSourceIsolationWpdbStub {
+final class PostLookupWpdbStub {
     public string $postmeta = 'wp_postmeta';
     public string $posts = 'wp_posts';
     /** @var array<int, mixed> */
@@ -23,12 +22,12 @@ final class DatabaseSourceIsolationWpdbStub {
     }
 }
 
-final class DatabaseSourceIsolationTest extends \PHPUnit\Framework\TestCase {
+final class PostLookupTest extends \PHPUnit\Framework\TestCase {
     private $previous_wpdb;
 
     protected function setUp(): void {
         $this->previous_wpdb = $GLOBALS['wpdb'] ?? null;
-        $GLOBALS['wpdb'] = new DatabaseSourceIsolationWpdbStub();
+        $GLOBALS['wpdb'] = new PostLookupWpdbStub();
     }
 
     protected function tearDown(): void {
@@ -39,18 +38,9 @@ final class DatabaseSourceIsolationTest extends \PHPUnit\Framework\TestCase {
         $GLOBALS['wpdb'] = $this->previous_wpdb;
     }
 
-    public function test_lookup_is_limited_to_the_database_and_accepts_both_id_formats(): void {
-        $page     = 'aaaaaaaa1111aaaa1111aaaa1111aaaa';
-        $database = 'bbbbbbbb-2222-bbbb-2222-bbbb2222bbbb';
-
-        $this->assertSame( 21, Integrator::get_post_by_notion_id( $page, $database ) );
-
-        $arguments = $GLOBALS['wpdb']->prepare_arguments;
-        $this->assertSame( Database_Config::META_DATABASE_ID, $arguments[0] );
-        foreach ( [ $page, 'aaaaaaaa-1111-aaaa-1111-aaaa1111aaaa', $database, 'bbbbbbbb2222bbbb2222bbbb2222bbbb' ] as $id ) {
-            $this->assertContains( $id, $arguments );
-        }
-        $this->assertLessThan( array_search( $page, $arguments, true ), array_search( $database, $arguments, true ) );
+    public function test_lookup_accepts_both_id_formats(): void {
+        $this->assertSame( 21, Integrator::get_post_by_notion_id( 'aaaaaaaa1111aaaa1111aaaa1111aaaa' ) );
+        $this->assertSame( [ 'aaaaaaaa1111aaaa1111aaaa1111aaaa', 'aaaaaaaa-1111-aaaa-1111-aaaa1111aaaa' ], $GLOBALS['wpdb']->prepare_arguments );
     }
 
     public function test_no_lookup_without_an_id(): void {

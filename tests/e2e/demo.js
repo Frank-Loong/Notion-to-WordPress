@@ -178,6 +178,11 @@ async function take(browser, language) {
   await pause(300);
   const connection = await page.screenshot({ clip: await area() });
   await still(`settings-connection${suffix}.png`, connection);
+  await page.click('#foldship-tab-mapping');
+  await page.waitForFunction(() => document.querySelector('.foldship-mapping:has(#status_publish) .is-matched'));
+  await page.evaluate(() => document.getElementById('status_publish').closest('section').scrollIntoView({ block: 'center' }));
+  await pause(300);
+  await still(`settings-fields${suffix}.png`, await page.screenshot({ clip: await area() }));
 
   // The webhook connects by itself. A real site has a public address with HTTPS.
   await page.click('#foldship-tab-sync');

@@ -105,7 +105,7 @@ function e2e_demo( string $language ): array {
 		array( 'Rain, second draft', '雨，第二稿', 'sea' ),
 		array( 'Learning to whittle', '学做木工', 'forest' ),
 	);
-	E2E::mock( 'put', array( 'files' => e2e_photos(), 'databases' => array( E2E::database( E2E::DB, array( 'Title' => array( 'type' => 'title' ), 'Status' => array( 'type' => 'select' ), 'Tags' => array( 'type' => 'multi_select' ), 'Date' => array( 'type' => 'date' ) ), array( 'title' => array( $rich( $say( 'Paper Boat', '纸船笔记' ) ) ) ) ) ), 'latency' => 60 ) );
+	E2E::mock( 'put', array( 'files' => e2e_photos(), 'databases' => array( E2E::database( E2E::DB, array( 'Title' => array( 'type' => 'title' ), 'Status' => array( 'type' => 'select', 'select' => array( 'options' => array( array( 'name' => 'Published' ), array( 'name' => 'Draft' ) ) ) ), 'Tags' => array( 'type' => 'multi_select' ), 'Date' => array( 'type' => 'date' ) ), array( 'title' => array( $rich( $say( 'Paper Boat', '纸船笔记' ) ) ) ) ) ), 'latency' => 60 ) );
 	foreach ( $short as $index => $titles ) {
 		$post( $titles[ $is_english ? 0 : 1 ], $titles[2], $say( 'Notes', '随笔' ), 10 + $index, array( E2E::p( $say( 'A few lines for later.', '先写几行。' ) ) ) );
 	}

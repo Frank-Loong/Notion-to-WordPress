@@ -22,7 +22,7 @@ $groups     = array(
 		__( 'Post', 'foldship' ),
 		array(
 			'title'     => array( __( 'Title', 'foldship' ), '' ),
-			'status'    => array( __( 'Status', 'foldship' ), __( '“Published” publishes the page and “Private” makes it private. Any other value saves a draft.', 'foldship' ) ),
+			'status'    => array( __( 'Status', 'foldship' ), __( 'A status, select or checkbox. A checked box publishes the page.', 'foldship' ) ),
 			'post_type' => array( __( 'Type', 'foldship' ), __( 'Post, Page, or the name of a custom post type.', 'foldship' ) ),
 			'date'      => array( __( 'Publish date', 'foldship' ), '' ),
 			'slug'      => array( __( 'Slug', 'foldship' ), '' ),
@@ -54,34 +54,56 @@ $groups     = array(
 			: __( 'Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework.', 'foldship' ),
 	),
 );
+$statuses = array(
+	'publish' => array( __( 'Published', 'foldship' ), __( 'Values that publish the page, separated by commas.', 'foldship' ) ),
+	'private' => array( __( 'Private', 'foldship' ), __( 'Values that make it private.', 'foldship' ) ),
+);
 ?>
 <div class="foldship-callout is-quiet" id="foldship-properties-status" role="status" hidden></div>
 <datalist id="foldship-properties"></datalist>
+<datalist id="foldship-statuses"></datalist>
 <?php
+/** A name to look for in Notion, and what was found there. */
+$print_name = static function ( string $id, string $name, string $label, string $help, string $value, string $default_value, string $kind ) use ( $form ): void {
+	$form->open_row( $label, $id, $help );
+	echo '<div class="foldship-mapping">';
+	Form::input(
+		array(
+			'type'          => 'text',
+			'id'            => $id,
+			'name'          => $name,
+			'value'         => $value,
+			'list'          => 'foldship-' . $kind,
+			'data-' . $kind => '',
+			'data-default'  => $default_value,
+		)
+	);
+	echo '<span class="foldship-match" data-match></span></div>';
+	$form->close_row();
+};
+
 foreach ( $groups as $index => list( $heading, $fields, $footnote ) ) {
 	$form->open( $heading, 0 === $index ? __( 'Enter property names. Separate alternatives with commas: the first one that exists is used. Leave a field empty to manage it in WordPress.', 'foldship' ) : '' );
 	foreach ( $fields as $field => list( $label, $help ) ) {
-		$form->open_row( $label, 'mapping_' . $field, $help );
-		?>
-		<div class="foldship-mapping">
-			<?php
-			Form::input(
-				array(
-					'type'         => 'text',
-					'id'           => 'mapping_' . $field,
-					'name'         => 'field_mapping[' . $field . ']',
-					'value'        => (string) ( $settings['field_mapping'][ $field ] ?? '' ),
-					'list'         => 'foldship-properties',
-					'data-mapping' => Settings::FIELD_NAMES[ $field ],
-				)
-			);
-			?>
-			<span class="foldship-match" data-match></span>
-		</div>
-		<?php
-		$form->close_row();
+		$print_name( 'mapping_' . $field, 'field_mapping[' . $field . ']', $label, $help, (string) ( $settings['field_mapping'][ $field ] ?? '' ), Settings::FIELD_NAMES[ $field ], 'properties' );
 	}
 	$form->close( $footnote );
+	if ( 0 === $index ) {
+		$form->open( __( 'What the status means', 'foldship' ) );
+		foreach ( $statuses as $value => list( $label, $help ) ) {
+			$print_name( 'status_' . $value, 'status_names[' . $value . ']', $label, $help, (string) ( $settings['status_names'][ $value ] ?? '' ), Settings::STATUS_NAMES[ $value ], 'statuses' );
+		}
+		$form->segments(
+			'unpublished_pages',
+			__( 'All other pages', 'foldship' ),
+			array(
+				'draft' => __( 'Save as draft', 'foldship' ),
+				'skip'  => __( 'Do not import', 'foldship' ),
+			),
+			__( 'A post that exists already becomes a draft either way.', 'foldship' )
+		);
+		$form->close();
+	}
 }
 
 $form->open( __( 'Custom fields', 'foldship' ) );

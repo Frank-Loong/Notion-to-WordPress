@@ -5,13 +5,14 @@ namespace Foldship\Admin;
 
 use Foldship\Services\Database_Config;
 use Foldship\Services\Sync_Manager;
+use WP_Admin_Bar;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Links between a post and its Notion page, in the list of posts and in the editor. */
+/** Links between a post and its Notion page: in the list of posts, in the editor, and on the site itself. */
 final class Post_Screens {
 
 	private const ACTION   = 'foldship_sync_posts';
@@ -74,7 +75,7 @@ final class Post_Screens {
 		if ( self::ACTION !== $action ) {
 			return $redirect;
 		}
-		self::sync( array_filter( array_map( 'intval', $post_ids ), static fn( int $id ): bool => current_user_can( 'edit_post', $id ) ) );
+		self::remember( self::sync( array_filter( array_map( 'intval', $post_ids ), static fn( int $id ): bool => current_user_can( 'edit_post', $id ) ) ) );
 		return $redirect;
 	}
 
@@ -84,26 +85,42 @@ final class Post_Screens {
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
 			wp_die( esc_html__( 'You do not have permission to do this', 'foldship' ), '', array( 'response' => 403 ) );
 		}
-		self::sync( array( $post_id ) );
-		$back = wp_get_referer();
+		$notice = self::sync( array( $post_id ) );
+		$back   = wp_get_referer();
+		if ( isset( $_GET['view'] ) ) {
+			// Themes have no place for messages. The new content shows that it worked.
+			if ( 'success' !== $notice[0] ) {
+				wp_die( esc_html( $notice[1] ), 'Foldship', array( 'back_link' => true ) );
+			}
+			$back = get_permalink( $post_id );
+		} else {
+			self::remember( $notice );
+		}
 		wp_safe_redirect( $back ? $back : admin_url( 'edit.php' ) );
 		exit;
 	}
 
-	/** @param array<int, int> $post_ids */
-	private static function sync( array $post_ids ): void {
+	/**
+	 * @param array<int, int> $post_ids
+	 * @return array{0: string, 1: string} Kind of notice, and its text.
+	 */
+	private static function sync( array $post_ids ): array {
 		$result = Sync_Manager::sync_posts( $post_ids );
 		if ( is_wp_error( $result ) ) {
-			$notice = array( 'error', $result->get_error_message() );
-		} elseif ( $result['failed'] > 0 ) {
-			$notice = array( 'error', implode( ' ', array_column( $result['errors'], 'message' ) ) );
-		} else {
-			$changed = $result['imported'] + $result['updated'] + $result['deleted'];
-			$notice  = $changed > 0
-				/* translators: %d: number of posts. */
-				? array( 'success', sprintf( __( 'Items updated from Notion: %d.', 'foldship' ), $changed ) )
-				: array( 'warning', __( 'The Notion page could not be read. The content was left as it is.', 'foldship' ) );
+			return array( 'error', $result->get_error_message() );
 		}
+		if ( $result['failed'] > 0 ) {
+			return array( 'error', implode( ' ', array_column( $result['errors'], 'message' ) ) );
+		}
+		$changed = $result['imported'] + $result['updated'] + $result['deleted'];
+		return $changed > 0
+			/* translators: %d: number of posts. */
+			? array( 'success', sprintf( __( 'Items updated from Notion: %d.', 'foldship' ), $changed ) )
+			: array( 'warning', __( 'The Notion page could not be read. The content was left as it is.', 'foldship' ) );
+	}
+
+	/** @param array{0: string, 1: string} $notice For the next page of the dashboard. */
+	private static function remember( array $notice ): void {
 		set_transient( 'foldship_notice_' . get_current_user_id(), $notice, MINUTE_IN_SECONDS );
 	}
 
@@ -113,6 +130,36 @@ final class Post_Screens {
 			delete_transient( 'foldship_notice_' . get_current_user_id() );
 			echo '<div class="notice notice-' . esc_attr( $notice[0] ) . ' is-dismissible"><p>' . esc_html( $notice[1] ) . '</p></div>';
 		}
+	}
+
+	// ==================== Site ====================
+
+	/** @param WP_Admin_Bar $bar */
+	public static function add_to_admin_bar( $bar ): void {
+		$post_id = is_admin() || ! is_singular() ? 0 : (int) get_queried_object_id();
+		$url     = $post_id > 0 ? self::notion_url( $post_id ) : '';
+		if ( '' === $url || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		$bar->add_node(
+			array(
+				'id'    => 'foldship',
+				'title' => esc_html__( 'Edit in Notion', 'foldship' ),
+				'href'  => $url,
+				'meta'  => array(
+					'target' => '_blank',
+					'rel'    => 'noopener',
+				),
+			)
+		);
+		$bar->add_node(
+			array(
+				'parent' => 'foldship',
+				'id'     => 'foldship-sync',
+				'title'  => esc_html__( 'Update from Notion', 'foldship' ),
+				'href'   => add_query_arg( 'view', '1', self::sync_url( $post_id ) ),
+			)
+		);
 	}
 
 	// ==================== Editor ====================

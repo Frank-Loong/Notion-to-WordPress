@@ -1,7 +1,7 @@
-import type { NotionDatabase } from '../shared/types/wordpress';
+import type { NotionDatabase, NotionProperty } from '../shared/types/wordpress';
 import { post, RequestError, t } from '../shared/utils/ajax';
 import { all, byId, icon } from './dom';
-import { matchProperty } from './properties';
+import { matchOptions, matchProperty } from './properties';
 
 /** Databases already read, by what was entered for them. */
 const known = new Map<string, NotionDatabase>();
@@ -73,28 +73,66 @@ async function matchFields(): Promise<void> {
   status.textContent = t('no_properties');
 
   const properties = found.flatMap(database => database.properties);
-  const names = [...new Set(properties.map(property => property.name))];
-  byId('foldship-properties').replaceChildren(
-    ...names.map(name => new Option(name, name))
+  offer(
+    'foldship-properties',
+    properties.map(property => property.name)
   );
-  const update = (input: HTMLInputElement) => {
+  const fields = all<HTMLInputElement>('[data-properties]');
+  const statuses = all<HTMLInputElement>('[data-statuses]');
+
+  /** Show what was found in the databases for an input, or `missing`. */
+  const show = (input: HTMLInputElement, names: string[], missing = '') => {
     const match = input.parentElement!.querySelector('[data-match]')!;
-    const matches = found
-      .map(database => matchProperty(input.value, database.properties))
-      .filter((name): name is string => name !== null);
-    match.classList.toggle('is-matched', matches.length > 0);
-    if (matches.length) {
-      match.replaceChildren(icon('check'), [...new Set(matches)].join('、'));
-    } else {
-      match.replaceChildren(
-        found.length ? t(input.value.trim() ? 'no_match' : 'not_synced') : ''
-      );
-    }
+    match.classList.toggle('is-matched', names.length > 0);
+    match.replaceChildren(
+      ...(names.length
+        ? [icon('check'), [...new Set(names)].join('、')]
+        : [missing])
+    );
   };
-  all<HTMLInputElement>('[data-mapping]').forEach(input => {
-    input.oninput = () => update(input);
-    update(input);
+  const showField = (input: HTMLInputElement) =>
+    show(
+      input,
+      found
+        .map(database => matchProperty(input.value, database.properties)?.name)
+        .filter((name): name is string => name !== undefined),
+      found.length ? t(input.value.trim() ? 'no_match' : 'not_synced') : ''
+    );
+  const showStatuses = () => {
+    const names = byId<HTMLInputElement>('mapping_status').value;
+    const used = found
+      .map(database => matchProperty(names, database.properties))
+      .filter((property): property is NotionProperty => property !== null);
+    const options = used.flatMap(property => property.options);
+    offer('foldship-statuses', options);
+    statuses.forEach(input => {
+      const matches = matchOptions(input.value, options);
+      if (
+        input.id === 'status_publish' &&
+        used.some(property => property.type === 'checkbox')
+      ) {
+        matches.push(t('checked'));
+      }
+      show(input, matches, options.length ? t('no_match') : '');
+    });
+  };
+
+  fields.forEach(input => {
+    input.oninput = () => {
+      showField(input);
+      showStatuses();
+    };
+    showField(input);
   });
+  statuses.forEach(input => (input.oninput = showStatuses));
+  showStatuses();
+}
+
+/** Suggest values while typing. */
+function offer(list: string, values: string[]): void {
+  byId(list).replaceChildren(
+    ...[...new Set(values)].map(value => new Option(value, value))
+  );
 }
 
 export function initDatabases(): void {

@@ -136,6 +136,7 @@ function e2e_showcase(): array {
 	E2E::add( E2E::page( $views, '写作计划', array(), array( '__hidden' => true ) ) );
 	$types = array( 'Title' => 'title', 'Status' => 'status', 'Date' => 'date', 'Slug' => 'rich_text', 'Author' => 'people', 'Summary' => 'rich_text', 'Tags' => 'multi_select', 'Category' => 'select', 'Reading time' => 'number' );
 	$schema = array_map( static fn( string $type ): array => array( 'type' => $type ), $types );
+	$schema['Status']['status'] = array( 'options' => array( array( 'name' => 'Published' ), array( 'name' => '已完成' ) ) );
 	E2E::mock( 'put', array( 'databases' => array( E2E::database( E2E::DB, $schema, array( 'title' => array( $rich( '我的博客' ) ) ) ) ) ) );
 	E2E::add( E2E::page( $parent, '我的知识库：内容示例', array( 'Tags' => E2E::multi( '示例' ) ) ), $blocks );
 	E2E::sync();

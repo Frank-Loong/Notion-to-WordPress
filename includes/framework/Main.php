@@ -41,6 +41,7 @@ class Main {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'notion', Commands::class );
 		}
+		add_action( 'admin_bar_menu', array( Post_Screens::class, 'add_to_admin_bar' ), 81 );
 		if ( is_admin() ) {
 			( new Settings_Page() )->register();
 			( new Post_Screens() )->register();

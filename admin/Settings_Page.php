@@ -190,9 +190,11 @@ final class Settings_Page {
 		}
 		$properties = array();
 		foreach ( $database['properties'] ?? array() as $name => $property ) {
+			$type         = (string) ( $property['type'] ?? '' );
 			$properties[] = array(
-				'name' => (string) $name,
-				'type' => (string) ( $property['type'] ?? '' ),
+				'name'    => (string) $name,
+				'type'    => $type,
+				'options' => array_column( $property[ $type ]['options'] ?? array(), 'name' ),
 			);
 		}
 		return array(
@@ -406,6 +408,7 @@ final class Settings_Page {
 			'no_properties'     => __( 'The properties of the database could not be read. Check the Connection page.', 'foldship' ),
 			'no_match'          => __( 'Not in the database', 'foldship' ),
 			'not_synced'        => __( 'Not synced', 'foldship' ),
+			'checked'           => __( 'When checked', 'foldship' ),
 		);
 	}
 }
