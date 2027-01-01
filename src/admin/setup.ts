@@ -30,7 +30,7 @@ function initSources(key: HTMLInputElement, database: HTMLInputElement): void {
   };
   const look = async (again = false) => {
     const entered = key.value.trim();
-    const { key_hint: saved, configured } = window.notionToWp.state;
+    const { key_hint: saved, configured } = window.foldship.state;
     if (configured || (entered ? !isComplete(entered) : !saved)) return;
     help.textContent = t('finding');
     refresh.hidden = true;

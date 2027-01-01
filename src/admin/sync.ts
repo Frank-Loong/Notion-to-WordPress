@@ -11,15 +11,14 @@ const MAX_BACKOFF_MS = 30000;
 /** One step works for 15 seconds, plus the page it is on. */
 const STEP_TIMEOUT_MS = 180000;
 
-let state: PluginState = window.notionToWp.state;
+let state: PluginState = window.foldship.state;
 let driving = false;
 let cancelling = false;
 
 const sleep = (ms: number) =>
   new Promise(resolve => window.setTimeout(resolve, ms));
 
-const number = (value: number) =>
-  value.toLocaleString(window.notionToWp.locale);
+const number = (value: number) => value.toLocaleString(window.foldship.locale);
 
 /** "3 minutes ago", "in 7 minutes". */
 export function relativeTime(timestamp: number): string {
@@ -32,14 +31,14 @@ export function relativeTime(timestamp: number): string {
       ['minute', 60],
     ] as const
   ).find(([, length]) => Math.abs(seconds) >= length)!;
-  return new Intl.RelativeTimeFormat(window.notionToWp.locale).format(
+  return new Intl.RelativeTimeFormat(window.foldship.locale).format(
     Math.trunc(seconds / size),
     unit
   );
 }
 
 const absoluteTime = (timestamp: number) =>
-  new Date(timestamp * 1000).toLocaleString(window.notionToWp.locale, {
+  new Date(timestamp * 1000).toLocaleString(window.foldship.locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
   });

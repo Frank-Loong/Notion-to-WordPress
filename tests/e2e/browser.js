@@ -3,7 +3,7 @@
  * Browser checks: the published page and the settings page, as people see them.
  *
  *   FOLDSHIP_TEST_WP_ROOT=/path/to/disposable/wp FOLDSHIP_TEST_BASE_URL=http://127.0.0.1:8099 \
- *     node tests/e2e/browser.js [folder for screenshots]
+ *     node tests/e2e/browser.js [folder for screenshots] [pages|settings]
  *
  * "tests/e2e/run.sh --browser [folder]" prepares all of this.
  *
@@ -18,6 +18,7 @@ const axe = require('axe-core');
 const { chromium } = require('playwright');
 
 const shots = process.argv[2];
+const part = process.argv[3];
 let total = 0;
 let failed = 0;
 const report = (name, ok, detail = '') => {
@@ -563,6 +564,23 @@ async function settingsPage(browser, urls) {
   await page.reload();
   check('and the webhook turned off', !(await page.isChecked('#webhook_enabled')) && !(await page.isVisible('#webhook_url')));
 
+  await open('help');
+  const update = { version: '99.0.0', url: '/wp-admin/update.php?action=upgrade-plugin', notes: '' };
+  await toast(() => page.click('#foldship-check-update'));
+  check('the site cannot reach GitHub in this test', !(await page.isVisible('#foldship-update')));
+  const answerWith = async data => {
+    await page.route('**/admin-ajax.php', route => route.fulfill({ json: { success: true, data } }), { times: 1 });
+    await page.click('#foldship-check-update');
+  };
+  await answerWith({ version: '', url: '', notes: '' });
+  await page.waitForFunction(() => /newest/.test(document.getElementById('foldship-update-status').textContent));
+  check('the newest version needs no update', !(await page.isVisible('#foldship-update')));
+  await answerWith(update);
+  await page.waitForSelector('#foldship-update:not([hidden])');
+  check('a newer version can be installed', /99\.0\.0/.test(await page.textContent('#foldship-update-status')) && !(await page.isVisible('#foldship-check-update')));
+  await screenshot(page, 'settings-update');
+  await page.reload();
+
   const panes = ['overview', 'connection', 'sync', 'mapping', 'content', 'advanced', 'help'];
   const show = async pane => {
     await open(pane);
@@ -590,7 +608,7 @@ async function settingsPage(browser, urls) {
     const left = await page.evaluate(pattern => {
       const app = document.getElementById('foldship-app').cloneNode(true);
       app.querySelectorAll('input, textarea, pre, code, h1, .foldship-author, .foldship-brand, a, [data-database-title], #foldship-log-file, #plugin_language').forEach(node => node.remove());
-      const lines = `${app.innerText}\n${JSON.stringify(window.notionToWp.i18n)}`.replace(/“[^”]*”/g, '').split('\n').map(line => line.trim());
+      const lines = `${app.innerText}\n${JSON.stringify(window.foldship.i18n)}`.replace(/“[^”]*”/g, '').split('\n').map(line => line.trim());
       return [...new Set(lines.filter(line => new RegExp(pattern).test(line)))];
     }, unexpected);
     check(`the interface is complete in ${language}`, left.length === 0, `${left.length}: ${left.slice(0, 4).join(' / ')}`);
@@ -600,6 +618,23 @@ async function settingsPage(browser, urls) {
       await screenshot(page, `settings-${language}-${pane}`);
     }
   }
+  // The languages that need the most room, and one from right to left.
+  for (const language of ['ar', 'de_DE', 'ru_RU']) {
+    await setLanguage(language);
+    const direction = await page.evaluate(() => getComputedStyle(document.getElementById('foldship-app')).direction);
+    check(`direction of the text in ${language}`, direction === (language === 'ar' ? 'rtl' : 'ltr'), direction);
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const pane of panes) {
+        await show(pane);
+        const cut = await page.evaluate(cutTexts);
+        check(`everything fits in ${language}: ${pane}, ${width}`, cut.length === 0, cut.join(' | '));
+        await screenshot(page, `settings-${language}-${width}-${pane}`);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
+  }
+  await setLanguage('en_US');
   await page.emulateMedia({ colorScheme: 'dark' });
   for (const pane of panes) {
     await show(pane);
@@ -620,6 +655,21 @@ async function settingsPage(browser, urls) {
   const session = await context.storageState();
   await context.close();
   return session;
+}
+
+/** Runs in the page: texts that are cut off or stick out of the page. */
+function cutTexts() {
+  const app = document.getElementById('foldship-app');
+  const visible = [...app.querySelectorAll('*')].filter(node => node.checkVisibility() && !node.closest('.screen-reader-text, svg, pre, [role=tablist]'));
+  const page = document.documentElement.clientWidth;
+  return visible
+    .filter(node => {
+      const { left, right, width } = node.getBoundingClientRect();
+      const isCut = /^(BUTTON|A|SPAN|H2|H3|LABEL)$/.test(node.tagName) && node.scrollWidth > node.clientWidth + 1 && node.clientWidth > 0;
+      return width > 0 && (left < -1 || right > page + 1 || isCut);
+    })
+    .map(node => `${node.tagName}#${node.id}.${node.className} ${node.textContent.trim().slice(0, 40)}`)
+    .slice(0, 5);
 }
 
 async function postScreens(browser, urls, storageState) {
@@ -684,9 +734,12 @@ async function postScreens(browser, urls, storageState) {
   const urls = JSON.parse(output.trim().split('\n').pop());
   const browser = await chromium.launch();
   try {
-    await publishedPage(browser, urls);
-    await Promise.all([viewsPage(browser, urls), brokenPage(browser, urls), blockEditor(browser, urls)]);
-    await postScreens(browser, urls, await settingsPage(browser, urls));
+    if (part === 'settings') {
+      await postScreens(browser, urls, await settingsPage(browser, urls));
+    } else {
+      await publishedPage(browser, urls);
+      await Promise.all([viewsPage(browser, urls), brokenPage(browser, urls), blockEditor(browser, urls)]);
+    }
   } finally {
     await browser.close();
   }

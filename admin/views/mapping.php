@@ -11,13 +11,15 @@ declare(strict_types=1);
 use Foldship\Admin\Form;
 use Foldship\Core\Settings;
 use Foldship\Handlers\Field_Writer;
+use Foldship\Handlers\Post_Languages;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$seo_plugin = Field_Writer::seo_plugin()['name'] ?? '';
-$groups     = array(
+$seo_plugin      = Field_Writer::seo_plugin()['name'] ?? '';
+$language_plugin = Post_Languages::plugin();
+$groups          = array(
 	array(
 		__( 'Post', 'foldship' ),
 		array(
@@ -42,6 +44,17 @@ $groups     = array(
 		'',
 	),
 	array(
+		__( 'Languages', 'foldship' ),
+		array(
+			'language'     => array( __( 'Language', 'foldship' ), __( 'The name or code of a language, for example “English” or “en”.', 'foldship' ) ),
+			'translations' => array( __( 'Translations', 'foldship' ), __( 'A relation to the same page in other languages.', 'foldship' ) ),
+		),
+		'' !== $language_plugin
+			/* translators: %s: name of the active plugin. */
+			? sprintf( __( 'Saved to %s.', 'foldship' ), $language_plugin )
+			: __( 'Needs Polylang or WPML.', 'foldship' ),
+	),
+	array(
 		__( 'Search engines', 'foldship' ),
 		array(
 			'seo_title'       => array( __( 'SEO title', 'foldship' ), '' ),
@@ -49,7 +62,7 @@ $groups     = array(
 			'seo_keyword'     => array( __( 'Focus keyword', 'foldship' ), '' ),
 		),
 		'' !== $seo_plugin
-			/* translators: %s: name of the active SEO plugin. */
+			/* translators: %s: name of the active plugin. */
 			? sprintf( __( 'Saved to %s.', 'foldship' ), $seo_plugin )
 			: __( 'Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework.', 'foldship' ),
 	),
@@ -113,6 +126,10 @@ foreach ( $groups as $index => list( $heading, $fields, $footnote ) ) {
 $form->open( __( 'Custom fields', 'foldship' ) );
 $form->repeater( 'custom-fields', array( $form, 'custom_field_row' ), $settings['custom_field_mappings'], __( 'Add field', 'foldship' ) );
 $form->close( __( 'Saved as WordPress custom fields. Advanced Custom Fields is supported. For the type “Taxonomy”, enter the name of the taxonomy, for example product_cat.', 'foldship' ) );
+
+$form->open( __( 'Address in Notion', 'foldship' ) );
+$print_name( 'address_property', 'address_property', __( 'Write the address of the post to', 'foldship' ), __( 'A property of the type URL or text. Leave it empty, and the plugin changes nothing in Notion.', 'foldship' ), (string) $settings['address_property'], '', 'properties' );
+$form->close( __( 'The integration needs the capability to update content for this.', 'foldship' ) );
 ?>
 <section class="foldship-group">
 	<div class="foldship-rows"><div class="foldship-row"><?php Form::button( __( 'Restore default names', 'foldship' ), 'foldship-reset-mapping', 'is-plain' ); ?></div></div>

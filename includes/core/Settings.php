@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Foldship\Core;
 
+use Foldship\Framework\I18n;
 use Foldship\Services\Database_Config;
 use Foldship\Utils\Helper;
 use WP_Error;
@@ -29,6 +30,8 @@ class Settings {
 		'categories'      => 'Categories,分类,Category',
 		'tags'            => 'Tags,标签,Tag',
 		'password'        => 'Password,密码',
+		'language'        => 'Language,语言',
+		'translations'    => 'Translations,译文',
 		'seo_title'       => 'SEO Title,SEO 标题',
 		'seo_description' => 'SEO Description,SEO 描述',
 		'seo_keyword'     => 'Focus Keyword,焦点关键词',
@@ -72,7 +75,6 @@ class Settings {
 		// github:start
 		'cdn_provider'           => array( 'jsdelivr', 'unpkg', 'cdnjs', 'custom' ),
 		// github:end
-		'plugin_language'        => array( 'auto', 'zh_CN', 'en_US' ),
 		'debug_level'            => array( 0, 1, 2, 3, 4 ),
 		'log_retention_days'     => array( 7, 14, 30, 60, 0 ),
 	);
@@ -98,6 +100,7 @@ class Settings {
 			'status_names'                   => self::STATUS_NAMES,
 			'unpublished_pages'              => 'draft',
 			'adopt_posts'                    => 0,
+			'address_property'               => '',
 			'custom_field_mappings'          => array(),
 			'output_format'                  => 'classic',
 			'store_external_images'          => 0,
@@ -198,6 +201,9 @@ class Settings {
 		}
 
 		$settings['concurrent_requests']   = max( 1, min( 10, (int) self::text( $form, 'concurrent_requests' ) ) );
+		$language                          = self::text( $form, 'plugin_language' );
+		$settings['plugin_language']       = isset( I18n::LANGUAGES[ $language ] ) ? $language : 'auto';
+		$settings['address_property']      = self::text( $form, 'address_property' );
 		$settings['iframe_whitelist']      = sanitize_textarea_field( is_scalar( $form['iframe_whitelist'] ?? null ) ? (string) $form['iframe_whitelist'] : '' );
 		$settings['webhook_ip_whitelist']  = self::text( $form, 'webhook_ip_whitelist' );
 		$settings['custom_field_mappings'] = self::custom_fields( self::rows( $form, 'custom_field_mappings' ) );

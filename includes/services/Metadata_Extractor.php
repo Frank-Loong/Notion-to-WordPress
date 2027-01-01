@@ -64,6 +64,12 @@ class Metadata_Extractor {
 		if ( isset( $found['author'] ) ) {
 			$metadata['author'] = self::people( $found['author'] );
 		}
+		if ( '' !== $text( 'language' ) ) {
+			$metadata['language'] = $text( 'language' );
+		}
+		if ( isset( $found['translations']['relation'] ) ) {
+			$metadata['translations'] = array_column( $found['translations']['relation'], 'id' );
+		}
 		foreach ( array( 'title', 'description', 'keyword' ) as $field ) {
 			if ( isset( $found[ 'seo_' . $field ] ) ) {
 				$metadata['seo'][ $field ] = $text( 'seo_' . $field );

@@ -79,13 +79,6 @@ class Logger {
 		return false !== file_put_contents( $file, wp_date( 'Y-m-d H:i:s' ) . " $source: " . mb_substr( $message, 0, self::MAX_MESSAGE ) . PHP_EOL, FILE_APPEND | LOCK_EX );
 	}
 
-	/** Continue with the files of a folder that had another name. */
-	public static function move_folder( string $old ): void {
-		if ( is_dir( $old ) && ! is_dir( self::folder() ) ) {
-			self::filesystem()->move( $old, self::folder() );
-		}
-	}
-
 	private static function filesystem(): \WP_Filesystem_Direct {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
 		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';

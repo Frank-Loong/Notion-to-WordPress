@@ -8,12 +8,16 @@ use Foldship\Core\Settings;
 use Foldship\Core\Text_Processor;
 use Foldship\Framework\I18n;
 use Foldship\Framework\Installer;
+// github:start
+use Foldship\Framework\Updater;
+// github:end
+use Foldship\Handlers\Address_Writer;
 use Foldship\Handlers\Webhook;
 use Foldship\Services\API;
 use Foldship\Services\API_Exception;
 use Foldship\Services\Database_Config;
 use Foldship\Services\Sync_Manager;
-use Foldship\Utils\Database_Index_Manager;
+use Foldship\Utils\Database_Index;
 use Foldship\Utils\Helper;
 use Throwable;
 use WP_Error;
@@ -47,6 +51,9 @@ final class Settings_Page {
 		'clear_logs'          => 'clear_logs',
 		'create_index'        => 'create_index',
 		'remove_index'        => 'remove_index',
+		// github:start
+		'check_update'        => 'check_update',
+		// github:end
 	);
 
 	public function register(): void {
@@ -98,6 +105,9 @@ final class Settings_Page {
 			'locale'   => str_replace( '_', '-', I18n::locale() ),
 			'state'    => $this->state(),
 			'webhook'  => Webhook::state(),
+			// github:start
+			'update'   => Updater::available(),
+			// github:end
 			'i18n'     => self::script_texts(),
 		);
 		wp_register_style( 'foldship-admin', false, array(), FOLDSHIP_VERSION );
@@ -105,7 +115,7 @@ final class Settings_Page {
 		wp_add_inline_style( 'foldship-admin', Helper::asset( 'css/admin.css' ) );
 		wp_register_script( 'foldship-admin', false, array(), FOLDSHIP_VERSION, true );
 		wp_enqueue_script( 'foldship-admin' );
-		wp_add_inline_script( 'foldship-admin', 'window.notionToWp = ' . wp_json_encode( $data ) . ';', 'before' );
+		wp_add_inline_script( 'foldship-admin', 'window.foldship = ' . wp_json_encode( $data ) . ';', 'before' );
 		wp_add_inline_script( 'foldship-admin', Helper::asset( 'js/admin.js' ) );
 	}
 
@@ -155,6 +165,10 @@ final class Settings_Page {
 		$settings = Settings::from_form( $request );
 		if ( is_wp_error( $settings ) ) {
 			return $settings;
+		}
+		if ( Settings::get( 'address_property' ) !== $settings['address_property'] ) {
+			// Another property does not have the addresses yet.
+			delete_post_meta_by_key( Address_Writer::META_ADDRESS );
 		}
 		Settings::update( $settings );
 		Logger::init();
@@ -318,17 +332,24 @@ final class Settings_Page {
 
 	/** @return array{message: string}|WP_Error */
 	private function create_index() {
-		return Database_Index_Manager::create_recommended_indexes()
+		return Database_Index::create()
 			? array( 'message' => __( 'Index created', 'foldship' ) )
 			: new WP_Error( 'failed', __( 'The index could not be created. The database user may lack the INDEX privilege.', 'foldship' ) );
 	}
 
 	/** @return array{message: string}|WP_Error */
 	private function remove_index() {
-		return Database_Index_Manager::drop_recommended_indexes()
+		return Database_Index::drop()
 			? array( 'message' => __( 'Index removed', 'foldship' ) )
 			: new WP_Error( 'failed', __( 'The index could not be removed. The database user may lack the INDEX privilege.', 'foldship' ) );
 	}
+
+	// github:start
+	/** @return array<string, string>|WP_Error */
+	private function check_update() {
+		return Updater::check();
+	}
+	// github:end
 
 	/** @param array<string, mixed> $request */
 	private static function text( array $request, string $name ): string {
@@ -396,6 +417,11 @@ final class Settings_Page {
 			'webhook_obstacle'  => __( 'Even the site itself cannot reach this address (%1$s). Check whether a security plugin, firewall or CDN blocks /wp-json/.', 'foldship' ),
 			'log_empty'         => __( '(empty)', 'foldship' ),
 			'close'             => __( 'Close', 'foldship' ),
+			// github:start
+			'update_none'       => __( 'This is the newest version', 'foldship' ),
+			/* translators: %1$s: version number. */
+			'update_found'      => __( 'Version %1$s is available', 'foldship' ),
+			// github:end
 			// Dialogs.
 			'page_title'        => __( 'Publish this page?', 'foldship' ),
 			'page_text'         => __( 'This is a page, not a database. It becomes public together with all of its subpages.', 'foldship' ),

@@ -5,7 +5,6 @@ namespace Foldship\Handlers;
 
 use Foldship\Core\Logger;
 use Foldship\Core\Settings;
-use Foldship\Framework\Former_Name;
 use Foldship\Services\API;
 use Foldship\Services\Database_Config;
 use Foldship\Services\Sync_Manager;
@@ -86,18 +85,16 @@ class Webhook {
 		if ( ! $settings['webhook_enabled'] || '' === $settings['webhook_token'] ) {
 			return;
 		}
-		foreach ( array( 'foldship/v1', Former_Name::REST_NAMESPACE ) as $namespace ) {
-			register_rest_route(
-				$namespace,
-				'/webhook/(?P<token>[a-zA-Z0-9]+)',
-				array(
-					'methods'             => 'POST',
-					'callback'            => array( $this, 'handle_webhook' ),
-					// Authentication happens in handle_webhook(): secret address, signature and source IP.
-					'permission_callback' => '__return_true',
-				)
-			);
-		}
+		register_rest_route(
+			'foldship/v1',
+			'/webhook/(?P<token>[a-zA-Z0-9]+)',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'handle_webhook' ),
+				// Authentication happens in handle_webhook(): secret address, signature and source IP.
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 
 	public function handle_webhook( WP_REST_Request $request ): WP_REST_Response {

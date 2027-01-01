@@ -58,8 +58,7 @@ final class Updater {
 	}
 
 	/**
-	 * Keep the name of the folder: WordPress switches a plugin off when its files move, and it may still
-	 * be called notion-to-wordpress.
+	 * Keep the name of the folder: WordPress switches a plugin off when its files move.
 	 *
 	 * @param string|\WP_Error     $source
 	 * @param array<string, mixed> $extra
@@ -125,6 +124,39 @@ final class Updater {
 
 		$facts['changelog'] = wp_kses_post( (string) preg_replace( '#(?:<li>.*</li>\R?)+#', '<ul>$0</ul>', $changes ) );
 		return $facts;
+	}
+
+	/**
+	 * Ask GitHub now, instead of with the next of the two daily checks.
+	 *
+	 * @return array{version: string, url: string}|\WP_Error Empty when this is the newest version.
+	 */
+	public static function check() {
+		require_once ABSPATH . 'wp-admin/includes/update.php';
+		delete_site_transient( 'update_plugins' );
+		wp_update_plugins();
+		$known  = get_site_transient( 'update_plugins' );
+		$plugin = plugin_basename( FOLDSHIP_FILE );
+		if ( ! isset( $known->response[ $plugin ] ) && ! isset( $known->no_update[ $plugin ] ) ) {
+			return new \WP_Error( 'unreachable', __( 'GitHub did not answer. Please try again later.', 'foldship' ) );
+		}
+		return self::available();
+	}
+
+	/**
+	 * A newer version that WordPress knows of.
+	 *
+	 * @return array{version: string, url: string}
+	 */
+	public static function available(): array {
+		$plugin = plugin_basename( FOLDSHIP_FILE );
+		$update = get_site_transient( 'update_plugins' )->response[ $plugin ] ?? null;
+		$page   = 'update.php?action=upgrade-plugin&plugin=' . rawurlencode( $plugin );
+		return array(
+			'version' => $update->new_version ?? '',
+			// On one site of a network, only the administrator of the network can update.
+			'url'     => null !== $update && current_user_can( 'update_plugins' ) ? add_query_arg( '_wpnonce', wp_create_nonce( 'upgrade-plugin_' . $plugin ), is_multisite() ? network_admin_url( $page ) : admin_url( $page ) ) : '',
+		);
 	}
 
 	/** The site stays unknown to GitHub: WordPress would send its address as the user agent. */

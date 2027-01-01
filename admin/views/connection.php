@@ -46,7 +46,7 @@ $form->open_row( __( 'Internal integration secret', 'foldship' ), 'notion_api_ke
 $form->close_row();
 $form->close();
 ?>
-<p class="foldship-group-text"><?php esc_html_e( 'The key stays on your site and is only used to read from Notion.', 'foldship' ); ?> <?php Form::link( __( 'Get a key', 'foldship' ), 'https://www.notion.so/my-integrations' ); ?></p>
+<p class="foldship-group-text"><?php esc_html_e( 'The key stays on your site and is only sent to Notion.', 'foldship' ); ?> <?php Form::link( __( 'Get a key', 'foldship' ), 'https://www.notion.so/my-integrations' ); ?></p>
 <?php
 $form->open( __( 'Databases and pages', 'foldship' ) );
 $form->repeater( 'databases', array( $form, 'database_row' ), $settings['databases'], __( 'Add database or page', 'foldship' ) );

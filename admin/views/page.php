@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 use Foldship\Admin\Form;
+use Foldship\Framework\I18n;
 use Foldship\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,7 +26,7 @@ $panes = array(
 	'help'       => array( 'help', 'teal', __( 'Help', 'foldship' ), __( 'Common questions and support.', 'foldship' ) ),
 );
 ?>
-<div class="foldship" id="foldship-app" data-tab="overview">
+<div class="foldship" id="foldship-app" data-tab="overview" lang="<?php echo esc_attr( str_replace( '_', '-', I18n::locale() ) ); ?>" dir="<?php echo esc_attr( I18n::direction() ); ?>">
 	<?php Form::icon_sprite(); ?>
 	<h1 class="screen-reader-text">Foldship</h1>
 

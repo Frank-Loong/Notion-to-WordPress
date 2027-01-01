@@ -1,0 +1,1513 @@
+# Korean translation of Foldship.
+# This file is distributed under the same license as Foldship.
+msgid ""
+msgstr ""
+"Project-Id-Version: Foldship 2.5.0\n"
+"Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
+"Language: ko_KR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "New database or page"
+msgstr "새 데이터베이스 또는 페이지"
+
+msgid "Notion link"
+msgstr "Notion 링크"
+
+msgid "Leave empty to use the name in Notion."
+msgstr "비워 두면 Notion의 이름을 사용합니다."
+
+msgid "Name"
+msgstr "이름"
+
+msgid "Default type"
+msgstr "기본 유형"
+
+msgid "Used when a page has no type property."
+msgstr "페이지에 유형 속성이 없을 때 사용합니다."
+
+msgid "Default status"
+msgstr "기본 상태"
+
+msgid "Used when a page has no status property."
+msgstr "페이지에 상태 속성이 없을 때 사용합니다."
+
+msgid "Draft"
+msgstr "임시글"
+
+msgid "Published"
+msgstr "발행됨"
+
+msgid "Remove from the list"
+msgstr "목록에서 제거"
+
+msgid "Text"
+msgstr "텍스트"
+
+msgid "Number"
+msgstr "숫자"
+
+msgid "Date"
+msgstr "날짜"
+
+msgid "Checkbox"
+msgstr "체크박스"
+
+msgid "Multi-select"
+msgstr "다중 선택"
+
+msgid "Formatted text"
+msgstr "서식 있는 텍스트"
+
+msgid "Image or file"
+msgstr "이미지 또는 파일"
+
+msgid "Taxonomy"
+msgstr "택소노미"
+
+msgid "Notion property"
+msgstr "Notion 속성"
+
+msgid "WordPress field"
+msgstr "WordPress 필드"
+
+msgid "Remove this field"
+msgstr "이 필드 제거"
+
+msgid "View link"
+msgstr "보기 링크"
+
+msgid "Same as Notion"
+msgstr "Notion과 동일"
+
+msgid "Delete"
+msgstr "삭제"
+
+msgid "Open in Notion"
+msgstr "Notion에서 열기"
+
+msgid "Update from Notion"
+msgstr "Notion에서 업데이트"
+
+msgid "You do not have permission to do this"
+msgstr "이 작업을 할 권한이 없습니다"
+
+#. translators: %d: number of posts.
+#, php-format
+msgid "Items updated from Notion: %d."
+msgstr "Notion에서 업데이트한 항목: %d개"
+
+msgid "The Notion page could not be read. The content was left as it is."
+msgstr "Notion 페이지를 읽지 못했습니다. 콘텐츠는 그대로 두었습니다."
+
+msgid "Edit in Notion"
+msgstr "Notion에서 편집"
+
+msgid ""
+"This content comes from Notion. Edit it there: the next update overwrites "
+"changes made here."
+msgstr ""
+"이 콘텐츠는 Notion에서 가져옵니다. Notion에서 편집하세요. 다음 업데이트 때 여"
+"기서 바꾼 내용은 덮어씁니다."
+
+msgid "Update now"
+msgstr "지금 업데이트"
+
+msgid "Keep when deleted in Notion"
+msgstr "Notion에서 삭제해도 유지"
+
+msgid "Settings"
+msgstr "설정"
+
+msgid "Your session has expired. Reload the page."
+msgstr "세션이 만료되었습니다. 페이지를 새로 고치세요."
+
+msgid "Enter a valid Notion key first."
+msgstr "먼저 올바른 Notion 키를 입력하세요."
+
+msgid "Notion does not accept this key. Please copy it again."
+msgstr "Notion이 이 키를 받아들이지 않습니다. 다시 복사하세요."
+
+msgid ""
+"Not found. Open the database or page in Notion and choose your integration "
+"under “Connections” in the “···” menu."
+msgstr ""
+"찾을 수 없습니다. Notion에서 데이터베이스나 페이지를 열고 “···” 메뉴의 “연"
+"결”에서 통합을 선택하세요."
+
+msgid ""
+"This is not a Notion link. Paste the link of a database or page, or its 32-"
+"character ID."
+msgstr ""
+"Notion 링크가 아닙니다. 데이터베이스나 페이지의 링크 또는 32자리 ID를 붙여넣"
+"으세요."
+
+msgid "The log file does not exist."
+msgstr "로그 파일이 없습니다."
+
+msgid "Logs cleared"
+msgstr "로그를 지웠습니다"
+
+msgid "A log file could not be deleted."
+msgstr "삭제하지 못한 로그 파일이 있습니다."
+
+msgid "Index created"
+msgstr "인덱스를 만들었습니다"
+
+msgid ""
+"The index could not be created. The database user may lack the INDEX "
+"privilege."
+msgstr ""
+"인덱스를 만들지 못했습니다. 데이터베이스 사용자에게 INDEX 권한이 없을 수 있습"
+"니다."
+
+msgid "Index removed"
+msgstr "인덱스를 제거했습니다"
+
+msgid ""
+"The index could not be removed. The database user may lack the INDEX "
+"privilege."
+msgstr ""
+"인덱스를 제거하지 못했습니다. 데이터베이스 사용자에게 INDEX 권한이 없을 수 있"
+"습니다."
+
+msgid "The request failed. Check your connection and try again."
+msgstr "요청에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+
+msgid "Settings saved"
+msgstr "설정을 저장했습니다"
+
+msgid "You have unsaved changes"
+msgstr "저장하지 않은 변경 사항이 있습니다"
+
+msgid "Save the settings before starting a sync."
+msgstr "동기화를 시작하기 전에 설정을 저장하세요."
+
+msgid "Copied"
+msgstr "복사했습니다"
+
+msgid "Copying failed. Please copy the text yourself."
+msgstr "복사하지 못했습니다. 직접 복사하세요."
+
+#. translators: %1$s: last characters of the saved key.
+#, php-format
+msgid "Saved, ends in %1$s"
+msgstr "저장됨, 끝자리 %1$s"
+
+msgid "Removed when you save"
+msgstr "저장하면 제거됩니다"
+
+msgid "Waiting for Notion to send the token…"
+msgstr "Notion이 토큰을 보내기를 기다리는 중…"
+
+msgid "The token is here. Paste it into the verification window in Notion."
+msgstr "토큰을 받았습니다. Notion 확인 창에 붙여넣으세요."
+
+#. translators: %1$s: relative time, such as "3 minutes ago".
+#, php-format
+msgid "Connected. Last notification: %1$s"
+msgstr "연결됨. 마지막 알림: %1$s"
+
+#. translators: 1: relative time, such as "3 minutes ago". 2: reason.
+#, php-format
+msgid "%1$s, a request was refused: %2$s"
+msgstr "%1$s, 요청을 거부함: %2$s"
+
+#. translators: %1$s: technical reason, such as "HTTP 403".
+#, php-format
+msgid ""
+"Even the site itself cannot reach this address (%1$s). Check whether a "
+"security plugin, firewall or CDN blocks /wp-json/."
+msgstr ""
+"사이트에서도 이 주소에 접속할 수 없습니다(%1$s). 보안 플러그인, 방화벽 또는 "
+"CDN이 /wp-json/을 막고 있는지 확인하세요."
+
+msgid "(empty)"
+msgstr "(비어 있음)"
+
+msgid "Close"
+msgstr "닫기"
+
+msgid "This is the newest version"
+msgstr "최신 버전입니다"
+
+#. translators: %1$s: version number.
+#, php-format
+msgid "Version %1$s is available"
+msgstr "버전 %1$s을 사용할 수 있습니다"
+
+msgid "Publish this page?"
+msgstr "이 페이지를 발행할까요?"
+
+msgid ""
+"This is a page, not a database. It becomes public together with all of its "
+"subpages."
+msgstr ""
+"데이터베이스가 아니라 페이지입니다. 모든 하위 페이지와 함께 공개됩니다."
+
+msgid "Publish"
+msgstr "발행"
+
+msgid "Import everything again?"
+msgstr "전부 다시 가져올까요?"
+
+msgid ""
+"Every page is read and updated again. This takes a while when there are many."
+msgstr ""
+"모든 페이지를 다시 읽고 업데이트합니다. 페이지가 많으면 시간이 걸립니다."
+
+msgid "Full sync"
+msgstr "전체 동기화"
+
+msgid "Clear all logs?"
+msgstr "로그를 모두 지울까요?"
+
+msgid "This cannot be undone."
+msgstr "되돌릴 수 없습니다."
+
+msgid "Clear"
+msgstr "지우기"
+
+msgid "Receive a new token?"
+msgstr "새 토큰을 받을까요?"
+
+msgid ""
+"The current token stops working. Until a new one arrives, change "
+"notifications are not accepted."
+msgstr ""
+"현재 토큰은 더 이상 쓸 수 없습니다. 새 토큰이 올 때까지 변경 알림을 받지 않습"
+"니다."
+
+msgid "Receive a new one"
+msgstr "새로 받기"
+
+msgid "Never"
+msgstr "없음"
+
+msgid "Off"
+msgstr "꺼짐"
+
+msgid "Just now"
+msgstr "방금"
+
+msgid "Any moment"
+msgstr "곧"
+
+msgid "Ready to sync"
+msgstr "동기화할 준비가 되었습니다"
+
+msgid "Start a sync to publish your Notion content here."
+msgstr "동기화를 시작하면 Notion 콘텐츠가 여기에 발행됩니다."
+
+msgid "Syncing"
+msgstr "동기화 중"
+
+msgid "Everything is up to date"
+msgstr "모두 최신 상태입니다"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "Pages that could not be synced: %1$s"
+msgstr "동기화하지 못한 페이지: %1$s"
+
+msgid "Sync could not finish"
+msgstr "동기화를 끝내지 못했습니다"
+
+msgid "Sync stopped"
+msgstr "동기화를 중지했습니다"
+
+msgid "The next sync tries them again."
+msgstr "다음 동기화에서 다시 시도합니다."
+
+msgid "Reading the list of pages…"
+msgstr "페이지 목록을 읽는 중…"
+
+#. translators: 1: number of finished pages, 2: number of pages.
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr "페이지 %1$s / %2$s"
+
+#. translators: 1: number of the current database, 2: number of databases.
+#, php-format
+msgid "Database %1$s of %2$s"
+msgstr "데이터베이스 %1$s / %2$s"
+
+msgid "You can leave this page. The sync continues in the background."
+msgstr "이 페이지를 떠나도 동기화는 백그라운드에서 계속됩니다."
+
+msgid "Connection lost, trying again…"
+msgstr "연결이 끊겨 다시 시도하는 중…"
+
+msgid "Stopping…"
+msgstr "중지하는 중…"
+
+msgid "No changes"
+msgstr "변경 없음"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s new"
+msgstr "새 항목 %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s updated"
+msgstr "업데이트 %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s removed"
+msgstr "제거 %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s failed"
+msgstr "실패 %1$s"
+
+msgid "Not completed"
+msgstr "완료되지 않음"
+
+msgid "Stopped"
+msgstr "중지됨"
+
+msgid "Manual sync"
+msgstr "수동 동기화"
+
+msgid "Scheduled sync"
+msgstr "예약 동기화"
+
+msgid "Change notification"
+msgstr "변경 알림"
+
+msgid "Single update"
+msgstr "개별 업데이트"
+
+msgid "Command line"
+msgstr "명령줄"
+
+msgid "Connecting…"
+msgstr "연결하는 중…"
+
+#. translators: %1$s: number of properties.
+#, php-format
+msgid "Connected, %1$s properties"
+msgstr "연결됨, 속성 %1$s개"
+
+msgid "Connected, with its subpages"
+msgstr "연결됨, 하위 페이지 포함"
+
+msgid "Database"
+msgstr "데이터베이스"
+
+msgid "Page with its subpages"
+msgstr "페이지와 하위 페이지"
+
+msgid "Untitled"
+msgstr "제목 없음"
+
+msgid "Looking for what the key can read…"
+msgstr "키로 읽을 수 있는 항목을 찾는 중…"
+
+msgid ""
+"The key works, but nothing is shared with it yet. In Notion, open the "
+"database or page and choose your integration under “Connections” in the "
+"“···” menu."
+msgstr ""
+"키는 작동하지만 아직 공유된 항목이 없습니다. Notion에서 데이터베이스나 페이지"
+"를 열고 “···” 메뉴의 “연결”에서 통합을 선택하세요."
+
+msgid ""
+"Pages without a database have no properties. Their title and cover are used."
+msgstr ""
+"데이터베이스에 속하지 않은 페이지에는 속성이 없습니다. 제목과 커버를 사용합니"
+"다."
+
+msgid "Reading properties…"
+msgstr "속성을 읽는 중…"
+
+msgid ""
+"The properties of the database could not be read. Check the Connection page."
+msgstr "데이터베이스 속성을 읽지 못했습니다. 연결 페이지를 확인하세요."
+
+msgid "Not in the database"
+msgstr "데이터베이스에 없음"
+
+msgid "Not synced"
+msgstr "동기화하지 않음"
+
+msgid "When checked"
+msgstr "체크했을 때"
+
+#. translators: %s: name of the site.
+#, php-format
+msgid "[%s] Notion content is no longer updated"
+msgstr "[%s] Notion 콘텐츠가 더 이상 업데이트되지 않습니다"
+
+#. translators: 1: name of the site, 2: date and time.
+#, php-format
+msgid ""
+"Foldship has not been able to update %1$s from Notion since %2$s. The "
+"published posts stay as they are."
+msgstr ""
+"Foldship이 %2$s부터 %1$s을(를) Notion에서 업데이트하지 못했습니다. 발행된 글"
+"은 그대로 유지됩니다."
+
+msgid ""
+"You will not get another message about this until syncing works again. You "
+"can turn these messages off under Sync."
+msgstr ""
+"동기화가 다시 작동할 때까지 이 문제로 메일을 더 보내지 않습니다. “동기화”에"
+"서 이 메일을 끌 수 있습니다."
+
+msgid "Notion content is syncing"
+msgstr "Notion 콘텐츠가 동기화되고 있습니다"
+
+msgid "The last sync had no problems."
+msgstr "마지막 동기화에 문제가 없었습니다."
+
+msgid "The scheduled Notion sync is late"
+msgstr "예약된 Notion 동기화가 늦어지고 있습니다"
+
+msgid ""
+"WordPress runs scheduled tasks when someone visits the site. If there are "
+"few visits, or DISABLE_WP_CRON is set, let the server request wp-cron.php "
+"regularly."
+msgstr ""
+"WordPress는 누군가 사이트를 방문할 때 예약 작업을 실행합니다. 방문자가 적거"
+"나 DISABLE_WP_CRON을 설정했다면 서버에서 wp-cron.php를 주기적으로 호출하세요."
+
+msgid "Some Notion content could not be synced"
+msgstr "동기화하지 못한 Notion 콘텐츠가 있습니다"
+
+msgid "Open Foldship"
+msgstr "Foldship 열기"
+
+msgid "Version"
+msgstr "버전"
+
+msgid "Notion databases"
+msgstr "Notion 데이터베이스"
+
+msgid "Frequency"
+msgstr "주기"
+
+msgid "Last sync"
+msgstr "마지막 동기화"
+
+msgid "Save as"
+msgstr "저장 형식"
+
+msgid "Simultaneous requests"
+msgstr "동시 요청 수"
+
+msgid "Database index"
+msgstr "데이터베이스 인덱스"
+
+msgid ""
+"This plugin publishes the site owner’s Notion content on this site. It "
+"collects no visitor data and sets no cookies. Images and attachments "
+"uploaded to Notion are stored on this site. Images from other websites, "
+"embedded content such as videos, and maps from OpenStreetMap come from the "
+"respective websites, and their privacy policies apply. If formulas and "
+"diagrams are set to load from a CDN, visitors’ browsers connect to that CDN."
+msgstr ""
+"이 플러그인은 사이트 소유자의 Notion 콘텐츠를 이 사이트에 발행합니다. 방문자 "
+"데이터를 수집하지 않고 쿠키도 설정하지 않습니다. Notion에 업로드한 이미지와 "
+"첨부 파일은 이 사이트에 저장됩니다. 다른 사이트의 이미지, 동영상 같은 임베드 "
+"콘텐츠, OpenStreetMap 지도는 해당 사이트에서 불러오며 그 사이트의 개인정보 처"
+"리방침이 적용됩니다. 수식과 다이어그램을 CDN에서 불러오면 방문자의 브라우저"
+"가 그 CDN에 연결됩니다."
+
+msgid "Plugin language"
+msgstr "플러그인 언어"
+
+msgid "Same as WordPress"
+msgstr "WordPress와 동일"
+
+msgid "Performance"
+msgstr "성능"
+
+msgid "Slows down by itself when Notion limits requests."
+msgstr "Notion이 요청을 제한하면 자동으로 속도를 낮춥니다."
+
+msgid ""
+"Finds the post of a Notion page faster on sites with tens of thousands of "
+"posts."
+msgstr ""
+"글이 수만 개인 사이트에서 Notion 페이지에 해당하는 글을 더 빨리 찾습니다."
+
+msgid "Create"
+msgstr "만들기"
+
+msgid "Logs"
+msgstr "로그"
+
+msgid "Record"
+msgstr "기록할 내용"
+
+msgid "Nothing"
+msgstr "없음"
+
+msgid "Errors"
+msgstr "오류"
+
+msgid "Errors and warnings"
+msgstr "오류와 경고"
+
+msgid "Results of every sync"
+msgstr "동기화할 때마다 결과"
+
+msgid "Everything (for troubleshooting)"
+msgstr "전부(문제를 찾을 때)"
+
+msgid "Keep for"
+msgstr "보관 기간"
+
+msgid "7 days"
+msgstr "7일"
+
+msgid "14 days"
+msgstr "14일"
+
+msgid "30 days"
+msgstr "30일"
+
+msgid "60 days"
+msgstr "60일"
+
+msgid "Forever"
+msgstr "계속"
+
+msgid "Log file"
+msgstr "로그 파일"
+
+msgid "View"
+msgstr "보기"
+
+msgid "Clear all"
+msgstr "모두 지우기"
+
+msgid "Uninstall"
+msgstr "플러그인 제거"
+
+msgid "Delete all content with the plugin"
+msgstr "플러그인과 함께 모든 콘텐츠 삭제"
+
+msgid ""
+"Permanently deletes all synced posts, pages and attachments. This cannot be "
+"undone. By default they are kept, and syncing continues after a new "
+"installation."
+msgstr ""
+"동기화한 글, 페이지, 첨부 파일을 모두 영구 삭제합니다. 되돌릴 수 없습니다. 기"
+"본으로는 남겨 두며, 다시 설치하면 동기화를 이어 갑니다."
+
+msgid "Notion key"
+msgstr "Notion 키"
+
+msgid "Internal integration secret"
+msgstr "내부 통합의 시크릿"
+
+msgid "Set by FOLDSHIP_API_KEY in wp-config.php."
+msgstr "wp-config.php의 FOLDSHIP_API_KEY로 설정되어 있습니다."
+
+msgid "Show key"
+msgstr "키 표시"
+
+msgid "Remove"
+msgstr "제거"
+
+msgid "Get a key"
+msgstr "키 받기"
+
+msgid "The key stays on your site and is only sent to Notion."
+msgstr "키는 사이트에만 저장되고 Notion에만 전송됩니다."
+
+msgid "Databases and pages"
+msgstr "데이터베이스와 페이지"
+
+msgid "Add database or page"
+msgstr "데이터베이스 또는 페이지 추가"
+
+msgid ""
+"Give access in Notion first: open the database or page and choose your "
+"integration under “Connections” in the “···” menu."
+msgstr ""
+"먼저 Notion에서 접근을 허용하세요. 데이터베이스나 페이지를 열고 “···” 메뉴의 "
+"“연결”에서 통합을 선택합니다."
+
+msgid "Also shared with the integration"
+msgstr "통합과 공유된 다른 항목"
+
+msgid "Body"
+msgstr "본문"
+
+msgid "Blocks"
+msgstr "블록"
+
+msgid ""
+"Visitors see the same. Blocks can be viewed and adjusted one by one in the "
+"block editor."
+msgstr ""
+"방문자에게는 똑같이 보입니다. 블록으로 저장하면 블록 편집기에서 하나씩 보고 "
+"조정할 수 있습니다."
+
+msgid ""
+"Images uploaded to Notion are always stored, because their addresses expire. "
+"By default, images from other websites load from there."
+msgstr ""
+"Notion에 업로드한 이미지는 주소가 만료되므로 항상 저장합니다. 다른 사이트의 "
+"이미지는 기본으로 원래 위치에서 불러옵니다."
+
+msgid "Store images from other websites, too"
+msgstr "다른 사이트의 이미지도 저장"
+
+msgid ""
+"Separate with commas. Websites that WordPress itself supports, such as X and "
+"Spotify, need no entry; all others are shown as link cards. Enter * to allow "
+"every website (not recommended)."
+msgstr ""
+"쉼표로 구분하세요. X나 Spotify처럼 WordPress가 지원하는 사이트는 입력하지 않"
+"아도 됩니다. 나머지는 링크 카드로 표시됩니다. *를 입력하면 모든 사이트를 허용"
+"합니다(권장하지 않음)."
+
+msgid "Websites allowed in embeds"
+msgstr "임베드를 허용할 사이트"
+
+msgid ""
+"Notion is the source. The next update overwrites changes made to the text in "
+"WordPress."
+msgstr ""
+"원본은 Notion입니다. WordPress에서 바꾼 본문은 다음 업데이트 때 덮어씁니다."
+
+msgid "Inline databases"
+msgstr "페이지 안의 데이터베이스"
+
+msgid "Default view"
+msgstr "기본 보기"
+
+msgid "Show all views"
+msgstr "모든 보기 표시"
+
+msgid "With tabs, as in Notion. When off, only the first view is shown."
+msgstr "Notion처럼 탭으로 표시합니다. 끄면 첫 번째 보기만 나타납니다."
+
+msgid "Choose a view for individual databases"
+msgstr "데이터베이스별로 보기 선택"
+
+msgid "Paste the link of a view to use its filters, sorting and properties."
+msgstr "보기 링크를 붙여넣으면 그 필터, 정렬, 속성을 사용합니다."
+
+msgid "Formulas and diagrams"
+msgstr "수식과 다이어그램"
+
+msgid ""
+"KaTeX and Mermaid come from your site by default. If the CDN cannot be "
+"reached, the files on your site are used."
+msgstr ""
+"KaTeX와 Mermaid는 기본으로 사이트에서 불러옵니다. CDN에 연결할 수 없으면 사이"
+"트의 파일을 사용합니다."
+
+msgid "Load from a CDN"
+msgstr "CDN에서 불러오기"
+
+msgid "Provider"
+msgstr "제공자"
+
+msgid "Custom"
+msgstr "직접 입력"
+
+msgid "Address"
+msgstr "주소"
+
+msgid "A mirror with the same paths as jsDelivr."
+msgstr "jsDelivr와 경로가 같은 미러."
+
+msgid ""
+"Check on the Connection page whether the database can be read. Then check "
+"the status property: only pages set to “Published” or “已发布” become "
+"public, the others are saved as drafts. Pages that failed, and why, are "
+"listed on the Overview page."
+msgstr ""
+"연결 페이지에서 데이터베이스를 읽을 수 있는지 확인하세요. 그다음 상태를 확인"
+"합니다. “Published”나 “已发布”인 페이지만 공개되고 나머지는 임시글로 저장됩니"
+"다. 실패한 페이지와 이유는 개요에 나옵니다."
+
+msgid "Why does a page not appear in WordPress?"
+msgstr "WordPress에 나타나지 않는 페이지가 있는 이유는 무엇인가요?"
+
+msgid ""
+"Notion is the only source. The next update overwrites the text and all "
+"mapped fields. Comments and fields without a mapping are kept."
+msgstr ""
+"Notion이 유일한 원본입니다. 다음 업데이트 때 본문과 연결된 모든 필드를 덮어씁"
+"니다. 댓글과 연결되지 않은 필드는 그대로 남습니다."
+
+msgid "What happens if I edit a post in WordPress?"
+msgstr "WordPress에서 글을 편집하면 어떻게 되나요?"
+
+msgid ""
+"A post moves to the WordPress trash only when Notion confirms that the page "
+"is in the trash. Network problems, rate limits or removed access never "
+"remove posts. To keep a post in any case, turn on “Keep when deleted in "
+"Notion” on its edit screen."
+msgstr ""
+"페이지가 휴지통에 있다고 Notion이 확인할 때만 글을 WordPress 휴지통으로 옮깁"
+"니다. 네트워크 문제, 요청 제한, 권한 회수 때문에 글이 삭제되는 일은 없습니"
+"다. 꼭 남겨 둘 글은 편집 화면에서 “Notion에서 삭제해도 유지”를 켜세요."
+
+msgid "What removes a post?"
+msgstr "언제 글이 제거되나요?"
+
+msgid ""
+"Subpages are published as pages of their own and keep their hierarchy. Links "
+"to synced pages point to this site; links to other Notion pages still lead "
+"to Notion."
+msgstr ""
+"하위 페이지는 별도 페이지로 발행되고 계층 구조도 유지됩니다. 동기화한 페이지"
+"로 가는 링크는 이 사이트로 연결되고, 나머지 Notion 링크는 그대로 Notion으로 "
+"연결됩니다."
+
+msgid "What about subpages and links between pages?"
+msgstr "하위 페이지와 페이지 사이의 링크는 어떻게 되나요?"
+
+msgid ""
+"Images and attachments uploaded to Notion are stored in the WordPress media "
+"library, each file once, up to 50 MB, because their addresses expire after "
+"about an hour. Images from other websites load from there, unless you choose "
+"to store them on the Content page. Featured images are always stored."
+msgstr ""
+"Notion에 업로드한 이미지와 첨부 파일은 약 1시간 뒤 주소가 만료되므로 "
+"WordPress 미디어 라이브러리에 저장합니다. 같은 파일은 한 번만, 최대 50 MB까"
+"지 저장합니다. 다른 사이트의 이미지는 콘텐츠 페이지에서 저장을 선택하지 않는 "
+"한 원래 위치에서 불러옵니다. 특성 이미지는 항상 저장합니다."
+
+msgid "Where are images and attachments stored?"
+msgstr "이미지와 첨부 파일은 어디에 저장되나요?"
+
+msgid "Documentation and source code"
+msgstr "문서와 소스 코드"
+
+msgid "Report a problem"
+msgstr "문제 신고"
+
+msgid "Improve a translation"
+msgstr "번역 개선하기"
+
+msgid "FAQ"
+msgstr "자주 묻는 질문"
+
+msgid "Support"
+msgstr "도움받기"
+
+msgid "About"
+msgstr "정보"
+
+msgid "WordPress looks for new versions twice a day."
+msgstr "WordPress가 하루에 두 번 새 버전을 확인합니다."
+
+msgid "Check for updates"
+msgstr "업데이트 확인"
+
+msgid "Update"
+msgstr "업데이트"
+
+msgid "Just someone who likes to tinker and vibe code things."
+msgstr "이것저것 만져 보고 바이브 코딩하는 걸 좋아하는 평범한 사람입니다."
+
+msgid "Free software under the GPL. Not affiliated with Notion or WordPress."
+msgstr ""
+"GPL 자유 소프트웨어입니다. Notion이나 WordPress와 제휴 관계가 없습니다."
+
+msgid "Post"
+msgstr "글"
+
+msgid "Title"
+msgstr "제목"
+
+msgid "A status, select or checkbox. A checked box publishes the page."
+msgstr "상태, 선택 또는 체크박스. 체크하면 페이지를 발행합니다."
+
+msgid "Status"
+msgstr "상태"
+
+msgid "Post, Page, or the name of a custom post type."
+msgstr "Post, Page 또는 사용자 정의 글 유형의 이름."
+
+msgid "Type"
+msgstr "유형"
+
+msgid "Publish date"
+msgstr "발행일"
+
+msgid "Slug"
+msgstr "슬러그"
+
+msgid "Author"
+msgstr "글쓴이"
+
+msgid "Finds the WordPress user by email, username or display name."
+msgstr "이메일, 사용자명 또는 표시 이름으로 WordPress 사용자를 찾습니다."
+
+msgid "Password"
+msgstr "비밀번호"
+
+msgid "Presentation and organization"
+msgstr "표시와 분류"
+
+msgid "Excerpt"
+msgstr "요약"
+
+msgid "Featured image"
+msgstr "특성 이미지"
+
+msgid ""
+"Without an image, the cover of the page is used. Leave the name blank to use "
+"neither."
+msgstr ""
+"이미지가 없으면 페이지 커버를 사용합니다. 둘 다 쓰지 않으려면 이름을 비워 두"
+"세요."
+
+msgid "Categories"
+msgstr "카테고리"
+
+msgid "Tags"
+msgstr "태그"
+
+msgid "Languages"
+msgstr "언어"
+
+msgid "Language"
+msgstr "언어"
+
+msgid "The name or code of a language, for example “English” or “en”."
+msgstr "언어의 이름이나 코드(예: “한국어” 또는 “ko”)."
+
+msgid "A relation to the same page in other languages."
+msgstr "다른 언어로 된 같은 페이지와의 관계형 속성."
+
+msgid "Translations"
+msgstr "번역"
+
+#. translators: %s: name of the active plugin.
+#, php-format
+msgid "Saved to %s."
+msgstr "%s에 저장합니다."
+
+msgid "Needs Polylang or WPML."
+msgstr "Polylang 또는 WPML이 필요합니다."
+
+msgid "Search engines"
+msgstr "검색 엔진"
+
+msgid "SEO title"
+msgstr "SEO 제목"
+
+msgid "SEO description"
+msgstr "SEO 설명"
+
+msgid "Focus keyword"
+msgstr "초점 키워드"
+
+msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr "Yoast SEO, Rank Math, SEOPress 또는 The SEO Framework가 필요합니다."
+
+msgid "Values that publish the page, separated by commas."
+msgstr "페이지를 발행하는 값. 쉼표로 구분합니다."
+
+msgid "Pending review"
+msgstr "검토 대기"
+
+msgid "Values that wait for approval in WordPress."
+msgstr "WordPress에서 승인을 기다리는 값."
+
+msgid "Private"
+msgstr "비공개"
+
+msgid "Values that make it private."
+msgstr "비공개로 만드는 값."
+
+msgid ""
+"Enter property names. Separate alternatives with commas: the first one that "
+"exists is used. Leave a field empty to manage it in WordPress."
+msgstr ""
+"속성 이름을 입력하세요. 쉼표로 여러 이름을 적으면 처음 발견한 것을 사용합니"
+"다. WordPress에서 관리할 필드는 비워 두세요."
+
+msgid "What the status means"
+msgstr "상태의 의미"
+
+msgid "All other pages"
+msgstr "나머지 모든 페이지"
+
+msgid "Save as draft"
+msgstr "임시글로 저장"
+
+msgid "Do not import"
+msgstr "가져오지 않기"
+
+msgid "A post that exists already becomes a draft either way."
+msgstr "이미 있는 글은 두 경우 모두 임시글이 됩니다."
+
+msgid "Posts that exist already"
+msgstr "기존 글"
+
+msgid ""
+"A new page replaces the post that has its slug, instead of creating a second "
+"one. The former text stays in the revisions."
+msgstr ""
+"새 페이지는 글을 하나 더 만들지 않고 같은 슬러그의 글을 이어받습니다. 이전 본"
+"문은 리비전에 남습니다."
+
+msgid "Take over posts with the same slug"
+msgstr "같은 슬러그의 글 이어받기"
+
+msgid "Custom fields"
+msgstr "사용자 정의 필드"
+
+msgid "Add field"
+msgstr "필드 추가"
+
+msgid ""
+"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
+"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+msgstr ""
+"WordPress 사용자 정의 필드로 저장합니다. Advanced Custom Fields를 지원합니"
+"다. “택소노미” 유형에는 product_cat처럼 이름을 입력하세요."
+
+msgid "Address in Notion"
+msgstr "Notion에 쓸 주소"
+
+msgid ""
+"A property of the type URL or text. Leave it empty, and the plugin changes "
+"nothing in Notion."
+msgstr ""
+"URL 또는 텍스트 유형의 속성. 비워 두면 플러그인이 Notion을 전혀 바꾸지 않습니"
+"다."
+
+msgid "Write the address of the post to"
+msgstr "글 주소를 쓸 속성"
+
+msgid "The integration needs the capability to update content for this."
+msgstr "통합에 콘텐츠 업데이트 권한이 있어야 합니다."
+
+msgid "Restore default names"
+msgstr "기본 이름 복원"
+
+msgid "Connect to Notion"
+msgstr "Notion에 연결"
+
+msgid ""
+"Write in Notion, publish here. All it takes is a key, and a database or page."
+msgstr ""
+"Notion에서 쓰고 여기에 발행하세요. 키 하나와 데이터베이스나 페이지 하나면 됩"
+"니다."
+
+msgid "Paste the Notion key"
+msgstr "Notion 키 붙여넣기"
+
+msgid "Create an internal integration in Notion, then copy its secret."
+msgstr "Notion에서 내부 통합을 만든 다음 시크릿을 복사하세요."
+
+msgid "Open Notion integrations"
+msgstr "Notion 통합 열기"
+
+msgid "Choose what to publish"
+msgstr "발행할 항목 선택"
+
+msgid ""
+"In Notion, open the database or page and choose the integration under "
+"“Connections” in the “···” menu. It then appears here. You can also paste "
+"its link."
+msgstr ""
+"Notion에서 데이터베이스나 페이지를 열고 “···” 메뉴의 “연결”에서 통합을 선택하"
+"면 여기에 나타납니다. 링크를 붙여넣어도 됩니다."
+
+msgid "Look again"
+msgstr "다시 찾기"
+
+msgid "Connect and sync"
+msgstr "연결하고 동기화"
+
+msgid "Sync now"
+msgstr "지금 동기화"
+
+msgid "Stop"
+msgstr "중지"
+
+msgid "Show details"
+msgstr "자세히 보기"
+
+msgid "Scheduled tasks are late"
+msgstr "예약 작업이 늦어지고 있습니다"
+
+msgid ""
+"WordPress runs scheduled tasks when someone visits the site. If there are "
+"few visits, or DISABLE_WP_CRON is set, let the server request this address "
+"every 5 minutes:"
+msgstr ""
+"WordPress는 누군가 사이트를 방문할 때 예약 작업을 실행합니다. 방문자가 적거"
+"나 DISABLE_WP_CRON을 설정했다면 서버에서 5분마다 이 주소를 호출하세요:"
+
+msgid "All content"
+msgstr "모든 콘텐츠"
+
+msgid "Next sync"
+msgstr "다음 동기화"
+
+msgid "Recent syncs"
+msgstr "최근 동기화"
+
+msgid "Scheduled syncs without changes are not listed."
+msgstr "변경이 없었던 예약 동기화는 표시하지 않습니다."
+
+msgid "Import everything again"
+msgstr "전부 다시 가져오기"
+
+msgid ""
+"Not needed normally. Use it after changing the theme, restoring a backup, or "
+"when content looks wrong."
+msgstr ""
+"보통은 필요하지 않습니다. 테마를 바꾸거나 백업을 복원한 뒤, 또는 콘텐츠가 이"
+"상해 보일 때 사용하세요."
+
+msgid "Full sync…"
+msgstr "전체 동기화…"
+
+msgid "Overview"
+msgstr "개요"
+
+msgid "Choose what to publish from Notion."
+msgstr "Notion에서 무엇을 발행할지 선택합니다."
+
+msgid "Connection"
+msgstr "연결"
+
+msgid "Sync"
+msgstr "동기화"
+
+msgid "When to update, and what happens when something is deleted in Notion."
+msgstr "언제 업데이트할지, Notion에서 삭제하면 어떻게 할지 정합니다."
+
+msgid "Fields"
+msgstr "필드"
+
+msgid "Which Notion property fills which WordPress field."
+msgstr "어떤 Notion 속성이 어떤 WordPress 필드를 채우는지 정합니다."
+
+msgid "Content"
+msgstr "콘텐츠"
+
+msgid "How text, inline databases and formulas are shown."
+msgstr "본문, 페이지 안의 데이터베이스, 수식을 표시하는 방법."
+
+msgid "Advanced"
+msgstr "고급"
+
+msgid "Performance, language, logs and uninstalling."
+msgstr "성능, 언어, 로그, 플러그인 제거."
+
+msgid "Common questions and support."
+msgstr "자주 묻는 질문과 도움받기."
+
+msgid "Help"
+msgstr "도움말"
+
+msgid "Plugin settings"
+msgstr "플러그인 설정"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "Automatic sync"
+msgstr "자동 동기화"
+
+msgid "Every 10 minutes"
+msgstr "10분마다"
+
+msgid "Hourly"
+msgstr "매시간"
+
+msgid "Twice daily"
+msgstr "하루 두 번"
+
+msgid "Daily"
+msgstr "매일"
+
+msgid "Weekly"
+msgstr "매주"
+
+msgid "Every two weeks"
+msgstr "2주마다"
+
+msgid "Monthly"
+msgstr "매월"
+
+msgid "Manual only"
+msgstr "수동으로만"
+
+msgid "Best left on. When off, every sync imports all pages again."
+msgstr ""
+"켜 두는 것이 좋습니다. 끄면 동기화할 때마다 모든 페이지를 다시 가져옵니다."
+
+msgid "Only process changed pages"
+msgstr "변경된 페이지만 처리"
+
+msgid "Email when syncing stops working"
+msgstr "동기화가 멈추면 이메일 보내기"
+
+#. translators: %s: email address.
+#, php-format
+msgid "One message to %s when Notion could not be read for a day."
+msgstr "하루 동안 Notion을 읽지 못하면 %s(으)로 메일을 한 번 보냅니다."
+
+msgid "Deletions"
+msgstr "삭제"
+
+msgid "Handles the post when its page is moved to the trash in Notion."
+msgstr "Notion에서 페이지가 휴지통으로 가면 글을 어떻게 할지 정합니다."
+
+msgid "Sync deletions"
+msgstr "삭제도 동기화"
+
+msgid "What to do"
+msgstr "처리 방법"
+
+msgid "Move to trash"
+msgstr "휴지통으로 이동"
+
+msgid "Make draft"
+msgstr "임시글로 전환"
+
+msgid ""
+"Failed reads and removed access do not count as deleted, so posts are kept. "
+"Restoring a page in Notion restores its post."
+msgstr ""
+"읽기 실패와 권한 회수는 삭제로 보지 않으므로 글이 남습니다. Notion에서 페이지"
+"를 복원하면 글도 복원됩니다."
+
+msgid "Instant updates"
+msgstr "즉시 업데이트"
+
+msgid ""
+"Changes in Notion show up right away instead of with the next scheduled "
+"sync. The switch takes effect at once, without saving."
+msgstr ""
+"다음 예약 동기화를 기다리지 않고 Notion의 변경이 바로 나타납니다. 이 스위치"
+"는 저장하지 않아도 바로 적용됩니다."
+
+msgid "Receive change notifications from Notion"
+msgstr "Notion에서 변경 알림 받기"
+
+msgid ""
+"Open your integration in Notion, create a subscription on its Webhooks page, "
+"and paste this address:"
+msgstr ""
+"Notion에서 통합을 열고 Webhooks 페이지에서 구독을 만든 다음 이 주소를 붙여넣"
+"으세요:"
+
+msgid "Copy"
+msgstr "복사"
+
+msgid ""
+"Notion only accepts public addresses that start with https://. Turn on HTTPS "
+"for your site first."
+msgstr ""
+"Notion은 https://로 시작하는 공개 주소만 받습니다. 먼저 사이트에서 HTTPS를 켜"
+"세요."
+
+msgid ""
+"Notion sends a verification token right away, and it appears here by itself. "
+"Paste it back into Notion:"
+msgstr ""
+"Notion이 바로 확인 토큰을 보내며 여기에 자동으로 나타납니다. Notion에 다시 붙"
+"여넣으세요:"
+
+msgid "Accepts only notifications that really come from Notion. Best left on."
+msgstr "실제로 Notion에서 온 알림만 받습니다. 켜 두는 것이 좋습니다."
+
+msgid "Verify signatures"
+msgstr "서명 확인"
+
+msgid "Allow only these IPs"
+msgstr "이 IP만 허용"
+
+msgid ""
+"Optional, separate with commas. Behind a reverse proxy, the site sees the IP "
+"of the proxy."
+msgstr ""
+"선택 사항이며 쉼표로 구분합니다. 리버스 프록시 뒤에 있으면 사이트에는 프록시"
+"의 IP가 보입니다."
+
+msgid "The text is too long to check its embeds."
+msgstr "본문이 너무 길어 임베드를 검사할 수 없습니다."
+
+msgid ""
+"This does not look like a key. Copy the complete secret from the Notion "
+"integration page."
+msgstr ""
+"키가 아닌 것 같습니다. Notion 통합 페이지에서 시크릿 전체를 복사하세요."
+
+msgid "Enter a custom CDN address that starts with https://."
+msgstr "https://로 시작하는 CDN 주소를 입력하세요."
+
+msgid "The link of an inline database is not valid."
+msgstr "페이지 안의 데이터베이스 링크 중 올바르지 않은 것이 있습니다."
+
+msgid "Previous month"
+msgstr "이전 달"
+
+msgid "Next month"
+msgstr "다음 달"
+
+msgid "This formula could not be rendered. Its source is shown."
+msgstr "이 수식을 표시하지 못했습니다. 대신 원본을 보여 줍니다."
+
+msgid "This diagram could not be rendered"
+msgstr "이 다이어그램을 표시하지 못했습니다"
+
+msgid "The folder of the plugin could not be prepared."
+msgstr "플러그인 폴더를 준비하지 못했습니다."
+
+msgid "GitHub did not answer. Please try again later."
+msgstr "GitHub가 응답하지 않습니다. 나중에 다시 시도하세요."
+
+#. translators: %s: name of a Notion property.
+#, php-format
+msgid ""
+"The property “%s” cannot store an address. Use one of the type URL or text."
+msgstr ""
+"속성 “%s”에는 주소를 저장할 수 없습니다. URL 또는 텍스트 유형을 사용하세요."
+
+msgid ""
+"The process stopped several times while handling this page (out of memory or "
+"time), so the page was skipped. It is tried again when you edit it or run a "
+"full sync."
+msgstr ""
+"이 페이지를 처리하다 여러 번 멈춰(메모리 또는 시간 부족) 건너뛰었습니다. 페이"
+"지를 편집하거나 전체 동기화를 실행하면 다시 시도합니다."
+
+msgid ""
+"The integration may not change pages. In its settings in Notion, allow it to "
+"update content."
+msgstr ""
+"통합에 페이지를 바꿀 권한이 없습니다. Notion의 통합 설정에서 콘텐츠 업데이트"
+"를 허용하세요."
+
+msgid "The sender’s IP address is not allowed."
+msgstr "보낸 쪽의 IP 주소가 허용되지 않습니다."
+
+msgid "The request is not JSON."
+msgstr "요청이 JSON이 아닙니다."
+
+msgid ""
+"Another verification token is in use. To replace it, click “Receive a new "
+"one”, then send it again in Notion."
+msgstr ""
+"다른 확인 토큰을 사용하고 있습니다. 바꾸려면 “새로 받기”를 클릭한 다음 Notion"
+"에서 다시 보내세요."
+
+msgid "The notification does not name its event type."
+msgstr "알림에 이벤트 유형이 없습니다."
+
+msgid "The time of the notification is too far from the time of the server."
+msgstr "알림 시각이 서버 시각과 크게 다릅니다."
+
+msgid ""
+"There is no verification token to check the signature with. Send the token "
+"again in Notion."
+msgstr "서명을 확인할 토큰이 없습니다. Notion에서 토큰을 다시 보내세요."
+
+msgid ""
+"The signature is wrong. If you created a new subscription in Notion, click "
+"“Receive a new one”."
+msgstr ""
+"서명이 올바르지 않습니다. Notion에서 새 구독을 만들었다면 “새로 받기”를 클릭"
+"하세요."
+
+msgid "There is no valid Notion key yet."
+msgstr "아직 올바른 Notion 키가 없습니다."
+
+msgid "Could not connect to Notion: "
+msgstr "Notion에 연결하지 못했습니다: "
+
+#. translators: %1$d: HTTP status code, %2$s: error message returned by Notion.
+#, php-format
+msgid "Notion API error (%1$d): %2$s"
+msgstr "Notion API 오류(%1$d): %2$s"
+
+msgid "The response could not be read"
+msgstr "응답을 읽지 못했습니다"
+
+msgid "Notion returned an incomplete list of pages."
+msgstr "Notion이 보낸 페이지 목록이 완전하지 않습니다."
+
+msgid "The Notion database is too large to list all of its pages."
+msgstr "Notion 데이터베이스가 너무 커서 모든 페이지를 나열할 수 없습니다."
+
+msgid ""
+"Notion returned wrong page cursors. Stopped to avoid incomplete content."
+msgstr ""
+"Notion이 잘못된 페이지 커서를 보냈습니다. 콘텐츠가 빠지지 않도록 중지했습니"
+"다."
+
+msgid "The data source of this Notion database cannot be accessed."
+msgstr "이 Notion 데이터베이스의 데이터 소스에 접근할 수 없습니다."
+
+msgid "Notion returned an incomplete list of blocks."
+msgstr "Notion이 보낸 블록 목록이 완전하지 않습니다."
+
+msgid "The chosen view does not belong to this inline database."
+msgstr "선택한 보기가 이 데이터베이스의 것이 아닙니다."
+
+msgid "Table of contents"
+msgstr "목차"
+
+msgid "Breadcrumbs"
+msgstr "이동 경로"
+
+msgid "View in Notion"
+msgstr "Notion에서 보기"
+
+msgid "Your browser cannot play this video."
+msgstr "브라우저에서 이 동영상을 재생할 수 없습니다."
+
+msgid "Your browser cannot play this audio."
+msgstr "브라우저에서 이 오디오를 재생할 수 없습니다."
+
+msgid "Download file"
+msgstr "파일 다운로드"
+
+msgid "View PDF document"
+msgstr "PDF 문서 보기"
+
+msgid "Embedded content"
+msgstr "임베드 콘텐츠"
+
+msgid "Video player"
+msgstr "동영상 플레이어"
+
+msgid "F Y"
+msgstr "Y년 n월"
+
+#. translators: PHP date format of a month with its year, where there is little space.
+msgctxt "short"
+msgid "M Y"
+msgstr "Y년 n월"
+
+msgid "No date"
+msgstr "날짜 없음"
+
+msgid "Count"
+msgstr "개수"
+
+msgid "Sum"
+msgstr "합계"
+
+msgid "Average"
+msgstr "평균"
+
+msgid "Median"
+msgstr "중앙값"
+
+msgid "Minimum"
+msgstr "최솟값"
+
+msgid "Maximum"
+msgstr "최댓값"
+
+msgid "Range"
+msgstr "범위"
+
+msgid "Unique values"
+msgstr "고유 값"
+
+msgid "Empty"
+msgstr "비어 있음"
+
+msgid "Filled in"
+msgstr "입력됨"
+
+msgid "Checked"
+msgstr "체크됨"
+
+msgid "Unchecked"
+msgstr "체크 안 됨"
+
+#. translators: %s: number of days.
+#, php-format
+msgid "%s days"
+msgstr "%s일"
+
+msgid "Show data"
+msgstr "데이터 보기"
+
+msgid "Uncategorized"
+msgstr "미분류"
+
+msgid "Table"
+msgstr "표"
+
+msgid "Board"
+msgstr "보드"
+
+msgid "Gallery"
+msgstr "갤러리"
+
+msgid "List"
+msgstr "리스트"
+
+msgid "Calendar"
+msgstr "캘린더"
+
+msgid "Timeline"
+msgstr "타임라인"
+
+msgid "Chart"
+msgstr "차트"
+
+msgid "Map"
+msgstr "지도"
+
+msgid "Form"
+msgstr "양식"
+
+msgid "Dashboard"
+msgstr "대시보드"
+
+msgid "Database view"
+msgstr "데이터베이스 보기"
+
+msgid "This form is closed"
+msgstr "이 양식은 마감되었습니다"
+
+msgid "Fill in the form"
+msgstr "양식 작성하기"
+
+msgid "No entries"
+msgstr "항목 없음"
+
+#. translators: %s: last characters of the Notion page ID.
+#, php-format
+msgid "Untitled %s"
+msgstr "제목 없는 %s"
+
+msgid "Enter the Notion key and a database first."
+msgstr "먼저 Notion 키와 데이터베이스를 입력하세요."
+
+msgid "These items do not belong to a connected Notion database."
+msgstr "연결된 Notion 데이터베이스에 속하지 않는 항목입니다."
+
+msgid "Another sync is running. Please try again later."
+msgstr "다른 동기화가 실행 중입니다. 나중에 다시 시도하세요."
+
+msgid "This database is no longer in the settings."
+msgstr "이 데이터베이스는 더 이상 설정에 없습니다."
+
+msgid ""
+"Publishes Notion databases as WordPress posts and keeps them up to date."
+msgstr ""
+"Notion 데이터베이스를 WordPress 글로 발행하고 항상 최신으로 유지합니다."

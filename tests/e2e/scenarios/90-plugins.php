@@ -1,11 +1,13 @@
 <?php
 declare(strict_types=1);
 
-if ( ! class_exists( 'ACF' ) ) {
-	return; // "tests/e2e/run.sh --acf" installs it.
+use Foldship\Handlers\Post_Languages;
+
+if ( ! class_exists( 'ACF' ) || ! defined( 'POLYLANG_VERSION' ) ) {
+	return; // "tests/e2e/run.sh --plugins" installs them.
 }
 
-E2E::scenario( 'Advanced Custom Fields shows what is in Notion', static function (): void {
+E2E::scenario( 'with the real Advanced Custom Fields: shows what is in Notion', static function (): void {
 	$fields = array(
 		'note'   => array( 'type' => 'text' ),
 		'text'   => array( 'type' => 'textarea' ),
@@ -79,4 +81,52 @@ E2E::scenario( 'Advanced Custom Fields shows what is in Notion', static function
 	wp_cache_flush();
 	acf_get_store( 'values' )->reset();
 	E2E::same( 'what is cleared in Notion is empty', array(), array_filter( get_fields( $post ) ) );
+} );
+
+E2E::scenario( 'with the real Polylang: posts get their language and their translations', static function (): void {
+	E2E::same( 'languages are found by code, locale and name', array( 'fr', 'fr', 'fr', 'fr', 'fr', 'zh', 'zh', '' ), array_map( array( Post_Languages::class, 'find' ), array( 'fr', 'fr-FR', 'French', 'français', '法语', '中文', 'Chinese', 'PHP' ) ) );
+
+	$row = static function ( string $id, string $title, ?string $language, array $translations = array(), int $age = 7200 ): array {
+		$relation = array( 'type' => 'relation', 'relation' => array_map( static fn( string $other ): array => array( 'id' => $other ), $translations ) );
+		return E2E::page( $id, $title, array( 'Language' => E2E::select( $language ), 'Translations' => $relation, 'Category' => E2E::select( 'News' ), 'Tags' => E2E::multi( 'Notion' ) ), array( 'last_edited_time' => gmdate( 'c', time() - $age ) ) );
+	};
+	$english = E2E::id();
+	$french  = E2E::id();
+	$chinese = E2E::id();
+	$plain   = E2E::id();
+	$child   = E2E::block( 'child_page', array( 'title' => 'Sous-page' ) );
+	// The relation of the first one names a page that does not exist here yet.
+	E2E::add( $row( $french, 'Bonjour', 'French', array( $english ), 7300 ), array( $child ) );
+	E2E::add( array( 'properties' => array( 'title' => array( 'type' => 'title', 'title' => E2E::rich( 'Sous-page' ) ) ) ) + E2E::page( $child['id'], 'Sous-page', array(), array( 'parent' => array( 'type' => 'page_id', 'page_id' => $french ) ) ), array( E2E::p( 'x' ) ) );
+	E2E::add( $row( $english, 'Hello', 'English' ) );
+	E2E::add( $row( $chinese, '你好', '中文', array( $english ) ) );
+	E2E::add( $row( $plain, 'Anything', null ) );
+	E2E::sync();
+	$post     = static fn( string $id ): int => E2E::post( $id )->ID;
+	$language = static fn( string $id ): string => (string) pll_get_post_language( $post( $id ) );
+	$others   = static function ( string $id ) use ( $post ): array {
+		$found = pll_get_post_translations( $post( $id ) );
+		ksort( $found );
+		return $found;
+	};
+	E2E::same( 'the language comes from Notion', array( 'en', 'fr', 'zh' ), array_map( $language, array( $english, $french, $chinese ) ) );
+	E2E::same( 'a subpage has that of its parent', 'fr', $language( $child['id'] ) );
+	E2E::same( 'without one, Polylang decides', 'en', $language( $plain ) );
+	$all = array( 'en' => $post( $english ), 'fr' => $post( $french ), 'zh' => $post( $chinese ) );
+	E2E::same( 'all three are translations of each other', array( $all, $all, $all ), array( $others( $english ), $others( $french ), $others( $chinese ) ) );
+	E2E::same( 'categories and tags exist in every language', array( array( 'News', 'Notion' ), array( 'News', 'Notion' ) ), array_map( static fn( string $id ): array => array( get_the_category( $post( $id ) )[0]->name ?? '', get_the_tags( $post( $id ) )[0]->name ?? '' ), array( $french, $chinese ) ) );
+	E2E::same( 'and only where a post needs them', array( 'News fr', 'News en', 'News zh' ), array_map( static fn( string $id ): string => get_term( (int) $id )->name . ' ' . pll_get_term_language( (int) $id ), $GLOBALS['wpdb']->get_col( "SELECT term_id FROM {$GLOBALS['wpdb']->terms} WHERE name = 'News' ORDER BY slug" ) ) );
+	$terms = static fn(): int => (int) wp_count_terms( array( 'taxonomy' => array( 'category', 'post_tag' ), 'hide_empty' => false, 'lang' => '' ) );
+	$count = $terms();
+
+	E2E::mock( 'stats' );
+	E2E::sync();
+	E2E::check( 'nothing is read again', 4 >= E2E::mock( 'stats' )['total'] );
+
+	E2E::add( $row( $chinese, '你好', '中文', array(), 300 ) );
+	E2E::add( $row( $plain, 'Anything', 'fr', array(), 300 ) );
+	E2E::sync();
+	E2E::same( 'an emptied relation separates the translation', array( array( 'zh' => $post( $chinese ) ), array( 'en' => $post( $english ), 'fr' => $post( $french ) ) ), array( $others( $chinese ), $others( $english ) ) );
+	E2E::same( 'a language can change', 'fr', $language( $plain ) );
+	E2E::same( 'without more categories or tags', $count, $terms() );
 } );

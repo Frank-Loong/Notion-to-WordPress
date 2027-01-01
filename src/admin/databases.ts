@@ -104,17 +104,19 @@ async function matchFields(): Promise<void> {
     match.classList.toggle('is-matched', names.length > 0);
     match.replaceChildren(
       ...(names.length
-        ? [icon('check'), [...new Set(names)].join('、')]
+        ? [icon('check'), [...new Set(names)].join(', ')]
         : [missing])
     );
   };
+  const empty = ({ id }: HTMLInputElement) =>
+    id === 'address_property' ? 'off' : 'not_synced';
   const showField = (input: HTMLInputElement) =>
     show(
       input,
       found
         .map(database => matchProperty(input.value, database.properties)?.name)
         .filter((name): name is string => name !== undefined),
-      found.length ? t(input.value.trim() ? 'no_match' : 'not_synced') : ''
+      found.length ? t(input.value.trim() ? 'no_match' : empty(input)) : ''
     );
   const showStatuses = () => {
     const names = byId<HTMLInputElement>('mapping_status').value;
@@ -169,7 +171,7 @@ async function offerMore(
 ): Promise<void> {
   const group = byId('foldship-more-sources');
   const key = enteredKey();
-  if (!key && !window.notionToWp.state.key_hint) return;
+  if (!key && !window.foldship.state.key_hint) return;
   const sources = await findSources(key, again).catch(() => []);
   const used = new Set(inputs().map(input => idOf(input.value)));
   const others = sources.filter(source => !used.has(source.id));

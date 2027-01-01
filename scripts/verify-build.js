@@ -4,7 +4,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { unzipSync } = require('fflate');
-const { name, formerName, version, packAll } = require('./build');
+const { name, version, packAll } = require('./build');
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -28,7 +28,7 @@ try {
     assert.ok(fs.existsSync(packed), `${packed} is missing: run "npm run build" first`);
     assert.ok(fs.readFileSync(packed).equals(archive), `packing ${file} again gives another archive`);
   }
-  const [release, transition, directory] = Object.values(archives).map(archive => unzipSync(archive));
+  const [release, directory] = Object.values(archives).map(archive => unzipSync(archive));
 
   const entries = Object.keys(release);
   for (const required of [
@@ -53,14 +53,8 @@ try {
   ]) {
     assert.ok(entries.includes(`${name}/${required}`), `${required} is missing in the archive`);
   }
-  const unexpected = entries.filter(entry => !/\.(php|txt|js|css|woff2|svg|png|jpe?g|webp|pot?|mo)$|\/LICENSE$/.test(entry));
+  const unexpected = entries.filter(entry => !/\.(php|txt|js|css|woff2|svg|png|jpe?g|webp|mo)$|\/LICENSE$/.test(entry));
   assert.deepEqual(unexpected, [], 'the archive must only contain files that WordPress needs');
-
-  assert.deepEqual(
-    Object.keys(transition).sort(),
-    [...entries.map(entry => entry.replace(name, formerName)), `${formerName}/${formerName}.php`].sort(),
-    'sites with the former name get the same files, and one that points to foldship.php'
-  );
 
   assert.deepEqual(
     Object.keys(directory).sort(),

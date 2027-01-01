@@ -90,7 +90,7 @@ class API {
 	/**
 	 * Send requests and retry each one that failed for a temporary reason.
 	 *
-	 * All requests this plugin makes are reads (queries use POST), so repeating one is always safe.
+	 * They read something, or set a property to a value, so repeating one is always safe.
 	 *
 	 * @param array<int|string, array{0: string, 1: string, 2: array<string, mixed>, 3?: string}> $requests
 	 * @return array<int|string, array<string, mixed>|API_Exception>
@@ -390,6 +390,20 @@ class API {
 			$endpoints[ $page_id ] = 'pages/' . $page_id;
 		}
 		return $this->batch_send_requests( $endpoints );
+	}
+
+	/**
+	 * Change properties of pages. Everything else in this class only reads.
+	 *
+	 * @param array<string, array<string, mixed>> $properties Values by name, by page ID.
+	 * @return array<int|string, array<string, mixed>|API_Exception> The changed pages, keyed by page ID.
+	 */
+	public function update_pages( array $properties ): array {
+		$requests = array();
+		foreach ( $properties as $page_id => $values ) {
+			$requests[ $page_id ] = array( 'pages/' . $page_id, 'PATCH', array( 'properties' => $values ) );
+		}
+		return $this->request_all( $requests );
 	}
 
 	/**

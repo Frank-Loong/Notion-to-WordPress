@@ -85,9 +85,9 @@ jobs:
         with:
           node-version: '22'
       - run: tests/e2e/run.sh
-      - name: With Advanced Custom Fields
+      - name: With Advanced Custom Fields and Polylang
         if: ${{ !cancelled() && matrix.wordpress == 'latest' }}
-        run: tests/e2e/run.sh --acf
+        run: tests/e2e/run.sh --plugins
       - name: The built archives, with Plugin Check
         if: ${{ !cancelled() && matrix.wordpress == 'latest' }}
         run: npm ci && npm run build && tests/e2e/run.sh --packages

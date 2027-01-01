@@ -81,18 +81,25 @@ export interface NotionDatabase {
   properties: NotionProperty[];
 }
 
-export interface NotionToWpConfig {
+/** A newer version, or empty strings. Only in the edition from GitHub. */
+export interface PluginUpdate {
+  version: string;
+  url: string;
+}
+
+export interface FoldshipConfig {
   ajax_url: string;
   nonce: string;
   locale: string;
   state: PluginState;
   webhook: WebhookState;
+  update?: PluginUpdate;
   i18n: Record<string, string>;
 }
 
 declare global {
   interface Window {
-    notionToWp: NotionToWpConfig;
+    foldship: FoldshipConfig;
     foldshipCode: { copy: string; copied: string };
     foldshipContent: { previous: string; next: string };
     foldshipRender: {

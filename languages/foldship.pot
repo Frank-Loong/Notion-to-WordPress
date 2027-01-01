@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.4.0\n"
+"Project-Id-Version: Foldship 2.5.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -284,6 +284,16 @@ msgstr ""
 
 #: admin/Settings_Page.php
 msgid "Close"
+msgstr ""
+
+#: admin/Settings_Page.php
+msgid "This is the newest version"
+msgstr ""
+
+#. translators: %1$s: version number.
+#: admin/Settings_Page.php
+#, php-format
+msgid "Version %1$s is available"
 msgstr ""
 
 #: admin/Settings_Page.php
@@ -584,7 +594,7 @@ msgstr ""
 msgid "Open Foldship"
 msgstr ""
 
-#: admin/Site_Health.php
+#: admin/Site_Health.php admin/views/help.php
 msgid "Version"
 msgstr ""
 
@@ -752,7 +762,7 @@ msgid "Get a key"
 msgstr ""
 
 #: admin/views/connection.php
-msgid "The key stays on your site and is only used to read from Notion."
+msgid "The key stays on your site and is only sent to Notion."
 msgstr ""
 
 #: admin/views/connection.php
@@ -934,6 +944,10 @@ msgid "Report a problem"
 msgstr ""
 
 #: admin/views/help.php
+msgid "Improve a translation"
+msgstr ""
+
+#: admin/views/help.php
 msgid "FAQ"
 msgstr ""
 
@@ -946,28 +960,23 @@ msgid "About"
 msgstr ""
 
 #: admin/views/help.php
-msgid "Tech enthusiast & AI player"
+msgid "WordPress looks for new versions twice a day."
 msgstr ""
 
 #: admin/views/help.php
-msgid "Email"
+msgid "Check for updates"
 msgstr ""
 
 #: admin/views/help.php
-msgid "Website"
+msgid "Update"
 msgstr ""
 
 #: admin/views/help.php
-msgid "License: GPL-3.0-or-later"
+msgid "Just someone who likes to tinker and vibe code things."
 msgstr ""
 
 #: admin/views/help.php
-msgid "Open source projects consulted during development:"
-msgstr ""
-
-#: admin/views/help.php
-msgid ""
-"Foldship is an independent project, not affiliated with Notion or WordPress."
+msgid "Free software under the GPL. Not affiliated with Notion or WordPress."
 msgstr ""
 
 #: admin/views/mapping.php
@@ -1041,6 +1050,36 @@ msgid "Tags"
 msgstr ""
 
 #: admin/views/mapping.php
+msgid "Languages"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Language"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "The name or code of a language, for example “English” or “en”."
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "A relation to the same page in other languages."
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Translations"
+msgstr ""
+
+#. translators: %s: name of the active plugin.
+#: admin/views/mapping.php
+#, php-format
+msgid "Saved to %s."
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Needs Polylang or WPML."
+msgstr ""
+
+#: admin/views/mapping.php
 msgid "Search engines"
 msgstr ""
 
@@ -1054,12 +1093,6 @@ msgstr ""
 
 #: admin/views/mapping.php
 msgid "Focus keyword"
-msgstr ""
-
-#. translators: %s: name of the active SEO plugin.
-#: admin/views/mapping.php
-#, php-format
-msgid "Saved to %s."
 msgstr ""
 
 #: admin/views/mapping.php
@@ -1138,6 +1171,24 @@ msgstr ""
 msgid ""
 "Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
 "the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+msgstr ""
+
+#: admin/views/mapping.php includes/handlers/Import_Coordinator.php
+msgid "Address in Notion"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid ""
+"A property of the type URL or text. Leave it empty, and the plugin changes "
+"nothing in Notion."
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "Write the address of the post to"
+msgstr ""
+
+#: admin/views/mapping.php
+msgid "The integration needs the capability to update content for this."
 msgstr ""
 
 #: admin/views/mapping.php
@@ -1477,11 +1528,28 @@ msgstr ""
 msgid "The folder of the plugin could not be prepared."
 msgstr ""
 
+#: includes/framework/Updater.php
+msgid "GitHub did not answer. Please try again later."
+msgstr ""
+
+#. translators: %s: name of a Notion property.
+#: includes/handlers/Address_Writer.php
+#, php-format
+msgid ""
+"The property “%s” cannot store an address. Use one of the type URL or text."
+msgstr ""
+
 #: includes/handlers/Import_Coordinator.php
 msgid ""
 "The process stopped several times while handling this page (out of memory or "
 "time), so the page was skipped. It is tried again when you edit it or run a "
 "full sync."
+msgstr ""
+
+#: includes/handlers/Import_Coordinator.php
+msgid ""
+"The integration may not change pages. In its settings in Notion, allow it to "
+"update content."
 msgstr ""
 
 #: includes/handlers/Webhook.php

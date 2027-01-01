@@ -1,0 +1,1488 @@
+# Bengali translation of Foldship.
+# This file is distributed under the same license as Foldship.
+msgid ""
+msgstr ""
+"Project-Id-Version: Foldship 2.5.0\n"
+"Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
+"Language: bn_BD\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "New database or page"
+msgstr "নতুন ডেটাবেস বা পাতা"
+
+msgid "Notion link"
+msgstr "Notion লিংক"
+
+msgid "Leave empty to use the name in Notion."
+msgstr "Notion-এর নাম ব্যবহার করতে খালি রাখুন।"
+
+msgid "Name"
+msgstr "নাম"
+
+msgid "Default type"
+msgstr "ডিফল্ট ধরন"
+
+msgid "Used when a page has no type property."
+msgstr "পাতায় ধরনের প্রপার্টি না থাকলে ব্যবহৃত হয়।"
+
+msgid "Default status"
+msgstr "ডিফল্ট অবস্থা"
+
+msgid "Used when a page has no status property."
+msgstr "পাতায় অবস্থার প্রপার্টি না থাকলে ব্যবহৃত হয়।"
+
+msgid "Draft"
+msgstr "খসড়া"
+
+msgid "Published"
+msgstr "প্রকাশিত"
+
+msgid "Remove from the list"
+msgstr "তালিকা থেকে সরান"
+
+msgid "Text"
+msgstr "লেখা"
+
+msgid "Number"
+msgstr "সংখ্যা"
+
+msgid "Date"
+msgstr "তারিখ"
+
+msgid "Checkbox"
+msgstr "চেকবক্স"
+
+msgid "Multi-select"
+msgstr "একাধিক বাছাই"
+
+msgid "Formatted text"
+msgstr "সাজানো লেখা"
+
+msgid "Image or file"
+msgstr "ছবি বা ফাইল"
+
+msgid "Taxonomy"
+msgstr "ট্যাক্সোনমি"
+
+msgid "Notion property"
+msgstr "Notion প্রপার্টি"
+
+msgid "WordPress field"
+msgstr "WordPress ফিল্ড"
+
+msgid "Remove this field"
+msgstr "এই ফিল্ড সরান"
+
+msgid "View link"
+msgstr "ভিউ-এর লিংক"
+
+msgid "Same as Notion"
+msgstr "Notion-এর মতো"
+
+msgid "Delete"
+msgstr "মুছুন"
+
+msgid "Open in Notion"
+msgstr "Notion-এ খুলুন"
+
+msgid "Update from Notion"
+msgstr "Notion থেকে হালনাগাদ করুন"
+
+msgid "You do not have permission to do this"
+msgstr "এটি করার অনুমতি আপনার নেই"
+
+#. translators: %d: number of posts.
+#, php-format
+msgid "Items updated from Notion: %d."
+msgstr "Notion থেকে হালনাগাদ হয়েছে: %d।"
+
+msgid "The Notion page could not be read. The content was left as it is."
+msgstr "Notion পাতাটি পড়া যায়নি। কনটেন্ট আগের মতোই রাখা হয়েছে।"
+
+msgid "Edit in Notion"
+msgstr "Notion-এ সম্পাদনা করুন"
+
+msgid ""
+"This content comes from Notion. Edit it there: the next update overwrites "
+"changes made here."
+msgstr ""
+"এই কনটেন্ট Notion থেকে আসে। সেখানেই সম্পাদনা করুন: পরের হালনাগাদে এখানকার "
+"পরিবর্তন মুছে যাবে।"
+
+msgid "Update now"
+msgstr "এখনই হালনাগাদ করুন"
+
+msgid "Keep when deleted in Notion"
+msgstr "Notion-এ মুছলেও রাখুন"
+
+msgid "Settings"
+msgstr "সেটিংস"
+
+msgid "Your session has expired. Reload the page."
+msgstr "আপনার সেশন শেষ হয়ে গেছে। পাতাটি আবার লোড করুন।"
+
+msgid "Enter a valid Notion key first."
+msgstr "আগে একটি সঠিক Notion কী দিন।"
+
+msgid "Notion does not accept this key. Please copy it again."
+msgstr "Notion এই কী গ্রহণ করছে না। আবার কপি করুন।"
+
+msgid ""
+"Not found. Open the database or page in Notion and choose your integration "
+"under “Connections” in the “···” menu."
+msgstr ""
+"পাওয়া যায়নি। Notion-এ ডেটাবেস বা পাতাটি খুলে “···” মেনুর “Connections”-এ আপনার "
+"ইন্টিগ্রেশন বেছে নিন।"
+
+msgid ""
+"This is not a Notion link. Paste the link of a database or page, or its 32-"
+"character ID."
+msgstr ""
+"এটি Notion লিংক নয়। কোনো ডেটাবেস বা পাতার লিংক, অথবা তার ৩২ অক্ষরের ID পেস্ট "
+"করুন।"
+
+msgid "The log file does not exist."
+msgstr "লগ ফাইলটি নেই।"
+
+msgid "Logs cleared"
+msgstr "লগ মুছে ফেলা হয়েছে"
+
+msgid "A log file could not be deleted."
+msgstr "একটি লগ ফাইল মোছা যায়নি।"
+
+msgid "Index created"
+msgstr "ইনডেক্স তৈরি হয়েছে"
+
+msgid ""
+"The index could not be created. The database user may lack the INDEX "
+"privilege."
+msgstr "ইনডেক্স তৈরি করা যায়নি। ডেটাবেস ব্যবহারকারীর হয়তো INDEX অনুমতি নেই।"
+
+msgid "Index removed"
+msgstr "ইনডেক্স সরানো হয়েছে"
+
+msgid ""
+"The index could not be removed. The database user may lack the INDEX "
+"privilege."
+msgstr "ইনডেক্স সরানো যায়নি। ডেটাবেস ব্যবহারকারীর হয়তো INDEX অনুমতি নেই।"
+
+msgid "The request failed. Check your connection and try again."
+msgstr "অনুরোধ ব্যর্থ হয়েছে। সংযোগ দেখে আবার চেষ্টা করুন।"
+
+msgid "Settings saved"
+msgstr "সেটিংস সংরক্ষিত হয়েছে"
+
+msgid "You have unsaved changes"
+msgstr "কিছু পরিবর্তন সংরক্ষণ করা হয়নি"
+
+msgid "Save the settings before starting a sync."
+msgstr "সিঙ্ক শুরুর আগে সেটিংস সংরক্ষণ করুন।"
+
+msgid "Copied"
+msgstr "কপি হয়েছে"
+
+msgid "Copying failed. Please copy the text yourself."
+msgstr "কপি করা যায়নি। লেখাটি নিজে কপি করুন।"
+
+#. translators: %1$s: last characters of the saved key.
+#, php-format
+msgid "Saved, ends in %1$s"
+msgstr "সংরক্ষিত, শেষে আছে %1$s"
+
+msgid "Removed when you save"
+msgstr "সংরক্ষণ করলে সরে যাবে"
+
+msgid "Waiting for Notion to send the token…"
+msgstr "Notion টোকেন পাঠানোর অপেক্ষায়…"
+
+msgid "The token is here. Paste it into the verification window in Notion."
+msgstr "টোকেন এসেছে। Notion-এর যাচাই উইন্ডোতে এটি পেস্ট করুন।"
+
+#. translators: %1$s: relative time, such as "3 minutes ago".
+#, php-format
+msgid "Connected. Last notification: %1$s"
+msgstr "সংযুক্ত। শেষ বিজ্ঞপ্তি: %1$s"
+
+#. translators: 1: relative time, such as "3 minutes ago". 2: reason.
+#, php-format
+msgid "%1$s, a request was refused: %2$s"
+msgstr "%1$s, একটি অনুরোধ ফিরিয়ে দেওয়া হয়েছে: %2$s"
+
+#. translators: %1$s: technical reason, such as "HTTP 403".
+#, php-format
+msgid ""
+"Even the site itself cannot reach this address (%1$s). Check whether a "
+"security plugin, firewall or CDN blocks /wp-json/."
+msgstr ""
+"সাইট নিজেও এই ঠিকানায় পৌঁছাতে পারছে না (%1$s)। কোনো নিরাপত্তা প্লাগইন, "
+"ফায়ারওয়াল বা CDN /wp-json/ আটকাচ্ছে কি না দেখুন।"
+
+msgid "(empty)"
+msgstr "(খালি)"
+
+msgid "Close"
+msgstr "বন্ধ করুন"
+
+msgid "This is the newest version"
+msgstr "এটিই সবচেয়ে নতুন সংস্করণ"
+
+#. translators: %1$s: version number.
+#, php-format
+msgid "Version %1$s is available"
+msgstr "সংস্করণ %1$s পাওয়া যাচ্ছে"
+
+msgid "Publish this page?"
+msgstr "এই পাতা প্রকাশ করবেন?"
+
+msgid ""
+"This is a page, not a database. It becomes public together with all of its "
+"subpages."
+msgstr "এটি একটি পাতা, ডেটাবেস নয়। সব উপপাতাসহ এটি সবার জন্য উন্মুক্ত হবে।"
+
+msgid "Publish"
+msgstr "প্রকাশ করুন"
+
+msgid "Import everything again?"
+msgstr "সবকিছু আবার আমদানি করবেন?"
+
+msgid ""
+"Every page is read and updated again. This takes a while when there are many."
+msgstr "প্রতিটি পাতা আবার পড়া ও হালনাগাদ হবে। পাতা বেশি হলে সময় লাগে।"
+
+msgid "Full sync"
+msgstr "সম্পূর্ণ সিঙ্ক"
+
+msgid "Clear all logs?"
+msgstr "সব লগ মুছবেন?"
+
+msgid "This cannot be undone."
+msgstr "এটি আর ফেরানো যাবে না।"
+
+msgid "Clear"
+msgstr "মুছুন"
+
+msgid "Receive a new token?"
+msgstr "নতুন টোকেন নেবেন?"
+
+msgid ""
+"The current token stops working. Until a new one arrives, change "
+"notifications are not accepted."
+msgstr ""
+"বর্তমান টোকেন আর কাজ করবে না। নতুনটি না আসা পর্যন্ত পরিবর্তনের বিজ্ঞপ্তি গ্রহণ করা "
+"হবে না।"
+
+msgid "Receive a new one"
+msgstr "নতুন নিন"
+
+msgid "Never"
+msgstr "কখনো না"
+
+msgid "Off"
+msgstr "বন্ধ"
+
+msgid "Just now"
+msgstr "এইমাত্র"
+
+msgid "Any moment"
+msgstr "যেকোনো মুহূর্তে"
+
+msgid "Ready to sync"
+msgstr "সিঙ্কের জন্য প্রস্তুত"
+
+msgid "Start a sync to publish your Notion content here."
+msgstr "আপনার Notion কনটেন্ট এখানে প্রকাশ করতে সিঙ্ক শুরু করুন।"
+
+msgid "Syncing"
+msgstr "সিঙ্ক চলছে"
+
+msgid "Everything is up to date"
+msgstr "সবকিছু হালনাগাদ আছে"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "Pages that could not be synced: %1$s"
+msgstr "যেসব পাতা সিঙ্ক হয়নি: %1$s"
+
+msgid "Sync could not finish"
+msgstr "সিঙ্ক শেষ হয়নি"
+
+msgid "Sync stopped"
+msgstr "সিঙ্ক থামানো হয়েছে"
+
+msgid "The next sync tries them again."
+msgstr "পরের সিঙ্ক আবার চেষ্টা করবে।"
+
+msgid "Reading the list of pages…"
+msgstr "পাতার তালিকা পড়া হচ্ছে…"
+
+#. translators: 1: number of finished pages, 2: number of pages.
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr "পাতা %1$s / %2$s"
+
+#. translators: 1: number of the current database, 2: number of databases.
+#, php-format
+msgid "Database %1$s of %2$s"
+msgstr "ডেটাবেস %1$s / %2$s"
+
+msgid "You can leave this page. The sync continues in the background."
+msgstr "আপনি এই পাতা ছেড়ে যেতে পারেন। সিঙ্ক পেছনে চলতে থাকবে।"
+
+msgid "Connection lost, trying again…"
+msgstr "সংযোগ বিচ্ছিন্ন, আবার চেষ্টা হচ্ছে…"
+
+msgid "Stopping…"
+msgstr "থামানো হচ্ছে…"
+
+msgid "No changes"
+msgstr "কোনো পরিবর্তন নেই"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s new"
+msgstr "%1$sটি নতুন"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s updated"
+msgstr "%1$sটি হালনাগাদ"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s removed"
+msgstr "%1$sটি সরানো"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s failed"
+msgstr "%1$sটি ব্যর্থ"
+
+msgid "Not completed"
+msgstr "সম্পূর্ণ হয়নি"
+
+msgid "Stopped"
+msgstr "থামানো হয়েছে"
+
+msgid "Manual sync"
+msgstr "নিজে চালানো সিঙ্ক"
+
+msgid "Scheduled sync"
+msgstr "নির্ধারিত সিঙ্ক"
+
+msgid "Change notification"
+msgstr "পরিবর্তনের বিজ্ঞপ্তি"
+
+msgid "Single update"
+msgstr "একক হালনাগাদ"
+
+msgid "Command line"
+msgstr "কমান্ড লাইন"
+
+msgid "Connecting…"
+msgstr "সংযোগ হচ্ছে…"
+
+#. translators: %1$s: number of properties.
+#, php-format
+msgid "Connected, %1$s properties"
+msgstr "সংযুক্ত, %1$sটি প্রপার্টি"
+
+msgid "Connected, with its subpages"
+msgstr "সংযুক্ত, উপপাতাসহ"
+
+msgid "Database"
+msgstr "ডেটাবেস"
+
+msgid "Page with its subpages"
+msgstr "উপপাতাসহ পাতা"
+
+msgid "Untitled"
+msgstr "শিরোনামহীন"
+
+msgid "Looking for what the key can read…"
+msgstr "কী দিয়ে কী কী পড়া যায় দেখা হচ্ছে…"
+
+msgid ""
+"The key works, but nothing is shared with it yet. In Notion, open the "
+"database or page and choose your integration under “Connections” in the "
+"“···” menu."
+msgstr ""
+"কী কাজ করছে, তবে এর সঙ্গে এখনো কিছু শেয়ার করা হয়নি। Notion-এ ডেটাবেস বা পাতাটি "
+"খুলে “···” মেনুর “Connections”-এ আপনার ইন্টিগ্রেশন বেছে নিন।"
+
+msgid ""
+"Pages without a database have no properties. Their title and cover are used."
+msgstr ""
+"ডেটাবেসের বাইরের পাতার প্রপার্টি থাকে না। সেগুলোর শিরোনাম ও কভার ব্যবহৃত হয়।"
+
+msgid "Reading properties…"
+msgstr "প্রপার্টি পড়া হচ্ছে…"
+
+msgid ""
+"The properties of the database could not be read. Check the Connection page."
+msgstr "ডেটাবেসের প্রপার্টি পড়া যায়নি। সংযোগ পাতাটি দেখুন।"
+
+msgid "Not in the database"
+msgstr "ডেটাবেসে নেই"
+
+msgid "Not synced"
+msgstr "সিঙ্ক হয় না"
+
+msgid "When checked"
+msgstr "টিক দেওয়া থাকলে"
+
+#. translators: %s: name of the site.
+#, php-format
+msgid "[%s] Notion content is no longer updated"
+msgstr "[%s] Notion কনটেন্ট আর হালনাগাদ হচ্ছে না"
+
+#. translators: 1: name of the site, 2: date and time.
+#, php-format
+msgid ""
+"Foldship has not been able to update %1$s from Notion since %2$s. The "
+"published posts stay as they are."
+msgstr ""
+"Foldship %2$s থেকে %1$s Notion থেকে হালনাগাদ করতে পারছে না। প্রকাশিত পোস্টগুলো "
+"যেমন আছে তেমনই থাকবে।"
+
+msgid ""
+"You will not get another message about this until syncing works again. You "
+"can turn these messages off under Sync."
+msgstr ""
+"সিঙ্ক আবার চালু না হওয়া পর্যন্ত এ নিয়ে আর বার্তা পাবেন না। “সিঙ্ক” অংশে এসব বার্তা "
+"বন্ধ করা যায়।"
+
+msgid "Notion content is syncing"
+msgstr "Notion কনটেন্ট সিঙ্ক হচ্ছে"
+
+msgid "The last sync had no problems."
+msgstr "শেষ সিঙ্কে কোনো সমস্যা হয়নি।"
+
+msgid "The scheduled Notion sync is late"
+msgstr "নির্ধারিত Notion সিঙ্ক দেরিতে চলছে"
+
+msgid ""
+"WordPress runs scheduled tasks when someone visits the site. If there are "
+"few visits, or DISABLE_WP_CRON is set, let the server request wp-cron.php "
+"regularly."
+msgstr ""
+"কেউ সাইটে এলে তবেই WordPress নির্ধারিত কাজ চালায়। দর্শক কম হলে বা "
+"DISABLE_WP_CRON সেট থাকলে সার্ভার থেকে নিয়মিত wp-cron.php চালান।"
+
+msgid "Some Notion content could not be synced"
+msgstr "কিছু Notion কনটেন্ট সিঙ্ক হয়নি"
+
+msgid "Open Foldship"
+msgstr "Foldship খুলুন"
+
+msgid "Version"
+msgstr "সংস্করণ"
+
+msgid "Notion databases"
+msgstr "Notion ডেটাবেস"
+
+msgid "Frequency"
+msgstr "কতবার"
+
+msgid "Last sync"
+msgstr "শেষ সিঙ্ক"
+
+msgid "Save as"
+msgstr "যেভাবে সংরক্ষণ হবে"
+
+msgid "Simultaneous requests"
+msgstr "একসঙ্গে অনুরোধ"
+
+msgid "Database index"
+msgstr "ডেটাবেস ইনডেক্স"
+
+msgid ""
+"This plugin publishes the site owner’s Notion content on this site. It "
+"collects no visitor data and sets no cookies. Images and attachments "
+"uploaded to Notion are stored on this site. Images from other websites, "
+"embedded content such as videos, and maps from OpenStreetMap come from the "
+"respective websites, and their privacy policies apply. If formulas and "
+"diagrams are set to load from a CDN, visitors’ browsers connect to that CDN."
+msgstr ""
+"এই প্লাগইন সাইটের মালিকের Notion কনটেন্ট এই সাইটে প্রকাশ করে। এটি দর্শকের কোনো "
+"তথ্য সংগ্রহ করে না, কুকিও রাখে না। Notion-এ আপলোড করা ছবি ও সংযুক্তি এই সাইটে "
+"রাখা হয়। অন্য ওয়েবসাইটের ছবি, ভিডিওর মতো এম্বেড করা কনটেন্ট এবং OpenStreetMap-"
+"এর মানচিত্র সেসব ওয়েবসাইট থেকে আসে এবং তাদের গোপনীয়তা নীতি প্রযোজ্য। সূত্র ও "
+"ডায়াগ্রাম CDN থেকে লোড হলে দর্শকের ব্রাউজার সেই CDN-এ যুক্ত হয়।"
+
+msgid "Plugin language"
+msgstr "প্লাগইনের ভাষা"
+
+msgid "Same as WordPress"
+msgstr "WordPress-এর মতো"
+
+msgid "Performance"
+msgstr "পারফরম্যান্স"
+
+msgid "Slows down by itself when Notion limits requests."
+msgstr "Notion অনুরোধ সীমিত করলে নিজে থেকেই ধীর হয়।"
+
+msgid ""
+"Finds the post of a Notion page faster on sites with tens of thousands of "
+"posts."
+msgstr "হাজার হাজার পোস্টের সাইটে Notion পাতার পোস্ট দ্রুত খুঁজে পায়।"
+
+msgid "Create"
+msgstr "তৈরি করুন"
+
+msgid "Logs"
+msgstr "লগ"
+
+msgid "Record"
+msgstr "কী লেখা হবে"
+
+msgid "Nothing"
+msgstr "কিছুই না"
+
+msgid "Errors"
+msgstr "ত্রুটি"
+
+msgid "Errors and warnings"
+msgstr "ত্রুটি ও সতর্কতা"
+
+msgid "Results of every sync"
+msgstr "প্রতিটি সিঙ্কের ফল"
+
+msgid "Everything (for troubleshooting)"
+msgstr "সবকিছু (সমস্যা খুঁজতে)"
+
+msgid "Keep for"
+msgstr "কত দিন রাখা হবে"
+
+msgid "7 days"
+msgstr "৭ দিন"
+
+msgid "14 days"
+msgstr "১৪ দিন"
+
+msgid "30 days"
+msgstr "৩০ দিন"
+
+msgid "60 days"
+msgstr "৬০ দিন"
+
+msgid "Forever"
+msgstr "সব সময়"
+
+msgid "Log file"
+msgstr "লগ ফাইল"
+
+msgid "View"
+msgstr "দেখুন"
+
+msgid "Clear all"
+msgstr "সব মুছুন"
+
+msgid "Uninstall"
+msgstr "আনইনস্টল"
+
+msgid "Delete all content with the plugin"
+msgstr "প্লাগইনের সঙ্গে সব কনটেন্ট মুছুন"
+
+msgid ""
+"Permanently deletes all synced posts, pages and attachments. This cannot be "
+"undone. By default they are kept, and syncing continues after a new "
+"installation."
+msgstr ""
+"সিঙ্ক করা সব পোস্ট, পাতা ও সংযুক্তি চিরতরে মুছে দেয়। এটি আর ফেরানো যাবে না। "
+"সাধারণত এগুলো রেখে দেওয়া হয় এবং আবার ইনস্টল করলে সিঙ্ক চলতে থাকে।"
+
+msgid "Notion key"
+msgstr "Notion কী"
+
+msgid "Internal integration secret"
+msgstr "ইন্টারনাল ইন্টিগ্রেশনের সিক্রেট"
+
+msgid "Set by FOLDSHIP_API_KEY in wp-config.php."
+msgstr "wp-config.php-তে FOLDSHIP_API_KEY দিয়ে নির্ধারিত।"
+
+msgid "Show key"
+msgstr "কী দেখান"
+
+msgid "Remove"
+msgstr "সরান"
+
+msgid "Get a key"
+msgstr "কী সংগ্রহ করুন"
+
+msgid "The key stays on your site and is only sent to Notion."
+msgstr "কী আপনার সাইটেই থাকে এবং শুধু Notion-এ পাঠানো হয়।"
+
+msgid "Databases and pages"
+msgstr "ডেটাবেস ও পাতা"
+
+msgid "Add database or page"
+msgstr "ডেটাবেস বা পাতা যোগ করুন"
+
+msgid ""
+"Give access in Notion first: open the database or page and choose your "
+"integration under “Connections” in the “···” menu."
+msgstr ""
+"আগে Notion-এ অনুমতি দিন: ডেটাবেস বা পাতাটি খুলে “···” মেনুর “Connections”-এ "
+"আপনার ইন্টিগ্রেশন বেছে নিন।"
+
+msgid "Also shared with the integration"
+msgstr "ইন্টিগ্রেশনের সঙ্গে আরও শেয়ার করা আছে"
+
+msgid "Body"
+msgstr "মূল লেখা"
+
+msgid "Blocks"
+msgstr "ব্লক"
+
+msgid ""
+"Visitors see the same. Blocks can be viewed and adjusted one by one in the "
+"block editor."
+msgstr ""
+"দর্শকেরা একই জিনিস দেখেন। ব্লক এডিটরে প্রতিটি ব্লক আলাদা করে দেখা ও বদলানো যায়।"
+
+msgid ""
+"Images uploaded to Notion are always stored, because their addresses expire. "
+"By default, images from other websites load from there."
+msgstr ""
+"Notion-এ আপলোড করা ছবি সব সময় সংরক্ষণ করা হয়, কারণ সেগুলোর ঠিকানার মেয়াদ শেষ "
+"হয়। অন্য ওয়েবসাইটের ছবি সাধারণত সেখান থেকেই লোড হয়।"
+
+msgid "Store images from other websites, too"
+msgstr "অন্য ওয়েবসাইটের ছবিও সংরক্ষণ করুন"
+
+msgid ""
+"Separate with commas. Websites that WordPress itself supports, such as X and "
+"Spotify, need no entry; all others are shown as link cards. Enter * to allow "
+"every website (not recommended)."
+msgstr ""
+"কমা দিয়ে আলাদা করুন। X ও Spotify-এর মতো যেসব ওয়েবসাইট WordPress নিজেই সমর্থন "
+"করে, সেগুলো দিতে হবে না; বাকিগুলো লিংক কার্ড হিসেবে দেখায়। সব ওয়েবসাইটের অনুমতি "
+"দিতে * লিখুন (পরামর্শ দেওয়া হয় না)।"
+
+msgid "Websites allowed in embeds"
+msgstr "এম্বেডের জন্য অনুমোদিত ওয়েবসাইট"
+
+msgid ""
+"Notion is the source. The next update overwrites changes made to the text in "
+"WordPress."
+msgstr "উৎস হলো Notion। পরের হালনাগাদে WordPress-এ করা লেখার পরিবর্তন মুছে যায়।"
+
+msgid "Inline databases"
+msgstr "পাতার ভেতরের ডেটাবেস"
+
+msgid "Default view"
+msgstr "ডিফল্ট ভিউ"
+
+msgid "Show all views"
+msgstr "সব ভিউ দেখান"
+
+msgid "With tabs, as in Notion. When off, only the first view is shown."
+msgstr "Notion-এর মতো ট্যাবসহ। বন্ধ থাকলে শুধু প্রথম ভিউ দেখা যায়।"
+
+msgid "Choose a view for individual databases"
+msgstr "আলাদা ডেটাবেসের জন্য ভিউ বাছুন"
+
+msgid "Paste the link of a view to use its filters, sorting and properties."
+msgstr "কোনো ভিউ-এর ফিল্টার, ক্রম ও প্রপার্টি ব্যবহার করতে তার লিংক পেস্ট করুন।"
+
+msgid "Formulas and diagrams"
+msgstr "সূত্র ও ডায়াগ্রাম"
+
+msgid ""
+"KaTeX and Mermaid come from your site by default. If the CDN cannot be "
+"reached, the files on your site are used."
+msgstr ""
+"KaTeX ও Mermaid সাধারণত আপনার সাইট থেকে আসে। CDN-এ পৌঁছানো না গেলে আপনার "
+"সাইটের ফাইল ব্যবহৃত হয়।"
+
+msgid "Load from a CDN"
+msgstr "CDN থেকে লোড করুন"
+
+msgid "Provider"
+msgstr "প্রদানকারী"
+
+msgid "Custom"
+msgstr "নিজস্ব"
+
+msgid "Address"
+msgstr "ঠিকানা"
+
+msgid "A mirror with the same paths as jsDelivr."
+msgstr "jsDelivr-এর মতো একই পাথের মিরর।"
+
+msgid ""
+"Check on the Connection page whether the database can be read. Then check "
+"the status property: only pages set to “Published” or “已发布” become "
+"public, the others are saved as drafts. Pages that failed, and why, are "
+"listed on the Overview page."
+msgstr ""
+"সংযোগ পাতায় দেখুন ডেটাবেস পড়া যাচ্ছে কি না। তারপর অবস্থা দেখুন: শুধু “Published” "
+"বা “已发布” পাতা সবার জন্য উন্মুক্ত হয়, বাকিগুলো খসড়া হিসেবে থাকে। ব্যর্থ পাতা ও "
+"তার কারণ সারসংক্ষেপ পাতায় আছে।"
+
+msgid "Why does a page not appear in WordPress?"
+msgstr "কোনো পাতা WordPress-এ দেখা যাচ্ছে না কেন?"
+
+msgid ""
+"Notion is the only source. The next update overwrites the text and all "
+"mapped fields. Comments and fields without a mapping are kept."
+msgstr ""
+"Notion-ই একমাত্র উৎস। পরের হালনাগাদে লেখা ও ম্যাপ করা সব ফিল্ড বদলে যায়। মন্তব্য "
+"ও ম্যাপ না করা ফিল্ড থেকে যায়।"
+
+msgid "What happens if I edit a post in WordPress?"
+msgstr "WordPress-এ পোস্ট সম্পাদনা করলে কী হয়?"
+
+msgid ""
+"A post moves to the WordPress trash only when Notion confirms that the page "
+"is in the trash. Network problems, rate limits or removed access never "
+"remove posts. To keep a post in any case, turn on “Keep when deleted in "
+"Notion” on its edit screen."
+msgstr ""
+"পাতাটি ট্র্যাশে আছে বলে Notion নিশ্চিত করলে তবেই পোস্ট WordPress-এর ট্র্যাশে যায়। "
+"নেটওয়ার্ক সমস্যা, অনুরোধের সীমা বা অনুমতি তুলে নেওয়ায় কখনো পোস্ট মোছে না। কোনো "
+"পোস্ট সব অবস্থায় রাখতে তার সম্পাদনার পর্দায় “Notion-এ মুছলেও রাখুন” চালু করুন।"
+
+msgid "What removes a post?"
+msgstr "কখন পোস্ট সরে যায়?"
+
+msgid ""
+"Subpages are published as pages of their own and keep their hierarchy. Links "
+"to synced pages point to this site; links to other Notion pages still lead "
+"to Notion."
+msgstr ""
+"উপপাতাগুলো আলাদা পাতা হিসেবে প্রকাশিত হয় এবং ধাপবিন্যাস ঠিক থাকে। সিঙ্ক করা "
+"পাতার লিংক এই সাইটে আসে; অন্য Notion লিংক আগের মতোই Notion-এ যায়।"
+
+msgid "What about subpages and links between pages?"
+msgstr "উপপাতা ও পাতার মধ্যকার লিংকের কী হয়?"
+
+msgid ""
+"Images and attachments uploaded to Notion are stored in the WordPress media "
+"library, each file once, up to 50 MB, because their addresses expire after "
+"about an hour. Images from other websites load from there, unless you choose "
+"to store them on the Content page. Featured images are always stored."
+msgstr ""
+"Notion-এ আপলোড করা ছবি ও সংযুক্তি WordPress মিডিয়া লাইব্রেরিতে রাখা হয়, প্রতিটি "
+"ফাইল একবার, ৫০ MB পর্যন্ত, কারণ সেগুলোর ঠিকানার মেয়াদ প্রায় এক ঘণ্টা পর শেষ হয়। "
+"অন্য ওয়েবসাইটের ছবি সেখান থেকেই লোড হয়, যদি না আপনি কনটেন্ট পাতায় সংরক্ষণ করা "
+"বেছে নেন। ফিচার্ড ছবি সব সময় সংরক্ষিত হয়।"
+
+msgid "Where are images and attachments stored?"
+msgstr "ছবি ও সংযুক্তি কোথায় রাখা হয়?"
+
+msgid "Documentation and source code"
+msgstr "ডকুমেন্টেশন ও সোর্স কোড"
+
+msgid "Report a problem"
+msgstr "সমস্যা জানান"
+
+msgid "Improve a translation"
+msgstr "অনুবাদ উন্নত করুন"
+
+msgid "FAQ"
+msgstr "সাধারণ প্রশ্ন"
+
+msgid "Support"
+msgstr "সহায়তা"
+
+msgid "About"
+msgstr "পরিচিতি"
+
+msgid "WordPress looks for new versions twice a day."
+msgstr "WordPress দিনে দুবার নতুন সংস্করণ খোঁজে।"
+
+msgid "Check for updates"
+msgstr "হালনাগাদ আছে কি দেখুন"
+
+msgid "Update"
+msgstr "হালনাগাদ করুন"
+
+msgid "Just someone who likes to tinker and vibe code things."
+msgstr "নিতান্ত সাধারণ একজন, নাড়াচাড়া আর ভাইব কোডিং করতে ভালোবাসে।"
+
+msgid "Free software under the GPL. Not affiliated with Notion or WordPress."
+msgstr "GPL-এর অধীনে মুক্ত সফটওয়্যার। Notion বা WordPress-এর সঙ্গে সম্পর্ক নেই।"
+
+msgid "Post"
+msgstr "পোস্ট"
+
+msgid "Title"
+msgstr "শিরোনাম"
+
+msgid "A status, select or checkbox. A checked box publishes the page."
+msgstr "অবস্থা, বাছাই বা চেকবক্স। টিক দিলে পাতাটি প্রকাশিত হয়।"
+
+msgid "Status"
+msgstr "অবস্থা"
+
+msgid "Post, Page, or the name of a custom post type."
+msgstr "Post, Page বা কোনো কাস্টম পোস্ট ধরনের নাম।"
+
+msgid "Type"
+msgstr "ধরন"
+
+msgid "Publish date"
+msgstr "প্রকাশের তারিখ"
+
+msgid "Slug"
+msgstr "স্লাগ"
+
+msgid "Author"
+msgstr "লেখক"
+
+msgid "Finds the WordPress user by email, username or display name."
+msgstr ""
+"ইমেইল, ব্যবহারকারী নাম বা প্রদর্শিত নাম দিয়ে WordPress ব্যবহারকারী খুঁজে নেয়।"
+
+msgid "Password"
+msgstr "পাসওয়ার্ড"
+
+msgid "Presentation and organization"
+msgstr "উপস্থাপনা ও বিন্যাস"
+
+msgid "Excerpt"
+msgstr "সারাংশ"
+
+msgid "Featured image"
+msgstr "ফিচার্ড ছবি"
+
+msgid ""
+"Without an image, the cover of the page is used. Leave the name blank to use "
+"neither."
+msgstr "ছবি না থাকলে পাতার কভার ব্যবহৃত হয়। কোনোটিই না চাইলে নাম খালি রাখুন।"
+
+msgid "Categories"
+msgstr "বিভাগ"
+
+msgid "Tags"
+msgstr "ট্যাগ"
+
+msgid "Languages"
+msgstr "ভাষাসমূহ"
+
+msgid "Language"
+msgstr "ভাষা"
+
+msgid "The name or code of a language, for example “English” or “en”."
+msgstr "ভাষার নাম বা কোড, যেমন “বাংলা” বা “bn”।"
+
+msgid "A relation to the same page in other languages."
+msgstr "অন্য ভাষায় একই পাতার সঙ্গে রিলেশন।"
+
+msgid "Translations"
+msgstr "অনুবাদ"
+
+#. translators: %s: name of the active plugin.
+#, php-format
+msgid "Saved to %s."
+msgstr "%s-এ সংরক্ষিত হয়।"
+
+msgid "Needs Polylang or WPML."
+msgstr "Polylang বা WPML লাগবে।"
+
+msgid "Search engines"
+msgstr "সার্চ ইঞ্জিন"
+
+msgid "SEO title"
+msgstr "SEO শিরোনাম"
+
+msgid "SEO description"
+msgstr "SEO বিবরণ"
+
+msgid "Focus keyword"
+msgstr "মূল কিওয়ার্ড"
+
+msgid "Needs Yoast SEO, Rank Math, SEOPress or The SEO Framework."
+msgstr "Yoast SEO, Rank Math, SEOPress বা The SEO Framework লাগবে।"
+
+msgid "Values that publish the page, separated by commas."
+msgstr "যেসব মান পাতা প্রকাশ করে, কমা দিয়ে আলাদা।"
+
+msgid "Pending review"
+msgstr "পর্যালোচনার অপেক্ষায়"
+
+msgid "Values that wait for approval in WordPress."
+msgstr "যেসব মান WordPress-এ অনুমোদনের অপেক্ষায় থাকে।"
+
+msgid "Private"
+msgstr "ব্যক্তিগত"
+
+msgid "Values that make it private."
+msgstr "যেসব মান এটিকে ব্যক্তিগত করে।"
+
+msgid ""
+"Enter property names. Separate alternatives with commas: the first one that "
+"exists is used. Leave a field empty to manage it in WordPress."
+msgstr ""
+"প্রপার্টির নাম দিন। বিকল্পগুলো কমা দিয়ে আলাদা করুন: প্রথম যেটি পাওয়া যায় সেটি "
+"ব্যবহৃত হয়। কোনো ফিল্ড WordPress-এ সামলাতে চাইলে খালি রাখুন।"
+
+msgid "What the status means"
+msgstr "অবস্থার অর্থ"
+
+msgid "All other pages"
+msgstr "বাকি সব পাতা"
+
+msgid "Save as draft"
+msgstr "খসড়া হিসেবে রাখুন"
+
+msgid "Do not import"
+msgstr "আমদানি করবেন না"
+
+msgid "A post that exists already becomes a draft either way."
+msgstr "আগে থেকে থাকা পোস্ট দুই ক্ষেত্রেই খসড়া হয়ে যায়।"
+
+msgid "Posts that exist already"
+msgstr "আগে থেকে থাকা পোস্ট"
+
+msgid ""
+"A new page replaces the post that has its slug, instead of creating a second "
+"one. The former text stays in the revisions."
+msgstr ""
+"নতুন পাতা আরেকটি পোস্ট তৈরি না করে একই স্লাগের পোস্টের জায়গা নেয়। আগের লেখা "
+"রিভিশনে থেকে যায়।"
+
+msgid "Take over posts with the same slug"
+msgstr "একই স্লাগের পোস্ট ব্যবহার করুন"
+
+msgid "Custom fields"
+msgstr "কাস্টম ফিল্ড"
+
+msgid "Add field"
+msgstr "ফিল্ড যোগ করুন"
+
+msgid ""
+"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
+"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+msgstr ""
+"WordPress কাস্টম ফিল্ড হিসেবে সংরক্ষিত হয়। Advanced Custom Fields সমর্থিত। "
+"“ট্যাক্সোনমি” ধরনের জন্য তার নাম দিন, যেমন product_cat।"
+
+msgid "Address in Notion"
+msgstr "Notion-এ ঠিকানা"
+
+msgid ""
+"A property of the type URL or text. Leave it empty, and the plugin changes "
+"nothing in Notion."
+msgstr "URL বা লেখা ধরনের প্রপার্টি। খালি রাখলে প্লাগইন Notion-এ কিছুই বদলায় না।"
+
+msgid "Write the address of the post to"
+msgstr "পোস্টের ঠিকানা যেখানে লেখা হবে"
+
+msgid "The integration needs the capability to update content for this."
+msgstr "এর জন্য ইন্টিগ্রেশনের কনটেন্ট হালনাগাদের অনুমতি লাগবে।"
+
+msgid "Restore default names"
+msgstr "ডিফল্ট নাম ফিরিয়ে আনুন"
+
+msgid "Connect to Notion"
+msgstr "Notion-এ যুক্ত হোন"
+
+msgid ""
+"Write in Notion, publish here. All it takes is a key, and a database or page."
+msgstr ""
+"Notion-এ লিখুন, এখানে প্রকাশ করুন। শুধু একটি কী আর একটি ডেটাবেস বা পাতা লাগবে।"
+
+msgid "Paste the Notion key"
+msgstr "Notion কী পেস্ট করুন"
+
+msgid "Create an internal integration in Notion, then copy its secret."
+msgstr "Notion-এ একটি ইন্টারনাল ইন্টিগ্রেশন তৈরি করে তার সিক্রেট কপি করুন।"
+
+msgid "Open Notion integrations"
+msgstr "Notion ইন্টিগ্রেশন খুলুন"
+
+msgid "Choose what to publish"
+msgstr "কী প্রকাশ করবেন বেছে নিন"
+
+msgid ""
+"In Notion, open the database or page and choose the integration under "
+"“Connections” in the “···” menu. It then appears here. You can also paste "
+"its link."
+msgstr ""
+"Notion-এ ডেটাবেস বা পাতাটি খুলে “···” মেনুর “Connections”-এ ইন্টিগ্রেশন বেছে "
+"নিন। এরপর সেটি এখানে দেখা যাবে। চাইলে লিংকও পেস্ট করতে পারেন।"
+
+msgid "Look again"
+msgstr "আবার দেখুন"
+
+msgid "Connect and sync"
+msgstr "যুক্ত করে সিঙ্ক করুন"
+
+msgid "Sync now"
+msgstr "এখনই সিঙ্ক করুন"
+
+msgid "Stop"
+msgstr "থামান"
+
+msgid "Show details"
+msgstr "বিস্তারিত দেখান"
+
+msgid "Scheduled tasks are late"
+msgstr "নির্ধারিত কাজ দেরিতে চলছে"
+
+msgid ""
+"WordPress runs scheduled tasks when someone visits the site. If there are "
+"few visits, or DISABLE_WP_CRON is set, let the server request this address "
+"every 5 minutes:"
+msgstr ""
+"কেউ সাইটে এলে তবেই WordPress নির্ধারিত কাজ চালায়। দর্শক কম হলে বা "
+"DISABLE_WP_CRON সেট থাকলে সার্ভার থেকে প্রতি ৫ মিনিটে এই ঠিকানাটি চালান:"
+
+msgid "All content"
+msgstr "সব কনটেন্ট"
+
+msgid "Next sync"
+msgstr "পরের সিঙ্ক"
+
+msgid "Recent syncs"
+msgstr "সাম্প্রতিক সিঙ্ক"
+
+msgid "Scheduled syncs without changes are not listed."
+msgstr "পরিবর্তনহীন নির্ধারিত সিঙ্ক তালিকায় আসে না।"
+
+msgid "Import everything again"
+msgstr "সবকিছু আবার আমদানি করুন"
+
+msgid ""
+"Not needed normally. Use it after changing the theme, restoring a backup, or "
+"when content looks wrong."
+msgstr ""
+"সাধারণত দরকার হয় না। থিম বদলানো, ব্যাকআপ ফেরানো বা কনটেন্ট ভুল দেখালে ব্যবহার "
+"করুন।"
+
+msgid "Full sync…"
+msgstr "সম্পূর্ণ সিঙ্ক…"
+
+msgid "Overview"
+msgstr "সারসংক্ষেপ"
+
+msgid "Choose what to publish from Notion."
+msgstr "Notion থেকে কী প্রকাশ করবেন বেছে নিন।"
+
+msgid "Connection"
+msgstr "সংযোগ"
+
+msgid "Sync"
+msgstr "সিঙ্ক"
+
+msgid "When to update, and what happens when something is deleted in Notion."
+msgstr "কখন হালনাগাদ হবে, আর Notion-এ কিছু মুছলে কী হবে।"
+
+msgid "Fields"
+msgstr "ফিল্ড"
+
+msgid "Which Notion property fills which WordPress field."
+msgstr "কোন Notion প্রপার্টি কোন WordPress ফিল্ড পূরণ করে।"
+
+msgid "Content"
+msgstr "কনটেন্ট"
+
+msgid "How text, inline databases and formulas are shown."
+msgstr "লেখা, পাতার ভেতরের ডেটাবেস ও সূত্র কীভাবে দেখাবে।"
+
+msgid "Advanced"
+msgstr "উন্নত"
+
+msgid "Performance, language, logs and uninstalling."
+msgstr "পারফরম্যান্স, ভাষা, লগ ও আনইনস্টল।"
+
+msgid "Common questions and support."
+msgstr "সাধারণ প্রশ্ন ও সহায়তা।"
+
+msgid "Help"
+msgstr "সাহায্য"
+
+msgid "Plugin settings"
+msgstr "প্লাগইন সেটিংস"
+
+msgid "Save"
+msgstr "সংরক্ষণ করুন"
+
+msgid "Cancel"
+msgstr "বাতিল"
+
+msgid "Automatic sync"
+msgstr "স্বয়ংক্রিয় সিঙ্ক"
+
+msgid "Every 10 minutes"
+msgstr "প্রতি ১০ মিনিটে"
+
+msgid "Hourly"
+msgstr "প্রতি ঘণ্টায়"
+
+msgid "Twice daily"
+msgstr "দিনে দুবার"
+
+msgid "Daily"
+msgstr "প্রতিদিন"
+
+msgid "Weekly"
+msgstr "প্রতি সপ্তাহে"
+
+msgid "Every two weeks"
+msgstr "প্রতি দুই সপ্তাহে"
+
+msgid "Monthly"
+msgstr "প্রতি মাসে"
+
+msgid "Manual only"
+msgstr "শুধু নিজে চালালে"
+
+msgid "Best left on. When off, every sync imports all pages again."
+msgstr "চালু রাখাই ভালো। বন্ধ থাকলে প্রতিটি সিঙ্ক সব পাতা আবার আমদানি করে।"
+
+msgid "Only process changed pages"
+msgstr "শুধু বদলানো পাতা নিন"
+
+msgid "Email when syncing stops working"
+msgstr "সিঙ্ক কাজ না করলে ইমেইল পাঠান"
+
+#. translators: %s: email address.
+#, php-format
+msgid "One message to %s when Notion could not be read for a day."
+msgstr "এক দিন ধরে Notion পড়া না গেলে %s-এ একটি বার্তা।"
+
+msgid "Deletions"
+msgstr "মুছে ফেলা কনটেন্ট"
+
+msgid "Handles the post when its page is moved to the trash in Notion."
+msgstr "Notion-এ পাতা ট্র্যাশে গেলে পোস্টের কী হবে তা ঠিক করে।"
+
+msgid "Sync deletions"
+msgstr "মোছা সিঙ্ক করুন"
+
+msgid "What to do"
+msgstr "কী করা হবে"
+
+msgid "Move to trash"
+msgstr "ট্র্যাশে সরান"
+
+msgid "Make draft"
+msgstr "খসড়া করুন"
+
+msgid ""
+"Failed reads and removed access do not count as deleted, so posts are kept. "
+"Restoring a page in Notion restores its post."
+msgstr ""
+"পড়তে ব্যর্থ হওয়া বা অনুমতি তুলে নেওয়া মোছা হিসেবে ধরা হয় না, তাই পোস্ট থেকে যায়। "
+"Notion-এ পাতা ফিরিয়ে আনলে তার পোস্টও ফিরে আসে।"
+
+msgid "Instant updates"
+msgstr "সঙ্গে সঙ্গে হালনাগাদ"
+
+msgid ""
+"Changes in Notion show up right away instead of with the next scheduled "
+"sync. The switch takes effect at once, without saving."
+msgstr ""
+"পরের নির্ধারিত সিঙ্কের অপেক্ষা ছাড়াই Notion-এর পরিবর্তন সঙ্গে সঙ্গে দেখা যায়। "
+"সংরক্ষণ না করলেও এই সুইচ তখনই কার্যকর হয়।"
+
+msgid "Receive change notifications from Notion"
+msgstr "Notion থেকে পরিবর্তনের বিজ্ঞপ্তি নিন"
+
+msgid ""
+"Open your integration in Notion, create a subscription on its Webhooks page, "
+"and paste this address:"
+msgstr ""
+"Notion-এ আপনার ইন্টিগ্রেশন খুলে Webhooks পাতায় একটি সাবস্ক্রিপশন তৈরি করুন এবং এই "
+"ঠিকানা পেস্ট করুন:"
+
+msgid "Copy"
+msgstr "কপি করুন"
+
+msgid ""
+"Notion only accepts public addresses that start with https://. Turn on HTTPS "
+"for your site first."
+msgstr ""
+"Notion শুধু https:// দিয়ে শুরু হওয়া উন্মুক্ত ঠিকানা নেয়। আগে আপনার সাইটে HTTPS চালু "
+"করুন।"
+
+msgid ""
+"Notion sends a verification token right away, and it appears here by itself. "
+"Paste it back into Notion:"
+msgstr ""
+"Notion সঙ্গে সঙ্গে একটি যাচাই টোকেন পাঠায়, সেটি এখানে নিজেই দেখা যায়। সেটি "
+"আবার Notion-এ পেস্ট করুন:"
+
+msgid "Accepts only notifications that really come from Notion. Best left on."
+msgstr "শুধু সত্যিই Notion থেকে আসা বিজ্ঞপ্তি নেয়। চালু রাখাই ভালো।"
+
+msgid "Verify signatures"
+msgstr "স্বাক্ষর যাচাই করুন"
+
+msgid "Allow only these IPs"
+msgstr "শুধু এই IP-গুলোর অনুমতি দিন"
+
+msgid ""
+"Optional, separate with commas. Behind a reverse proxy, the site sees the IP "
+"of the proxy."
+msgstr "ঐচ্ছিক, কমা দিয়ে আলাদা করুন। রিভার্স প্রক্সির পেছনে সাইট প্রক্সির IP দেখে।"
+
+msgid "The text is too long to check its embeds."
+msgstr "লেখাটি এত লম্বা যে এর এম্বেড পরীক্ষা করা যায় না।"
+
+msgid ""
+"This does not look like a key. Copy the complete secret from the Notion "
+"integration page."
+msgstr ""
+"এটি কী বলে মনে হচ্ছে না। Notion-এর ইন্টিগ্রেশন পাতা থেকে পুরো সিক্রেট কপি করুন।"
+
+msgid "Enter a custom CDN address that starts with https://."
+msgstr "https:// দিয়ে শুরু হওয়া নিজস্ব CDN ঠিকানা দিন।"
+
+msgid "The link of an inline database is not valid."
+msgstr "পাতার ভেতরের একটি ডেটাবেসের লিংক সঠিক নয়।"
+
+msgid "Previous month"
+msgstr "আগের মাস"
+
+msgid "Next month"
+msgstr "পরের মাস"
+
+msgid "This formula could not be rendered. Its source is shown."
+msgstr "এই সূত্রটি দেখানো যায়নি। এর উৎস দেখানো হলো।"
+
+msgid "This diagram could not be rendered"
+msgstr "এই ডায়াগ্রামটি দেখানো যায়নি"
+
+msgid "The folder of the plugin could not be prepared."
+msgstr "প্লাগইনের ফোল্ডার প্রস্তুত করা যায়নি।"
+
+msgid "GitHub did not answer. Please try again later."
+msgstr "GitHub সাড়া দেয়নি। পরে আবার চেষ্টা করুন।"
+
+#. translators: %s: name of a Notion property.
+#, php-format
+msgid ""
+"The property “%s” cannot store an address. Use one of the type URL or text."
+msgstr "“%s” প্রপার্টিতে ঠিকানা রাখা যায় না। URL বা লেখা ধরনের একটি নিন।"
+
+msgid ""
+"The process stopped several times while handling this page (out of memory or "
+"time), so the page was skipped. It is tried again when you edit it or run a "
+"full sync."
+msgstr ""
+"এই পাতায় কাজ কয়েকবার থেমে গেছে (মেমরি বা সময় শেষ), তাই পাতাটি বাদ দেওয়া "
+"হয়েছে। সম্পাদনা করলে বা সম্পূর্ণ সিঙ্ক চালালে আবার চেষ্টা হবে।"
+
+msgid ""
+"The integration may not change pages. In its settings in Notion, allow it to "
+"update content."
+msgstr ""
+"ইন্টিগ্রেশনের পাতা বদলানোর অনুমতি নেই। Notion-এ তার সেটিংসে কনটেন্ট হালনাগাদের "
+"অনুমতি দিন।"
+
+msgid "The sender’s IP address is not allowed."
+msgstr "প্রেরকের IP ঠিকানার অনুমতি নেই।"
+
+msgid "The request is not JSON."
+msgstr "অনুরোধটি JSON নয়।"
+
+msgid ""
+"Another verification token is in use. To replace it, click “Receive a new "
+"one”, then send it again in Notion."
+msgstr ""
+"অন্য একটি যাচাই টোকেন ব্যবহৃত হচ্ছে। বদলাতে “নতুন নিন”-এ ক্লিক করে Notion থেকে "
+"আবার পাঠান।"
+
+msgid "The notification does not name its event type."
+msgstr "বিজ্ঞপ্তিতে ঘটনার ধরন নেই।"
+
+msgid "The time of the notification is too far from the time of the server."
+msgstr "বিজ্ঞপ্তির সময় সার্ভারের সময় থেকে অনেক আলাদা।"
+
+msgid ""
+"There is no verification token to check the signature with. Send the token "
+"again in Notion."
+msgstr "স্বাক্ষর পরীক্ষার জন্য যাচাই টোকেন নেই। Notion থেকে টোকেন আবার পাঠান।"
+
+msgid ""
+"The signature is wrong. If you created a new subscription in Notion, click "
+"“Receive a new one”."
+msgstr ""
+"স্বাক্ষর ভুল। Notion-এ নতুন সাবস্ক্রিপশন তৈরি করে থাকলে “নতুন নিন”-এ ক্লিক করুন।"
+
+msgid "There is no valid Notion key yet."
+msgstr "এখনো কোনো সঠিক Notion কী নেই।"
+
+msgid "Could not connect to Notion: "
+msgstr "Notion-এ সংযোগ করা যায়নি: "
+
+#. translators: %1$d: HTTP status code, %2$s: error message returned by Notion.
+#, php-format
+msgid "Notion API error (%1$d): %2$s"
+msgstr "Notion API ত্রুটি (%1$d): %2$s"
+
+msgid "The response could not be read"
+msgstr "উত্তর পড়া যায়নি"
+
+msgid "Notion returned an incomplete list of pages."
+msgstr "Notion পাতার অসম্পূর্ণ তালিকা পাঠিয়েছে।"
+
+msgid "The Notion database is too large to list all of its pages."
+msgstr "Notion ডেটাবেসটি এত বড় যে সব পাতার তালিকা করা যায় না।"
+
+msgid ""
+"Notion returned wrong page cursors. Stopped to avoid incomplete content."
+msgstr "Notion ভুল পাতা-নির্দেশক পাঠিয়েছে। অসম্পূর্ণ কনটেন্ট এড়াতে থামানো হয়েছে।"
+
+msgid "The data source of this Notion database cannot be accessed."
+msgstr "এই Notion ডেটাবেসের ডেটা উৎসে প্রবেশ করা যাচ্ছে না।"
+
+msgid "Notion returned an incomplete list of blocks."
+msgstr "Notion ব্লকের অসম্পূর্ণ তালিকা পাঠিয়েছে।"
+
+msgid "The chosen view does not belong to this inline database."
+msgstr "বাছাই করা ভিউ এই ডেটাবেসের নয়।"
+
+msgid "Table of contents"
+msgstr "সূচিপত্র"
+
+msgid "Breadcrumbs"
+msgstr "পাতার পথ"
+
+msgid "View in Notion"
+msgstr "Notion-এ দেখুন"
+
+msgid "Your browser cannot play this video."
+msgstr "আপনার ব্রাউজার এই ভিডিও চালাতে পারে না।"
+
+msgid "Your browser cannot play this audio."
+msgstr "আপনার ব্রাউজার এই অডিও চালাতে পারে না।"
+
+msgid "Download file"
+msgstr "ফাইল ডাউনলোড করুন"
+
+msgid "View PDF document"
+msgstr "PDF নথি দেখুন"
+
+msgid "Embedded content"
+msgstr "এম্বেড করা কনটেন্ট"
+
+msgid "Video player"
+msgstr "ভিডিও প্লেয়ার"
+
+msgid "F Y"
+msgstr "F Y"
+
+#. translators: PHP date format of a month with its year, where there is little space.
+msgctxt "short"
+msgid "M Y"
+msgstr "M Y"
+
+msgid "No date"
+msgstr "তারিখ নেই"
+
+msgid "Count"
+msgstr "সংখ্যা"
+
+msgid "Sum"
+msgstr "যোগফল"
+
+msgid "Average"
+msgstr "গড়"
+
+msgid "Median"
+msgstr "মধ্যক"
+
+msgid "Minimum"
+msgstr "সর্বনিম্ন"
+
+msgid "Maximum"
+msgstr "সর্বোচ্চ"
+
+msgid "Range"
+msgstr "পরিসর"
+
+msgid "Unique values"
+msgstr "অনন্য মান"
+
+msgid "Empty"
+msgstr "খালি"
+
+msgid "Filled in"
+msgstr "পূরণ করা"
+
+msgid "Checked"
+msgstr "টিক দেওয়া"
+
+msgid "Unchecked"
+msgstr "টিক ছাড়া"
+
+#. translators: %s: number of days.
+#, php-format
+msgid "%s days"
+msgstr "%s দিন"
+
+msgid "Show data"
+msgstr "ডেটা দেখান"
+
+msgid "Uncategorized"
+msgstr "বিভাগহীন"
+
+msgid "Table"
+msgstr "টেবিল"
+
+msgid "Board"
+msgstr "বোর্ড"
+
+msgid "Gallery"
+msgstr "গ্যালারি"
+
+msgid "List"
+msgstr "তালিকা"
+
+msgid "Calendar"
+msgstr "ক্যালেন্ডার"
+
+msgid "Timeline"
+msgstr "টাইমলাইন"
+
+msgid "Chart"
+msgstr "চার্ট"
+
+msgid "Map"
+msgstr "মানচিত্র"
+
+msgid "Form"
+msgstr "ফর্ম"
+
+msgid "Dashboard"
+msgstr "ড্যাশবোর্ড"
+
+msgid "Database view"
+msgstr "ডেটাবেস ভিউ"
+
+msgid "This form is closed"
+msgstr "এই ফর্ম বন্ধ"
+
+msgid "Fill in the form"
+msgstr "ফর্ম পূরণ করুন"
+
+msgid "No entries"
+msgstr "কিছু নেই"
+
+#. translators: %s: last characters of the Notion page ID.
+#, php-format
+msgid "Untitled %s"
+msgstr "শিরোনামহীন %s"
+
+msgid "Enter the Notion key and a database first."
+msgstr "আগে Notion কী ও একটি ডেটাবেস দিন।"
+
+msgid "These items do not belong to a connected Notion database."
+msgstr "এগুলো কোনো সংযুক্ত Notion ডেটাবেসের নয়।"
+
+msgid "Another sync is running. Please try again later."
+msgstr "আরেকটি সিঙ্ক চলছে। পরে আবার চেষ্টা করুন।"
+
+msgid "This database is no longer in the settings."
+msgstr "এই ডেটাবেস আর সেটিংসে নেই।"
+
+msgid ""
+"Publishes Notion databases as WordPress posts and keeps them up to date."
+msgstr "Notion ডেটাবেসকে WordPress পোস্ট হিসেবে প্রকাশ করে এবং হালনাগাদ রাখে।"

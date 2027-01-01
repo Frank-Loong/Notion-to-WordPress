@@ -3,8 +3,6 @@
  * Pack the plugin, with checksums:
  *
  * - build/foldship-<version>.zip, for the releases on GitHub
- * - build/notion-to-wordpress-<version>.zip, the same for sites that installed it under its former name:
- *   versions before 2.2 look for this file
  * - build/wordpress-org/foldship.zip, for the plugin directory of WordPress.org
  *
  * The same files always give the same archives, byte by byte.
@@ -16,7 +14,6 @@ const { zipSync } = require('fflate');
 
 const root = path.resolve(__dirname, '..');
 const name = 'foldship';
-const formerName = 'notion-to-wordpress';
 const contents = ['LICENSE', 'foldship.php', 'readme.txt', 'uninstall.php', 'admin', 'assets', 'includes', 'languages'];
 
 const read = file => fs.readFileSync(path.join(root, file));
@@ -30,7 +27,7 @@ function listFiles(entry) {
     .readdirSync(start, { recursive: true, withFileTypes: true })
     .filter(file => file.isFile())
     .map(file => path.relative(root, path.join(file.parentPath, file.name)).replaceAll('\\', '/'))
-    .filter(file => !/(^|\/)(\.|README)/.test(file));
+    .filter(file => !/(^|\/)(\.|README)|\.pot?$/.test(file));
 }
 
 /** @param {Record<string, Uint8Array>} files */
@@ -41,13 +38,8 @@ function zip(files) {
 
 const version = JSON.parse(read('package.json')).version;
 
-/** @param {string} folder @param {Record<string, Uint8Array>} [more] */
-function pack(folder = name, more = {}) {
-  const files = { ...more };
-  for (const file of contents.flatMap(listFiles)) {
-    files[`${folder}/${file}`] = read(file);
-  }
-  return zip(Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1))));
+function pack() {
+  return zip(Object.fromEntries(contents.flatMap(listFiles).sort().map(file => [`${name}/${file}`, read(file)])));
 }
 
 /** Without what WordPress.org does not accept: its own updates, scripts from a CDN and cURL functions. */
@@ -81,7 +73,6 @@ function packForDirectory() {
 function packAll() {
   return {
     [`${name}-${version}.zip`]: pack(),
-    [`${formerName}-${version}.zip`]: pack(formerName, { [`${formerName}/${formerName}.php`]: read(`scripts/${formerName}.php`) }),
     [`wordpress-org/${name}.zip`]: packForDirectory(),
   };
 }
@@ -100,4 +91,4 @@ if (require.main === module) {
   fs.writeFileSync(path.join(folder, 'checksums.txt'), checksums.join(''));
 }
 
-module.exports = { name, formerName, version, packAll };
+module.exports = { name, version, packAll };

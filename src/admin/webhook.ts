@@ -5,7 +5,7 @@ import { relativeTime } from './sync';
 
 const POLL_MS = 3000;
 
-let state = window.notionToWp.webhook;
+let state = window.foldship.webhook;
 let obstacle = '';
 let timer = 0;
 

@@ -14,7 +14,7 @@ export class RequestError extends Error {
 
 /** Translated text with %1$s, %2$s … replaced. */
 export function t(key: string, ...values: (string | number)[]): string {
-  const text = window.notionToWp.i18n[key] ?? key;
+  const text = window.foldship.i18n[key] ?? key;
   return text.replace(/%(\d)\$s/g, (match, index: string) =>
     String(values[Number(index) - 1] ?? match)
   );
@@ -31,14 +31,14 @@ export async function post<T>(
     Object.entries(data).forEach(([key, value]) => body.set(key, value));
   }
   body.set('action', `foldship_${action}`);
-  body.set('nonce', window.notionToWp.nonce);
+  body.set('nonce', window.foldship.nonce);
 
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeout);
   let status = 0;
   let result: AjaxResponse<unknown> | null = null;
   try {
-    const response = await fetch(window.notionToWp.ajax_url, {
+    const response = await fetch(window.foldship.ajax_url, {
       method: 'POST',
       credentials: 'same-origin',
       body,

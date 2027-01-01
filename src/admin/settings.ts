@@ -51,7 +51,7 @@ function renderKey(hint: string): void {
   else if (hint) placeholder = t('key_saved', hint);
   keyInput().placeholder = placeholder;
   byId('foldship-remove-key').hidden =
-    !hint || removing || window.notionToWp.state.key_fixed;
+    !hint || removing || window.foldship.state.key_fixed;
 }
 
 function initKey(): void {
@@ -72,7 +72,7 @@ function initKey(): void {
   key.addEventListener('input', () => {
     clearKey().checked = false;
   });
-  renderKey(window.notionToWp.state.key_hint);
+  renderKey(window.foldship.state.key_hint);
 }
 
 // ==================== Saving ====================
@@ -85,7 +85,7 @@ export async function save(): Promise<void> {
   const sent = snapshot();
   try {
     const state = await post<PluginState>('save_settings', new FormData(form));
-    window.notionToWp.state = state;
+    window.foldship.state = state;
     // What was entered in the meantime is still to be saved.
     const unchanged = snapshot() === sent;
     if (unchanged) {

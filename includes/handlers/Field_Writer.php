@@ -71,24 +71,36 @@ class Field_Writer {
 		$post_type = (string) get_post_type( $post_id );
 		$managed   = $metadata['managed'] ?? array( 'categories', 'tags' );
 		if ( in_array( 'categories', $managed, true ) && is_object_in_taxonomy( $post_type, 'category' ) ) {
-			wp_set_post_categories( $post_id, array_filter( array_map( array( self::class, 'category_id' ), $metadata['categories'] ?? array() ) ) );
+			wp_set_post_categories( $post_id, self::term_ids( $metadata['categories'] ?? array(), 'category', $post_id ) );
 		}
 		if ( in_array( 'tags', $managed, true ) && is_object_in_taxonomy( $post_type, 'post_tag' ) ) {
-			wp_set_post_tags( $post_id, $metadata['tags'] ?? array() );
+			wp_set_object_terms( $post_id, self::term_ids( $metadata['tags'] ?? array(), 'post_tag', $post_id ), 'post_tag' );
 		}
 		foreach ( $metadata['taxonomies'] ?? array() as $taxonomy => $names ) {
 			if ( is_object_in_taxonomy( $post_type, (string) $taxonomy ) ) {
-				wp_set_object_terms( $post_id, $names, (string) $taxonomy );
+				wp_set_object_terms( $post_id, self::term_ids( $names, (string) $taxonomy, $post_id ), (string) $taxonomy );
 			}
 		}
 	}
 
-	private static function category_id( string $name ): int {
-		$term = term_exists( $name, 'category' );
-		if ( ! $term ) {
-			$term = wp_insert_term( wp_slash( $name ), 'category' );
+	/**
+	 * Missing terms are created.
+	 *
+	 * @param array<int, string> $names
+	 * @return array<int, int>
+	 */
+	private static function term_ids( array $names, string $taxonomy, int $post_id ): array {
+		$ids = array();
+		foreach ( $names as $name ) {
+			$id = Post_Languages::term_id( $name, $taxonomy, $post_id );
+			if ( 0 === $id ) {
+				$term = term_exists( $name, $taxonomy );
+				$term = $term ? $term : wp_insert_term( wp_slash( $name ), $taxonomy );
+				$id   = is_array( $term ) ? (int) $term['term_id'] : 0;
+			}
+			$ids[] = $id;
 		}
-		return is_array( $term ) ? (int) $term['term_id'] : 0;
+		return array_filter( $ids );
 	}
 
 	/** @return int|string Attachment ID, or the address of a file that stays on another site. */

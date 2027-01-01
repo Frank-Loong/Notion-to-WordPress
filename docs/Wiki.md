@@ -6,6 +6,7 @@
 - [Getting started](#getting-started)
 - [Ways to sync](#ways-to-sync)
 - [Field mapping](#field-mapping)
+- [Several languages](#several-languages)
 - [How content is shown](#how-content-is-shown)
 - [Deleting and restoring](#deleting-and-restoring)
 - [Troubleshooting](#troubleshooting)
@@ -43,7 +44,7 @@ You can also do without a database: choose a normal page, and it is published wi
 ### 2. Create an integration
 
 1. Open the [Notion integrations page](https://www.notion.so/profile/integrations) and create an internal integration in the workspace of the database.
-2. It only needs the capability to read content. To set the author of a post from Notion, also allow it to read user information including email addresses. The plugin never changes anything in Notion.
+2. It only needs the capability to read content. To set the author of a post from Notion, also allow it to read user information including email addresses. The plugin changes nothing in Notion, unless you let it [write addresses back](#the-address-of-a-post-in-notion).
 3. Copy the secret of the integration. It starts with `ntn_` or `secret_`.
 
 <img src="../images/notion-internal-integration-key.png" alt="Copy the secret" width="600">
@@ -146,6 +147,7 @@ Keep the scheduled sync enabled as well: notifications can be late or get lost, 
 | Categories | `Categories`, `分类`, `Category` | Multi-select, select | Missing categories are created |
 | Tags | `Tags`, `标签`, `Tag` | Multi-select, select | |
 | Password | `Password`, `密码` | Text | If set, the post is published with this password |
+| Language, translations | `Language`, `语言`; `Translations`, `译文` | Select or text; relation | For Polylang or WPML, see [Several languages](#several-languages) |
 | SEO title, description, keyword | `SEO Title`, `SEO Description`, `Focus Keyword` | Text | For Yoast SEO, Rank Math, SEOPress or The SEO Framework, whichever is active |
 
 | Notion status | WordPress |
@@ -170,9 +172,24 @@ Any Notion property can be saved as a WordPress custom field for your theme or o
 - **File** stores the first file in the media library, and its ID in the field.
 - **Taxonomy** assigns terms. Enter the name of the taxonomy, for example `product_cat`. Missing terms are created.
 
+### The address of a post in Notion
+
+If you would like to see in Notion where a page has been published, add a property of the type URL or text to your database, and enter its name under **Fields → Address in Notion**. After each sync, the plugin writes the address of new and changed posts there. This is the only thing it ever changes in Notion, and it is off until you enter a name. The integration needs the capability to update content for it.
+
+## Several languages
+
+The posts of a site with [Polylang](https://wordpress.org/plugins/polylang/) or [WPML](https://wpml.org/) get their language from Notion:
+
+1. Give the database a property `Language`, and enter the name or code of a language that is set up on your site, for example `English` or `en`.
+2. Add a relation named `Translations` from the database to itself, and connect the pages that say the same in different languages. Connecting one of them is enough.
+
+Each page becomes a post of its own, and the language switcher of your site leads from one to the other. With Polylang, categories and tags are created in the language of the post, too. Subpages have the language of their parent.
+
+The language of the settings has nothing to do with this; choose it under **Advanced → Plugin language**.
+
 ## How content is shown
 
-[Content compatibility](CONTENT_COMPATIBILITY.md) lists how each kind of Notion block is converted.
+[Supported content](CONTENT_COMPATIBILITY.md) lists how each kind of Notion block is converted.
 
 - **Formulas and diagrams**: KaTeX, mhchem and Mermaid are part of the plugin and are only loaded on pages that contain formulas or diagrams; Mermaid, which is large, when a diagram comes into view. They can be loaded from a CDN instead.
 - **Code** is highlighted for about 50 languages and has a button to copy it. Other languages are shown as plain text.
@@ -210,6 +227,7 @@ Look at the reasons in the overview first, then at the log under **Advanced**. *
 | A formula or diagram shows its source | This happens when the syntax is not valid. Otherwise look at the browser console, and make sure that your theme calls `wp_footer()` |
 | "Scheduled tasks are late" | See [Scheduled syncs do not run on time](#scheduled-syncs-do-not-run-on-time) |
 | Notion cannot verify the webhook | The site must be public and use HTTPS. The settings test the address when you switch the webhook on, and tell you if a security plugin, firewall or CDN blocks it |
+| No notifications arrive at all | Compare the address in Notion with the one in the settings. They must be the same |
 | Notifications are refused | The reason is below the token in the settings. After creating a new subscription, choose **Receive a new one** and verify again |
 | Visitors see old content | Clear the cache of your caching plugin or CDN |
 
@@ -234,10 +252,8 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.notion.com/v1/users/me
   | `wp notion update 42 43` | Import single posts again |
   | `wp notion status` | Show whether Notion can be reached, and when the last sync ran |
 
-- **New versions** appear under **Dashboard → Updates**, like those of other plugins. Beta versions are only offered if you already use one. WordPress asks GitHub twice a day, without telling it the address of your site.
-- **From version 2.1 or older**: these versions no longer find updates, because the project moved to a new address. Download `notion-to-wordpress-<version>.zip` from the [latest release](https://github.com/Frank-Loong/Foldship/releases/latest) once, upload it under **Plugins → Add New → Upload Plugin**, and choose **Replace current with uploaded**. Settings and posts stay.
+- **New versions** appear under **Dashboard → Updates**, like those of other plugins. Beta versions are only offered if you already use one. WordPress asks GitHub twice a day, without telling it the address of your site. To ask right away, choose **Help → Check for updates**.
 - **Hooks** for developers are described in the [developer guide](DEVELOPER_GUIDE.md#hooks).
-
 - **Logs** are stored in `wp-content/uploads/foldship-logs/` under names that cannot be guessed, for 30 days by default. The secret is never logged.
 - **Uninstalling** removes settings and logs. Posts and files stay by default, and syncing can continue after a new installation. To remove them too, choose so under **Advanced** first.
 

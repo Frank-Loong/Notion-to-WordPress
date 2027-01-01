@@ -427,14 +427,11 @@ body#{$page} {
 .foldship-database > summary::before,
 .foldship-question > summary::before {
   position: absolute;
-  inset: 0 0 auto 16px;
+  top: 0;
   height: 1px;
   background: var(--line);
   content: "";
-
-  [dir="rtl"] & {
-    inset: 0 16px auto 0;
-  }
+  inset-inline: 16px 0;
 }
 
 .foldship-rows > :first-child,
@@ -595,7 +592,7 @@ details.foldship-question,
       color: var(--secondary);
       transition: transform 0.2s;
 
-      [dir="rtl"] & {
+      &:dir(rtl) {
         transform: scaleX(-1);
       }
     }
@@ -861,7 +858,7 @@ details.foldship-question,
       background-color: var(--fill-hover);
     }
 
-    [dir="rtl"] & {
+    &:dir(rtl) {
       background-position: left 10px center;
     }
 
@@ -898,7 +895,7 @@ details.foldship-question,
       box-shadow:
         0 2px 5px rgb(0 0 0 / 20%),
         0 0 1px rgb(0 0 0 / 30%);
-      transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.6, 1);
+      transition: inset-inline-start 0.2s cubic-bezier(0.3, 1.3, 0.6, 1);
       content: "";
       float: none;
       inset-inline-start: 2px;
@@ -908,11 +905,7 @@ details.foldship-question,
       background: #2fb350;
 
       &::before {
-        transform: translateX(17px);
-
-        [dir="rtl"] & {
-          transform: translateX(-17px);
-        }
+        inset-inline-start: 19px;
       }
     }
 
@@ -968,10 +961,14 @@ details.foldship-question,
     cursor: pointer;
     appearance: none;
 
+    &:dir(rtl) {
+      --to: to left;
+    }
+
     &::-webkit-slider-runnable-track {
       height: 4px;
       background: linear-gradient(
-        to right,
+        var(--to, to right),
         var(--accent) var(--value),
         var(--track) var(--value)
       );
@@ -1638,6 +1635,11 @@ details.foldship-question,
     }
   }
 
+  // Some languages need two lines.
+  .foldship-button {
+    white-space: normal;
+  }
+
   .foldship-setup .foldship-button.is-large {
     width: 100%;
     margin: 0;
@@ -1655,6 +1657,17 @@ details.foldship-question,
     > .foldship-row-text,
     > .foldship-control {
       flex: 1 0 100%;
+    }
+  }
+
+  // A long button moves below the text instead of squeezing it.
+  .foldship-row:has(> .foldship-control > .foldship-button) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-block: 12px;
+
+    > .foldship-row-text {
+      flex-basis: 170px;
     }
   }
 

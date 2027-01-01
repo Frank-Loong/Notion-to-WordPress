@@ -2,7 +2,6 @@
 /**
  * Just enough of WordPress to test classes without it. tests/e2e uses the real one.
  *
- * @since 2.0.0
  */
 
 declare(strict_types=1);

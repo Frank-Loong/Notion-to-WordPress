@@ -184,6 +184,17 @@ function route(method, url, body, version) {
     if (!page && db.databases[key(m[1])]) return error(400, 'validation_error', 'Provided ID is a database, not a page.');
     return page && !page.__hidden ? { status: 200, body: strip(page) } : error(404, 'object_not_found', 'Could not find page');
   }
+  if ((m = path.match(/^pages\/([^/]+)$/)) && method === 'PATCH') {
+    const page = db.pages[key(m[1])];
+    if (!page || page.__hidden) return error(404, 'object_not_found', 'Could not find page');
+    if (page.in_trash) return error(400, 'validation_error', "Can't edit block that is archived. You must unarchive the block before editing.");
+    for (const [name, value] of Object.entries(body.properties || {})) {
+      if (!page.properties[name]) return error(400, 'validation_error', `${name} is not a property that exists.`);
+      page.properties[name] = { type: page.properties[name].type, ...value };
+    }
+    page.last_edited_time = toMinute(new Date());
+    return { status: 200, body: strip(page) };
+  }
   if ((m = path.match(/^blocks\/([^/]+)\/children$/)) && method === 'GET') {
     const id = key(m[1]);
     const page = db.pages[id];

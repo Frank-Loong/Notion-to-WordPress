@@ -75,7 +75,10 @@ final class AttachmentProcessorTest extends TestCase {
 	}
 
 	public function test_file_name_has_an_allowed_extension(): void {
-		$mimes = array( 'jpg|jpeg|jpe' => 'image/jpeg', 'pdf' => 'application/pdf' );
+		$mimes = array(
+			'jpg|jpeg|jpe' => 'image/jpeg',
+			'pdf'          => 'application/pdf',
+		);
 
 		$this->assertSame( 'Quarterly-Report.pdf', foldship_call( Attachment_Processor::class, 'build_filename', 'Quarterly Report.php', 'https://example.test/payload.php', 'application/pdf', $mimes ) );
 		$this->assertSame( 'photo.jpeg', foldship_call( Attachment_Processor::class, 'build_filename', '', 'https://example.test/photo.jpeg', '', $mimes ) );

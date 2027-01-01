@@ -7,7 +7,7 @@ use Foldship\Core\Settings;
 use Foldship\Handlers\Field_Writer;
 use Foldship\Services\Database_Config;
 use Foldship\Services\Sync_Manager;
-use Foldship\Utils\Database_Index_Manager;
+use Foldship\Utils\Database_Index;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -114,7 +114,7 @@ final class Site_Health {
 			'webhook'     => array( 'Webhook', $settings['webhook_enabled'] ? 'on' : 'off' ),
 			'format'      => array( __( 'Save as', 'foldship' ), (string) $settings['output_format'] ),
 			'concurrency' => array( __( 'Simultaneous requests', 'foldship' ), (string) $settings['concurrent_requests'] ),
-			'index'       => array( __( 'Database index', 'foldship' ), Database_Index_Manager::has_recommended_indexes() ? 'yes' : 'no' ),
+			'index'       => array( __( 'Database index', 'foldship' ), Database_Index::exists() ? 'yes' : 'no' ),
 			'seo'         => array( 'SEO', Field_Writer::seo_plugin()['name'] ?? '-' ),
 		);
 

@@ -2,7 +2,6 @@
 declare(strict_types=1);
 
 use Foldship\Admin\Site_Health;
-use Foldship\Framework\Installer;
 use Foldship\Handlers\Field_Writer;
 use Foldship\Services\Sync_Manager;
 
@@ -258,27 +257,6 @@ E2E::scenario( 'the history and Site Health tell how it went', static function (
 	E2E::same( 'Site Health: a page failed', 'recommended', $report['status'] );
 	E2E::same( 'the history says so, too', 1, Sync_Manager::history()[0]['stats']['failed'] );
 	E2E::check( 'no key in the debug information', false === strpos( (string) json_encode( Site_Health::add_debug_information( array() ) ), 'kkkk' ) );
-} );
-
-E2E::scenario( 'settings of version 2.0.0-beta.4 are taken over', static function (): void {
-	$second = 'd0000000-0000-4000-8000-000000000002';
-	$old    = get_option( 'foldship_options' );
-	unset( $old['databases'] );
-	$old += array(
-		'notion_database_id' => E2E::DB,
-		'notion_databases'   => array( array( 'id' => E2E::DB, 'name' => 'Blog' ), array( 'id' => $second, 'name' => 'Pages' ) ),
-		'field_mapping'      => array( 'title' => 'Name', 'status' => 'Status' ),
-		'field_template'     => 'custom',
-	);
-	update_option( 'foldship_options', $old );
-	update_option( 'foldship_schema', 1 );
-	Installer::maybe_upgrade();
-	$new = get_option( 'foldship_options' );
-	E2E::same( 'both databases, each once', array( str_replace( '-', '', E2E::DB ), str_replace( '-', '', $second ) ), array_map( static fn( array $database ): string => str_replace( '-', '', $database['id'] ), $new['databases'] ?? array() ) );
-	E2E::same( 'names are kept', array( 'Blog', 'Pages' ), array_column( $new['databases'] ?? array(), 'name' ) );
-	E2E::same( 'so are the fields', 'Name', $new['field_mapping']['title'] );
-	E2E::same( 'fields that are new stay off', '', $new['field_mapping']['slug'] ?? null );
-	E2E::check( 'the old entries are gone', ! isset( $new['notion_database_id'] ) && ! isset( $new['notion_databases'] ) );
 } );
 
 E2E::scenario( 'WP-CLI', static function (): void {

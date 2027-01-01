@@ -32,11 +32,20 @@ final class SettingsTest extends TestCase {
 	}
 
 	public function test_changing_one_setting_keeps_the_others(): void {
-		$GLOBALS['__wp_options'][ Settings::OPTION ] = array( 'a' => 1, 'b' => 2 );
+		$GLOBALS['__wp_options'][ Settings::OPTION ] = array(
+			'a' => 1,
+			'b' => 2,
+		);
 
 		Settings::update( array( 'b' => 3 ) );
 
-		$this->assertSame( array( 'a' => 1, 'b' => 3 ), $GLOBALS['__wp_options'][ Settings::OPTION ] );
+		$this->assertSame(
+			array(
+				'a' => 1,
+				'b' => 3,
+			),
+			$GLOBALS['__wp_options'][ Settings::OPTION ]
+		);
 	}
 
 	public function test_a_form_without_values_gives_valid_settings(): void {
@@ -50,7 +59,14 @@ final class SettingsTest extends TestCase {
 	}
 
 	public function test_only_offered_values_are_accepted(): void {
-		$settings = $this->submit( array( 'sync_schedule' => 'every_second', 'debug_level' => '9', 'log_retention_days' => '7', 'plugin_language' => 'en_US' ) );
+		$settings = $this->submit(
+			array(
+				'sync_schedule'      => 'every_second',
+				'debug_level'        => '9',
+				'log_retention_days' => '7',
+				'plugin_language'    => 'en_US',
+			)
+		);
 
 		$this->assertSame( array( 'foldship_ten_minutes', 1, 7, 'en_US' ), array( $settings['sync_schedule'], $settings['debug_level'], $settings['log_retention_days'], $settings['plugin_language'] ) );
 	}
@@ -60,31 +76,78 @@ final class SettingsTest extends TestCase {
 
 		$this->assertArrayNotHasKey( 'notion_api_key', $this->submit( array( 'notion_api_key' => '' ) ) );
 		$this->assertSame( $key, $this->submit( array( 'notion_api_key' => " $key " ) )['notion_api_key'] );
-		$this->assertSame( '', $this->submit( array( 'notion_api_key' => $key, 'clear_api_key' => '1' ) )['notion_api_key'] );
+		$this->assertSame(
+			'',
+			$this->submit(
+				array(
+					'notion_api_key' => $key,
+					'clear_api_key'  => '1',
+				)
+			)['notion_api_key']
+		);
 		$this->assertSame( 'notion_api_key', $this->rejected_field( array( 'notion_api_key' => 'short_key' ) ) );
 		$this->assertSame( 'notion_api_key', $this->rejected_field( array( 'notion_api_key' => str_repeat( 'a', 30 ) . ' ' . str_repeat( 'a', 30 ) ) ) );
 	}
 
 	public function test_databases_are_read_from_links(): void {
 		$rows = array(
-			array( 'id' => 'https://www.notion.so/team/Blog-' . self::DATABASE . '?v=' . str_repeat( 'b', 32 ), 'name' => 'Blog', 'post_type' => 'page', 'post_status' => 'publish' ),
+			array(
+				'id'          => 'https://www.notion.so/team/Blog-' . self::DATABASE . '?v=' . str_repeat( 'b', 32 ),
+				'name'        => 'Blog',
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+			),
 			array( 'id' => '' ),
-			array( 'id' => self::DATABASE, 'name' => 'Blog again', 'post_status' => 'anything' ),
+			array(
+				'id'          => self::DATABASE,
+				'name'        => 'Blog again',
+				'post_status' => 'anything',
+			),
 		);
 
-		$this->assertSame( array( array( 'id' => self::DATABASE, 'name' => 'Blog again', 'post_type' => 'post', 'post_status' => 'draft' ) ), $this->submit( array( 'databases' => $rows ) )['databases'] );
+		$this->assertSame(
+			array(
+				array(
+					'id'          => self::DATABASE,
+					'name'        => 'Blog again',
+					'post_type'   => 'post',
+					'post_status' => 'draft',
+				),
+			),
+			$this->submit( array( 'databases' => $rows ) )['databases']
+		);
 		$this->assertSame( 'databases_1_id', $this->rejected_field( array( 'databases' => array( $rows[0], array( 'id' => 'not-an-id' ) ) ) ) );
 	}
 
 	public function test_the_own_field_mapping_of_a_database_survives(): void {
-		$GLOBALS['__wp_options'][ Settings::OPTION ] = array( 'databases' => array( array( 'id' => self::DATABASE, 'field_mapping' => array( 'title' => 'Name' ) ) ) );
+		$GLOBALS['__wp_options'][ Settings::OPTION ] = array(
+			'databases' => array(
+				array(
+					'id'            => self::DATABASE,
+					'field_mapping' => array( 'title' => 'Name' ),
+				),
+			),
+		);
 
 		$this->assertSame( array( 'title' => 'Name' ), $this->submit( array( 'databases' => array( array( 'id' => self::DATABASE ) ) ) )['databases'][0]['field_mapping'] );
 	}
 
 	public function test_a_view_link_names_the_database_and_the_view(): void {
 		$view     = str_repeat( 'c', 32 );
-		$settings = $this->submit( array( 'embedded_views' => array( array( 'link' => 'https://www.notion.so/' . self::DATABASE . "?v=$view", 'view' => 'board' ), array( 'link' => str_repeat( 'd', 32 ), 'view' => '' ) ) ) );
+		$settings = $this->submit(
+			array(
+				'embedded_views' => array(
+					array(
+						'link' => 'https://www.notion.so/' . self::DATABASE . "?v=$view",
+						'view' => 'board',
+					),
+					array(
+						'link' => str_repeat( 'd', 32 ),
+						'view' => '',
+					),
+				),
+			)
+		);
 
 		$this->assertSame( array( self::DATABASE => 'board' ), $settings['embedded_database_views'] );
 		$this->assertSame( array( self::DATABASE => $view ), $settings['embedded_database_view_ids'] );
@@ -92,7 +155,15 @@ final class SettingsTest extends TestCase {
 	}
 
 	public function test_a_cleared_property_name_switches_the_field_off(): void {
-		$mapping = $this->submit( array( 'field_mapping' => array( 'title' => 'My title', 'tags' => '', 'unknown' => 'x' ) ) )['field_mapping'];
+		$mapping = $this->submit(
+			array(
+				'field_mapping' => array(
+					'title'   => 'My title',
+					'tags'    => '',
+					'unknown' => 'x',
+				),
+			)
+		)['field_mapping'];
 
 		$this->assertSame( array( 'My title', '', 'Status,状态' ), array( $mapping['title'], $mapping['tags'], $mapping['status'] ) );
 		$this->assertArrayNotHasKey( 'unknown', $mapping );
@@ -102,9 +173,20 @@ final class SettingsTest extends TestCase {
 		$fields = $this->submit(
 			array(
 				'custom_field_mappings' => array(
-					array( 'notion_property' => 'Price', 'wp_field' => 'price', 'field_type' => 'number' ),
-					array( 'notion_property' => 'Genre', 'wp_field' => 'genre', 'field_type' => 'unknown' ),
-					array( 'notion_property' => 'Nowhere', 'wp_field' => '' ),
+					array(
+						'notion_property' => 'Price',
+						'wp_field'        => 'price',
+						'field_type'      => 'number',
+					),
+					array(
+						'notion_property' => 'Genre',
+						'wp_field'        => 'genre',
+						'field_type'      => 'unknown',
+					),
+					array(
+						'notion_property' => 'Nowhere',
+						'wp_field'        => '',
+					),
 					'not a row',
 				),
 			)
@@ -115,7 +197,25 @@ final class SettingsTest extends TestCase {
 	}
 
 	public function test_a_custom_cdn_needs_an_encrypted_address(): void {
-		$this->assertSame( 'custom_cdn_url', $this->rejected_field( array( 'enable_cdn' => '1', 'cdn_provider' => 'custom', 'custom_cdn_url' => '' ) ) );
-		$this->assertSame( 'https://cdn.example/npm', $this->submit( array( 'enable_cdn' => '1', 'cdn_provider' => 'custom', 'custom_cdn_url' => 'https://cdn.example/npm' ) )['custom_cdn_url'] );
+		$this->assertSame(
+			'custom_cdn_url',
+			$this->rejected_field(
+				array(
+					'enable_cdn'     => '1',
+					'cdn_provider'   => 'custom',
+					'custom_cdn_url' => '',
+				)
+			)
+		);
+		$this->assertSame(
+			'https://cdn.example/npm',
+			$this->submit(
+				array(
+					'enable_cdn'     => '1',
+					'cdn_provider'   => 'custom',
+					'custom_cdn_url' => 'https://cdn.example/npm',
+				)
+			)['custom_cdn_url']
+		);
 	}
 }

@@ -252,7 +252,6 @@ class Integrator {
 				set_post_thumbnail( $post_id, $attachment_id );
 			}
 			Field_Writer::write_meta( $post_id, '_notion_featured_image_url', '' );
-			Field_Writer::write_meta( $post_id, '_notion_featured_image_placeholder', '' );
 		} elseif ( ! $is_expiring ) {
 			update_post_meta( $post_id, '_notion_featured_image_url', esc_url_raw( $image_url ) );
 		}

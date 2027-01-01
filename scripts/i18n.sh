@@ -17,9 +17,10 @@ version=$(sed -n "s/^ \* Version: *//p" foldship.php)
 printf '\n#: foldship.php\nmsgid "%s"\nmsgstr ""\n' "$(sed -n 's/^ \* Description: *//p' foldship.php)" >> "$name.pot"
 sed -i -e 's/charset=CHARSET/charset=UTF-8/' -e '/^"POT-Creation-Date/d' "$name.pot"
 
-for locale in zh_CN; do
-  msgmerge --quiet --update --backup=none --no-fuzzy-matching --sort-by-file "$name-$locale.po" "$name.pot"
-  msgattrib --no-obsolete --sort-by-file -o "$name-$locale.po" "$name-$locale.po"
-  sed -i "s/^\(\"Project-Id-Version: Foldship \)[^\\\\]*/\1$version/" "$name-$locale.po"
-  msgfmt --check --statistics -o "$name-$locale.mo" "$name-$locale.po"
+for po in "$name"-*.po; do
+  msgmerge --quiet --update --backup=none --no-fuzzy-matching --no-location "$po" "$name.pot"
+  msgattrib --no-obsolete --no-location -o "$po" "$po"
+  sed -i "s/^\(\"Project-Id-Version: Foldship \)[^\\\\]*/\1$version/" "$po"
+  printf '%s: ' "$(basename "$po" .po)"
+  msgfmt --check-format --statistics -o "${po%.po}.mo" "$po" 2>&1
 done
