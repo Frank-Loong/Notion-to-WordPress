@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: tr_TR\n"
 "MIME-Version: 1.0\n"
@@ -242,6 +242,9 @@ msgstr "İnceleme bekliyor"
 
 msgid "Private"
 msgstr "Özel"
+
+msgid "Message sent"
+msgstr "İleti gönderildi"
 
 msgid "The log file does not exist."
 msgstr "Günlük dosyası yok."
@@ -1070,11 +1073,12 @@ msgid "Add field"
 msgstr "Alan ekle"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"WordPress özel alanları olarak kaydedilir. Advanced Custom Fields "
-"desteklenir. “Taksonomi” türü için taksonominin adını girin, örneğin "
+"WordPress özel alanları olarak kaydedilir. Advanced Custom Fields, Meta Box "
+"ve Pods desteklenir. “Taksonomi” türü için taksonominin adını girin, örneğin "
 "product_cat."
 
 msgid "Address in Notion"
@@ -1280,6 +1284,36 @@ msgstr "Eşitleme çalışmaz olursa e-posta gönder"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "Notion bir gün boyunca okunamazsa %s adresine tek bir ileti."
 
+msgid "Notifications"
+msgstr "Bildirimler"
+
+msgid "Send messages to"
+msgstr "İletilerin gönderileceği yer"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"Slack, Discord, Lark, WeCom veya DingTalk’taki bir kanalın webhook adresi ya "
+"da kendi adresiniz. Hiçbir şey göndermemek için boş bırakın."
+
+msgid "Send a test"
+msgstr "Deneme gönder"
+
+msgid "One message per sync, with titles and links."
+msgstr "Her eşitlemede başlıkları ve bağlantıları içeren tek ileti."
+
+msgid "When posts are published"
+msgstr "Yazılar yayımlandığında"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr ""
+"Tek ileti gönderilir, zamanlanmış bir eşitleme yeniden başarılı olana kadar "
+"başka ileti gelmez."
+
+msgid "When something could not be synced"
+msgstr "Bir şey eşitlenemediğinde"
+
 msgid "Deletions"
 msgstr "Silinenler"
 
@@ -1371,6 +1405,9 @@ msgstr ""
 "Bu bir anahtara benzemiyor. Gizli anahtarın tamamını Notion entegrasyon "
 "sayfasından kopyalayın."
 
+msgid "Enter an address that starts with https://."
+msgstr "https:// ile başlayan bir adres girin."
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "https:// ile başlayan özel bir CDN adresi girin."
 
@@ -1426,6 +1463,17 @@ msgid ""
 msgstr ""
 "Entegrasyonun sayfaları değiştirme izni yok. Notion’daki ayarlarında içerik "
 "güncellemesine izin verin."
+
+msgid "Messages from your site will arrive here."
+msgstr "Sitenizin iletileri buraya gelecek."
+
+msgid "Newly published"
+msgstr "Yeni yayımlananlar"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "Adres %d hatasıyla yanıt verdi."
 
 msgid "The sender’s IP address is not allowed."
 msgstr "Gönderenin IP adresine izin verilmiyor."

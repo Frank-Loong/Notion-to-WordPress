@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -242,6 +242,9 @@ msgstr "レビュー待ち"
 
 msgid "Private"
 msgstr "非公開"
+
+msgid "Message sent"
+msgstr "メッセージを送信しました"
 
 msgid "The log file does not exist."
 msgstr "ログファイルがありません。"
@@ -1070,12 +1073,13 @@ msgid "Add field"
 msgstr "フィールドを追加"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"WordPress のカスタムフィールドに保存します。Advanced Custom Fields に対応して"
-"います。種類が「タクソノミー」のときは、product_cat のように名前を入力しま"
-"す。"
+"WordPress のカスタムフィールドに保存します。Advanced Custom Fields、Meta "
+"Box、Pods に対応しています。種類が「タクソノミー」のときは、product_cat のよ"
+"うに名前を入力します。"
 
 msgid "Address in Notion"
 msgstr "Notion に書き込むアドレス"
@@ -1278,6 +1282,34 @@ msgstr "同期が止まったらメールで知らせる"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "Notion を丸 1 日読み込めないときに、%s へ 1 通だけ送ります。"
 
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Send messages to"
+msgstr "メッセージの送信先"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"Slack、Discord、Lark、WeCom、DingTalk のチャンネルの Webhook アドレス、または"
+"独自のアドレスを入力します。空欄なら何も送りません。"
+
+msgid "Send a test"
+msgstr "テスト送信"
+
+msgid "One message per sync, with titles and links."
+msgstr "同期ごとに 1 通、タイトルとリンクを送ります。"
+
+msgid "When posts are published"
+msgstr "投稿が公開されたとき"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr "1 通だけ送り、定期同期が再び成功するまでは送りません。"
+
+msgid "When something could not be synced"
+msgstr "同期できないものがあったとき"
+
 msgid "Deletions"
 msgstr "削除"
 
@@ -1367,6 +1399,9 @@ msgstr ""
 "キーの形式ではないようです。Notion のインテグレーションのページからシークレッ"
 "ト全体をコピーしてください。"
 
+msgid "Enter an address that starts with https://."
+msgstr "https:// で始まるアドレスを入力してください。"
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "https:// で始まる CDN のアドレスを入力してください。"
 
@@ -1422,6 +1457,17 @@ msgid ""
 msgstr ""
 "インテグレーションにページを変更する権限がありません。Notion の設定でコンテン"
 "ツの更新を許可してください。"
+
+msgid "Messages from your site will arrive here."
+msgstr "サイトからのメッセージがここに届きます。"
+
+msgid "Newly published"
+msgstr "新しく公開"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "送信先がエラー %d を返しました。"
 
 msgid "The sender’s IP address is not allowed."
 msgstr "送信元の IP アドレスは許可されていません。"

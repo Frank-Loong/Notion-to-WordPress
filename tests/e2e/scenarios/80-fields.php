@@ -404,3 +404,65 @@ E2E::scenario( 'the type follows Notion where it names one', static function ():
 	E2E::same( 'other words leave it alone', array( 'page', 'page' ), array( $edit( $id, 'Tutorial' ), $edit( $id, null ) ) );
 	E2E::same( 'it is still the same one', $post, E2E::post( $id )->ID );
 } );
+
+E2E::scenario( 'a chat channel hears about published posts and failures', static function (): void {
+	$catch = 'add_filter( "pre_http_request", function ( $response, $request, $url ) {
+		if ( false === strpos( $url, "chat.example.test" ) ) {
+			return $response;
+		}
+		update_option( "foldship_e2e_sent", array_merge( get_option( "foldship_e2e_sent", array() ), array( json_decode( $request["body"], true ) ) ) );
+		return array( "response" => array( "code" => 200, "message" => "" ), "body" => "", "headers" => array(), "cookies" => array() );
+	}, 10, 3 );';
+	$sent  = static function (): array {
+		wp_cache_flush();
+		return get_option( 'foldship_e2e_sent', array() );
+	};
+	$ready = static fn( bool $on ): array => array( 'Status' => array( 'type' => 'status', 'status' => array( 'name' => $on ? 'Published' : 'Draft' ) ) );
+	$now   = array( 'last_edited_time' => gmdate( 'c' ) );
+	E2E::add( E2E::page( E2E::id(), 'Before it was set up', $ready( true ) ) );
+	E2E::sync_with( $catch );
+	E2E::same( 'nothing without an address', array(), $sent() );
+
+	E2E::set_option( 'notify_url', 'https://chat.example.test/hook' );
+	$draft = E2E::add( E2E::page( E2E::id(), 'Later', $ready( false ) ) );
+	$first = E2E::add( E2E::page( E2E::id(), 'Cats & dogs', $ready( true ) ) );
+	$other = E2E::add( E2E::page( E2E::id(), 'Second', $ready( true ) ) );
+	E2E::sync_with( $catch );
+	$titles = array_column( $sent()[0]['posts'] ?? array(), 'title' );
+	sort( $titles );
+	E2E::same( 'one message for all posts of a sync, without drafts', array( 1, 'published', array( 'Cats & dogs', 'Second' ) ), array( count( $sent() ), $sent()[0]['event'] ?? '', $titles ) );
+	E2E::check( 'with their addresses', false !== strpos( $sent()[0]['text'] ?? '', get_permalink( E2E::post( $first )->ID ) ), $sent() );
+	E2E::add( E2E::page( $other, 'Second, edited', $ready( true ), $now ) );
+	E2E::sync_with( $catch );
+	E2E::same( 'an update is no news', 1, count( $sent() ) );
+	E2E::add( E2E::page( $draft, 'Later', $ready( true ), $now ) );
+	E2E::sync_with( $catch );
+	E2E::same( 'a draft that gets ready is', array( 'Later' ), array_column( $sent()[1]['posts'] ?? array(), 'title' ) );
+
+	$soon = E2E::add( E2E::page( E2E::id(), 'Scheduled', $ready( true ) + array( 'Date' => array( 'type' => 'date', 'date' => array( 'start' => gmdate( 'c', time() + HOUR_IN_SECONDS ) ) ) ) ) );
+	E2E::sync_with( $catch );
+	E2E::same( 'a scheduled post is not announced yet', array( 'future', 2 ), array( E2E::post( $soon )->post_status, count( $sent() ) ) );
+	eval( $catch ); // phpcs:ignore Squiz.PHP.Eval -- The same for this process.
+	wp_publish_post( E2E::post( $soon )->ID );
+	do_action( 'publish_future_post', E2E::post( $soon )->ID );
+	E2E::same( 'but when its time has come', array( 'Scheduled' ), array_column( $sent()[2]['posts'] ?? array(), 'title' ) );
+
+	E2E::set_option( 'notify_published', 0 );
+	E2E::add( E2E::page( E2E::id(), 'Quiet', $ready( true ) ) );
+	E2E::sync_with( $catch );
+	E2E::same( 'unless that is turned off', 3, count( $sent() ) );
+
+	$fail  = array( 'aborted' => 0, 'failed' => 1, 'errors' => array( array( 'page' => 'Recipes', 'message' => 'No answer' ) ) );
+	$works = array( 'aborted' => 0, 'failed' => 0, 'errors' => array() );
+	foreach ( array( array( $fail, 'manual' ), array( $fail, 'cron' ), array( $fail, 'cron' ), array( $works, 'cron' ), array( $fail, 'cron' ) ) as list( $stats, $trigger ) ) {
+		\Foldship\Handlers\Notifier::report( $stats, 'completed', $trigger );
+	}
+	E2E::same( 'a failure is reported once, and again after it was solved', array( 'published', 'published', 'published', 'failed', 'failed' ), array_column( $sent(), 'event' ) );
+	E2E::check( 'with the reason', false !== strpos( $sent()[3]['text'] ?? '', 'Recipes: No answer' ), $sent()[3] ?? '' );
+	remove_all_filters( 'pre_http_request' );
+	$refuse = static fn(): array => array( 'response' => array( 'code' => 404, 'message' => '' ), 'body' => '', 'headers' => array(), 'cookies' => array() );
+	add_filter( 'pre_http_request', $refuse );
+	$error = \Foldship\Handlers\Notifier::test( 'https://chat.example.test/hook' );
+	remove_filter( 'pre_http_request', $refuse );
+	E2E::check( 'the test button tells what is wrong', false !== strpos( $error, '404' ), $error );
+} );

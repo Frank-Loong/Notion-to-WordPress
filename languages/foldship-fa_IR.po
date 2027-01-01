@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: fa_IR\n"
 "MIME-Version: 1.0\n"
@@ -242,6 +242,9 @@ msgstr "در انتظار بررسی"
 
 msgid "Private"
 msgstr "خصوصی"
+
+msgid "Message sent"
+msgstr "پیام ارسال شد"
 
 msgid "The log file does not exist."
 msgstr "پروندهٔ گزارش وجود ندارد."
@@ -1058,11 +1061,13 @@ msgid "Add field"
 msgstr "افزودن فیلد"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"به‌صورت زمینه‌های دلخواه WordPress ذخیره می‌شوند. از Advanced Custom Fields "
-"پشتیبانی می‌شود. برای نوع «طبقه‌بندی» نام آن را وارد کنید، مانند product_cat."
+"به‌صورت زمینه‌های دلخواه WordPress ذخیره می‌شوند. از Advanced Custom Fields، "
+"Meta Box و Pods پشتیبانی می‌شود. برای نوع «طبقه‌بندی» نام آن را وارد کنید، "
+"مانند product_cat."
 
 msgid "Address in Notion"
 msgstr "نشانی در Notion"
@@ -1265,6 +1270,36 @@ msgstr "ایمیل هنگام از کار افتادن همگام‌سازی"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "یک پیام به %s اگر Notion یک روز خوانده نشود."
 
+msgid "Notifications"
+msgstr "اعلان‌ها"
+
+msgid "Send messages to"
+msgstr "ارسال پیام به"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"نشانی وب‌هوک یک کانال در Slack، Discord، Lark، WeCom یا DingTalk، یا نشانی "
+"خودتان. برای ارسال نکردن، خالی بگذارید."
+
+msgid "Send a test"
+msgstr "ارسال پیام آزمایشی"
+
+msgid "One message per sync, with titles and links."
+msgstr "یک پیام برای هر همگام‌سازی، با عنوان‌ها و پیوندها."
+
+msgid "When posts are published"
+msgstr "وقتی نوشته‌ها منتشر می‌شوند"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr ""
+"یک پیام، و تا وقتی یک همگام‌سازی زمان‌بندی‌شده دوباره موفق نشود پیام دیگری "
+"نمی‌آید."
+
+msgid "When something could not be synced"
+msgstr "وقتی چیزی همگام نشد"
+
 msgid "Deletions"
 msgstr "حذف‌ها"
 
@@ -1351,6 +1386,9 @@ msgid ""
 "integration page."
 msgstr "این شبیه کلید نیست. رمز کامل را از صفحهٔ یکپارچه‌سازی Notion کپی کنید."
 
+msgid "Enter an address that starts with https://."
+msgstr "نشانی‌ای وارد کنید که با https:// شروع شود."
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "یک نشانی CDN سفارشی وارد کنید که با https:// آغاز شود."
 
@@ -1405,6 +1443,17 @@ msgid ""
 msgstr ""
 "یکپارچه‌سازی اجازهٔ تغییر صفحه‌ها را ندارد. در تنظیمات آن در Notion اجازهٔ "
 "به‌روزرسانی محتوا را بدهید."
+
+msgid "Messages from your site will arrive here."
+msgstr "پیام‌های سایت شما اینجا می‌رسد."
+
+msgid "Newly published"
+msgstr "تازه منتشرشده"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "نشانی با خطای %d پاسخ داد."
 
 msgid "The sender’s IP address is not allowed."
 msgstr "نشانی IP فرستنده مجاز نیست."

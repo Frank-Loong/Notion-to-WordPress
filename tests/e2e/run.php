@@ -69,6 +69,11 @@ if ( ( $argv[1] ?? '' ) === '--demo' ) {
 	echo json_encode( e2e_demo( $argv[2] ), JSON_UNESCAPED_SLASHES ), "\n";
 	exit( 0 );
 }
+if ( ( $argv[1] ?? '' ) === '--export' ) {
+	require __DIR__ . '/demo-export.php';
+	e2e_export_demo( $argv[2], dirname( __DIR__, 2 ) . '/demo/content' );
+	exit( 0 );
+}
 if ( ( $argv[1] ?? '' ) === '--links' ) {
 	echo json_encode( array_map( static fn( string $id ): string => (string) get_permalink( E2E::post( $id )->ID ), array_slice( $argv, 2 ) ), JSON_UNESCAPED_SLASHES ), "\n";
 	exit( 0 );

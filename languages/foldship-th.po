@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
@@ -235,6 +235,9 @@ msgstr "รอการตรวจทาน"
 
 msgid "Private"
 msgstr "ส่วนตัว"
+
+msgid "Message sent"
+msgstr "ส่งข้อความแล้ว"
 
 msgid "The log file does not exist."
 msgstr "ไม่มีไฟล์บันทึกนี้"
@@ -1026,11 +1029,12 @@ msgid "Add field"
 msgstr "เพิ่มฟิลด์"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"บันทึกเป็นฟิลด์ที่กำหนดเองของ WordPress รองรับ Advanced Custom Fields สำหรับประเภท "
-"“อนุกรมวิธาน” ให้ใส่ชื่อ เช่น product_cat"
+"บันทึกเป็นฟิลด์ที่กำหนดเองของ WordPress รองรับ Advanced Custom Fields, Meta Box และ "
+"Pods สำหรับประเภท “อนุกรมวิธาน” ให้ใส่ชื่อ เช่น product_cat"
 
 msgid "Address in Notion"
 msgstr "ที่อยู่ใน Notion"
@@ -1224,6 +1228,34 @@ msgstr "ส่งอีเมลเมื่อการซิงค์หยุ
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "ส่งหนึ่งข้อความไปที่ %s เมื่ออ่าน Notion ไม่ได้เป็นเวลาหนึ่งวัน"
 
+msgid "Notifications"
+msgstr "การแจ้งเตือน"
+
+msgid "Send messages to"
+msgstr "ส่งข้อความไปที่"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"ที่อยู่ Webhook ของช่องใน Slack, Discord, Lark, WeCom หรือ DingTalk หรือที่อยู่ของคุณเอง "
+"เว้นว่างไว้หากไม่ต้องการส่ง"
+
+msgid "Send a test"
+msgstr "ส่งข้อความทดสอบ"
+
+msgid "One message per sync, with titles and links."
+msgstr "หนึ่งข้อความต่อการซิงค์ พร้อมชื่อเรื่องและลิงก์"
+
+msgid "When posts are published"
+msgstr "เมื่อเผยแพร่เรื่อง"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr "ส่งข้อความเดียว และไม่ส่งอีกจนกว่าการซิงค์ตามกำหนดจะสำเร็จอีกครั้ง"
+
+msgid "When something could not be synced"
+msgstr "เมื่อมีสิ่งที่ซิงค์ไม่ได้"
+
 msgid "Deletions"
 msgstr "การลบ"
 
@@ -1302,6 +1334,9 @@ msgid ""
 "integration page."
 msgstr "ดูไม่เหมือนคีย์ โปรดคัดลอกซีเคร็ตทั้งหมดจากหน้าอินทิเกรชันของ Notion"
 
+msgid "Enter an address that starts with https://."
+msgstr "ใส่ที่อยู่ที่ขึ้นต้นด้วย https://"
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "ใส่ที่อยู่ CDN ที่ขึ้นต้นด้วย https://"
 
@@ -1352,6 +1387,17 @@ msgid ""
 "update content."
 msgstr ""
 "อินทิเกรชันไม่มีสิทธิ์เปลี่ยนแปลงหน้า โปรดอนุญาตให้อัปเดตเนื้อหาในการตั้งค่าของอินทิเกรชันใน Notion"
+
+msgid "Messages from your site will arrive here."
+msgstr "ข้อความจากเว็บไซต์ของคุณจะมาถึงที่นี่"
+
+msgid "Newly published"
+msgstr "เผยแพร่ใหม่"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "ที่อยู่นี้ตอบกลับด้วยข้อผิดพลาด %d"
 
 msgid "The sender’s IP address is not allowed."
 msgstr "ไม่อนุญาตที่อยู่ IP ของผู้ส่ง"

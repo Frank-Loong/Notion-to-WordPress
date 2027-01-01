@@ -49,7 +49,7 @@ Sync_Manager ── Import_Coordinator ── Integrator ──▶ WordPress
 | 目录 | 职责 |
 | --- | --- |
 | `includes/services` | Notion API 客户端、区块转换器、内嵌数据库视图渲染、元数据提取、媒体下载与去重、同步任务管理 |
-| `includes/handlers` | 导入编排、文章/字段/SEO/ACF/多语言写入、Webhook 接收与队列、网址写回 Notion、自动缓存清理 |
+| `includes/handlers` | 导入编排、文章/字段/SEO/多语言写入（字段支持 ACF、Meta Box 和 Pods）、Webhook 接收与队列、网址写回 Notion、自动缓存清理、消息通知 |
 | `includes/framework` | 插件启动、安装/卸载/定时任务维护、前台按需资源加载、`[foldship_nav]` 短代码、旧链接 301 重定向、WP-CLI 命令、GitHub 更新器、PSR-4 自动加载器 |
 | `includes/core`、`includes/utils` | 配置项定义与校验、富文本与站内链解析、KSES 与 SSRF 安全防护、滚动日志、原子同步锁、并发 HTTP 传输、可选 `postmeta` 索引 |
 | `admin`、`src` | 后台设置应用、文章列表/编辑器/工具栏快捷操作、站点健康检查；TypeScript 与 SCSS 源码 |

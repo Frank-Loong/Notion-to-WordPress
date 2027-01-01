@@ -581,6 +581,12 @@ async function settingsPage(browser, urls) {
   await open('sync');
   check('webhook settings appear with the webhook', !(await page.isVisible('#webhook_url')));
   const enabled = page.waitForResponse(response => response.request().postData()?.includes('enable_webhook'));
+  const hiddenTest = await page.isHidden('#foldship-test-notification');
+  await page.fill('#notify_url', 'http://chat.example.test/hook');
+  await page.click('#foldship-test-notification');
+  await page.waitForSelector('text=Enter an address that starts with https://');
+  check('a notification can be tried before it is saved', hiddenTest);
+  await page.fill('#notify_url', '');
   await page.check('#webhook_enabled');
   await enabled;
   await page.waitForSelector('#webhook_enabled:enabled');

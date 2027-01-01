@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -308,6 +308,10 @@ msgstr ""
 
 #: admin/Settings_Page.php admin/views/mapping.php
 msgid "Private"
+msgstr ""
+
+#: admin/Settings_Page.php
+msgid "Message sent"
 msgstr ""
 
 #: admin/Settings_Page.php
@@ -746,7 +750,7 @@ msgid ""
 "regularly."
 msgstr ""
 
-#: admin/Site_Health.php
+#: admin/Site_Health.php includes/handlers/Notifier.php
 msgid "Some Notion content could not be synced"
 msgstr ""
 
@@ -1273,8 +1277,9 @@ msgstr ""
 
 #: admin/views/mapping.php
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
 
 #: admin/views/mapping.php includes/handlers/Import_Coordinator.php
@@ -1523,6 +1528,40 @@ msgid "One message to %s when Notion could not be read for a day."
 msgstr ""
 
 #: admin/views/sync.php
+msgid "Notifications"
+msgstr ""
+
+#: admin/views/sync.php
+msgid "Send messages to"
+msgstr ""
+
+#: admin/views/sync.php
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+
+#: admin/views/sync.php
+msgid "Send a test"
+msgstr ""
+
+#: admin/views/sync.php
+msgid "One message per sync, with titles and links."
+msgstr ""
+
+#: admin/views/sync.php
+msgid "When posts are published"
+msgstr ""
+
+#: admin/views/sync.php
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr ""
+
+#: admin/views/sync.php
+msgid "When something could not be synced"
+msgstr ""
+
+#: admin/views/sync.php
 msgid "Deletions"
 msgstr ""
 
@@ -1616,6 +1655,10 @@ msgid ""
 "integration page."
 msgstr ""
 
+#: includes/core/Settings.php includes/handlers/Notifier.php
+msgid "Enter an address that starts with https://."
+msgstr ""
+
 #: includes/core/Settings.php
 msgid "Enter a custom CDN address that starts with https://."
 msgstr ""
@@ -1674,6 +1717,20 @@ msgstr ""
 msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "
 "update content."
+msgstr ""
+
+#: includes/handlers/Notifier.php
+msgid "Messages from your site will arrive here."
+msgstr ""
+
+#: includes/handlers/Notifier.php
+msgid "Newly published"
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: includes/handlers/Notifier.php
+#, php-format
+msgid "The address answered with error %d."
 msgstr ""
 
 #: includes/handlers/Webhook.php

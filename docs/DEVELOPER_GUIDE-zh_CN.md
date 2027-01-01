@@ -39,7 +39,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | 仅运行名称包含指定关键词的场景 |
 | `tests/e2e/run.sh --browser screenshots` | Playwright 浏览器与无障碍测试，截图保存至指定的已有目录 |
-| `tests/e2e/run.sh --plugins` | 安装 WordPress.org 真实的 ACF、All in One SEO 与 Polylang 跑集成测试 |
+| `tests/e2e/run.sh --plugins` | 安装 WordPress.org 真实的 ACF、Meta Box、Pods、All in One SEO 与 Polylang 跑集成测试 |
 | `tests/e2e/run.sh --packages` | 验证构建出的压缩包：旧版升级、GitHub 版与 WordPress.org 版互切及官方 Plugin Check（需先执行 `npm run build` 并安装 WP-CLI） |
 | `tests/e2e/run.sh --live` | 对接真实 Notion 数据库同步实测（见下文） |
 | `tests/e2e/run.sh --demo images` | 重新录制并生成中英文文档截图与演示动图（需安装 `ffmpeg`） |
@@ -76,6 +76,7 @@ NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 FOLDSHIP_DB_USER=root FOLDS
 | `foldship_image_width` | `( 1920, $attachment_id )` — 打开**压缩新图片**时允许的最大宽度（像素）；返回 `0` 则不缩小尺寸 |
 | `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — 返回 `false` 可关闭同步后的自动页面缓存清理，改由自定义逻辑接管 |
 | `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — 自定义 `[foldship_nav]` 知识库目录树短代码的输出 HTML |
+| `foldship_notification` | `( $message )` — 修改即将发送的通知（`event`、`site`、`text`，以及 `posts` 或 `errors`）；返回空数组则不发送 |
 
 | 动作（Action） | 签名与触发时机 |
 | --- | --- |
@@ -143,4 +144,4 @@ cd foldship-svn \
   && svn commit -m "<version>"
 ```
 
-插件目录页的 Banner、图标与截图保存在 `.wordpress-org/`，可通过 `tests/e2e/run.sh --demo images` 重新生成。
+插件目录页的 Banner、图标与截图保存在 `.wordpress-org/`，可通过 `tests/e2e/run.sh --demo images` 重新生成。这条命令也会更新 `demo/content` 里的示例文章，在线演示和目录页的 **Live Preview** 都通过 WordPress Playground 的 Blueprint 读取它们（`demo/blueprint.json`、`demo/blueprint-zh_CN.json` 和 `.wordpress-org/blueprints/blueprint.json`）。要让所有人看到预览按钮，需在插件页的 **Advanced** 中把预览设为公开。

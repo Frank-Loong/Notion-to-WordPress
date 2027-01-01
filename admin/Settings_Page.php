@@ -12,6 +12,7 @@ use Foldship\Framework\Installer;
 use Foldship\Framework\Updater;
 // github:end
 use Foldship\Handlers\Address_Writer;
+use Foldship\Handlers\Notifier;
 use Foldship\Handlers\Webhook;
 use Foldship\Services\API;
 use Foldship\Services\API_Exception;
@@ -51,6 +52,7 @@ final class Settings_Page {
 		'enable_webhook'      => 'enable_webhook',
 		'get_webhook'         => 'webhook_state',
 		'reset_webhook_token' => 'reset_webhook_token',
+		'test_notification'   => 'test_notification',
 		'view_log'            => 'view_log',
 		'clear_logs'          => 'clear_logs',
 		'create_index'        => 'create_index',
@@ -349,6 +351,15 @@ final class Settings_Page {
 	private function reset_webhook_token(): array {
 		Webhook::set_token( '' );
 		return $this->webhook_state();
+	}
+
+	/**
+	 * @param array<string, mixed> $request
+	 * @return array{message: string}|WP_Error
+	 */
+	private function test_notification( array $request ) {
+		$error = Notifier::test( esc_url_raw( self::text( $request, 'url' ), array( 'https' ) ) );
+		return '' === $error ? array( 'message' => __( 'Message sent', 'foldship' ) ) : new WP_Error( 'failed', $error, 'notify_url' );
 	}
 
 	/**

@@ -128,7 +128,7 @@ foreach ( $groups as $index => list( $heading, $fields, $footnote ) ) {
 
 $form->open( __( 'Custom fields', 'foldship' ) );
 $form->repeater( 'custom-fields', array( $form, 'custom_field_row' ), $settings['custom_field_mappings'], __( 'Add field', 'foldship' ) );
-$form->close( __( 'Saved as WordPress custom fields. Advanced Custom Fields is supported. For the type “Taxonomy”, enter the name of the taxonomy, for example product_cat.', 'foldship' ) );
+$form->close( __( 'Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods are supported. For the type “Taxonomy”, enter the name of the taxonomy, for example product_cat.', 'foldship' ) );
 
 $form->open( __( 'Address in Notion', 'foldship' ) );
 $print_name( 'address_property', 'address_property', __( 'Write the address of the post to', 'foldship' ), __( 'A property of the type URL or text. Leave it empty, and the plugin changes nothing in Notion.', 'foldship' ), (string) $settings['address_property'], '', 'properties' );

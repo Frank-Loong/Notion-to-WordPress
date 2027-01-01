@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: pl_PL\n"
 "MIME-Version: 1.0\n"
@@ -242,6 +242,9 @@ msgstr "Oczekuje na przegląd"
 
 msgid "Private"
 msgstr "Prywatne"
+
+msgid "Message sent"
+msgstr "Wiadomość wysłana"
 
 msgid "The log file does not exist."
 msgstr "Plik dziennika nie istnieje."
@@ -1071,11 +1074,13 @@ msgid "Add field"
 msgstr "Dodaj pole"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"Zapisywane jako własne pola WordPress. Advanced Custom Fields jest "
-"obsługiwane. Dla typu „Taksonomia” podaj jej nazwę, na przykład product_cat."
+"Zapisywane jako własne pola WordPress. Advanced Custom Fields, Meta Box i "
+"Pods są obsługiwane. Dla typu „Taksonomia” podaj jej nazwę, na przykład "
+"product_cat."
 
 msgid "Address in Notion"
 msgstr "Adres w Notion"
@@ -1277,6 +1282,36 @@ msgstr "E-mail, gdy synchronizacja przestanie działać"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "Jedna wiadomość na %s, gdy Notion nie da się odczytać przez dobę."
 
+msgid "Notifications"
+msgstr "Powiadomienia"
+
+msgid "Send messages to"
+msgstr "Wysyłaj wiadomości do"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"Adres webhooka kanału w Slacku, Discordzie, Larku, WeCom lub DingTalk albo "
+"własny adres. Zostaw puste, aby nic nie wysyłać."
+
+msgid "Send a test"
+msgstr "Wyślij test"
+
+msgid "One message per sync, with titles and links."
+msgstr "Jedna wiadomość na synchronizację, z tytułami i linkami."
+
+msgid "When posts are published"
+msgstr "Gdy wpisy zostaną opublikowane"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr ""
+"Jedna wiadomość i żadnej więcej, dopóki zaplanowana synchronizacja znów się "
+"nie uda."
+
+msgid "When something could not be synced"
+msgstr "Gdy czegoś nie udało się zsynchronizować"
+
 msgid "Deletions"
 msgstr "Usuwanie"
 
@@ -1366,6 +1401,9 @@ msgid ""
 msgstr ""
 "To nie wygląda na klucz. Skopiuj cały sekret ze strony integracji w Notion."
 
+msgid "Enter an address that starts with https://."
+msgstr "Podaj adres zaczynający się od https://."
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "Podaj własny adres CDN zaczynający się od https://."
 
@@ -1422,6 +1460,17 @@ msgid ""
 msgstr ""
 "Integracja nie może zmieniać stron. W jej ustawieniach w Notion zezwól na "
 "aktualizację treści."
+
+msgid "Messages from your site will arrive here."
+msgstr "Tutaj będą przychodzić wiadomości z Twojej witryny."
+
+msgid "Newly published"
+msgstr "Nowo opublikowane"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "Adres odpowiedział błędem %d."
 
 msgid "The sender’s IP address is not allowed."
 msgstr "Adres IP nadawcy jest niedozwolony."

@@ -1,10 +1,10 @@
 === Foldship ===
-Contributors: Frank-Loong
+Contributors: frankloong
 Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.9.0
+Stable tag: 2.10.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -34,7 +34,7 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 *Fields & integrations*
 
 * Maps title, slug, status, publish date, author, excerpt, nested categories, tags, featured image, password, sticky, and comments
-* Supports custom fields, Advanced Custom Fields (ACF), custom taxonomies, and custom post types
+* Supports custom fields, Advanced Custom Fields (ACF), Meta Box, Pods, custom taxonomies, and custom post types
 * Writes SEO metadata directly to Yoast SEO, All in One SEO, Rank Math, SEOPress, and The SEO Framework
 * Connects multilingual posts and translations with Polylang and WPML
 * Connects multiple databases and standalone pages, each with its own post type, property names, and conditions, so several sites can share one Notion database
@@ -50,6 +50,7 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 * Keep your API key out of the database via `FOLDSHIP_API_KEY` in `wp-config.php`
 * Admin interface in 24 languages, including RTL locales
 * WP-CLI support (`wp notion sync [--full] [--dry-run]`, `wp notion update`, `wp notion status`), Site Health checks, and email alerts if syncing stops working for 24 hours
+* Announce new posts and sync problems in Slack, Discord, Lark, WeCom, DingTalk, or at an address of your own
 
 *Safety*
 
@@ -87,6 +88,7 @@ No. A post is moved to trash (or draft) only when Notion explicitly reports the 
 * **OpenStreetMap**: Used only when rendering a Notion map view; visitors' browsers load map tiles from `tile.openstreetmap.org`. Tile policy: https://operations.osmfoundation.org/policies/tiles/ · Privacy: https://osmfoundation.org/wiki/Privacy_Policy
 * **Embedded providers**: Videos and allowed embeds (such as YouTube or WordPress core oEmbed providers) load directly from their respective hosts in visitors' browsers.
 * **A CDN (optional)**: Only when enabled under Content settings; visitors' browsers load KaTeX and Mermaid scripts from your chosen provider (such as jsDelivr, https://www.jsdelivr.com/terms/terms-of-use). By default, all assets are served locally from your own site.
+* **Notifications (optional)**: Only when you enter an address under Sync, your server sends it the site name and address, titles and links of new posts, and sync errors. The terms of the service you choose apply, such as Slack (https://slack.com/terms-of-service, https://slack.com/privacy-policy) or Discord (https://discord.com/terms, https://discord.com/privacy).
 * **GitHub** (https://github.com): WordPress queries `api.github.com` twice a day for new Foldship releases without transmitting your site URL. Privacy statement: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
 
 Foldship collects no telemetry or usage analytics.
@@ -113,6 +115,10 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.10.0 =
+* New: Messages about published posts and sync problems in Slack, Discord, Lark, WeCom, DingTalk, or at an address of your own, with the `foldship_notification` filter.
+* New: Custom fields made with Meta Box and Pods are supported, like those of Advanced Custom Fields.
+
 = 2.9.0 =
 * New: Several conditions can decide which pages of a database are published, including "is not".
 * New: A database can have property names of its own, where it calls them differently from the others.
@@ -168,6 +174,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 Earlier releases: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
+= 2.10.0 =
+Announces published posts and sync problems in a chat channel, and fills fields of Meta Box and Pods.
+
 = 2.9.0 =
 Combine conditions for the pages to publish, give a database property names of its own, and shrink new images. Fixes sorting by date in tables.
 

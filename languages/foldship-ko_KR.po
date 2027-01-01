@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ko_KR\n"
 "MIME-Version: 1.0\n"
@@ -242,6 +242,9 @@ msgstr "검토 대기"
 
 msgid "Private"
 msgstr "비공개"
+
+msgid "Message sent"
+msgstr "메시지를 보냈습니다"
 
 msgid "The log file does not exist."
 msgstr "로그 파일이 없습니다."
@@ -1059,11 +1062,12 @@ msgid "Add field"
 msgstr "필드 추가"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"WordPress 사용자 정의 필드로 저장합니다. Advanced Custom Fields를 지원합니"
-"다. “택소노미” 유형에는 product_cat처럼 이름을 입력하세요."
+"WordPress 사용자 정의 필드로 저장합니다. Advanced Custom Fields, Meta Box, "
+"Pods를 지원합니다. “택소노미” 유형에는 product_cat처럼 이름을 입력하세요."
 
 msgid "Address in Notion"
 msgstr "Notion에 쓸 주소"
@@ -1264,6 +1268,34 @@ msgstr "동기화가 멈추면 이메일 보내기"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "하루 동안 Notion을 읽지 못하면 %s(으)로 메일을 한 번 보냅니다."
 
+msgid "Notifications"
+msgstr "알림"
+
+msgid "Send messages to"
+msgstr "메시지 보낼 곳"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"Slack, Discord, Lark, WeCom, DingTalk 채널의 Webhook 주소 또는 직접 만든 주소"
+"입니다. 비워 두면 아무것도 보내지 않습니다."
+
+msgid "Send a test"
+msgstr "테스트 보내기"
+
+msgid "One message per sync, with titles and links."
+msgstr "동기화마다 제목과 링크를 담아 한 번 보냅니다."
+
+msgid "When posts are published"
+msgstr "글이 게시될 때"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr "한 번만 보내고, 예약 동기화가 다시 성공할 때까지 더 보내지 않습니다."
+
+msgid "When something could not be synced"
+msgstr "동기화하지 못한 것이 있을 때"
+
 msgid "Deletions"
 msgstr "삭제"
 
@@ -1351,6 +1383,9 @@ msgid ""
 msgstr ""
 "키가 아닌 것 같습니다. Notion 통합 페이지에서 시크릿 전체를 복사하세요."
 
+msgid "Enter an address that starts with https://."
+msgstr "https://로 시작하는 주소를 입력하세요."
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "https://로 시작하는 CDN 주소를 입력하세요."
 
@@ -1405,6 +1440,17 @@ msgid ""
 msgstr ""
 "통합에 페이지를 바꿀 권한이 없습니다. Notion의 통합 설정에서 콘텐츠 업데이트"
 "를 허용하세요."
+
+msgid "Messages from your site will arrive here."
+msgstr "사이트의 메시지가 여기로 옵니다."
+
+msgid "Newly published"
+msgstr "새로 게시됨"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "주소에서 오류 %d을(를) 반환했습니다."
 
 msgid "The sender’s IP address is not allowed."
 msgstr "보낸 쪽의 IP 주소가 허용되지 않습니다."

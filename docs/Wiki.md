@@ -128,6 +128,15 @@ Only one sync runs at a time. Jobs execute in short, checkpointed steps so they 
 
 If Notion remains unreachable for 24 hours (for instance, after revoking an integration), Foldship sends a single alert email to the site administrator explaining why. You can toggle this under **Sync → Email when syncing stops working**.
 
+### Messages in Slack, Discord, and other chats
+
+Create an incoming webhook for a channel in Slack, Discord, Lark, WeCom, or DingTalk, and paste its address under **Sync → Notifications**. **Send a test** shows right away whether it works. You then hear about:
+
+- **Published posts**: one message per sync with titles and links, and one when a scheduled post goes live. Edits to published posts are not announced.
+- **Problems**: one message when a scheduled sync could not process something, and no more until a scheduled sync has worked again.
+
+Lark and DingTalk ask for a security setting for the webhook. Choose a keyword and enter `Foldship`, which is part of every message. Signatures are not supported. Any other `https://` address gets the message as JSON with `event`, `site`, `text`, and `posts` or `errors`.
+
 ### Fixing delayed scheduled syncs
 
 WordPress's built-in `WP-Cron` only triggers when someone visits your site. On low-traffic sites, or whenever `DISABLE_WP_CRON` is enabled, add a real server cron job to ping `wp-cron.php` every 5 minutes:
@@ -135,6 +144,8 @@ WordPress's built-in `WP-Cron` only triggers when someone visits your site. On l
 ```cron
 */5 * * * * curl -s https://your-domain.com/wp-cron.php >/dev/null
 ```
+
+If you can't add cron jobs to your server, [foldship-edge](https://github.com/Frank-Loong/foldship-edge) does the same from a free Cloudflare Worker.
 
 ### Setting up Notion webhooks
 
@@ -147,6 +158,8 @@ Your site must be publicly reachable over HTTPS.
 <img src="../images/demo-webhook.webp" alt="Demo: automatic webhook verification token capture" width="720">
 
 The status line beneath the token reports when notifications arrive and why any request was rejected. Keep your webhook URL private since it contains a secret path token. If you recreate your Notion subscription later, click **Receive a new one** first before resending the verification token.
+
+If several sites use the same Notion integration, [foldship-edge](https://github.com/Frank-Loong/foldship-edge) passes each notification on to all of them.
 
 ### Triggering updates from a Notion button or automation
 
@@ -193,11 +206,12 @@ Customize status keywords (for example, adding `Done`) under **Fields → What t
 
 **What happens when a URL changes?** WordPress already redirects moved posts; Foldship extends that same 301 redirect tracking to synced hierarchical pages and all of their subpages whenever a slug or parent changes in Notion.
 
-### Custom fields, ACF & custom taxonomies
+### Custom fields and custom taxonomies
 
 Map any Notion property to a WordPress custom field under **Fields → Custom fields** (for instance, mapping a numeric `Reading time` property to `reading_time`).
 
 - **Advanced Custom Fields (ACF)**: Enter the ACF field name. Foldship automatically formats values (such as date pickers and multi-value checkboxes) to match the ACF field type.
+- **Meta Box and Pods**: Enter the field ID (Meta Box) or field name (Pods). Dates, files, and fields with several options are stored the way each plugin expects. Fields that link to other posts or users, and Meta Box taxonomy fields, are not filled; for terms, use the type **Taxonomy**.
 - **Image or file**: Downloads the first file to the Media Library and stores its attachment ID.
 - **Taxonomy**: Assigns terms to any registered taxonomy (e.g., `product_cat`), creating missing terms automatically.
 

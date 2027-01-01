@@ -66,6 +66,8 @@ class Settings {
 		'enable_cdn',
 		// github:end
 		'failure_mail',
+		'notify_published',
+		'notify_failed',
 		'delete_on_uninstall',
 	);
 
@@ -92,6 +94,9 @@ class Settings {
 			'cron_check_deletions'           => 1,
 			'deletion_action'                => 'trash',
 			'failure_mail'                   => 1,
+			'notify_url'                     => '',
+			'notify_published'               => 1,
+			'notify_failed'                  => 1,
 			'webhook_enabled'                => 0,
 			'webhook_token'                  => '',
 			'webhook_verify_token'           => '',
@@ -205,6 +210,10 @@ class Settings {
 			$settings[ $name ] = $by_text[ self::text( $form, $name ) ] ?? self::defaults()[ $name ];
 		}
 
+		$settings['notify_url'] = esc_url_raw( self::text( $form, 'notify_url' ), array( 'https' ) );
+		if ( '' === $settings['notify_url'] && '' !== self::text( $form, 'notify_url' ) ) {
+			return new WP_Error( 'invalid', __( 'Enter an address that starts with https://.', 'foldship' ), 'notify_url' );
+		}
 		$settings['concurrent_requests']   = max( 1, min( 10, (int) self::text( $form, 'concurrent_requests' ) ) );
 		$language                          = self::text( $form, 'plugin_language' );
 		$settings['plugin_language']       = isset( I18n::LANGUAGES[ $language ] ) ? $language : 'auto';

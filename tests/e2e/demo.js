@@ -216,6 +216,7 @@ async function take(browser, language) {
 
   // The published pages. Themes differ in width; this one is a little wider than the default.
   const links = JSON.parse(execFileSync('php', [path.join(__dirname, 'run.php'), '--links', demo.article, demo.views], { encoding: 'utf8' }));
+  execFileSync('php', [path.join(__dirname, 'run.php'), '--export', language]);
   const reader = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light' });
   const visit = async link => {
     const post = await reader.newPage();

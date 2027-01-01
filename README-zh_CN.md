@@ -10,13 +10,15 @@
 [![Checks](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml/badge.svg)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/Frank-Loong/Foldship)](LICENSE)
 
-[下载安装包](https://github.com/Frank-Loong/Foldship/releases/latest) · [使用指南](docs/Wiki.zh_CN.md) · [支持的内容](docs/CONTENT_COMPATIBILITY-zh_CN.md) · [更新日志](https://github.com/Frank-Loong/Foldship/releases) · [English](README.md)
+[下载安装包](https://github.com/Frank-Loong/Foldship/releases/latest) · [在线演示](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint-zh_CN.json) · [使用指南](docs/Wiki.zh_CN.md) · [支持的内容](docs/CONTENT_COMPATIBILITY-zh_CN.md) · [更新日志](https://github.com/Frank-Loong/Foldship/releases) · [English](README.md)
 
 <img src="images/hero-zh_CN.webp" alt="在 Notion 写作并同步至 WordPress 的文章效果，以及 Foldship 插件设置界面" width="100%">
 
 </div>
 
 Foldship 是一款免费开源的 WordPress 插件。它既能把 Notion 数据库同步成 WordPress 文章，也能把单个 Notion 页面连同所有子页面同步成结构化的手册或知识库。平时只管在 Notion 里专心写作，WordPress 站点会自动保持更新——不用复制粘贴，不经过任何第三方中转服务，也没有付费墙。
+
+想先看看效果，可以打开[在线演示](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint-zh_CN.json)：它会在浏览器里启动一个带示例文章的 WordPress，不用安装，关掉页面就没了。
 
 ## 两步即可上手
 
@@ -42,10 +44,10 @@ Foldship 是一款免费开源的 WordPress 插件。它既能把 Notion 数据�
 - **断点续传，不怕超时中断**：同步按短步骤推进并实时保存进度，遇到超时、接口限流或进程崩溃会自动从断点续跑；任何页面只要读取不完整，绝不会覆盖线上已有内容。
 - **谨慎处理删除，绝不误删文章**：只有 Notion 接口明确确认页面已进入回收站时，才会将对应文章移入回收站；在 Notion 恢复页面后，文章也会原样回来。
 - **图片本地化，告别链接过期**：Notion 上传文件的签名链接大约一小时就会过期，因此上传的图片和附件会自动去重并保存到 WordPress 媒体库；外链图片默认保持原地址，也可以按需开启本地保存。
-- **发布流程完全由你掌控**：自定义发布/待审/私密对应的状态词，也可以让未完成的草稿只留在 Notion 里。文章更新后会自动清理主流缓存插件的页面缓存；如果同步连续一天无法连通，会发一封邮件提醒管理员。
+- **发布流程完全由你掌控**：自定义发布/待审/私密对应的状态词，也可以让未完成的草稿只留在 Notion 里。文章更新后会自动清理主流缓存插件的页面缓存；如果同步连续一天无法连通，会发一封邮件提醒管理员。新文章发布和同步出错也可以通知到飞书、企业微信、钉钉、Slack 或 Discord。
 - **轻量克制，不添负担**：无需注册账号、不收集任何遥测数据、不新建自定义数据表；前台样式和脚本只在真正用到它们的文章里按需加载。
 
-别名（Slug）、发布日期、作者、多级分类、标签、特色图片、访问密码、置顶和评论开关都支持直接从 Notion 属性映射；同时也支持自定义字段、Advanced Custom Fields（ACF）、自定义分类法、自定义文章类型，以及 Yoast SEO、All in One SEO、Rank Math、SEOPress、The SEO Framework 的 SEO 字段。配合 Polylang 或 WPML，还能自动关联多语言译文。
+别名（Slug）、发布日期、作者、多级分类、标签、特色图片、访问密码、置顶和评论开关都支持直接从 Notion 属性映射；同时也支持自定义字段（包括 Advanced Custom Fields、Meta Box 和 Pods）、自定义分类法、自定义文章类型，以及 Yoast SEO、All in One SEO、Rank Math、SEOPress、The SEO Framework 的 SEO 字段。配合 Polylang 或 WPML，还能自动关联多语言译文。
 
 后台设置界面内置 24 种语言，支持阿拉伯语、希伯来语等 RTL 语种。
 

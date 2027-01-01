@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 use Foldship\Handlers\Post_Languages;
 
-if ( ! class_exists( 'ACF' ) || ! defined( 'POLYLANG_VERSION' ) || ! defined( 'AIOSEO_VERSION' ) ) {
+if ( ! class_exists( 'ACF' ) || ! defined( 'RWMB_VER' ) || ! defined( 'PODS_VERSION' ) || ! defined( 'POLYLANG_VERSION' ) || ! defined( 'AIOSEO_VERSION' ) ) {
 	return; // "tests/e2e/run.sh --plugins" installs them.
 }
 
@@ -165,4 +165,95 @@ E2E::scenario( 'with the real All in One SEO: title, description and keyword arr
 	E2E::add( E2E::page( $id, 'Boats', $seo( '', 'Six steps', '' ), array( 'last_edited_time' => gmdate( 'c' ) ) ) );
 	E2E::sync();
 	E2E::same( 'changes and emptied fields arrive, and its other data stays', array( '', 'Six steps', '', true ), array( (string) $data( $id )->title, $data( $id )->description, $data( $id )->keyphrases->focus->keyphrase, (bool) $data( $id )->robots_noindex ) );
+} );
+
+/** Notion properties for every kind of field, filled or empty. */
+function e2e_field_values( bool $filled ): array {
+	$file = static fn( string $name ): array => array( 'type' => 'files', 'files' => $filled ? array( array( 'type' => 'file', 'name' => $name, 'file' => array( 'url' => E2E::mock_origin() . "/files/$name?X-Amz-Algorithm=AWS4" ) ) ) : array() );
+	$date = static fn( string $start ): array => array( 'type' => 'date', 'date' => $filled ? array( 'start' => $start ) : null );
+	return array(
+		'note'   => e2e_text( $filled ? 'A "quote" and C:\new' : '' ),
+		'price'  => array( 'type' => 'number', 'number' => $filled ? 12.5 : null ),
+		'done'   => array( 'type' => 'checkbox', 'checkbox' => $filled ),
+		'day'    => $date( '2026-01-05' ),
+		'start'  => $date( '2026-01-05T20:00:00.000Z' ),
+		'stamp'  => $date( '2026-01-05T20:00:00.000Z' ),
+		'size'   => E2E::select( $filled ? 'L' : null ),
+		'colors' => $filled ? E2E::multi( 'red', 'blue' ) : E2E::multi(),
+		'photo'  => $file( 'photo.png' ),
+		'terms'  => $file( 'terms.pdf' ),
+	);
+}
+function e2e_map_fields( array $names, string $prefix ): void {
+	$types = array( 'price' => 'number', 'done' => 'checkbox', 'day' => 'date', 'start' => 'date', 'stamp' => 'date', 'colors' => 'multi_select', 'photo' => 'file', 'terms' => 'file' );
+	E2E::set_option( 'custom_field_mappings', array_map( static fn( string $name ): array => array( 'notion_property' => $name, 'wp_field' => $prefix . $name, 'field_type' => $types[ $name ] ?? 'text' ), $names ) );
+	E2E::mock( 'put', array( 'files' => array( 'photo.png' => array( 'type' => 'image/png', 'base64' => e2e_png( 40 ) ), 'terms.pdf' => array( 'type' => 'application/pdf', 'base64' => base64_encode( "%PDF-1.4\n%%EOF" ) ) ) ) );
+}
+
+E2E::scenario( 'with the real Meta Box: shows what is in Notion', static function (): void {
+	$fields = array(
+		'note'   => array( 'type' => 'text' ),
+		'price'  => array( 'type' => 'number', 'step' => 'any' ),
+		'done'   => array( 'type' => 'switch' ),
+		'day'    => array( 'type' => 'date', 'js_options' => array( 'dateFormat' => 'dd/mm/yy' ) ),
+		'start'  => array( 'type' => 'datetime' ),
+		'stamp'  => array( 'type' => 'datetime', 'timestamp' => true ),
+		'size'   => array( 'type' => 'select', 'options' => array( 'S' => 'Small', 'L' => 'Large' ) ),
+		'colors' => array( 'type' => 'checkbox_list', 'options' => array( 'red' => 'Red', 'blue' => 'Blue' ) ),
+		'photo'  => array( 'type' => 'single_image' ),
+		'terms'  => array( 'type' => 'file_input' ),
+	);
+	$box  = array( 'id' => 'shop', 'title' => 'Shop', 'post_types' => 'post', 'fields' => array_map( static fn( string $name, array $field ): array => $field + array( 'id' => "mb_$name", 'name' => $name ), array_keys( $fields ), $fields ) );
+	$code = 'add_filter( "rwmb_meta_boxes", static fn( $boxes ) => array_merge( $boxes, array( ' . var_export( $box, true ) . ' ) ) );';
+	e2e_map_fields( array_keys( $fields ), 'mb_' );
+	$id = E2E::add( E2E::page( E2E::id(), 'Shop', e2e_field_values( true ) ) );
+	E2E::sync_with( $code );
+	$post = E2E::post( $id )->ID;
+	$raw  = static fn( string $name ) => get_post_meta( $post, "mb_$name", true );
+	E2E::same( 'every type', array( 'A "quote" and C:\new', '12.5', '1', '05/01/2026', '2026-01-06 04:00', (string) gmmktime( 4, 0, 0, 1, 6, 2026 ), 'L' ), array_map( 'strval', array_map( $raw, array_slice( array_keys( $fields ), 0, 7 ) ) ) );
+	E2E::same( 'several options in rows of their own', array( 'red', 'blue' ), get_post_meta( $post, 'mb_colors' ) );
+	E2E::same( 'an image from the media library', 'image/png', get_post_mime_type( (int) $raw( 'photo' ) ) );
+	E2E::check( 'the address of a document', 1 === preg_match( '#^http.*/terms.*\.pdf$#', (string) $raw( 'terms' ) ), $raw( 'terms' ) );
+
+	E2E::add( E2E::page( $id, 'Shop', e2e_field_values( false ), array( 'last_edited_time' => gmdate( 'c' ) ) ) );
+	E2E::sync_with( $code );
+	E2E::same( 'what is cleared in Notion is empty', array(), array_filter( array_map( $raw, array_keys( $fields ) ) ) );
+} );
+
+E2E::scenario( 'with the real Pods: shows what is in Notion', static function (): void {
+	$fields = array(
+		'note'   => array( 'type' => 'text' ),
+		'price'  => array( 'type' => 'number', 'number_decimals' => 2 ),
+		'done'   => array( 'type' => 'boolean' ),
+		'day'    => array( 'type' => 'date' ),
+		'start'  => array( 'type' => 'datetime' ),
+		'size'   => array( 'type' => 'pick', 'pick_object' => 'custom-simple', 'pick_custom' => "S|Small\nL|Large" ),
+		'colors' => array( 'type' => 'pick', 'pick_object' => 'custom-simple', 'pick_custom' => "red|Red\nblue|Blue", 'pick_format_type' => 'multi', 'pick_format_multi' => 'checkbox' ),
+		'photo'  => array( 'type' => 'file' ),
+		'terms'  => array( 'type' => 'file', 'file_type' => 'any' ),
+	);
+	$api = pods_api();
+	$api->add_pod( array( 'create_extend' => 'extend', 'extend_pod_type' => 'post_type', 'extend_post_type' => 'post' ) );
+	foreach ( $fields as $name => $field ) {
+		$api->save_field( $field + array( 'pod' => 'post', 'name' => "pod_$name", 'label' => $name ) );
+	}
+	$api->cache_flush_pods();
+	e2e_map_fields( array_merge( array_keys( $fields ), array( 'stamp' ) ), 'pod_' );
+	$id = E2E::add( E2E::page( E2E::id(), 'Shop', e2e_field_values( true ) ) );
+	E2E::sync();
+	$post = E2E::post( $id )->ID;
+	$get  = static fn( string $name ) => pods( 'post', $post )->field( array( 'name' => "pod_$name", 'raw' => true ) );
+	E2E::same( 'every type', array( 'A "quote" and C:\new', 12.5, 1, '2026-01-05', '2026-01-06 04:00:00', 'L' ), array( $get( 'note' ), (float) $get( 'price' ), (int) $get( 'done' ), $get( 'day' ), $get( 'start' ), $get( 'size' ) ) );
+	E2E::same( 'several options', array( 'red', 'blue' ), array_values( (array) $get( 'colors' ) ) );
+	E2E::same( 'files from the media library', array( 'image/png', 'application/pdf' ), array_map( static fn( string $name ) => get_post_mime_type( (int) pods( 'post', $post )->field( "pod_$name.ID" ) ), array( 'photo', 'terms' ) ) );
+	E2E::same( 'a field Pods does not know is an ordinary one', '2026-01-05T20:00:00.000Z', get_post_meta( $post, 'pod_stamp', true ) );
+	E2E::same( 'the post itself is stored once', array( 'Shop', 0 ), array( get_post( $post )->post_title, count( wp_get_post_revisions( $post ) ) ) );
+
+	E2E::add( E2E::page( $id, 'Shop', e2e_field_values( false ), array( 'last_edited_time' => gmdate( 'c' ) ) ) );
+	E2E::sync();
+	// Pods remembers what it has read in this process, so look at the database.
+	wp_cache_flush();
+	E2E::same( 'what is cleared in Notion is empty', array(), array_filter( array_map( static fn( string $name ) => trim( (string) get_post_meta( $post, "pod_$name", true ), '0.-: ' ), array_keys( $fields ) ) ) );
+	E2E::same( 'without files that were there before', '0', $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->prefix}podsrel WHERE item_id = %d", $post ) ) );
+	$api->delete_pod( array( 'name' => 'post' ) );
 } );

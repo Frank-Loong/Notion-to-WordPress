@@ -39,7 +39,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | Only scenarios matching the substring |
 | `tests/e2e/run.sh --browser screenshots` | Playwright browser and accessibility checks, saving screenshots into an existing directory |
-| `tests/e2e/run.sh --plugins` | Live integration tests against real ACF, All in One SEO, and Polylang installed from WordPress.org |
+| `tests/e2e/run.sh --plugins` | Live integration tests against real ACF, Meta Box, Pods, All in One SEO, and Polylang installed from WordPress.org |
 | `tests/e2e/run.sh --packages` | Built ZIP verification: upgrades from the previous release, switching between GitHub and WordPress.org editions, and Plugin Check (run `npm run build` first; requires WP-CLI) |
 | `tests/e2e/run.sh --live` | Sync test against a real Notion database (see below) |
 | `tests/e2e/run.sh --demo images` | Regenerates English and Chinese documentation screenshots and demos (requires `ffmpeg`) |
@@ -76,6 +76,7 @@ NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=url FOLDSHIP_DB_USER=root FOLDSHIP
 | `foldship_image_width` | `( 1920, $attachment_id )` — Largest width, in pixels, when **Reduce the size of new images** is on; return `0` to keep the width |
 | `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — Return `false` to disable automatic page cache purging after syncs |
 | `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — Customize the rendered HTML of the `[foldship_nav]` shortcode |
+| `foldship_notification` | `( $message )` — Change a chat message before it is sent (`event`, `site`, `text`, and `posts` or `errors`); return an empty array to send nothing |
 
 | Action | Signature & when it fires |
 | --- | --- |
@@ -143,4 +144,4 @@ cd foldship-svn \
   && svn commit -m "<version>"
 ```
 
-Directory banners, icons, and screenshots live in `.wordpress-org/` and can be regenerated with `tests/e2e/run.sh --demo images`.
+Directory banners, icons, and screenshots live in `.wordpress-org/` and can be regenerated with `tests/e2e/run.sh --demo images`. The same command writes the sample posts in `demo/content`, which the live demo and the directory's **Live Preview** load through a WordPress Playground blueprint (`demo/blueprint.json`, `demo/blueprint-zh_CN.json`, and `.wordpress-org/blueprints/blueprint.json`). To show the preview button to everyone, set the preview to public under **Advanced** on the plugin page.

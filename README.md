@@ -10,13 +10,15 @@
 [![Checks](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml/badge.svg)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/Frank-Loong/Foldship)](LICENSE)
 
-[Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [User Guide](docs/Wiki.md) · [Supported Content](docs/CONTENT_COMPATIBILITY.md) · [Changelog](https://github.com/Frank-Loong/Foldship/releases) · [中文](README-zh_CN.md)
+[Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [Live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) · [User Guide](docs/Wiki.md) · [Supported Content](docs/CONTENT_COMPATIBILITY.md) · [Changelog](https://github.com/Frank-Loong/Foldship/releases) · [中文](README-zh_CN.md)
 
 <img src="images/hero.webp" alt="A WordPress post synced from Notion alongside the Foldship settings screen" width="100%">
 
 </div>
 
 Foldship is a free, open-source WordPress plugin that turns Notion databases into WordPress posts, or turns any Notion page with subpages into a structured handbook or knowledge base. Edit in Notion and your WordPress site stays in sync automatically. No copy-pasting, no third-party middleware, no paywalls.
+
+Want a look first? The [live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) opens a WordPress site with sample posts in your browser. Nothing to install, and it is gone when you close the tab.
 
 ## Up and running in two steps
 
@@ -42,10 +44,10 @@ Columns, toggles, callouts, tabs, synced blocks, to-do lists, syntax-highlighted
 - **Resilient and resumable**: Syncs run in short, checkpointed steps. Timeouts, rate limits, and PHP crashes pick up where they left off, and a partial read never overwrites a live post.
 - **Safe deletion handling**: A post is trashed only when Notion explicitly confirms the page is in the trash. Restore the page in Notion and the WordPress post comes right back.
 - **Permanent media**: Because Notion's signed S3 URLs expire in about an hour, uploaded images and files are downloaded to your WordPress Media Library once and deduplicated. External images stay at their original URLs unless you opt to mirror them.
-- **Your publishing workflow**: Map your own status names, route pages to pending review, or keep drafts out of WordPress completely. Popular page caches are purged automatically after changes, and you get an email alert if syncing ever breaks for a full day.
+- **Your publishing workflow**: Map your own status names, route pages to pending review, or keep drafts out of WordPress completely. Popular page caches are purged automatically after changes, and you get an email alert if syncing ever breaks for a full day. New posts and problems can also be announced in Slack, Discord, Lark, WeCom, or DingTalk.
 - **Zero bloat**: No external accounts, no telemetry, no custom database tables. Frontend styles and scripts load only on posts that actually use them.
 
-Slugs, publish dates, authors, nested categories, tags, featured images, passwords, sticky flags, and comment toggles all map cleanly from Notion properties. Foldship also supports custom fields, Advanced Custom Fields (ACF), custom taxonomies, custom post types, SEO metadata (Yoast SEO, All in One SEO, Rank Math, SEOPress, The SEO Framework), and multilingual linking via Polylang or WPML.
+Slugs, publish dates, authors, nested categories, tags, featured images, passwords, sticky flags, and comment toggles all map cleanly from Notion properties. Foldship also supports custom fields (including Advanced Custom Fields, Meta Box, and Pods), custom taxonomies, custom post types, SEO metadata (Yoast SEO, All in One SEO, Rank Math, SEOPress, The SEO Framework), and multilingual linking via Polylang or WPML.
 
 The admin interface is translated into 24 languages, including RTL support.
 
