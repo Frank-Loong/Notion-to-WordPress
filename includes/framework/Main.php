@@ -22,6 +22,7 @@ class Main {
 		Logger::init();
 
 		add_action( 'init', array( I18n::class, 'load' ) );
+		add_action( 'change_locale', array( I18n::class, 'load' ), 10, 0 );
 		add_action( 'init', array( Installer::class, 'ensure_schedules' ), 20 );
 		add_filter( 'cron_schedules', array( $this, 'add_cron_schedules' ) );
 		add_action( Sync_Manager::CRON_HOOK, static fn() => Sync_Manager::run_in_background() );
