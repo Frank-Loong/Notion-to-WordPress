@@ -125,7 +125,7 @@ class Content_Converter {
 					$headings[] = array(
 						'level' => (int) $match[1],
 						'id'    => $block['id'],
-						'html'  => esc_html( $text ),
+						'html'  => Text_Processor::escape( $text ),
 					);
 				}
 			}
@@ -358,10 +358,11 @@ class Content_Converter {
 		if ( 'mermaid' === $language ) {
 			// Notion's typography turns "-->" into a dash plus ">".
 			$code = str_replace( array( '–>', '—>' ), '-->', trim( $code ) );
-			return '<pre class="mermaid" data-original-code="' . esc_attr( $code ) . '">' . esc_html( $code ) . '</pre>' . self::caption( $data );
+			$code = Text_Processor::escape( $code );
+			return '<pre class="mermaid" data-original-code="' . $code . '">' . $code . '</pre>' . self::caption( $data );
 		}
 		// Code is shown, not run: keep WordPress from expanding shortcodes, and videos on a line of their own.
-		$code = str_replace( '[', '&#91;', esc_html( $code ) );
+		$code = str_replace( '[', '&#91;', Text_Processor::escape( $code ) );
 		$code = preg_replace( '~^(\s*https?:)//(?=\S+\s*$)~im', '$1&#47;&#47;', $code ) ?? $code;
 		return '<pre><code class="language-' . esc_attr( str_replace( array( ' ', '#', '+' ), array( '-', 'sharp', 'p' ), $language ) ) . '">' . $code . '</code></pre>' . self::caption( $data );
 	}

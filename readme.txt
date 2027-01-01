@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.14.0
+Stable tag: 2.15.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -121,6 +121,11 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.15.0 =
+* New: A REST endpoint takes pages from a program on another machine, for servers that cannot reach Notion. See the developer guide.
+* Fixed: HTML entities written in Notion, such as `&lt;` in an article about HTML, appeared as the characters they stand for.
+* Fixed: Names of attached files with spaces or Chinese characters were hard to read in databases.
+
 = 2.14.0 =
 * New: Covers for posts without an image, 1200 × 630 pixels, with the title, category, and theme color. This is off by default, and a font is downloaded when you turn it on.
 
@@ -197,6 +202,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 Earlier releases: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
+= 2.15.0 =
+Fixes HTML entities in text and code. Posts are refreshed once.
+
 = 2.14.0 =
 Can make covers for posts without an image.
 

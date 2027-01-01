@@ -139,7 +139,8 @@ E2E::same( 'the update stays active, with automatic updates, in its folder', arr
 E2E::same( 'posts, settings and the address of the webhook are the same', array( $before['posts'], str_repeat( 'k', 40 ), array( $before['webhook'][0] ) ), array( $after['posts'], $after['key'], $after['webhook'] ) );
 E2E::same( 'the schedule goes on', 'hourly', $after['every'] );
 E2E::check( 'the settings appear, in the chosen language', false !== strpos( $after['page'], 'foldship-app' ) && false !== strpos( $after['page'], '自动同步' ), substr( $after['page'], 0, 300 ) );
-E2E::same( 'nothing is imported again', $none, $changes( $run( 'sync' ) ) );
+$refreshed = $changes( $run( 'sync' ) );
+E2E::same( 'posts are refreshed at most once', array( 0, 0, 0, $none ), array( $refreshed['imported'] ?? null, $refreshed['deleted'] ?? null, $refreshed['failed'] ?? null, $changes( $run( 'sync' ) ) ) );
 E2E::same( 'still the same posts', $before['posts'], $look()['posts'] );
 
 exec( 'unzip -q ' . escapeshellarg( "{$build}wordpress-org/foldship.zip" ) . ' -d ' . escapeshellarg( "$wp_root/wp-content/plugins-8" ) );

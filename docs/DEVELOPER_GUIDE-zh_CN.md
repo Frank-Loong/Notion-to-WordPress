@@ -103,6 +103,20 @@ curl -u "admin:应用程序密码" -H 'Content-Type: application/json' \
 
 只读的 `get-status`、`preview-sync` 和 `check-page` 使用 `GET` 请求。MCP Adapter 会把这五项能力提供给 AI 助手。
 
+## 由其他机器送来的页面
+
+服务器连不上 Notion 时，可以让别处的程序读取并渲染页面，再交给插件。它用应用程序密码以管理员身份登录。
+
+| 请求 | 用途 |
+| --- | --- |
+| `GET /wp-json/foldship/v1/ingest` | 检查连接，返回插件版本 |
+| `POST /wp-json/foldship/v1/ingest` | 保存一个页面：`{ "page": {…}, "html": "…", "parent": "…" }` |
+| `DELETE /wp-json/foldship/v1/ingest/{id}` | 页面已在 Notion 删除，按设置中的删除方式处理；ID 为 32 位字母和数字 |
+
+`page` 是 Notion API 的页面对象，标题、状态、字段等都由插件按你的设置从中读取。`html` 是正文，会经过同样的安全过滤；上传到 Notion 的文件会存进媒体库，指向其他 Notion 页面的链接会指向对应文章。`parent` 是上级页面的 Notion ID，没有就不填。
+
+返回 `id`、`url`（文章公开前为空）和 `result`：`imported`、`updated`、没有变化时的 `skipped`，或 `deleted`。状态码 `409` 表示这个页面由插件自己同步，`502` 表示有文件没能复制，需要重新发送这个页面。
+
 ## 前端资源
 
 TypeScript 和 SCSS 源码位于 `src/`，构建产物输出至 `assets/dist/` 并随仓库提交。修改 `src/` 后请运行 `npm run build` 再提交；日常开发可使用 `npm run dev` 开启监听编译。
