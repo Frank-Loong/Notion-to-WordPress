@@ -5,6 +5,7 @@ namespace Foldship\Admin;
 
 use Foldship\Core\Settings;
 use Foldship\Framework\Placed_Databases;
+use Foldship\Handlers\Product_Writer;
 use Foldship\Services\Database_Config;
 use Foldship\Services\Database_Renderer;
 
@@ -399,7 +400,13 @@ final class Form {
 			'seo_title'       => __( 'SEO title', 'foldship' ),
 			'seo_description' => __( 'SEO description', 'foldship' ),
 			'seo_keyword'     => __( 'Focus keyword', 'foldship' ),
-		);
+		) + ( Product_Writer::is_available() ? array(
+			'price'      => __( 'Price', 'foldship' ),
+			'sale_price' => __( 'Sale price', 'foldship' ),
+			'sku'        => __( 'SKU', 'foldship' ),
+			'stock'      => __( 'Stock', 'foldship' ),
+			'gallery'    => __( 'More images', 'foldship' ),
+		) : array() );
 	}
 
 	/** @param array<string, mixed> $field One entry of the "custom_field_mappings" setting. */

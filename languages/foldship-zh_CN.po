@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.11.0\n"
+"Project-Id-Version: Foldship 2.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
@@ -135,6 +135,21 @@ msgstr "SEO 描述"
 
 msgid "Focus keyword"
 msgstr "焦点关键词"
+
+msgid "Price"
+msgstr "价格"
+
+msgid "Sale price"
+msgstr "促销价"
+
+msgid "SKU"
+msgstr "货号（SKU）"
+
+msgid "Stock"
+msgstr "库存"
+
+msgid "More images"
+msgstr "更多图片"
 
 msgid "Text"
 msgstr "文本"
@@ -1000,6 +1015,18 @@ msgid ""
 msgstr ""
 "需要启用 Yoast SEO、All in One SEO、Rank Math、SEOPress 或 The SEO "
 "Framework。"
+
+msgid ""
+"A number, or a checkbox for “in stock”. Orders keep reducing the stock in "
+"the shop, until you change the number in Notion."
+msgstr ""
+"数字，或表示“有货”的复选框。卖出后商店里的库存照常减少，直到你在 Notion 中改"
+"动这个数字。"
+
+msgid ""
+"For pages of the type “product”. Their categories and tags are those of the "
+"shop."
+msgstr "用于类型为“product”的页面。分类和标签使用商店自己的。"
 
 msgid "Values that publish the page, separated by commas."
 msgstr "使页面发布的值，用逗号分隔。"

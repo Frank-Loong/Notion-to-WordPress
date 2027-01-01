@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.11.0\n"
+"Project-Id-Version: Foldship 2.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
@@ -135,6 +135,21 @@ msgstr "คำอธิบาย SEO"
 
 msgid "Focus keyword"
 msgstr "คีย์เวิร์ดหลัก"
+
+msgid "Price"
+msgstr "ราคา"
+
+msgid "Sale price"
+msgstr "ราคาลด"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "Stock"
+msgstr "สต็อก"
+
+msgid "More images"
+msgstr "รูปภาพเพิ่มเติม"
 
 msgid "Text"
 msgstr "ข้อความ"
@@ -1008,6 +1023,18 @@ msgid ""
 "Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework."
 msgstr ""
 "ต้องใช้ Yoast SEO, All in One SEO, Rank Math, SEOPress หรือ The SEO Framework"
+
+msgid ""
+"A number, or a checkbox for “in stock”. Orders keep reducing the stock in "
+"the shop, until you change the number in Notion."
+msgstr ""
+"ตัวเลข หรือช่องทำเครื่องหมายที่หมายถึง “มีสินค้า” "
+"คำสั่งซื้อจะลดสต็อกในร้านต่อไปจนกว่าคุณจะเปลี่ยนตัวเลขใน Notion"
+
+msgid ""
+"For pages of the type “product”. Their categories and tags are those of the "
+"shop."
+msgstr "สำหรับหน้าประเภท “product” หมวดหมู่และแท็กเป็นของร้านค้า"
 
 msgid "Values that publish the page, separated by commas."
 msgstr "ค่าที่ทำให้หน้าเผยแพร่ คั่นด้วยจุลภาค"

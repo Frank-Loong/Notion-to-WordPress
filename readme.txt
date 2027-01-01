@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.12.0
+Stable tag: 2.13.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -36,6 +36,7 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 
 * Maps title, slug, status, publish date, author, excerpt, nested categories, tags, featured image, password, sticky, and comments
 * Supports custom fields, Advanced Custom Fields (ACF), Meta Box, Pods, JetEngine, custom taxonomies, and custom post types
+* Publishes WooCommerce products with price, sale price, SKU, stock, and gallery; sales are never undone by a sync
 * Writes SEO metadata directly to Yoast SEO, All in One SEO, Rank Math, SEOPress, and The SEO Framework
 * Connects multilingual posts and translations with Polylang and WPML
 * Connects multiple databases and standalone pages, each with its own post type, property names, and conditions, so several sites can share one Notion database
@@ -118,6 +119,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.13.0 =
+* New: WooCommerce products. Price, sale price, SKU, stock, and more images come from Notion, and categories and tags go to those of the shop.
+
 = 2.12.0 =
 * New: Images and attachments can be stored in Cloudflare R2 with foldship-edge, or elsewhere with the `foldship_store_file` filter.
 * New: `wp notion check` and the ability `foldship/check-page` open published posts like a visitor, and list what is wrong with them.
@@ -188,6 +192,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 Earlier releases: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
+= 2.13.0 =
+Publishes WooCommerce products from Notion.
+
 = 2.12.0 =
 Stores files in Cloudflare R2, checks published pages, supports Telegram and JetEngine, and reads less when it checks large databases.
 

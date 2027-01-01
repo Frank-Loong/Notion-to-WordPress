@@ -47,7 +47,7 @@ Foldship 是一款免费开源的 WordPress 插件。它既能把 Notion 数据�
 - **发布流程完全由你掌控**：自定义发布/待审/私密对应的状态词，也可以让未完成的草稿只留在 Notion 里。文章更新后会自动清理主流缓存插件的页面缓存；如果同步连续一天无法连通，会发一封邮件提醒管理员。新文章发布和同步出错也可以通知到飞书、企业微信、钉钉、Telegram、Slack 或 Discord。
 - **轻量克制，不添负担**：无需注册账号、不收集任何遥测数据、不新建自定义数据表；前台样式和脚本只在真正用到它们的文章里按需加载。
 
-别名（Slug）、发布日期、作者、多级分类、标签、特色图片、访问密码、置顶和评论开关都支持直接从 Notion 属性映射；同时也支持自定义字段（包括 Advanced Custom Fields、Meta Box、Pods 和 JetEngine）、自定义分类法、自定义文章类型，以及 Yoast SEO、All in One SEO、Rank Math、SEOPress、The SEO Framework 的 SEO 字段。配合 Polylang 或 WPML，还能自动关联多语言译文。
+别名（Slug）、发布日期、作者、多级分类、标签、特色图片、访问密码、置顶和评论开关都支持直接从 Notion 属性映射；同时也支持自定义字段（包括 Advanced Custom Fields、Meta Box、Pods 和 JetEngine）、自定义分类法、自定义文章类型、WooCommerce 商品（含价格和库存），以及 Yoast SEO、All in One SEO、Rank Math、SEOPress、The SEO Framework 的 SEO 字段。配合 Polylang 或 WPML，还能自动关联多语言译文。
 
 Claude 等 AI 助手可以通过 WordPress 自带的 Abilities API 和 [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) 插件，替你预览同步、执行同步或发布某个页面。
 

@@ -63,6 +63,9 @@ class Field_Writer {
 				self::write_meta( $post_id, $keys[ $field ], $value );
 			}
 		}
+		if ( 'product' === get_post_type( $post_id ) && Product_Writer::is_available() ) {
+			Product_Writer::write( $post_id, $metadata['product'] ?? array(), (string) ( $metadata['title'] ?? '' ) );
+		}
 	}
 
 	/** @return array<string, string> Name and meta keys of the active SEO plugin, or nothing. */
@@ -103,8 +106,15 @@ class Field_Writer {
 		if ( in_array( 'categories', $managed, true ) && is_object_in_taxonomy( $post_type, 'category' ) ) {
 			wp_set_post_categories( $post_id, self::term_ids( $metadata['categories'] ?? array(), 'category', $post_id ) );
 		}
-		if ( in_array( 'tags', $managed, true ) && is_object_in_taxonomy( $post_type, 'post_tag' ) ) {
-			wp_set_object_terms( $post_id, self::term_ids( $metadata['tags'] ?? array(), 'post_tag', $post_id ), 'post_tag' );
+		foreach ( array(
+			'post_tag'    => 'tags',
+			// Products have their own ones.
+			'product_cat' => 'categories',
+			'product_tag' => 'tags',
+		) as $taxonomy => $field ) {
+			if ( in_array( $field, $managed, true ) && is_object_in_taxonomy( $post_type, $taxonomy ) ) {
+				wp_set_object_terms( $post_id, self::term_ids( $metadata[ $field ] ?? array(), $taxonomy, $post_id ), $taxonomy );
+			}
 		}
 		foreach ( $metadata['taxonomies'] ?? array() as $taxonomy => $names ) {
 			if ( is_object_in_taxonomy( $post_type, (string) $taxonomy ) ) {

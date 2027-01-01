@@ -39,7 +39,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | --- | --- |
 | `tests/e2e/run.sh "links between"` | Only scenarios matching the substring |
 | `tests/e2e/run.sh --browser screenshots` | Playwright browser and accessibility checks, saving screenshots into an existing directory |
-| `tests/e2e/run.sh --plugins` | Live integration tests against real ACF, Meta Box, Pods, All in One SEO, Polylang, and MCP Adapter installed from WordPress.org |
+| `tests/e2e/run.sh --plugins` | Live integration tests against real ACF, Meta Box, Pods, All in One SEO, Polylang, WooCommerce, and MCP Adapter installed from WordPress.org |
 | `tests/e2e/run.sh --packages` | Built ZIP verification: upgrades from the previous release, switching between GitHub and WordPress.org editions, and Plugin Check (run `npm run build` first; requires WP-CLI) |
 | `tests/e2e/run.sh --live` | Sync test against a real Notion database (see below) |
 | `tests/e2e/run.sh --demo images` | Regenerates English and Chinese documentation screenshots and demos (requires `ffmpeg`) |

@@ -70,6 +70,19 @@ $groups          = array(
 			: __( 'Needs Yoast SEO, All in One SEO, Rank Math, SEOPress or The SEO Framework.', 'foldship' ),
 	),
 );
+if ( isset( $labels['price'] ) ) {
+	$groups[] = array(
+		'WooCommerce',
+		array(
+			'price'      => array( $labels['price'], '' ),
+			'sale_price' => array( $labels['sale_price'], '' ),
+			'sku'        => array( $labels['sku'], '' ),
+			'stock'      => array( $labels['stock'], __( 'A number, or a checkbox for “in stock”. Orders keep reducing the stock in the shop, until you change the number in Notion.', 'foldship' ) ),
+			'gallery'    => array( $labels['gallery'], '' ),
+		),
+		__( 'For pages of the type “product”. Their categories and tags are those of the shop.', 'foldship' ),
+	);
+}
 $statuses = array(
 	'publish' => array( __( 'Published', 'foldship' ), __( 'Values that publish the page, separated by commas.', 'foldship' ) ),
 	'pending' => array( __( 'Pending review', 'foldship' ), __( 'Values that wait for approval in WordPress.', 'foldship' ) ),

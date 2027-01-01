@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.11.0\n"
+"Project-Id-Version: Foldship 2.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ko_KR\n"
 "MIME-Version: 1.0\n"
@@ -138,6 +138,21 @@ msgstr "SEO 설명"
 
 msgid "Focus keyword"
 msgstr "초점 키워드"
+
+msgid "Price"
+msgstr "가격"
+
+msgid "Sale price"
+msgstr "할인 가격"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "Stock"
+msgstr "재고"
+
+msgid "More images"
+msgstr "추가 이미지"
 
 msgid "Text"
 msgstr "텍스트"
@@ -1040,6 +1055,20 @@ msgid ""
 msgstr ""
 "Yoast SEO, All in One SEO, Rank Math, SEOPress 또는 The SEO Framework가 필요"
 "합니다."
+
+msgid ""
+"A number, or a checkbox for “in stock”. Orders keep reducing the stock in "
+"the shop, until you change the number in Notion."
+msgstr ""
+"숫자 또는 “재고 있음”을 뜻하는 체크박스입니다. Notion에서 숫자를 바꾸기 전까"
+"지 상점의 재고는 주문에 따라 계속 줄어듭니다."
+
+msgid ""
+"For pages of the type “product”. Their categories and tags are those of the "
+"shop."
+msgstr ""
+"유형이 “product”인 페이지에 사용됩니다. 카테고리와 태그는 상점의 것을 사용합"
+"니다."
 
 msgid "Values that publish the page, separated by commas."
 msgstr "페이지를 발행하는 값. 쉼표로 구분합니다."

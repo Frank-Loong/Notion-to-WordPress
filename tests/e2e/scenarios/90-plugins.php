@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 use Foldship\Handlers\Post_Languages;
 
-if ( ! class_exists( 'ACF' ) || ! defined( 'RWMB_VER' ) || ! defined( 'PODS_VERSION' ) || ! defined( 'POLYLANG_VERSION' ) || ! defined( 'AIOSEO_VERSION' ) ) {
+if ( ! class_exists( 'ACF' ) || ! defined( 'RWMB_VER' ) || ! defined( 'PODS_VERSION' ) || ! defined( 'POLYLANG_VERSION' ) || ! defined( 'AIOSEO_VERSION' ) || ! function_exists( 'WC' ) ) {
 	return; // "tests/e2e/run.sh --plugins" installs them.
 }
 
@@ -291,4 +291,68 @@ E2E::scenario( 'with the real MCP Adapter: an assistant publishes a page', stati
 	$done = $tool( 'execute-ability', array( 'ability_name' => 'foldship/publish-page', 'parameters' => array( 'page' => 'x' ) ) );
 	E2E::check( 'it learns what is wrong', ! empty( $done['isError'] ), $done );
 	wp_set_current_user( 0 );
+} );
+
+E2E::scenario( 'with the real WooCommerce: products come from Notion', static function (): void {
+	$number = static fn( $value ): array => array( 'type' => 'number', 'number' => $value );
+	$files  = array();
+	foreach ( array( 'front', 'back', 'side' ) as $i => $name ) {
+		$files[ "$name.png" ] = array( 'type' => 'image/png', 'base64' => e2e_png( 50 + 30 * $i ) );
+	}
+	E2E::mock( 'put', array( 'files' => $files ) );
+	$file = static fn( string ...$names ): array => array( 'type' => 'files', 'files' => array_map( static fn( string $name ): array => array( 'type' => 'file', 'name' => $name, 'file' => array( 'url' => E2E::mock_origin() . "/files/$name.png?X-Amz-Algorithm=AWS4&s=" . uniqid() ) ), $names ) );
+	$row  = static fn( array $more = array() ): array => $more + array(
+		'Type'           => E2E::select( 'Product' ),
+		'Date'           => array( 'type' => 'date', 'date' => array( 'start' => '2026-01-05' ) ),
+		'Price'          => $number( 24.5 ),
+		'Sale Price'     => $number( 19 ),
+		'SKU'            => e2e_text( 'BOAT-1' ),
+		'Stock'          => $number( 8 ),
+		'Gallery'        => $file( 'back', 'side' ),
+		'Featured Image' => $file( 'front' ),
+		'Category'       => E2E::multi( 'Toys > Paper' ),
+		'Tags'           => E2E::multi( 'new' ),
+		'Summary'        => e2e_text( 'Floats.' ),
+	);
+	$edited = static fn( int $ago ): array => array( 'last_edited_time' => gmdate( 'c', time() - $ago ) );
+	$id     = E2E::add( E2E::page( E2E::id(), 'Paper boat', $row() ), array( E2E::p( 'A boat made of paper.' ) ) );
+	$lamp   = E2E::add( E2E::page( E2E::id(), 'Lamp', array( 'Type' => E2E::select( 'Product' ), 'Price' => e2e_text( '12.00' ), 'Stock' => array( 'type' => 'checkbox', 'checkbox' => false ) ) ) );
+	$post   = E2E::add( E2E::page( E2E::id(), 'No product', array( 'Price' => $number( 5 ) ) ) );
+	E2E::sync();
+	$product = static function ( string $id ): WC_Product {
+		wp_cache_flush();
+		return wc_get_product( E2E::post( $id )->ID );
+	};
+	$boat = $product( $id );
+	E2E::same( 'price, offer, number and stock', array( 'simple', '24.5', '19', '19', true, 'BOAT-1', 8, 'instock' ), array( $boat->get_type(), $boat->get_regular_price(), $boat->get_sale_price(), $boat->get_price(), $boat->is_on_sale(), $boat->get_sku(), $boat->get_stock_quantity(), $boat->get_stock_status() ) );
+	E2E::same( 'texts', array( 'Paper boat', 'Floats.', true ), array( $boat->get_name(), $boat->get_short_description(), false !== strpos( $boat->get_description(), 'made of paper' ) ) );
+	E2E::same( 'pictures', array( true, 2 ), array( $boat->get_image_id() > 0, count( $boat->get_gallery_image_ids() ) ) );
+	$terms = wc_get_product_terms( $boat->get_id(), 'product_cat' );
+	E2E::same( 'categories of the shop', array( array( 'Paper' ), 'Toys', array( 'new' ) ), array( wp_list_pluck( $terms, 'name' ), get_term( $terms[0]->parent ?? 0 )->name ?? '', wp_list_pluck( wc_get_product_terms( $boat->get_id(), 'product_tag' ), 'name' ) ) );
+	E2E::same( 'it can be found by price', array( $boat->get_id() ), wc_get_products( array( 'return' => 'ids', 'sku' => 'BOAT-1' ) ) );
+	global $wpdb;
+	E2E::same( 'also in the index of the shop', array( '19.0000', '1' ), array_values( (array) $wpdb->get_row( "SELECT min_price, onsale FROM {$wpdb->prefix}wc_product_meta_lookup WHERE product_id = {$boat->get_id()}", ARRAY_A ) ) );
+	E2E::same( 'the last edit stays that in Notion', true, abs( (int) get_post_timestamp( $boat->get_id(), 'modified' ) - time() + 7200 ) < 120 );
+	E2E::same( 'text and a checkbox work, too', array( '12.00', 'outofstock', false ), array( $product( $lamp )->get_regular_price(), $product( $lamp )->get_stock_status(), $product( $lamp )->get_manage_stock() ) );
+	E2E::same( 'other posts are left alone', array( 'post', '' ), array( E2E::post( $post )->post_type, get_post_meta( E2E::post( $post )->ID, '_price', true ) ) );
+	E2E::mock( 'stats' );
+	E2E::sync();
+	E2E::check( 'nothing is imported again', 2 >= E2E::mock( 'stats' )['total'] );
+
+	wc_update_product_stock( $product( $id ), 3, 'decrease' );
+	E2E::add( E2E::page( $id, 'Paper boat', $row( array( 'Sale Price' => $number( null ), 'Gallery' => $file( 'side' ) ) ), $edited( 400 ) ) );
+	E2E::sync();
+	$boat = $product( $id );
+	E2E::same( 'sales are not undone', 5, $boat->get_stock_quantity() );
+	E2E::same( 'the offer ends', array( '24.5', '', 1 ), array( $boat->get_price(), $boat->get_sale_price(), count( $boat->get_gallery_image_ids() ) ) );
+	E2E::add( E2E::page( $id, 'Paper boat', $row( array( 'Stock' => $number( 20 ), 'Gallery' => $file() ) ), $edited( 300 ) ) );
+	E2E::add( E2E::page( $lamp, 'Lamp', array( 'Type' => E2E::select( 'Product' ), 'Price' => $number( 30 ), 'SKU' => e2e_text( 'BOAT-1' ) ), $edited( 300 ) ) );
+	E2E::sync();
+	E2E::same( 'a new number counts', array( 20, array() ), array( $product( $id )->get_stock_quantity(), $product( $id )->get_gallery_image_ids() ) );
+	$errors = \Foldship\Services\Sync_Manager::status()['stats']['errors'];
+	E2E::same( 'an SKU that is taken is reported, the rest is stored', array( 1, 'Lamp', true, '30' ), array( count( $errors ), $errors[0]['page'] ?? '', false !== strpos( $errors[0]['message'] ?? '', 'BOAT-1' ), $product( $lamp )->get_regular_price() ) );
+	wp_set_object_terms( $boat->get_id(), 'variable', 'product_type' );
+	E2E::add( E2E::page( $id, 'Paper boat', $row( array( 'Price' => $number( 99 ) ) ), $edited( 200 ) ) );
+	E2E::sync();
+	E2E::same( 'a product with variations keeps its prices', array( 'variable', false ), array( $product( $id )->get_type(), '99' === get_post_meta( $boat->get_id(), '_regular_price', true ) ) );
 } );
