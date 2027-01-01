@@ -138,11 +138,70 @@ export function prepare(event: Event): void {
   }
 }
 
+/** Parse a number with optional currency symbols, commas, or percent sign. */
+function parseNumber(text: string): number | null {
+  const cleaned = text.replace(/[\s,$€£¥₽₹₩₺₪₱₫₦₿%]/g, '');
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(cleaned)) return null;
+  const value = Number(cleaned);
+  return Number.isFinite(value) ? value : null;
+}
+
+/** Make inline Notion database tables sortable by clicking any column header. */
+export function initSortableTable(table: HTMLTableElement): void {
+  const tbody = table.tBodies[0];
+  const headers = Array.from(
+    table.querySelectorAll<HTMLTableCellElement>('thead > tr > th')
+  );
+  if (!tbody || tbody.rows.length < 2 || !headers.length) return;
+
+  const sortBy = (index: number, direction: 'ascending' | 'descending') => {
+    const rows = Array.from(tbody.rows);
+    const factor = direction === 'ascending' ? 1 : -1;
+    rows.sort((rowA, rowB) => {
+      const a = (rowA.cells[index]?.textContent ?? '').trim();
+      const b = (rowB.cells[index]?.textContent ?? '').trim();
+      if (!a && !b) return 0;
+      if (!a) return 1;
+      if (!b) return -1;
+      const numA = parseNumber(a);
+      const numB = parseNumber(b);
+      if (numA !== null && numB !== null) return (numA - numB) * factor;
+      return (
+        a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }) *
+        factor
+      );
+    });
+    tbody.append(...rows);
+    headers.forEach((header, idx) => {
+      if (idx === index) header.setAttribute('aria-sort', direction);
+      else header.removeAttribute('aria-sort');
+    });
+  };
+
+  headers.forEach((header, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'notion-table-sort';
+    button.append(...Array.from(header.childNodes));
+    button.addEventListener('click', () => {
+      const next =
+        header.getAttribute('aria-sort') === 'ascending'
+          ? 'descending'
+          : 'ascending';
+      sortBy(index, next);
+    });
+    header.append(button);
+  });
+}
+
 export function start(): void {
   document.querySelectorAll<HTMLElement>('.notion-tabs').forEach(initTabs);
   document
     .querySelectorAll<HTMLElement>('.notion-calendar')
     .forEach(initCalendar);
+  document
+    .querySelectorAll<HTMLTableElement>('.notion-database .notion-table')
+    .forEach(initSortableTable);
   window.addEventListener('hashchange', reveal);
   // On the document, so it also works for content that a theme loads later.
   document.addEventListener('click', prepare, true);

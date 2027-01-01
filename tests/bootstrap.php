@@ -366,4 +366,35 @@ if (!function_exists('sanitize_file_name')) {
     }
 }
 
+$GLOBALS['__wp_actions'] = [];
+$GLOBALS['__wp_filters'] = [];
+$GLOBALS['__wp_cleaned_posts'] = [];
+
+if (!function_exists('apply_filters')) {
+    function apply_filters($tag, $value, ...$args) {
+        foreach ($GLOBALS['__wp_filters'][$tag] ?? [] as $callback) {
+            $value = $callback($value, ...$args);
+        }
+        return $value;
+    }
+}
+
+if (!function_exists('do_action')) {
+    function do_action($tag, ...$args): void {
+        $GLOBALS['__wp_actions'][] = [$tag, $args];
+    }
+}
+
+if (!function_exists('clean_post_cache')) {
+    function clean_post_cache($post_id): void {
+        $GLOBALS['__wp_cleaned_posts'][] = (int) $post_id;
+    }
+}
+
+if (!function_exists('get_permalink')) {
+    function get_permalink($post_id = 0) {
+        return 'https://example.test/?p=' . (int) $post_id;
+    }
+}
+
 require_once __DIR__ . '/../vendor/autoload.php';

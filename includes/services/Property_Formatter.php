@@ -360,7 +360,8 @@ class Property_Formatter {
 
 	/** @param array<string, mixed> $user */
 	private static function person_name( array $user ): string {
-		return (string) ( $user['name'] ?? '' );
+		$name = trim( (string) ( $user['name'] ?? '' ) );
+		return '' !== $name ? $name : trim( (string) ( $user['person']['email'] ?? '' ) );
 	}
 
 	/** @param array<string, mixed> $option */

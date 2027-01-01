@@ -303,8 +303,14 @@ class API {
 		}
 		$database               = self::unwrap( $this->request_all( array( array( 'databases/' . $database_id, 'GET', array(), self::DATA_SOURCES_VERSION ) ) )[0] );
 		$database['properties'] = array();
+		$endpoints              = array();
 		foreach ( $database['data_sources'] ?? array() as $source ) {
-			$database['properties'] += $this->send_request( 'data_sources/' . $source['id'] )['properties'] ?? array();
+			if ( ! empty( $source['id'] ) ) {
+				$endpoints[ $source['id'] ] = 'data_sources/' . rawurlencode( (string) $source['id'] );
+			}
+		}
+		foreach ( $this->get_all( $endpoints ) as $source ) {
+			$database['properties'] += $source['properties'] ?? array();
 		}
 		return $database;
 	}
@@ -589,6 +595,29 @@ class API {
 	}
 
 	/**
+	 * Fetch GET endpoints, using concurrent requests when there are several.
+	 *
+	 * @param array<int|string, string> $endpoints
+	 * @return array<int|string, array<string, mixed>>
+	 * @throws API_Exception When any request fails.
+	 */
+	private function get_all( array $endpoints ): array {
+		if ( ! $endpoints ) {
+			return array();
+		}
+		if ( 1 === count( $endpoints ) ) {
+			$key = array_key_first( $endpoints );
+			return array( $key => $this->send_request( $endpoints[ $key ] ) );
+		}
+		$responses = $this->batch_send_requests( $endpoints );
+		$results   = array();
+		foreach ( array_keys( $endpoints ) as $key ) {
+			$results[ $key ] = self::unwrap( $responses[ $key ] );
+		}
+		return $results;
+	}
+
+	/**
 	 * An embedded database exactly as its views show it.
 	 *
 	 * @param bool $all_views Whether to read every view instead of the first one. A view chosen in the settings is always the only one.
@@ -601,9 +630,12 @@ class API {
 			$views    = $this->send_request( 'views?database_id=' . rawurlencode( $database_id ) );
 			$view_ids = array_slice( array_column( $views['results'] ?? array(), 'id' ), 0, $all_views ? self::MAX_VIEWS : 1 );
 		}
-		$snapshots = array();
+		$endpoints = array();
 		foreach ( $view_ids as $view_id ) {
-			$view = $this->send_request( 'views/' . rawurlencode( $view_id ) );
+			$endpoints[ $view_id ] = 'views/' . rawurlencode( (string) $view_id );
+		}
+		$snapshots = array();
+		foreach ( $this->get_all( $endpoints ) as $view ) {
 			if ( Database_Config::normalize_hex_id( (string) ( $view['parent']['database_id'] ?? '' ) ) !== $key ) {
 				throw new \RuntimeException( esc_html__( 'The chosen view does not belong to this inline database.', 'foldship' ) );
 			}
@@ -621,13 +653,27 @@ class API {
 	private function get_view_snapshot( array $view ): array {
 		$widgets = array();
 		if ( 'dashboard' === ( $view['type'] ?? '' ) && empty( $view['dashboard_view_id'] ) ) {
+			$widget_endpoints = array();
 			foreach ( array_column( $view['configuration']['rows'] ?? array(), 'widgets' ) as $row ) {
 				foreach ( array_filter( array_column( $row, 'view_id' ) ) as $widget_id ) {
-					$widget = $this->send_request( 'views/' . rawurlencode( $widget_id ) );
-					// A widget may show another data source than the rest of the database.
-					$widgets[ $widget_id ]               = $this->get_view_snapshot( $widget );
-					$widgets[ $widget_id ]['properties'] = $this->get_source_properties( (string) ( $widget['data_source_id'] ?? '' ) );
+					$widget_endpoints[ (string) $widget_id ] = 'views/' . rawurlencode( (string) $widget_id );
 				}
+			}
+			$fetched_widgets = $this->get_all( $widget_endpoints );
+			$source_ids      = array();
+			foreach ( $fetched_widgets as $widget ) {
+				$source_id = (string) ( $widget['data_source_id'] ?? '' );
+				if ( '' !== $source_id && ! isset( $this->source_properties[ $source_id ] ) ) {
+					$source_ids[ $source_id ] = 'data_sources/' . rawurlencode( $source_id );
+				}
+			}
+			foreach ( $this->get_all( $source_ids ) as $source_id => $source ) {
+				$this->source_properties[ (string) $source_id ] = $source['properties'] ?? array();
+			}
+			foreach ( $fetched_widgets as $widget_id => $widget ) {
+				// A widget may show another data source than the rest of the database.
+				$widgets[ (string) $widget_id ]               = $this->get_view_snapshot( $widget );
+				$widgets[ (string) $widget_id ]['properties'] = $this->get_source_properties( (string) ( $widget['data_source_id'] ?? '' ) );
 			}
 		}
 		$has_records = ! in_array( $view['type'] ?? '', self::VIEWS_WITHOUT_RECORDS, true ) && ! empty( $view['data_source_id'] );

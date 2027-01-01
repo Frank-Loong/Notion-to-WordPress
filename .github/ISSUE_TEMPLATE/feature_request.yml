@@ -1,15 +1,15 @@
 name: Feature request · 功能建议
-description: Something is missing. 缺少某项功能。
+description: Suggest an improvement or new capability. 提出改进建议或新功能需求。
 labels: [enhancement]
 body:
   - type: textarea
     id: need
     attributes:
-      label: What do you want to achieve? · 你想实现什么？
-      description: Describe the task rather than the button. 请描述要完成的事情，而不只是按钮。
+      label: What are you trying to accomplish? · 你想解决什么场景？
+      description: Focus on the workflow or outcome rather than a specific UI control. 请重点描述实际使用场景和目标效果。
     validations:
       required: true
   - type: textarea
     id: today
     attributes:
-      label: How do you do it today? · 目前如何处理？
+      label: Current workaround · 目前是如何处理的？

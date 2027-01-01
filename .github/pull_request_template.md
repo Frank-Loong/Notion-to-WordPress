@@ -1,5 +1,7 @@
-## What changes, and why
+## Summary
 
-## How it was tested
+<!-- What changed and why? -->
 
-<!-- See docs/DEVELOPER_GUIDE.md for the checks. Screenshots help when something looks different. -->
+## Testing
+
+<!-- See docs/DEVELOPER_GUIDE.md for local checks. Add screenshots for visual or UI changes. -->

@@ -53,6 +53,39 @@
       background-color: var(--notion-surface);
     }
   }
+
+  .notion-table-sort {
+    display: inline-flex;
+    gap: 0.35em;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    &::after {
+      content: "";
+      font-size: 0.75em;
+      opacity: 0.55;
+    }
+  }
+
+  th[aria-sort="ascending"] .notion-table-sort::after {
+    content: "▲";
+    opacity: 0.85;
+  }
+
+  th[aria-sort="descending"] .notion-table-sort::after {
+    content: "▼";
+    opacity: 0.85;
+  }
 }
 
 .notion-group {

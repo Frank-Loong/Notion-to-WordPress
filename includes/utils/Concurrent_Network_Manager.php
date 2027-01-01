@@ -110,7 +110,13 @@ class Concurrent_Network_Manager {
 				$responses[ $key ] = new WP_Error( 'http_request_failed', $response->getMessage() );
 			}
 		}
-		return $responses;
+		$ordered = array();
+		foreach ( array_keys( $requests ) as $key ) {
+			if ( array_key_exists( $key, $responses ) ) {
+				$ordered[ $key ] = $responses[ $key ];
+			}
+		}
+		return $ordered;
 	}
 
 	/**
@@ -129,6 +135,8 @@ class Concurrent_Network_Manager {
 					if ( null === self::$connections ) {
 						self::$connections = curl_share_init();
 						curl_share_setopt( self::$connections, CURLSHOPT_SHARE, CURL_LOCK_DATA_CONNECT );
+						curl_share_setopt( self::$connections, CURLSHOPT_SHARE, CURL_LOCK_DATA_DNS );
+						curl_share_setopt( self::$connections, CURLSHOPT_SHARE, CURL_LOCK_DATA_SSL_SESSION );
 					}
 					curl_setopt( $handle, CURLOPT_SHARE, self::$connections );
 				}

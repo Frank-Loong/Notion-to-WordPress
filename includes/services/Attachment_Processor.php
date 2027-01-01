@@ -63,10 +63,21 @@ class Attachment_Processor {
 	 * @param array<int, array{url: string, name: string, alt: string, kind: string}> $files
 	 */
 	public static function prefetch( array $files, int $concurrency ): void {
-		$pending = array();
+		$candidates = array();
 		foreach ( $files as $file ) {
 			$hash = self::hash( $file['url'], $file['kind'] );
-			if ( ! isset( $pending[ $hash ] ) && ! isset( self::$attachments[ $hash ] ) && self::is_storable( $file['url'], $file['kind'] ) && 0 === self::find( $file['url'], $file['kind'] ) && self::is_safe_download_url( $file['url'] ) ) {
+			if ( ! isset( $candidates[ $hash ] ) && ! isset( self::$attachments[ $hash ] ) && self::is_storable( $file['url'], $file['kind'] ) ) {
+				$candidates[ $hash ] = $file;
+			}
+		}
+		if ( ! $candidates ) {
+			return;
+		}
+		self::prime_existing( $candidates );
+
+		$pending = array();
+		foreach ( $candidates as $hash => $file ) {
+			if ( ! isset( self::$attachments[ $hash ] ) && self::is_safe_download_url( $file['url'] ) ) {
 				$pending[ $hash ] = $file;
 			}
 		}
@@ -170,15 +181,74 @@ class Attachment_Processor {
 		return md5( $kind . ':' . ( self::is_notion_temp_url( $url ) ? self::stable_url( $url ) : $url ) );
 	}
 
+	private static function legacy_hash( string $url, string $kind ): string {
+		return 'image' === $kind && self::is_notion_temp_url( $url ) ? md5( self::stable_url( $url ) ) : '';
+	}
+
+	/**
+	 * Look up all already-stored candidate files in one query.
+	 *
+	 * @param array<string, array{url: string, name: string, alt: string, kind: string}> $candidates Keyed by hash.
+	 */
+	private static function prime_existing( array $candidates ): void {
+		global $wpdb;
+		$hashes = array_keys( $candidates );
+		$legacy = array();
+		foreach ( $candidates as $hash => $file ) {
+			$old = self::legacy_hash( $file['url'], $file['kind'] );
+			if ( '' !== $old ) {
+				$legacy[ $old ] = (string) $hash;
+			}
+		}
+		if ( $legacy ) {
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta}
+					WHERE ( meta_key = '_notion_attachment_hash' AND meta_value IN (" . implode( ',', array_fill( 0, count( $hashes ), '%s' ) ) . ") )
+						OR ( meta_key = '_notion_image_hash' AND meta_value IN (" . implode( ',', array_fill( 0, count( $legacy ), '%s' ) ) . ') )
+					ORDER BY post_id',
+					...array_merge( $hashes, array_keys( $legacy ) )
+				)
+			);
+		} else {
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta}
+					WHERE meta_key = '_notion_attachment_hash' AND meta_value IN (" . implode( ',', array_fill( 0, count( $hashes ), '%s' ) ) . ')
+					ORDER BY post_id',
+					...$hashes
+				)
+			);
+		}
+		foreach ( $rows as $row ) {
+			$hash = '_notion_image_hash' === $row->meta_key ? ( $legacy[ $row->meta_value ] ?? '' ) : (string) $row->meta_value;
+			if ( '' !== $hash && ! isset( self::$attachments[ $hash ] ) ) {
+				self::$attachments[ $hash ] = (int) $row->post_id;
+			}
+		}
+	}
+
 	private static function find( string $url, string $kind ): int {
 		global $wpdb;
+		$hash   = self::hash( $url, $kind );
+		$legacy = self::legacy_hash( $url, $kind );
+		if ( '' !== $legacy ) {
+			return (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT post_id FROM {$wpdb->postmeta}
+					WHERE ( meta_key = '_notion_attachment_hash' AND meta_value = %s ) OR ( meta_key = '_notion_image_hash' AND meta_value = %s )
+					ORDER BY post_id LIMIT 1",
+					$hash,
+					$legacy
+				)
+			);
+		}
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT post_id FROM {$wpdb->postmeta}
-				WHERE ( meta_key = '_notion_attachment_hash' AND meta_value = %s ) OR ( meta_key = '_notion_image_hash' AND meta_value = %s )
+				WHERE meta_key = '_notion_attachment_hash' AND meta_value = %s
 				ORDER BY post_id LIMIT 1",
-				self::hash( $url, $kind ),
-				'image' === $kind && self::is_notion_temp_url( $url ) ? md5( self::stable_url( $url ) ) : ''
+				$hash
 			)
 		);
 	}

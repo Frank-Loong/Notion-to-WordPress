@@ -313,4 +313,23 @@ final class MetadataExtractorFieldsTest extends TestCase {
 		self::assertContains( 'sticky', $metadata['managed'] );
 		self::assertNotContains( 'comments', $metadata['managed'] );
 	}
+
+	public function test_nameless_people_fall_back_to_email(): void {
+		$property = array(
+			'type'   => 'people',
+			'people' => array(
+				array(
+					'object' => 'user',
+					'name'   => null,
+					'person' => array( 'email' => 'writer@example.test' ),
+				),
+				array(
+					'object' => 'user',
+					'name'   => 'Frank',
+					'person' => array( 'email' => 'frank@example.test' ),
+				),
+			),
+		);
+		self::assertSame( 'writer@example.test, Frank', \Foldship\Services\Property_Formatter::to_text( $property ) );
+	}
 }

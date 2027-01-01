@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { initCalendar, initTabs, prepare, reveal } from './Content';
+import {
+  initCalendar,
+  initSortableTable,
+  initTabs,
+  prepare,
+  reveal,
+} from './Content';
 
 const all = (selector: string) =>
   Array.from(document.querySelectorAll<HTMLElement>(selector));
@@ -116,5 +122,49 @@ describe('calendar', () => {
   test('needs no buttons for one month', () => {
     start('2020-01');
     expect(all('button')).toHaveLength(0);
+  });
+});
+
+describe('sortable database table', () => {
+  beforeEach(() => {
+    document.body.innerHTML = `
+      <div class="notion-database">
+        <table class="notion-table">
+          <thead><tr><th>Item</th><th>Price</th></tr></thead>
+          <tbody>
+            <tr><td>Banana</td><td>$100</td></tr>
+            <tr><td>Apple</td><td>$20</td></tr>
+            <tr><td>Cherry</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>`;
+    initSortableTable(document.querySelector('table')!);
+  });
+
+  const col = (index: number) =>
+    Array.from(document.querySelectorAll<HTMLTableRowElement>('tbody tr')).map(
+      row => row.cells[index].textContent
+    );
+
+  test('sorts text ascending and descending', () => {
+    const [itemButton] = all('.notion-table-sort');
+    itemButton.click();
+    expect(col(0)).toEqual(['Apple', 'Banana', 'Cherry']);
+    expect(all('th')[0].getAttribute('aria-sort')).toBe('ascending');
+
+    itemButton.click();
+    expect(col(0)).toEqual(['Cherry', 'Banana', 'Apple']);
+    expect(all('th')[0].getAttribute('aria-sort')).toBe('descending');
+  });
+
+  test('sorts currency numerically and keeps empty cells last', () => {
+    const [, priceButton] = all('.notion-table-sort');
+    priceButton.click();
+    expect(col(1)).toEqual(['$20', '$100', '']);
+    expect(all('th')[1].getAttribute('aria-sort')).toBe('ascending');
+
+    priceButton.click();
+    expect(col(1)).toEqual(['$100', '$20', '']);
+    expect(all('th')[1].getAttribute('aria-sort')).toBe('descending');
   });
 });

@@ -7,6 +7,7 @@ use Foldship\Admin\Post_Screens;
 use Foldship\Admin\Settings_Page;
 use Foldship\Admin\Site_Health;
 use Foldship\Core\Logger;
+use Foldship\Handlers\Cache_Purger;
 use Foldship\Handlers\Integrator;
 use Foldship\Handlers\Webhook;
 use Foldship\Services\Sync_Manager;
@@ -31,8 +32,10 @@ class Main {
 		add_action( Installer::LOG_CLEANUP_HOOK, array( Logger::class, 'run_log_cleanup' ) );
 		add_action( 'rest_api_init', array( new Webhook(), 'register_routes' ) );
 
+		Cache_Purger::register();
 		Integrator::init_featured_image_support();
 		Frontend::register();
+		Navigation::register();
 		Old_Addresses::register();
 		Site_Health::register();
 		// github:start
