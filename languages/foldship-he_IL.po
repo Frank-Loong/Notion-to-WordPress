@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: he_IL\n"
 "MIME-Version: 1.0\n"
@@ -238,6 +238,9 @@ msgstr "ממתין לבדיקה"
 
 msgid "Private"
 msgstr "פרטי"
+
+msgid "Message sent"
+msgstr "ההודעה נשלחה"
 
 msgid "The log file does not exist."
 msgstr "קובץ היומן לא קיים."
@@ -1038,11 +1041,12 @@ msgid "Add field"
 msgstr "הוספת שדה"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"נשמרים כשדות מותאמים של WordPress. יש תמיכה ב-Advanced Custom Fields. לסוג "
-"״טקסונומיה״, הזינו את שם הטקסונומיה, למשל product_cat."
+"נשמרים כשדות מותאמים של WordPress. יש תמיכה ב-Advanced Custom Fields, ב-Meta "
+"Box וב-Pods. לסוג ״טקסונומיה״, הזינו את שם הטקסונומיה, למשל product_cat."
 
 msgid "Address in Notion"
 msgstr "הכתובת ב-Notion"
@@ -1237,6 +1241,34 @@ msgstr "אימייל כשהסנכרון מפסיק לעבוד"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "הודעה אחת אל %s כשלא ניתן לקרוא את Notion במשך יום."
 
+msgid "Notifications"
+msgstr "התראות"
+
+msgid "Send messages to"
+msgstr "שליחת הודעות אל"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"כתובת Webhook של ערוץ ב-Slack, ב-Discord, ב-Lark, ב-WeCom או ב-DingTalk, או "
+"כתובת משלכם. השאירו ריק כדי לא לשלוח דבר."
+
+msgid "Send a test"
+msgstr "שליחת הודעת ניסיון"
+
+msgid "One message per sync, with titles and links."
+msgstr "הודעה אחת לכל סנכרון, עם כותרות וקישורים."
+
+msgid "When posts are published"
+msgstr "כשמתפרסמים פוסטים"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr "הודעה אחת, ולא יותר עד שסנכרון מתוזמן יצליח שוב."
+
+msgid "When something could not be synced"
+msgstr "כשמשהו לא סונכרן"
+
 msgid "Deletions"
 msgstr "מחיקות"
 
@@ -1322,6 +1354,9 @@ msgid ""
 "integration page."
 msgstr "זה לא נראה כמו מפתח. העתיקו את הסוד המלא מעמוד האינטגרציה ב-Notion."
 
+msgid "Enter an address that starts with https://."
+msgstr "הזינו כתובת שמתחילה ב-https://."
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "הזינו כתובת CDN משלכם שמתחילה ב-https://."
 
@@ -1372,6 +1407,17 @@ msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "
 "update content."
 msgstr "לאינטגרציה אסור לשנות דפים. בהגדרות שלה ב-Notion, אפשרו לה לעדכן תוכן."
+
+msgid "Messages from your site will arrive here."
+msgstr "הודעות מהאתר שלכם יגיעו לכאן."
+
+msgid "Newly published"
+msgstr "פורסם עכשיו"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "הכתובת השיבה בשגיאה %d."
 
 msgid "The sender’s IP address is not allowed."
 msgstr "כתובת ה-IP של השולח אינה מורשית."

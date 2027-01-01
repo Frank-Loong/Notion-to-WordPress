@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: id_ID\n"
 "MIME-Version: 1.0\n"
@@ -242,6 +242,9 @@ msgstr "Menunggu tinjauan"
 
 msgid "Private"
 msgstr "Privat"
+
+msgid "Message sent"
+msgstr "Pesan terkirim"
 
 msgid "The log file does not exist."
 msgstr "Berkas log tidak ada."
@@ -1076,11 +1079,13 @@ msgid "Add field"
 msgstr "Tambah kolom"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"Disimpan sebagai kolom khusus WordPress. Advanced Custom Fields didukung. "
-"Untuk jenis “Taksonomi”, masukkan nama taksonominya, misalnya product_cat."
+"Disimpan sebagai kolom khusus WordPress. Advanced Custom Fields, Meta Box, "
+"dan Pods didukung. Untuk jenis “Taksonomi”, masukkan nama taksonominya, "
+"misalnya product_cat."
 
 msgid "Address in Notion"
 msgstr "Alamat di Notion"
@@ -1284,6 +1289,36 @@ msgstr "Kirim email bila sinkronisasi berhenti berfungsi"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "Satu pesan ke %s bila Notion tidak bisa dibaca selama sehari."
 
+msgid "Notifications"
+msgstr "Notifikasi"
+
+msgid "Send messages to"
+msgstr "Kirim pesan ke"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"Alamat webhook sebuah kanal di Slack, Discord, Lark, WeCom, atau DingTalk, "
+"atau alamat Anda sendiri. Kosongkan agar tidak ada yang dikirim."
+
+msgid "Send a test"
+msgstr "Kirim uji coba"
+
+msgid "One message per sync, with titles and links."
+msgstr "Satu pesan per sinkronisasi, berisi judul dan tautan."
+
+msgid "When posts are published"
+msgstr "Saat pos diterbitkan"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr ""
+"Satu pesan, lalu tidak ada lagi sampai sinkronisasi terjadwal berhasil "
+"kembali."
+
+msgid "When something could not be synced"
+msgstr "Saat ada yang gagal disinkronkan"
+
 msgid "Deletions"
 msgstr "Penghapusan"
 
@@ -1375,6 +1410,9 @@ msgstr ""
 "Ini tidak tampak seperti kunci. Salin rahasia lengkapnya dari halaman "
 "integrasi Notion."
 
+msgid "Enter an address that starts with https://."
+msgstr "Masukkan alamat yang diawali https://."
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "Masukkan alamat CDN khusus yang diawali https://."
 
@@ -1430,6 +1468,17 @@ msgid ""
 msgstr ""
 "Integrasi tidak boleh mengubah halaman. Izinkan pembaruan konten di "
 "pengaturannya di Notion."
+
+msgid "Messages from your site will arrive here."
+msgstr "Pesan dari situs Anda akan masuk ke sini."
+
+msgid "Newly published"
+msgstr "Baru diterbitkan"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "Alamat itu menjawab dengan galat %d."
 
 msgid "The sender’s IP address is not allowed."
 msgstr "Alamat IP pengirim tidak diizinkan."

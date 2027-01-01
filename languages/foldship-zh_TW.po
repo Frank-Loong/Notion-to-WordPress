@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
@@ -235,6 +235,9 @@ msgstr "待審"
 
 msgid "Private"
 msgstr "私密"
+
+msgid "Message sent"
+msgstr "訊息已傳送"
 
 msgid "The log file does not exist."
 msgstr "記錄檔不存在。"
@@ -1023,11 +1026,12 @@ msgid "Add field"
 msgstr "新增欄位"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"儲存到 WordPress 自訂欄位，也支援 Advanced Custom Fields。類型為「分類法」"
-"時，填寫分類法的名稱，例如 product_cat。"
+"儲存到 WordPress 自訂欄位，也支援 Advanced Custom Fields、Meta Box 和 Pods。"
+"類型為「分類法」時，填寫分類法的名稱，例如 product_cat。"
 
 msgid "Address in Notion"
 msgstr "把網址寫回 Notion"
@@ -1220,6 +1224,34 @@ msgstr "同步中斷時寄電子郵件"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "一天都讀取不到 Notion 時，給 %s 寄一封電子郵件。"
 
+msgid "Notifications"
+msgstr "訊息通知"
+
+msgid "Send messages to"
+msgstr "傳送到"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"填寫 Slack、Discord、Lark、企業微信或釘釘群組機器人的 Webhook 位址，也可以用"
+"自己的位址。留空則不傳送。"
+
+msgid "Send a test"
+msgstr "傳送測試訊息"
+
+msgid "One message per sync, with titles and links."
+msgstr "每次同步合併為一則，包含標題和連結。"
+
+msgid "When posts are published"
+msgstr "文章發布時"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr "只傳送一則，直到定時同步恢復正常後才會再次提醒。"
+
+msgid "When something could not be synced"
+msgstr "有內容未能同步時"
+
 msgid "Deletions"
 msgstr "刪除內容"
 
@@ -1297,6 +1329,9 @@ msgid ""
 "integration page."
 msgstr "金鑰格式不正確。請從 Notion 整合頁面完整複製。"
 
+msgid "Enter an address that starts with https://."
+msgstr "請填寫以 https:// 開頭的位址。"
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "請填寫以 https:// 開頭的自訂 CDN 網址。"
 
@@ -1346,6 +1381,17 @@ msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "
 "update content."
 msgstr "整合沒有修改頁面的權限。請在 Notion 的整合設定中允許它更新內容。"
+
+msgid "Messages from your site will arrive here."
+msgstr "網站的訊息會傳送到這裡。"
+
+msgid "Newly published"
+msgstr "新發布"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "對方傳回錯誤 %d。"
 
 msgid "The sender’s IP address is not allowed."
 msgstr "來源 IP 不在允許範圍內。"

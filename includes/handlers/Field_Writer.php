@@ -46,15 +46,11 @@ class Field_Writer {
 	/** @param array<string, mixed> $metadata See Metadata_Extractor. */
 	public static function write( int $post_id, array $metadata ): void {
 		self::write_terms( $post_id, $metadata );
-		$custom_fields = $metadata['custom_fields'] ?? array();
-		$custom_files  = $metadata['custom_files'] ?? array();
-		$acf_fields    = ( $custom_fields || $custom_files ) ? self::acf_fields( $post_id ) : array();
-		foreach ( $custom_fields as $name => $value ) {
-			self::write_field( $post_id, (string) $name, $value, $acf_fields );
+		$fields = $metadata['custom_fields'] ?? array();
+		foreach ( $metadata['custom_files'] ?? array() as $name => $url ) {
+			$fields[ $name ] = self::stored_file( $url, (string) ( $metadata['title'] ?? '' ) );
 		}
-		foreach ( $custom_files as $name => $url ) {
-			self::write_field( $post_id, (string) $name, self::stored_file( $url, (string) ( $metadata['title'] ?? '' ) ), $acf_fields );
-		}
+		Custom_Fields::write( $post_id, $fields );
 		if ( isset( $metadata['sticky'] ) && 'post' === get_post_type( $post_id ) ) {
 			$metadata['sticky'] ? stick_post( $post_id ) : unstick_post( $post_id );
 		}
@@ -153,45 +149,6 @@ class Field_Writer {
 		$is_image      = 0 === strpos( (string) wp_check_filetype( (string) wp_parse_url( $url, PHP_URL_PATH ) )['type'], 'image/' );
 		$attachment_id = Attachment_Processor::resolve_attachment( $url, '', $title, $is_image ? 'image' : 'file', true );
 		return $attachment_id > 0 ? $attachment_id : ( Attachment_Processor::is_notion_temp_url( $url ) ? '' : esc_url_raw( $url ) );
-	}
-
-	/**
-	 * @param mixed                               $value
-	 * @param array<string, array<string, mixed>> $acf_fields
-	 */
-	private static function write_field( int $post_id, string $name, $value, array $acf_fields ): void {
-		$field = $acf_fields[ $name ] ?? null;
-		if ( null === $field ) {
-			self::write_meta( $post_id, $name, $value );
-			return;
-		}
-		if ( 'date_picker' === $field['type'] || 'date_time_picker' === $field['type'] ) {
-			$time  = '' === $value ? false : date_create_immutable( (string) $value, wp_timezone() );
-			$value = $time ? $time->setTimezone( wp_timezone() )->format( 'date_picker' === $field['type'] ? 'Ymd' : 'Y-m-d H:i:s' ) : '';
-		} elseif ( 'checkbox' === $field['type'] || ! empty( $field['multiple'] ) ) {
-			$value = '' === $value ? array() : explode( ',', (string) $value );
-		}
-		update_field( $field['key'], wp_slash( $value ), $post_id );
-	}
-
-	/**
-	 * Fields made with Advanced Custom Fields expect a format of their own for some types.
-	 *
-	 * @return array<string, array<string, mixed>> Keyed by field name.
-	 */
-	private static function acf_fields( int $post_id ): array {
-		if ( ! function_exists( 'acf_get_field_groups' ) || ! function_exists( 'acf_get_fields' ) || ! function_exists( 'update_field' ) ) {
-			return array();
-		}
-		$fields = array();
-		foreach ( acf_get_field_groups( array( 'post_id' => $post_id ) ) as $group ) {
-			foreach ( acf_get_fields( $group ) as $field ) {
-				if ( isset( $field['name'] ) && ! isset( $fields[ $field['name'] ] ) ) {
-					$fields[ $field['name'] ] = $field;
-				}
-			}
-		}
-		return $fields;
 	}
 
 	/** @param mixed $value An empty string removes the field. */

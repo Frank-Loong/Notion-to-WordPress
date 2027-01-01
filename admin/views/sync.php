@@ -39,6 +39,29 @@ $form->toggle(
 );
 $form->close();
 
+$form->open( __( 'Notifications', 'foldship' ) );
+$form->open_row( __( 'Send messages to', 'foldship' ), 'notify_url', __( 'Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or an address of your own. Leave empty to send nothing.', 'foldship' ), true );
+?>
+<div class="foldship-input-group">
+	<?php
+	Form::input(
+		array(
+			'type'        => 'url',
+			'id'          => 'notify_url',
+			'name'        => 'notify_url',
+			'value'       => (string) $settings['notify_url'],
+			'placeholder' => 'https://hooks.slack.com/services/…',
+		)
+	);
+	Form::button( __( 'Send a test', 'foldship' ), 'foldship-test-notification' );
+	?>
+</div>
+<?php
+$form->close_row();
+$form->toggle( 'notify_published', __( 'When posts are published', 'foldship' ), __( 'One message per sync, with titles and links.', 'foldship' ) );
+$form->toggle( 'notify_failed', __( 'When something could not be synced', 'foldship' ), __( 'One message, and no more until a scheduled sync has worked again.', 'foldship' ) );
+$form->close();
+
 $form->open( __( 'Deletions', 'foldship' ) );
 $form->toggle( 'cron_check_deletions', __( 'Sync deletions', 'foldship' ), __( 'Handles the post when its page is moved to the trash in Notion.', 'foldship' ) );
 $form->segments(

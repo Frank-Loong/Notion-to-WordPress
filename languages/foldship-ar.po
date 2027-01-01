@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -241,6 +241,9 @@ msgstr "في انتظار المراجعة"
 
 msgid "Private"
 msgstr "خاص"
+
+msgid "Message sent"
+msgstr "أُرسلت الرسالة"
 
 msgid "The log file does not exist."
 msgstr "ملف السجل غير موجود."
@@ -1051,11 +1054,12 @@ msgid "Add field"
 msgstr "إضافة حقل"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"تُحفظ كحقول مخصصة في WordPress. إضافة Advanced Custom Fields مدعومة. للنوع "
-"«تصنيف مخصص» أدخل اسم التصنيف، مثل product_cat."
+"تُحفظ كحقول مخصصة في WordPress. إضافات Advanced Custom Fields وMeta Box وPods "
+"مدعومة. للنوع «تصنيف مخصص» أدخل اسم التصنيف، مثل product_cat."
 
 msgid "Address in Notion"
 msgstr "العنوان في Notion"
@@ -1252,6 +1256,34 @@ msgstr "إرسال بريد عند توقف المزامنة عن العمل"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "رسالة واحدة إلى %s إذا تعذّرت قراءة Notion ليوم كامل."
 
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "Send messages to"
+msgstr "إرسال الرسائل إلى"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"عنوان Webhook لقناة في Slack أو Discord أو Lark أو WeCom أو DingTalk، أو "
+"عنوان خاص بك. اتركه فارغًا لعدم إرسال شيء."
+
+msgid "Send a test"
+msgstr "إرسال رسالة تجريبية"
+
+msgid "One message per sync, with titles and links."
+msgstr "رسالة واحدة لكل مزامنة، مع العناوين والروابط."
+
+msgid "When posts are published"
+msgstr "عند نشر مقالات"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr "رسالة واحدة، ثم لا شيء حتى تنجح مزامنة مجدولة من جديد."
+
+msgid "When something could not be synced"
+msgstr "عند تعذّر مزامنة شيء ما"
+
 msgid "Deletions"
 msgstr "الحذف"
 
@@ -1335,6 +1367,9 @@ msgid ""
 "integration page."
 msgstr "لا يبدو هذا مفتاحًا. انسخ السر كاملًا من صفحة التكامل في Notion."
 
+msgid "Enter an address that starts with https://."
+msgstr "أدخل عنوانًا يبدأ بـ https://."
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "أدخل عنوان CDN مخصصًا يبدأ بـ https://."
 
@@ -1387,6 +1422,17 @@ msgid ""
 "update content."
 msgstr ""
 "لا يُسمح للتكامل بتغيير الصفحات. اسمح له بتحديث المحتوى في إعداداته في Notion."
+
+msgid "Messages from your site will arrive here."
+msgstr "ستصل رسائل موقعك إلى هنا."
+
+msgid "Newly published"
+msgstr "نُشر حديثًا"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "ردّ العنوان بالخطأ %d."
 
 msgid "The sender’s IP address is not allowed."
 msgstr "عنوان IP الخاص بالمرسل غير مسموح به."

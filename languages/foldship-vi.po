@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
@@ -242,6 +242,9 @@ msgstr "Chờ duyệt"
 
 msgid "Private"
 msgstr "Riêng tư"
+
+msgid "Message sent"
+msgstr "Đã gửi tin nhắn"
 
 msgid "The log file does not exist."
 msgstr "Tệp nhật ký không tồn tại."
@@ -1063,11 +1066,13 @@ msgid "Add field"
 msgstr "Thêm trường"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"Lưu thành trường tùy chỉnh của WordPress. Hỗ trợ Advanced Custom Fields. Với "
-"loại “Phân loại”, hãy nhập tên phân loại, ví dụ product_cat."
+"Lưu thành trường tùy chỉnh của WordPress. Hỗ trợ Advanced Custom Fields, "
+"Meta Box và Pods. Với loại “Phân loại”, hãy nhập tên phân loại, ví dụ "
+"product_cat."
 
 msgid "Address in Notion"
 msgstr "Địa chỉ trong Notion"
@@ -1267,6 +1272,36 @@ msgstr "Gửi email khi đồng bộ ngừng hoạt động"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "Một tin nhắn tới %s khi không đọc được Notion trong một ngày."
 
+msgid "Notifications"
+msgstr "Thông báo"
+
+msgid "Send messages to"
+msgstr "Gửi tin nhắn đến"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"Địa chỉ webhook của một kênh trong Slack, Discord, Lark, WeCom hoặc "
+"DingTalk, hoặc địa chỉ riêng của bạn. Để trống nếu không muốn gửi."
+
+msgid "Send a test"
+msgstr "Gửi thử"
+
+msgid "One message per sync, with titles and links."
+msgstr "Một tin nhắn cho mỗi lần đồng bộ, kèm tiêu đề và liên kết."
+
+msgid "When posts are published"
+msgstr "Khi bài viết được xuất bản"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr ""
+"Một tin nhắn, rồi không gửi nữa cho đến khi một lần đồng bộ theo lịch thành "
+"công trở lại."
+
+msgid "When something could not be synced"
+msgstr "Khi có nội dung không đồng bộ được"
+
 msgid "Deletions"
 msgstr "Nội dung bị xóa"
 
@@ -1356,6 +1391,9 @@ msgstr ""
 "Đây có vẻ không phải là khóa. Hãy sao chép toàn bộ mã bí mật từ trang tích "
 "hợp của Notion."
 
+msgid "Enter an address that starts with https://."
+msgstr "Nhập địa chỉ bắt đầu bằng https://."
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "Nhập địa chỉ CDN riêng bắt đầu bằng https://."
 
@@ -1411,6 +1449,17 @@ msgid ""
 msgstr ""
 "Tích hợp không được phép thay đổi trang. Trong cài đặt của nó ở Notion, hãy "
 "cho phép cập nhật nội dung."
+
+msgid "Messages from your site will arrive here."
+msgstr "Tin nhắn từ trang web của bạn sẽ đến đây."
+
+msgid "Newly published"
+msgstr "Mới xuất bản"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "Địa chỉ trả về lỗi %d."
 
 msgid "The sender’s IP address is not allowed."
 msgstr "Địa chỉ IP của bên gửi không được phép."

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
@@ -241,6 +241,9 @@ msgstr "جائزے کا منتظر"
 
 msgid "Private"
 msgstr "نجی"
+
+msgid "Message sent"
+msgstr "پیغام بھیج دیا گیا"
 
 msgid "The log file does not exist."
 msgstr "لاگ فائل موجود نہیں۔"
@@ -1059,11 +1062,13 @@ msgid "Add field"
 msgstr "خانہ شامل کریں"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"WordPress کے اضافی خانوں میں محفوظ ہوتے ہیں۔ Advanced Custom Fields کی سہولت "
-"موجود ہے۔ ”درجہ بندی“ کی قسم کے لیے اس کا نام درج کریں، مثلاً product_cat۔"
+"WordPress کے اضافی خانوں میں محفوظ ہوتے ہیں۔ Advanced Custom Fields، Meta "
+"Box اور Pods کی سہولت موجود ہے۔ ”درجہ بندی“ کی قسم کے لیے اس کا نام درج "
+"کریں، مثلاً product_cat۔"
 
 msgid "Address in Notion"
 msgstr "Notion میں پتہ"
@@ -1262,6 +1267,34 @@ msgstr "ہم وقت سازی رک جائے تو ای میل کریں"
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "جب Notion ایک دن تک نہ پڑھا جا سکے تو %s پر ایک پیغام۔"
 
+msgid "Notifications"
+msgstr "اطلاعات"
+
+msgid "Send messages to"
+msgstr "پیغامات بھیجنے کا پتہ"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"Slack، Discord، Lark، WeCom یا DingTalk کے کسی چینل کا Webhook پتہ، یا آپ کا "
+"اپنا پتہ۔ کچھ نہ بھیجنا ہو تو خالی چھوڑ دیں۔"
+
+msgid "Send a test"
+msgstr "آزمائشی پیغام بھیجیں"
+
+msgid "One message per sync, with titles and links."
+msgstr "ہر ہم آہنگی پر ایک پیغام، عنوانات اور روابط کے ساتھ۔"
+
+msgid "When posts are published"
+msgstr "جب پوسٹس شائع ہوں"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr "ایک پیغام، اور پھر مقررہ ہم آہنگی کے دوبارہ کامیاب ہونے تک کوئی نہیں۔"
+
+msgid "When something could not be synced"
+msgstr "جب کچھ ہم آہنگ نہ ہو سکے"
+
 msgid "Deletions"
 msgstr "حذف شدہ مواد"
 
@@ -1349,6 +1382,9 @@ msgid ""
 "integration page."
 msgstr "یہ کلید نہیں لگتی۔ Notion کی انٹیگریشن کے صفحے سے پورا راز کاپی کریں۔"
 
+msgid "Enter an address that starts with https://."
+msgstr "ایسا پتہ درج کریں جو https:// سے شروع ہو۔"
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "CDN کا اپنا پتہ درج کریں جو https:// سے شروع ہو۔"
 
@@ -1403,6 +1439,17 @@ msgid ""
 msgstr ""
 "انٹیگریشن کو صفحات بدلنے کی اجازت نہیں۔ Notion میں اس کی ترتیبات میں مواد "
 "تازہ کرنے کی اجازت دیں۔"
+
+msgid "Messages from your site will arrive here."
+msgstr "آپ کی سائٹ کے پیغامات یہاں آئیں گے۔"
+
+msgid "Newly published"
+msgstr "نئی شائع شدہ"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "پتے نے خرابی %d کے ساتھ جواب دیا۔"
 
 msgid "The sender’s IP address is not allowed."
 msgstr "بھیجنے والے کے IP پتے کی اجازت نہیں۔"

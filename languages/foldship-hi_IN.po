@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.9.0\n"
+"Project-Id-Version: Foldship 2.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: hi_IN\n"
 "MIME-Version: 1.0\n"
@@ -238,6 +238,9 @@ msgstr "समीक्षा बाकी"
 
 msgid "Private"
 msgstr "निजी"
+
+msgid "Message sent"
+msgstr "संदेश भेजा गया"
 
 msgid "The log file does not exist."
 msgstr "लॉग फ़ाइल मौजूद नहीं है।"
@@ -1039,11 +1042,12 @@ msgid "Add field"
 msgstr "फ़ील्ड जोड़ें"
 
 msgid ""
-"Saved as WordPress custom fields. Advanced Custom Fields is supported. For "
-"the type “Taxonomy”, enter the name of the taxonomy, for example product_cat."
+"Saved as WordPress custom fields. Advanced Custom Fields, Meta Box and Pods "
+"are supported. For the type “Taxonomy”, enter the name of the taxonomy, for "
+"example product_cat."
 msgstr ""
-"WordPress कस्टम फ़ील्ड के रूप में सेव होते हैं। Advanced Custom Fields काम करता है। "
-"“टैक्सोनॉमी” प्रकार के लिए उसका नाम डालें, जैसे product_cat।"
+"WordPress कस्टम फ़ील्ड के रूप में सेव होते हैं। Advanced Custom Fields, Meta Box और "
+"Pods काम करते हैं। “टैक्सोनॉमी” प्रकार के लिए उसका नाम डालें, जैसे product_cat।"
 
 msgid "Address in Notion"
 msgstr "Notion में पता"
@@ -1237,6 +1241,34 @@ msgstr "सिंक काम करना बंद करे तो ईमे
 msgid "One message to %s when Notion could not be read for a day."
 msgstr "एक दिन तक Notion न पढ़ा जा सके तो %s को एक संदेश।"
 
+msgid "Notifications"
+msgstr "सूचनाएँ"
+
+msgid "Send messages to"
+msgstr "संदेश यहाँ भेजें"
+
+msgid ""
+"Webhook address of a channel in Slack, Discord, Lark, WeCom or DingTalk, or "
+"an address of your own. Leave empty to send nothing."
+msgstr ""
+"Slack, Discord, Lark, WeCom या DingTalk के किसी चैनल का Webhook पता, या आपका "
+"अपना पता। कुछ न भेजना हो तो खाली छोड़ें।"
+
+msgid "Send a test"
+msgstr "टेस्ट भेजें"
+
+msgid "One message per sync, with titles and links."
+msgstr "हर सिंक पर एक संदेश, शीर्षकों और लिंक के साथ।"
+
+msgid "When posts are published"
+msgstr "जब पोस्ट प्रकाशित हों"
+
+msgid "One message, and no more until a scheduled sync has worked again."
+msgstr "एक संदेश, फिर तब तक नहीं जब तक तय समय वाला सिंक दोबारा सफल न हो।"
+
+msgid "When something could not be synced"
+msgstr "जब कुछ सिंक न हो सके"
+
 msgid "Deletions"
 msgstr "मिटाया गया कंटेंट"
 
@@ -1322,6 +1354,9 @@ msgid ""
 "integration page."
 msgstr "यह कुंजी जैसा नहीं लगता। Notion के इंटीग्रेशन पेज से पूरा सीक्रेट कॉपी करें।"
 
+msgid "Enter an address that starts with https://."
+msgstr "https:// से शुरू होने वाला पता डालें।"
+
 msgid "Enter a custom CDN address that starts with https://."
 msgstr "अपना CDN पता डालें जो https:// से शुरू हो।"
 
@@ -1375,6 +1410,17 @@ msgid ""
 msgstr ""
 "इंटीग्रेशन को पेज बदलने की अनुमति नहीं है। Notion में उसकी सेटिंग्स में कंटेंट अपडेट करने की "
 "अनुमति दें।"
+
+msgid "Messages from your site will arrive here."
+msgstr "आपकी साइट के संदेश यहाँ आएँगे।"
+
+msgid "Newly published"
+msgstr "अभी प्रकाशित"
+
+#. translators: %d: HTTP status code.
+#, php-format
+msgid "The address answered with error %d."
+msgstr "पते ने त्रुटि %d लौटाई।"
 
 msgid "The sender’s IP address is not allowed."
 msgstr "भेजने वाले के IP पते की अनुमति नहीं है।"
