@@ -15,6 +15,7 @@ use Foldship\Services\Database_Config;
 use Foldship\Services\Incremental_Detector;
 use Foldship\Services\Link_Preview;
 use Foldship\Services\Metadata_Extractor;
+use Foldship\Services\Property_Formatter;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -76,21 +77,32 @@ class Import_Coordinator {
 	/**
 	 * What a sync would do now, without changing anything.
 	 *
-	 * @return array<int, array{id: string, title: string, action: string}> Actions are "create", "update" and "check".
+	 * @param bool          $fresh Whether someone asks for the sync, see new_run().
+	 * @param callable|null $go_on Returns false to stop reading the database.
+	 * @return array{complete: bool, pages: array<int, array{id: string, title: string, action: string, status: string}>} Actions are "create", "update" and "check".
 	 * @throws API_Exception When Notion cannot be read.
 	 */
-	public function preview( bool $incremental ): array {
-		$run = self::new_run( true, $incremental );
-		$this->list_pages( $run, static fn(): bool => true );
-		$plan = array();
+	public function preview( bool $incremental, bool $fresh = false, ?callable $go_on = null ): array {
+		$run          = self::new_run( true, $incremental );
+		$run['fresh'] = $fresh;
+		$complete     = $this->list_pages( $run, $go_on ?? static fn(): bool => true );
+		$pages        = array();
 		foreach ( $run['queue'] as $id => $parent_id ) {
-			$plan[] = array(
-				'id'     => (string) $id,
-				'title'  => $this->page_label( (string) $id ),
-				'action' => 0 !== $parent_id ? 'check' : ( isset( $this->posts()[ $id ] ) ? 'update' : 'create' ),
+			$id       = (string) $id;
+			$page     = $this->pages[ $id ]['page'] ?? null;
+			$metadata = is_array( $page ) ? $this->metadata( $page, 0 ) : array();
+			$action   = isset( $this->posts()[ $id ] ) || ( $metadata && Settings::get( 'adopt_posts' ) && Integrator::find_post_to_adopt( $metadata ) > 0 ) ? 'update' : 'create';
+			$pages[]  = array(
+				'id'     => $id,
+				'title'  => $this->page_label( $id ),
+				'action' => 0 !== $parent_id ? 'check' : $action,
+				'status' => 0 !== $parent_id ? '' : (string) ( $metadata['status'] ?? '' ),
 			);
 		}
-		return $plan;
+		return array(
+			'complete' => $complete,
+			'pages'    => $pages,
+		);
 	}
 
 	/** @return array<string, mixed> */
@@ -240,6 +252,8 @@ class Import_Coordinator {
 				if ( $run['full'] ) {
 					$run['seen'][ $id ] = 1;
 				}
+				// Stops the sync if the property is gone, which says nothing about the pages.
+				$this->is_wanted( $page );
 				try {
 					$needed = $this->needs_import( $id, $page, 0, $run );
 				} catch ( Throwable $error ) {
@@ -345,7 +359,7 @@ class Import_Coordinator {
 		}
 		$post = $this->posts()[ $id ] ?? null;
 		if ( null === $post ) {
-			return 'skip' !== Settings::get( 'unpublished_pages' ) || ! self::is_unfinished( $this->metadata( $page, $parent_id ) );
+			return true === $this->is_wanted( $page ) && ( 'skip' !== Settings::get( 'unpublished_pages' ) || ! self::is_unfinished( $this->metadata( $page, $parent_id ) ) );
 		}
 		if ( 'trash' === $post['status'] && ! $post['trashed'] ) {
 			// Someone trashed it in WordPress: respect that until the page is edited again.
@@ -353,6 +367,27 @@ class Import_Coordinator {
 		}
 		return $run['force'] || $post['trashed'] || ( $run['fresh'] && $post['volatile'] )
 			|| $post['fingerprint'] !== $this->fingerprint( $page, $this->metadata( $page, $parent_id ), $parent_id, $post['volatile'] );
+	}
+
+	/**
+	 * Whether a page is among those that the settings of its database ask for.
+	 *
+	 * @param array<string, mixed> $page
+	 * @return bool|null Null if Notion could not provide the value.
+	 * @throws \RuntimeException When the database does not have the property.
+	 */
+	private function is_wanted( array $page ): ?bool {
+		$name = (string) ( $this->database['filter_property'] ?? '' );
+		// Subpages follow their parent.
+		if ( '' === $name || ! in_array( $page['parent']['type'] ?? '', array( 'database_id', 'data_source_id' ), true ) ) {
+			return true;
+		}
+		$property = Property_Formatter::find( $page['properties'] ?? array(), array( $name ) );
+		if ( null === $property ) {
+			/* translators: %s: name of a property in Notion. */
+			throw new \RuntimeException( esc_html( sprintf( __( 'The property “%s”, which decides which pages are published, does not exist in the database. Nothing was changed.', 'foldship' ), $name ) ) );
+		}
+		return Metadata_Extractor::matches( $property, (string) ( $this->database['filter_value'] ?? '' ) );
 	}
 
 	/**
@@ -575,6 +610,10 @@ class Import_Coordinator {
 		$mapping     = $this->database['field_mapping'] ? $this->database['field_mapping'] : (array) $settings['field_mapping'];
 		$metadata    = Metadata_Extractor::extract_page_metadata( $page, $mapping, (array) $settings['custom_field_mappings'], $this->database, (array) $settings['status_names'] );
 		$parent_post = $parent_id > 0 ? get_post( $parent_id ) : null;
+		if ( false === $this->is_wanted( $page ) ) {
+			$metadata['status']    = 'draft';
+			$metadata['managed'][] = 'status';
+		}
 		if ( $parent_id > 0 ) {
 			// Child pages have no properties of their own: they are as visible as their parent.
 			$metadata['post_type']   = 'page';
@@ -621,7 +660,7 @@ class Import_Coordinator {
 	private function settings_hash(): string {
 		$used                      = array( 'field_mapping', 'custom_field_mappings', 'output_format', 'store_external_images', 'embedded_database_view', 'embedded_database_tabs', 'embedded_database_views', 'embedded_database_view_ids', 'iframe_whitelist' );
 		$settings                  = array_intersect_key( Settings::all(), array_flip( $used ) );
-		$database                  = array_diff_key( $this->database, array( 'name' => true ) );
+		$database                  = array_diff_key( $this->database, array_flip( array( 'name', 'filter_property', 'filter_value' ) ) );
 		$settings['field_mapping'] = array_diff_key( (array) $settings['field_mapping'], self::OPTIONAL_FIELDS );
 		return md5( (string) wp_json_encode( array( $database, $settings ) ) );
 	}
@@ -629,7 +668,7 @@ class Import_Coordinator {
 	/** Settings that decide which pages are imported. After a change, unchanged pages have to be looked at again. */
 	private function listing_hash(): string {
 		$optional = array_intersect_key( (array) Settings::get( 'field_mapping' ), self::OPTIONAL_FIELDS );
-		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ), $optional ) ) );
+		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ), $optional ) ) . ( $this->database['filter_property'] ?? '' ) . '|' . ( $this->database['filter_value'] ?? '' ) );
 	}
 
 	/**

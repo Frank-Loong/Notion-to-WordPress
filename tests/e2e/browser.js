@@ -409,6 +409,23 @@ async function settingsPage(browser, urls) {
   await page.fill(database, id);
   check('undoing a change clears the notice', (await page.textContent('#foldship-save-status')) === '' && (await saveIsOff()));
 
+  const filter = page.locator('[data-database-filter]');
+  const hint = filter.locator('[data-match]');
+  await filter.locator('[data-filter-property]').fill('Nothing');
+  check('a missing property for choosing pages is pointed out', (await hint.textContent()) !== '');
+  await filter.locator('[data-filter-property]').fill('status');
+  check('its values are suggested', (await page.locator('#databases_0_values option').count()) > 0 && (await hint.textContent()) === '');
+  await filter.locator('[data-filter-value]').fill('Published');
+  await save();
+  await page.reload();
+  check('the choice is saved', (await page.inputValue('#databases_0_filter_value')) === 'Published');
+  await page.waitForSelector('[data-row][data-result=ok]');
+  await page.click('.foldship-database summary');
+  await screenshot(page, 'settings-filter');
+  await filter.locator('[data-filter-property]').fill('');
+  await filter.locator('[data-filter-value]').fill('');
+  await save();
+
   await open('content');
   await page.check('#enable_cdn');
   await page.selectOption('#cdn_provider', 'custom');
@@ -513,6 +530,16 @@ async function settingsPage(browser, urls) {
   check('nothing has changed after removing it', await saveIsOff());
   await mock({ pages: [plain('Handbook', { in_trash: true })] });
   await open('overview');
+
+  const fresh = 'a0000000000040008000000000c0de01';
+  await mock({ pages: [plain('Brand new', { id: fresh, parent: { type: 'database_id', database_id: id } })], blocks: { [fresh]: [] } });
+  await page.click('#foldship-sync-preview');
+  await page.waitForSelector('#foldship-preview:not([hidden])');
+  const plan = await page.textContent('#foldship-preview');
+  check('a preview names new pages and their status', /1 new/.test(plan) && /Brand new/.test(plan) && /Draft/.test(plan), plan);
+  check('it has no barriers', (await barriers(page, '#foldship-preview')).length === 0);
+  await screenshot(page, 'settings-preview');
+  await mock({ pages: [plain('Brand new', { id: fresh, parent: { type: 'database_id', database_id: id }, in_trash: true })] });
 
   await page.click('#foldship-sync-full');
   await answer('#foldship-dialog button:not([value=yes])');

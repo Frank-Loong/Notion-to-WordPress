@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.6.3\n"
+"Project-Id-Version: Foldship 2.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -39,6 +39,24 @@ msgstr "مسودة"
 msgid "Published"
 msgstr "منشور"
 
+msgid "Only some pages"
+msgstr "بعض الصفحات فقط"
+
+msgid ""
+"Publish only the pages whose property has this value, for example when "
+"several sites share a database. Separate values with commas. A checkbox "
+"needs no value. Leave both empty for all pages."
+msgstr ""
+"تُنشر الصفحات التي تحمل خاصيتها هذه القيمة فقط، مثلًا عندما تتشارك عدة مواقع "
+"قاعدة بيانات واحدة. افصل بين القيم بفواصل. لا يحتاج مربع الاختيار إلى قيمة. "
+"اترك الحقلين فارغين لنشر كل الصفحات."
+
+msgid "Notion property"
+msgstr "خاصية Notion"
+
+msgid "Value"
+msgstr "القيمة"
+
 msgid "Remove from the list"
 msgstr "إزالة من القائمة"
 
@@ -65,9 +83,6 @@ msgstr "صورة أو ملف"
 
 msgid "Taxonomy"
 msgstr "تصنيف مخصص"
-
-msgid "Notion property"
-msgstr "خاصية Notion"
 
 msgid "WordPress field"
 msgstr "حقل WordPress"
@@ -142,6 +157,12 @@ msgid ""
 msgstr ""
 "هذا ليس رابط Notion. ألصق رابط قاعدة بيانات أو صفحة، أو معرّفها المكوّن من 32 "
 "حرفًا."
+
+msgid "Pending review"
+msgstr "في انتظار المراجعة"
+
+msgid "Private"
+msgstr "خاص"
 
 msgid "The log file does not exist."
 msgstr "ملف السجل غير موجود."
@@ -363,6 +384,33 @@ msgstr "لم تكتمل"
 
 msgid "Stopped"
 msgstr "متوقفة"
+
+msgid "A sync would change nothing."
+msgstr "لن تغيّر المزامنة شيئًا."
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to update"
+msgstr "للتحديث: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to check"
+msgstr "للفحص: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "and %1$s more"
+msgstr "و%1$s أخرى"
+
+msgid "Only the first pages were looked at, because there are many."
+msgstr "فُحصت الصفحات الأولى فقط لأن عددها كبير."
+
+msgid "New"
+msgstr "جديدة"
+
+msgid "Update"
+msgstr "تحديث"
 
 msgid "Manual sync"
 msgstr "مزامنة يدوية"
@@ -802,9 +850,6 @@ msgstr "يبحث WordPress عن إصدارات جديدة مرتين يوميً�
 msgid "Check for updates"
 msgstr "البحث عن تحديثات"
 
-msgid "Update"
-msgstr "تحديث"
-
 msgid "Just someone who likes to tinker and vibe code things."
 msgstr "شخص عادي يحب التجريب والـ vibe coding."
 
@@ -923,14 +968,8 @@ msgstr ""
 msgid "Values that publish the page, separated by commas."
 msgstr "القيم التي تنشر الصفحة، مفصولة بفواصل."
 
-msgid "Pending review"
-msgstr "في انتظار المراجعة"
-
 msgid "Values that wait for approval in WordPress."
 msgstr "القيم التي تنتظر الموافقة في WordPress."
-
-msgid "Private"
-msgstr "خاص"
 
 msgid "Values that make it private."
 msgstr "القيم التي تجعلها خاصة."
@@ -1066,6 +1105,15 @@ msgstr "المزامنات الأخيرة"
 
 msgid "Scheduled syncs without changes are not listed."
 msgstr "المزامنات المجدولة التي لا تغييرات فيها غير مدرجة."
+
+msgid "Lists new and changed pages. Nothing is changed yet."
+msgstr "يعرض الصفحات الجديدة والمعدَّلة. لا يتغير شيء بعد."
+
+msgid "See what a sync would do"
+msgstr "معرفة ما ستفعله المزامنة"
+
+msgid "Preview"
+msgstr "معاينة"
 
 msgid "Import everything again"
 msgstr "استيراد كل شيء من جديد"
@@ -1289,6 +1337,15 @@ msgid ""
 msgstr ""
 "توقفت العملية عدة مرات عند هذه الصفحة (نفاد الذاكرة أو الوقت)، فجرى تخطيها. "
 "ستُعاد المحاولة عند تحريرها أو عند إجراء مزامنة كاملة."
+
+#. translators: %s: name of a property in Notion.
+#, php-format
+msgid ""
+"The property “%s”, which decides which pages are published, does not exist "
+"in the database. Nothing was changed."
+msgstr ""
+"الخاصية «%s» التي تحدد الصفحات المنشورة غير موجودة في قاعدة البيانات. لم "
+"يتغير شيء."
 
 msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "

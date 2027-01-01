@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.6.3\n"
+"Project-Id-Version: Foldship 2.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: he_IL\n"
 "MIME-Version: 1.0\n"
@@ -39,6 +39,24 @@ msgstr "טיוטה"
 msgid "Published"
 msgstr "פורסם"
 
+msgid "Only some pages"
+msgstr "רק חלק מהדפים"
+
+msgid ""
+"Publish only the pages whose property has this value, for example when "
+"several sites share a database. Separate values with commas. A checkbox "
+"needs no value. Leave both empty for all pages."
+msgstr ""
+"יפורסמו רק דפים שלמאפיין שלהם יש הערך הזה, למשל כשכמה אתרים חולקים מסד "
+"נתונים אחד. יש להפריד בין ערכים בפסיקים. תיבת סימון לא צריכה ערך. לפרסום כל "
+"הדפים יש להשאיר את שני השדות ריקים."
+
+msgid "Notion property"
+msgstr "מאפיין ב-Notion"
+
+msgid "Value"
+msgstr "ערך"
+
 msgid "Remove from the list"
 msgstr "הסרה מהרשימה"
 
@@ -65,9 +83,6 @@ msgstr "תמונה או קובץ"
 
 msgid "Taxonomy"
 msgstr "טקסונומיה"
-
-msgid "Notion property"
-msgstr "מאפיין ב-Notion"
 
 msgid "WordPress field"
 msgstr "שדה ב-WordPress"
@@ -141,6 +156,12 @@ msgid ""
 msgstr ""
 "זה לא קישור של Notion. הדביקו קישור למסד נתונים או לדף, או את המזהה בן 32 "
 "התווים."
+
+msgid "Pending review"
+msgstr "ממתין לבדיקה"
+
+msgid "Private"
+msgstr "פרטי"
 
 msgid "The log file does not exist."
 msgstr "קובץ היומן לא קיים."
@@ -364,6 +385,33 @@ msgstr "לא הושלם"
 
 msgid "Stopped"
 msgstr "נעצר"
+
+msgid "A sync would change nothing."
+msgstr "סנכרון לא ישנה דבר."
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to update"
+msgstr "לעדכון: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to check"
+msgstr "לבדיקה: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "and %1$s more"
+msgstr "ועוד %1$s"
+
+msgid "Only the first pages were looked at, because there are many."
+msgstr "נבדקו רק הדפים הראשונים, כי יש הרבה."
+
+msgid "New"
+msgstr "חדש"
+
+msgid "Update"
+msgstr "עדכון"
 
 msgid "Manual sync"
 msgstr "סנכרון ידני"
@@ -793,9 +841,6 @@ msgstr "‏WordPress מחפש גרסאות חדשות פעמיים ביום."
 msgid "Check for updates"
 msgstr "בדיקת עדכונים"
 
-msgid "Update"
-msgstr "עדכון"
-
 msgid "Just someone who likes to tinker and vibe code things."
 msgstr "סתם אדם שאוהב להתעסק בדברים ולעשות vibe coding."
 
@@ -912,14 +957,8 @@ msgstr ""
 msgid "Values that publish the page, separated by commas."
 msgstr "ערכים שמפרסמים את הדף, מופרדים בפסיקים."
 
-msgid "Pending review"
-msgstr "ממתין לבדיקה"
-
 msgid "Values that wait for approval in WordPress."
 msgstr "ערכים שממתינים לאישור ב-WordPress."
-
-msgid "Private"
-msgstr "פרטי"
 
 msgid "Values that make it private."
 msgstr "ערכים שהופכים אותו לפרטי."
@@ -1053,6 +1092,15 @@ msgstr "סנכרונים אחרונים"
 
 msgid "Scheduled syncs without changes are not listed."
 msgstr "סנכרונים מתוזמנים ללא שינויים לא מופיעים."
+
+msgid "Lists new and changed pages. Nothing is changed yet."
+msgstr "מציג דפים חדשים ודפים שהשתנו. שום דבר עוד לא משתנה."
+
+msgid "See what a sync would do"
+msgstr "מה סנכרון יעשה"
+
+msgid "Preview"
+msgstr "תצוגה מקדימה"
 
 msgid "Import everything again"
 msgstr "ייבוא הכול מחדש"
@@ -1278,6 +1326,14 @@ msgid ""
 msgstr ""
 "התהליך נעצר כמה פעמים בזמן הטיפול בדף הזה (חוסר זיכרון או זמן), ולכן הדף "
 "דולג. הוא ינוסה שוב כשתערכו אותו או תריצו סנכרון מלא."
+
+#. translators: %s: name of a property in Notion.
+#, php-format
+msgid ""
+"The property “%s”, which decides which pages are published, does not exist "
+"in the database. Nothing was changed."
+msgstr ""
+"המאפיין ”%s“, שקובע אילו דפים יפורסמו, לא קיים במסד הנתונים. דבר לא השתנה."
 
 msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "

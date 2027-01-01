@@ -4,6 +4,7 @@ declare(strict_types=1);
 use Foldship\Core\Logger;
 use Foldship\Framework\I18n;
 use Foldship\Framework\Installer;
+use Foldship\Framework\Old_Addresses;
 use Foldship\Framework\Updater;
 use Foldship\Services\Sync_Manager;
 
@@ -334,4 +335,44 @@ E2E::scenario( 'the settings speak the chosen language, whatever else the site l
 	remove_filter( 'locale', $site );
 	E2E::set_option( 'plugin_language', 'auto' );
 	unload_textdomain( 'foldship' );
+} );
+
+E2E::scenario( 'former addresses of pages lead to the present ones', static function (): void {
+	$slug = static fn( string $slug ): array => array( 'Slug' => array( 'type' => 'rich_text', 'rich_text' => E2E::rich( $slug ) ) );
+	$id   = E2E::id();
+	$sub  = E2E::block( 'child_page', array( 'title' => 'Chapter' ) );
+	$put  = static function ( string $name, int $age ) use ( $id, $sub, $slug ): void {
+		E2E::add( E2E::page( $id, 'Guide', $slug( $name ), array( 'last_edited_time' => gmdate( 'c', time() - $age ) ) ), array( $sub ) );
+	};
+	$former = (string) get_option( 'permalink_structure' );
+	E2E::set_option( 'databases', array( array( 'id' => E2E::DB, 'post_type' => 'page' ) ) );
+	try {
+		$GLOBALS['wp_rewrite']->set_permalink_structure( '/%postname%/' );
+		E2E::add( E2E::page( $sub['id'], 'Chapter', array(), array( 'parent' => array( 'type' => 'page_id', 'page_id' => $id ) ) ), array( E2E::p( 'text' ) ) );
+		$put( 'guide', 7200 );
+		E2E::sync();
+		$old = array( get_permalink( E2E::post( $id ) ), get_permalink( E2E::post( $sub['id'] ) ) );
+		E2E::check( 'the addresses are readable', '/guide/' === substr( $old[0], -7 ) && '/guide/chapter/' === substr( $old[1], -15 ), $old );
+		E2E::same( 'an address that never existed leads nowhere', '', Old_Addresses::find( home_url( '/guidebook/' ) ) );
+		$put( '手册', 600 );
+		E2E::sync();
+		$new = array( get_permalink( E2E::post( $id ) ), get_permalink( E2E::post( $sub['id'] ) ) );
+		E2E::check( 'the page has moved', $new[0] !== $old[0] && $new[1] !== $old[1], $new );
+		E2E::same( 'its former address leads to it', $new, array_map( array( Old_Addresses::class, 'find' ), $old ) );
+		$answer = wp_remote_get( $old[1], array( 'redirection' => 0 ) );
+		E2E::same( 'and visitors are sent there', array( 301, $new[1] ), array( wp_remote_retrieve_response_code( $answer ), wp_remote_retrieve_header( $answer, 'location' ) ) );
+		E2E::same( 'whatever follows it', $new[0], Old_Addresses::find( strtoupper( $old[0] ) . '?utm=1' ) );
+		E2E::same( 'but nothing is made up below it', '', Old_Addresses::find( $old[0] . 'missing/' ) );
+		$put( 'manual', 300 );
+		E2E::sync();
+		$last = get_permalink( E2E::post( $id ) );
+		E2E::same( 'also after another move', array( $last, $last ), array( Old_Addresses::find( $old[0] ), Old_Addresses::find( $new[0] ) ) );
+		$put( 'guide', 200 );
+		E2E::sync();
+		E2E::same( 'an address in use again is no former one', '', Old_Addresses::find( $old[0] ) );
+		wp_update_post( array( 'ID' => E2E::post( $id )->ID, 'post_status' => 'draft' ) );
+		E2E::same( 'drafts stay hidden', '', Old_Addresses::find( $last ) );
+	} finally {
+		$GLOBALS['wp_rewrite']->set_permalink_structure( $former );
+	}
 } );

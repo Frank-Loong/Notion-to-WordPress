@@ -385,9 +385,31 @@ class Sync_Manager {
 
 	// ==================== Helpers ====================
 
-	/** @return array<int, array{id: string, title: string, action: string}> See Import_Coordinator::preview(). */
-	public static function preview( string $database_id, bool $incremental ): array {
-		return self::coordinator( new API( (string) Settings::get( 'notion_api_key' ) ), $database_id )->preview( $incremental );
+	/**
+	 * What a sync of all databases would do now.
+	 *
+	 * @param bool $fresh   Whether someone asks for the sync, instead of the schedule.
+	 * @param int  $seconds Stop reading after this time, 0 for no limit.
+	 * @return array{complete: bool, pages: array<int, array{id: string, title: string, action: string, status: string}>} See Import_Coordinator::preview().
+	 */
+	public static function preview( bool $incremental, bool $fresh = false, int $seconds = 0 ): array {
+		$api      = new API( (string) Settings::get( 'notion_api_key' ) );
+		$deadline = microtime( true ) + $seconds;
+		$go_on    = static fn(): bool => 0 === $seconds || microtime( true ) < $deadline;
+		$preview  = array(
+			'complete' => true,
+			'pages'    => array(),
+		);
+		foreach ( Database_Config::all() as $database ) {
+			if ( ! $go_on() ) {
+				$preview['complete'] = false;
+				break;
+			}
+			$part                = self::coordinator( $api, $database['id'] )->preview( $incremental, $fresh, $go_on );
+			$preview['complete'] = $preview['complete'] && $part['complete'];
+			$preview['pages']    = array_merge( $preview['pages'], $part['pages'] );
+		}
+		return $preview;
 	}
 
 	private static function coordinator( API $api, string $database_id ): Import_Coordinator {

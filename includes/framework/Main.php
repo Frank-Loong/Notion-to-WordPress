@@ -33,6 +33,7 @@ class Main {
 
 		Integrator::init_featured_image_support();
 		Frontend::register();
+		Old_Addresses::register();
 		Site_Health::register();
 		// github:start
 		Updater::register();

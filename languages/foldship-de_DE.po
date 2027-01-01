@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.6.3\n"
+"Project-Id-Version: Foldship 2.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
@@ -39,6 +39,25 @@ msgstr "Entwurf"
 msgid "Published"
 msgstr "Veröffentlicht"
 
+msgid "Only some pages"
+msgstr "Nur bestimmte Seiten"
+
+msgid ""
+"Publish only the pages whose property has this value, for example when "
+"several sites share a database. Separate values with commas. A checkbox "
+"needs no value. Leave both empty for all pages."
+msgstr ""
+"Nur Seiten veröffentlichen, deren Eigenschaft diesen Wert hat, zum Beispiel "
+"wenn sich mehrere Websites eine Datenbank teilen. Mehrere Werte mit Kommas "
+"trennen. Ein Kontrollkästchen braucht keinen Wert. Für alle Seiten beides "
+"leer lassen."
+
+msgid "Notion property"
+msgstr "Notion-Eigenschaft"
+
+msgid "Value"
+msgstr "Wert"
+
 msgid "Remove from the list"
 msgstr "Aus der Liste entfernen"
 
@@ -65,9 +84,6 @@ msgstr "Bild oder Datei"
 
 msgid "Taxonomy"
 msgstr "Taxonomie"
-
-msgid "Notion property"
-msgstr "Notion-Eigenschaft"
 
 msgid "WordPress field"
 msgstr "WordPress-Feld"
@@ -144,6 +160,12 @@ msgid ""
 msgstr ""
 "Das ist kein Notion-Link. Füge den Link einer Datenbank oder Seite oder "
 "deren 32-stellige ID ein."
+
+msgid "Pending review"
+msgstr "Ausstehender Review"
+
+msgid "Private"
+msgstr "Privat"
 
 msgid "The log file does not exist."
 msgstr "Die Logdatei gibt es nicht."
@@ -380,6 +402,33 @@ msgstr "Nicht abgeschlossen"
 
 msgid "Stopped"
 msgstr "Angehalten"
+
+msgid "A sync would change nothing."
+msgstr "Eine Synchronisierung würde nichts ändern."
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to update"
+msgstr "%1$s zu aktualisieren"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to check"
+msgstr "%1$s zu prüfen"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "and %1$s more"
+msgstr "und %1$s weitere"
+
+msgid "Only the first pages were looked at, because there are many."
+msgstr "Es sind viele Seiten, deshalb wurden nur die ersten angesehen."
+
+msgid "New"
+msgstr "Neu"
+
+msgid "Update"
+msgstr "Aktualisieren"
 
 msgid "Manual sync"
 msgstr "Manuell"
@@ -837,9 +886,6 @@ msgstr "WordPress sucht zweimal täglich nach neuen Versionen."
 msgid "Check for updates"
 msgstr "Nach Updates suchen"
 
-msgid "Update"
-msgstr "Aktualisieren"
-
 msgid "Just someone who likes to tinker and vibe code things."
 msgstr "Einfach jemand, der gern bastelt und Dinge vibe-codet."
 
@@ -961,14 +1007,8 @@ msgstr ""
 msgid "Values that publish the page, separated by commas."
 msgstr "Werte, die die Seite veröffentlichen, durch Kommas getrennt."
 
-msgid "Pending review"
-msgstr "Ausstehender Review"
-
 msgid "Values that wait for approval in WordPress."
 msgstr "Werte, die in WordPress auf Freigabe warten."
-
-msgid "Private"
-msgstr "Privat"
 
 msgid "Values that make it private."
 msgstr "Werte, die sie privat machen."
@@ -1111,6 +1151,15 @@ msgstr "Letzte Durchläufe"
 
 msgid "Scheduled syncs without changes are not listed."
 msgstr "Geplante Durchläufe ohne Änderungen stehen nicht in der Liste."
+
+msgid "Lists new and changed pages. Nothing is changed yet."
+msgstr "Zeigt neue und geänderte Seiten. Dabei ändert sich noch nichts."
+
+msgid "See what a sync would do"
+msgstr "Ansehen, was eine Synchronisierung tun würde"
+
+msgid "Preview"
+msgstr "Vorschau"
 
 msgid "Import everything again"
 msgstr "Alles neu importieren"
@@ -1352,6 +1401,15 @@ msgstr ""
 "Der Vorgang brach bei dieser Seite mehrmals ab (zu wenig Speicher oder "
 "Zeit), daher wurde sie übersprungen. Ein neuer Versuch folgt, wenn du sie "
 "bearbeitest oder vollständig synchronisierst."
+
+#. translators: %s: name of a property in Notion.
+#, php-format
+msgid ""
+"The property “%s”, which decides which pages are published, does not exist "
+"in the database. Nothing was changed."
+msgstr ""
+"Die Eigenschaft „%s“, die bestimmt, welche Seiten veröffentlicht werden, "
+"gibt es in der Datenbank nicht. Es wurde nichts geändert."
 
 msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.6.3\n"
+"Project-Id-Version: Foldship 2.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
@@ -39,6 +39,23 @@ msgstr "ฉบับร่าง"
 msgid "Published"
 msgstr "เผยแพร่แล้ว"
 
+msgid "Only some pages"
+msgstr "เฉพาะบางหน้า"
+
+msgid ""
+"Publish only the pages whose property has this value, for example when "
+"several sites share a database. Separate values with commas. A checkbox "
+"needs no value. Leave both empty for all pages."
+msgstr ""
+"เผยแพร่เฉพาะหน้าที่พร็อพเพอร์ตีมีค่านี้ เช่น เมื่อหลายเว็บไซต์ใช้ฐานข้อมูลเดียวกัน "
+"คั่นหลายค่าด้วยจุลภาค ช่องทำเครื่องหมายไม่ต้องระบุค่า เว้นว่างทั้งสองช่องเพื่อเผยแพร่ทุกหน้า"
+
+msgid "Notion property"
+msgstr "พร็อพเพอร์ตี Notion"
+
+msgid "Value"
+msgstr "ค่า"
+
 msgid "Remove from the list"
 msgstr "นำออกจากรายการ"
 
@@ -65,9 +82,6 @@ msgstr "รูปภาพหรือไฟล์"
 
 msgid "Taxonomy"
 msgstr "อนุกรมวิธาน"
-
-msgid "Notion property"
-msgstr "พร็อพเพอร์ตี Notion"
 
 msgid "WordPress field"
 msgstr "ฟิลด์ WordPress"
@@ -138,6 +152,12 @@ msgid ""
 "This is not a Notion link. Paste the link of a database or page, or its 32-"
 "character ID."
 msgstr "นี่ไม่ใช่ลิงก์ Notion โปรดวางลิงก์ของฐานข้อมูลหรือหน้า หรือ ID 32 ตัวอักษร"
+
+msgid "Pending review"
+msgstr "รอการตรวจทาน"
+
+msgid "Private"
+msgstr "ส่วนตัว"
 
 msgid "The log file does not exist."
 msgstr "ไม่มีไฟล์บันทึกนี้"
@@ -359,6 +379,33 @@ msgstr "ไม่เสร็จสมบูรณ์"
 
 msgid "Stopped"
 msgstr "หยุดแล้ว"
+
+msgid "A sync would change nothing."
+msgstr "การซิงค์จะไม่เปลี่ยนแปลงอะไร"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to update"
+msgstr "ต้องอัปเดต %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to check"
+msgstr "ต้องตรวจสอบ %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "and %1$s more"
+msgstr "และอีก %1$s"
+
+msgid "Only the first pages were looked at, because there are many."
+msgstr "ดูเฉพาะหน้าแรก ๆ เพราะมีหลายหน้า"
+
+msgid "New"
+msgstr "ใหม่"
+
+msgid "Update"
+msgstr "อัปเดต"
 
 msgid "Manual sync"
 msgstr "ซิงค์ด้วยตนเอง"
@@ -785,9 +832,6 @@ msgstr "WordPress ตรวจหาเวอร์ชันใหม่วั�
 msgid "Check for updates"
 msgstr "ตรวจหาอัปเดต"
 
-msgid "Update"
-msgstr "อัปเดต"
-
 msgid "Just someone who likes to tinker and vibe code things."
 msgstr "คนธรรมดาคนหนึ่งที่ชอบลองนั่นลองนี่และไวบ์โค้ดดิง"
 
@@ -902,14 +946,8 @@ msgstr ""
 msgid "Values that publish the page, separated by commas."
 msgstr "ค่าที่ทำให้หน้าเผยแพร่ คั่นด้วยจุลภาค"
 
-msgid "Pending review"
-msgstr "รอการตรวจทาน"
-
 msgid "Values that wait for approval in WordPress."
 msgstr "ค่าที่รอการอนุมัติใน WordPress"
-
-msgid "Private"
-msgstr "ส่วนตัว"
 
 msgid "Values that make it private."
 msgstr "ค่าที่ทำให้เป็นส่วนตัว"
@@ -1042,6 +1080,15 @@ msgstr "การซิงค์ล่าสุด"
 
 msgid "Scheduled syncs without changes are not listed."
 msgstr "การซิงค์ตามกำหนดเวลาที่ไม่มีการเปลี่ยนแปลงจะไม่แสดง"
+
+msgid "Lists new and changed pages. Nothing is changed yet."
+msgstr "แสดงหน้าใหม่และหน้าที่เปลี่ยน โดยยังไม่มีอะไรเปลี่ยนแปลง"
+
+msgid "See what a sync would do"
+msgstr "ดูว่าการซิงค์จะทำอะไร"
+
+msgid "Preview"
+msgstr "ดูตัวอย่าง"
 
 msgid "Import everything again"
 msgstr "นำเข้าทั้งหมดใหม่"
@@ -1258,6 +1305,13 @@ msgid ""
 msgstr ""
 "การประมวลผลหน้านี้หยุดไปหลายครั้ง (หน่วยความจำหรือเวลาไม่พอ) จึงข้ามไป "
 "จะลองใหม่เมื่อคุณแก้ไขหน้าหรือซิงค์ทั้งหมด"
+
+#. translators: %s: name of a property in Notion.
+#, php-format
+msgid ""
+"The property “%s”, which decides which pages are published, does not exist "
+"in the database. Nothing was changed."
+msgstr "ไม่มีพร็อพเพอร์ตี “%s” ซึ่งใช้กำหนดหน้าที่จะเผยแพร่ในฐานข้อมูล ไม่มีการเปลี่ยนแปลงใด ๆ"
 
 msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "

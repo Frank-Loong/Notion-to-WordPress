@@ -43,8 +43,7 @@ final class Commands {
 		self::require_configuration();
 		$incremental = empty( $options['full'] );
 		if ( ! empty( $options['dry-run'] ) ) {
-			$plan = array_merge( ...array_map( static fn( array $database ): array => Sync_Manager::preview( $database['id'], $incremental ), Database_Config::all() ) );
-			WP_CLI\Utils\format_items( 'table', $plan, array( 'action', 'title', 'id' ) );
+			WP_CLI\Utils\format_items( 'table', Sync_Manager::preview( $incremental )['pages'], array( 'action', 'title', 'status', 'id' ) );
 			return;
 		}
 

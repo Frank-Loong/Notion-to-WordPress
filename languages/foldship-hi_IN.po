@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.6.3\n"
+"Project-Id-Version: Foldship 2.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: hi_IN\n"
 "MIME-Version: 1.0\n"
@@ -39,6 +39,24 @@ msgstr "ड्राफ़्ट"
 msgid "Published"
 msgstr "प्रकाशित"
 
+msgid "Only some pages"
+msgstr "सिर्फ़ कुछ पेज"
+
+msgid ""
+"Publish only the pages whose property has this value, for example when "
+"several sites share a database. Separate values with commas. A checkbox "
+"needs no value. Leave both empty for all pages."
+msgstr ""
+"सिर्फ़ वे पेज प्रकाशित करें जिनकी प्रॉपर्टी में यह मान है, जैसे जब कई साइटें एक ही डेटाबेस "
+"इस्तेमाल करती हों। कई मान कॉमा से अलग करें। चेकबॉक्स के लिए मान ज़रूरी नहीं। सभी पेजों के "
+"लिए दोनों खाली छोड़ें।"
+
+msgid "Notion property"
+msgstr "Notion प्रॉपर्टी"
+
+msgid "Value"
+msgstr "मान"
+
 msgid "Remove from the list"
 msgstr "सूची से हटाएँ"
 
@@ -65,9 +83,6 @@ msgstr "इमेज या फ़ाइल"
 
 msgid "Taxonomy"
 msgstr "टैक्सोनॉमी"
-
-msgid "Notion property"
-msgstr "Notion प्रॉपर्टी"
 
 msgid "WordPress field"
 msgstr "WordPress फ़ील्ड"
@@ -140,6 +155,12 @@ msgid ""
 "character ID."
 msgstr ""
 "यह Notion लिंक नहीं है। किसी डेटाबेस या पेज का लिंक या उसकी 32 अक्षरों की ID पेस्ट करें।"
+
+msgid "Pending review"
+msgstr "समीक्षा बाकी"
+
+msgid "Private"
+msgstr "निजी"
 
 msgid "The log file does not exist."
 msgstr "लॉग फ़ाइल मौजूद नहीं है।"
@@ -361,6 +382,33 @@ msgstr "पूरा नहीं हुआ"
 
 msgid "Stopped"
 msgstr "रोका गया"
+
+msgid "A sync would change nothing."
+msgstr "सिंक से कुछ नहीं बदलेगा।"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to update"
+msgstr "%1$s अपडेट होंगे"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to check"
+msgstr "%1$s की जाँच होगी"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "and %1$s more"
+msgstr "और %1$s अन्य"
+
+msgid "Only the first pages were looked at, because there are many."
+msgstr "पेज बहुत हैं, इसलिए सिर्फ़ शुरुआती पेज देखे गए।"
+
+msgid "New"
+msgstr "नया"
+
+msgid "Update"
+msgstr "अपडेट करें"
 
 msgid "Manual sync"
 msgstr "मैन्युअल सिंक"
@@ -795,9 +843,6 @@ msgstr "WordPress दिन में दो बार नया वर्शन
 msgid "Check for updates"
 msgstr "अपडेट जाँचें"
 
-msgid "Update"
-msgstr "अपडेट करें"
-
 msgid "Just someone who likes to tinker and vibe code things."
 msgstr "बस एक आम इंसान, जिसे चीज़ों से छेड़छाड़ और वाइब कोडिंग पसंद है।"
 
@@ -912,14 +957,8 @@ msgstr ""
 msgid "Values that publish the page, separated by commas."
 msgstr "पेज प्रकाशित करने वाले मान, कॉमा से अलग।"
 
-msgid "Pending review"
-msgstr "समीक्षा बाकी"
-
 msgid "Values that wait for approval in WordPress."
 msgstr "WordPress में मंज़ूरी का इंतज़ार करने वाले मान।"
-
-msgid "Private"
-msgstr "निजी"
 
 msgid "Values that make it private."
 msgstr "इसे निजी बनाने वाले मान।"
@@ -1054,6 +1093,15 @@ msgstr "हाल के सिंक"
 
 msgid "Scheduled syncs without changes are not listed."
 msgstr "बिना बदलाव वाले तय सिंक सूची में नहीं आते।"
+
+msgid "Lists new and changed pages. Nothing is changed yet."
+msgstr "नए और बदले हुए पेज दिखाता है। अभी कुछ नहीं बदलता।"
+
+msgid "See what a sync would do"
+msgstr "देखें कि सिंक क्या करेगा"
+
+msgid "Preview"
+msgstr "प्रीव्यू"
 
 msgid "Import everything again"
 msgstr "सब कुछ फिर से इंपोर्ट करें"
@@ -1277,6 +1325,15 @@ msgid ""
 msgstr ""
 "इस पेज पर काम कई बार रुका (मेमोरी या समय कम पड़ा), इसलिए इसे छोड़ दिया गया। इसे "
 "संपादित करने या पूरा सिंक चलाने पर फिर कोशिश होगी।"
+
+#. translators: %s: name of a property in Notion.
+#, php-format
+msgid ""
+"The property “%s”, which decides which pages are published, does not exist "
+"in the database. Nothing was changed."
+msgstr ""
+"कौन से पेज प्रकाशित हों, यह तय करने वाली प्रॉपर्टी “%s” डेटाबेस में नहीं है। कुछ नहीं बदला "
+"गया।"
 
 msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "

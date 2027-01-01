@@ -38,6 +38,38 @@ const isSwitch = (type: string) => type === 'checkbox' || type === 'formula';
 
 const enteredKey = () => byId<HTMLInputElement>('notion_api_key').value.trim();
 
+/** Suggest properties and values for choosing pages, and tell when nothing fits. */
+function showFilter(row: HTMLElement, database: NotionDatabase): void {
+  const box = row.querySelector<HTMLElement>('[data-database-filter]')!;
+  const property = box.querySelector<HTMLInputElement>(
+    '[data-filter-property]'
+  )!;
+  const value = box.querySelector<HTMLInputElement>('[data-filter-value]')!;
+  box.hidden = database.type === 'page';
+  offer(
+    property.getAttribute('list')!,
+    database.properties.map(({ name }) => name)
+  );
+  const update = () => {
+    const name = property.value.trim();
+    const match = database.properties.find(
+      candidate => candidate.name.toLowerCase() === name.toLowerCase()
+    );
+    offer(value.getAttribute('list')!, match?.options ?? []);
+    const missing =
+      name !== '' &&
+      (!match ||
+        (match.options.length > 0 &&
+          value.value.trim() !== '' &&
+          !matchOptions(value.value, match.options).length));
+    box.querySelector('[data-match]')!.textContent = missing
+      ? t('no_match')
+      : '';
+  };
+  property.oninput = value.oninput = update;
+  update();
+}
+
 /** Show whether the database of a row can be read, and use its name. */
 async function check(input: HTMLInputElement): Promise<NotionDatabase | null> {
   const row = input.closest<HTMLElement>('[data-row]')!;
@@ -67,6 +99,7 @@ async function check(input: HTMLInputElement): Promise<NotionDatabase | null> {
     row
       .querySelector('.foldship-tile')!
       .replaceChildren(sourceIcon(database.type));
+    showFilter(row, database);
     name.placeholder = database.title;
     title.textContent = name.value || database.title || link;
     input.removeAttribute('aria-invalid');

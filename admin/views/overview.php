@@ -103,6 +103,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 <section class="foldship-group" id="foldship-full" hidden>
 	<div class="foldship-rows">
 		<?php
+		$form->open_row( __( 'See what a sync would do', 'foldship' ), '', __( 'Lists new and changed pages. Nothing is changed yet.', 'foldship' ) );
+		Form::button( __( 'Preview', 'foldship' ), 'foldship-sync-preview' );
+		$form->close_row();
+		?>
+		<div class="foldship-preview" id="foldship-preview" hidden>
+			<p role="status"></p>
+			<ul></ul>
+		</div>
+		<?php
 		$form->open_row( __( 'Import everything again', 'foldship' ), '', __( 'Not needed normally. Use it after changing the theme, restoring a backup, or when content looks wrong.', 'foldship' ) );
 		Form::button( __( 'Full sync…', 'foldship' ), 'foldship-sync-full' );
 		$form->close_row();

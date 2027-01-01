@@ -2,7 +2,7 @@
 # This file is distributed under the same license as Foldship.
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.6.3\n"
+"Project-Id-Version: Foldship 2.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "Language: ru_RU\n"
 "MIME-Version: 1.0\n"
@@ -39,6 +39,25 @@ msgstr "Черновик"
 msgid "Published"
 msgstr "Опубликовано"
 
+msgid "Only some pages"
+msgstr "Только некоторые страницы"
+
+msgid ""
+"Publish only the pages whose property has this value, for example when "
+"several sites share a database. Separate values with commas. A checkbox "
+"needs no value. Leave both empty for all pages."
+msgstr ""
+"Публиковать только страницы, у которых свойство имеет это значение, например "
+"если несколько сайтов используют одну базу данных. Значения разделяйте "
+"запятыми. Для флажка значение не нужно. Чтобы публиковать все страницы, "
+"оставьте оба поля пустыми."
+
+msgid "Notion property"
+msgstr "Свойство Notion"
+
+msgid "Value"
+msgstr "Значение"
+
 msgid "Remove from the list"
 msgstr "Убрать из списка"
 
@@ -65,9 +84,6 @@ msgstr "Изображение или файл"
 
 msgid "Taxonomy"
 msgstr "Таксономия"
-
-msgid "Notion property"
-msgstr "Свойство Notion"
 
 msgid "WordPress field"
 msgstr "Поле WordPress"
@@ -142,6 +158,12 @@ msgid ""
 msgstr ""
 "Это не ссылка Notion. Вставьте ссылку на базу данных или страницу либо её ID "
 "из 32 символов."
+
+msgid "Pending review"
+msgstr "На утверждении"
+
+msgid "Private"
+msgstr "Личное"
 
 msgid "The log file does not exist."
 msgstr "Такого файла журнала нет."
@@ -372,6 +394,33 @@ msgstr "Не завершена"
 
 msgid "Stopped"
 msgstr "Остановлена"
+
+msgid "A sync would change nothing."
+msgstr "Синхронизация ничего не изменит."
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to update"
+msgstr "Обновить: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "%1$s to check"
+msgstr "Проверить: %1$s"
+
+#. translators: %1$s: number of pages.
+#, php-format
+msgid "and %1$s more"
+msgstr "и ещё %1$s"
+
+msgid "Only the first pages were looked at, because there are many."
+msgstr "Страниц много, поэтому просмотрены только первые."
+
+msgid "New"
+msgstr "Новая"
+
+msgid "Update"
+msgstr "Обновить"
 
 msgid "Manual sync"
 msgstr "Вручную"
@@ -821,9 +870,6 @@ msgstr "WordPress ищет новые версии дважды в день."
 msgid "Check for updates"
 msgstr "Проверить обновления"
 
-msgid "Update"
-msgstr "Обновить"
-
 msgid "Just someone who likes to tinker and vibe code things."
 msgstr ""
 "Обычный человек, который любит повозиться и позаниматься вайб-кодингом."
@@ -942,14 +988,8 @@ msgstr ""
 msgid "Values that publish the page, separated by commas."
 msgstr "Значения, при которых страница публикуется, через запятую."
 
-msgid "Pending review"
-msgstr "На утверждении"
-
 msgid "Values that wait for approval in WordPress."
 msgstr "Значения, которые ждут одобрения в WordPress."
-
-msgid "Private"
-msgstr "Личное"
 
 msgid "Values that make it private."
 msgstr "Значения, которые делают её личной."
@@ -1090,6 +1130,15 @@ msgstr "Последние синхронизации"
 
 msgid "Scheduled syncs without changes are not listed."
 msgstr "Синхронизации по расписанию без изменений не показаны."
+
+msgid "Lists new and changed pages. Nothing is changed yet."
+msgstr "Показывает новые и изменённые страницы. Пока ничего не меняется."
+
+msgid "See what a sync would do"
+msgstr "Посмотреть, что сделает синхронизация"
+
+msgid "Preview"
+msgstr "Просмотр"
 
 msgid "Import everything again"
 msgstr "Импортировать всё заново"
@@ -1322,6 +1371,15 @@ msgstr ""
 "Обработка этой страницы несколько раз прерывалась (не хватило памяти или "
 "времени), поэтому страница пропущена. Новая попытка будет, когда вы её "
 "измените или запустите полную синхронизацию."
+
+#. translators: %s: name of a property in Notion.
+#, php-format
+msgid ""
+"The property “%s”, which decides which pages are published, does not exist "
+"in the database. Nothing was changed."
+msgstr ""
+"Свойства «%s», по которому выбираются страницы для публикации, нет в базе "
+"данных. Ничего не изменено."
 
 msgid ""
 "The integration may not change pages. In its settings in Notion, allow it to "
