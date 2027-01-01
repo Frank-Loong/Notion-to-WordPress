@@ -134,7 +134,9 @@ E2E::same( 'so are the logs', array( 0, $before['logs'][0] ), $after['logs'] );
 E2E::same( 'the webhook has a new address, and answers at the former one', array( '/foldship/v1/webhook/(?P<token>[a-zA-Z0-9]+)', '/notion-to-wordpress/v1/webhook/(?P<token>[a-zA-Z0-9]+)' ), $after['webhook'] );
 E2E::same( 'hooks work under their former names', 'changed x', $after['tiles'] );
 E2E::check( 'the settings appear, in the chosen language', false !== strpos( $after['page'], 'foldship-app' ) && false !== strpos( $after['page'], '自动同步' ), substr( $after['page'], 0, 300 ) );
-E2E::same( 'nothing is imported again', $none, $changes( $run( 'sync' ) ) );
+E2E::same( 'the post is made again once, because this version renders differently', array_merge( $none, array( 'updated' => 1 ) ), $changes( $run( 'sync' ) ) );
+E2E::same( 'and then nothing is imported again', $none, $changes( $run( 'sync' ) ) );
+E2E::same( 'still the same posts', $before['posts'], $look()['posts'] );
 
 $run( 'update', UPDATED, "{$build}foldship-$version.zip" );
 $now = $look();
