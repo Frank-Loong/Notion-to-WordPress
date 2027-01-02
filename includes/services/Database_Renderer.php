@@ -81,18 +81,24 @@ class Database_Renderer {
 		$info       = $api->get_database( $database_id );
 		$info['id'] = '' === $view_id ? $database_id : '';
 		$snapshots  = self::read_views( $database_id, $api, $view_id );
-		if ( empty( $info['title'] ) && '' !== $title ) {
+		// Notion calls a database without a title "New database", and a view without a name "Untitled".
+		if ( empty( $info['title'] ) && ! in_array( $title, array( '', 'New database', 'Untitled' ), true ) ) {
 			$info['title'] = array( array( 'plain_text' => $title ) );
 		}
 		if ( count( $snapshots ) < 2 ) {
-			return self::render_records( array( 'notion_view' => $snapshots[0]['view'] ) + $info, $snapshots[0]['records'], $snapshots[0]['widgets'] ?? array(), $api );
+			$shown = array( 'notion_view' => $snapshots[0]['view'] );
+			if ( ! empty( $snapshots[0]['properties'] ) ) {
+				$shown['properties'] = $snapshots[0]['properties'];
+			}
+			return self::render_records( $shown + $info, $snapshots[0]['records'], $snapshots[0]['widgets'] ?? array(), $api );
 		}
 
 		$tabs = array();
 		foreach ( $snapshots as $snapshot ) {
 			$layout = self::layout( $snapshot['view'] );
+			$name   = self::view_name( $snapshot['view'] );
 			$tabs[] = array(
-				'title'   => esc_html( '' !== (string) ( $snapshot['view']['name'] ?? '' ) ? $snapshot['view']['name'] : self::layout_name( $layout ) ),
+				'title'   => esc_html( '' !== $name ? $name : self::layout_name( $layout ) ),
 				'content' => self::render_view( $layout, $snapshot, $info['properties'] ?? array(), $api ),
 			);
 		}
@@ -100,7 +106,7 @@ class Database_Renderer {
 	}
 
 	/**
-	 * @return array<int, array{view: array<string, mixed>, records: array<int, array<string, mixed>>, widgets?: array<string, mixed>}>
+	 * @return array<int, array{view: array<string, mixed>, records: array<int, array<string, mixed>>, widgets?: array<string, mixed>, properties?: array<string, mixed>}>
 	 */
 	private static function read_views( string $database_id, API $api, string $view_id ): array {
 		try {
@@ -187,6 +193,16 @@ class Database_Renderer {
 		return 'table';
 	}
 
+	/**
+	 * The name of a view, or nothing: Notion calls a view without one "Untitled".
+	 *
+	 * @param array<string, mixed> $view
+	 */
+	private static function view_name( array $view ): string {
+		$name = (string) ( $view['name'] ?? '' );
+		return 'Untitled' === $name ? '' : $name;
+	}
+
 	public static function layout_name( string $layout ): string {
 		$names = array(
 			'table'     => __( 'Table', 'foldship' ),
@@ -208,7 +224,7 @@ class Database_Renderer {
 	 * @param array<string, array<string, mixed>> $schema
 	 */
 	private static function render_view( string $layout, array $snapshot, array $schema, ?API $api ): string {
-		$self = new self( $snapshot['view'], $snapshot['records'], $snapshot['properties'] ?? $schema );
+		$self = new self( $snapshot['view'], $snapshot['records'], empty( $snapshot['properties'] ) ? $schema : $snapshot['properties'] );
 		switch ( $layout ) {
 			case 'form':
 				return $self->form();
@@ -444,7 +460,7 @@ class Database_Renderer {
 				$snapshot = $widgets[ $widget['view_id'] ?? '' ] ?? null;
 				if ( null !== $snapshot ) {
 					$layout = self::layout( $snapshot['view'] );
-					$name   = (string) ( $snapshot['view']['name'] ?? '' );
+					$name   = self::view_name( $snapshot['view'] );
 					$cells .= '<section class="notion-dashboard-widget notion-database-' . $layout . '" style="flex-grow: ' . max( 1, min( 12, (int) ( $widget['width'] ?? 12 ) ) ) . '">'
 						. ( '' === $name ? '' : '<h5 class="notion-dashboard-title">' . esc_html( $name ) . '</h5>' )
 						. ( 'dashboard' === $layout ? '' : self::render_view( $layout, $snapshot, $schema, $api ) ) . '</section>';

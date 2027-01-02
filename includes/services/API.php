@@ -662,40 +662,84 @@ class API {
 	public function get_database_view_snapshots( string $database_id, bool $all_views = false, string $view_id = '' ): array {
 		$key      = Database_Config::normalize_hex_id( $database_id );
 		$view_ids = array_filter( array( '' !== $view_id ? $view_id : ( Settings::get( 'embedded_database_view_ids' )[ $key ] ?? '' ) ) );
-		if ( ! $view_ids ) {
+		$chosen   = (bool) $view_ids;
+		if ( ! $chosen ) {
 			$views    = $this->send_request( 'views?database_id=' . rawurlencode( $database_id ) );
-			$view_ids = array_slice( array_column( $views['results'] ?? array(), 'id' ), 0, $all_views ? self::MAX_VIEWS : 1 );
-		}
-		$endpoints = array();
-		foreach ( $view_ids as $view_id ) {
-			$endpoints[ $view_id ] = 'views/' . rawurlencode( (string) $view_id );
+			$view_ids = array_slice( array_column( $views['results'] ?? array(), 'id' ), 0, self::MAX_VIEWS );
 		}
 		$snapshots = array();
-		foreach ( $this->get_all( $endpoints ) as $view ) {
-			if ( Database_Config::normalize_hex_id( (string) ( $view['parent']['database_id'] ?? '' ) ) !== $key ) {
-				throw new \RuntimeException( esc_html__( 'The chosen view does not belong to this inline database.', 'foldship' ) );
+		// If only one view is wanted, the next is read when Notion cannot provide the first.
+		foreach ( array_chunk( $view_ids, $all_views ? self::MAX_VIEWS : 1 ) as $ids ) {
+			foreach ( $this->get_views( $ids, $chosen ) as $view ) {
+				if ( Database_Config::normalize_hex_id( (string) ( $view['parent']['database_id'] ?? '' ) ) !== $key ) {
+					throw new \RuntimeException( esc_html__( 'The chosen view does not belong to this inline database.', 'foldship' ) );
+				}
+				if ( empty( $view['data_source_id'] ) && ! in_array( $view['type'] ?? '', self::VIEWS_WITHOUT_RECORDS, true ) ) {
+					continue;
+				}
+				try {
+					$snapshots[] = $this->get_view_snapshot( $view );
+				} catch ( API_Exception $error ) {
+					self::skip_view( $error, $chosen );
+				}
 			}
-			if ( ! empty( $view['data_source_id'] ) || in_array( $view['type'] ?? '', self::VIEWS_WITHOUT_RECORDS, true ) ) {
-				$snapshots[] = $this->get_view_snapshot( $view );
+			if ( $snapshots && ! $all_views ) {
+				break;
 			}
 		}
 		return $snapshots;
 	}
 
 	/**
+	 * Views by ID, without those that Notion does not give out, such as a feed.
+	 *
+	 * @param array<int, string> $view_ids
+	 * @param bool               $required Whether a view that cannot be read is an error, as when somebody chose it.
+	 * @return array<string, array<string, mixed>>
+	 * @throws API_Exception When a view cannot be read for another reason.
+	 */
+	private function get_views( array $view_ids, bool $required = false ): array {
+		$endpoints = array();
+		foreach ( $view_ids as $view_id ) {
+			$endpoints[ $view_id ] = 'views/' . rawurlencode( (string) $view_id );
+		}
+		$results = $this->batch_send_requests( $endpoints );
+		$views   = array();
+		// Requests finish in any order; the views keep the one of the tabs.
+		foreach ( array_keys( $endpoints ) as $view_id ) {
+			if ( $results[ $view_id ] instanceof API_Exception ) {
+				self::skip_view( $results[ $view_id ], $required );
+			} else {
+				$views[ (string) $view_id ] = self::unwrap( $results[ $view_id ] );
+			}
+		}
+		return $views;
+	}
+
+	/**
+	 * A view that Notion rejects, or that shows what is not shared, must not hide the others.
+	 *
+	 * @throws API_Exception When the view is needed, or the problem is not the view itself.
+	 */
+	private static function skip_view( API_Exception $error, bool $required ): void {
+		if ( $required || ( 400 !== $error->getCode() && ! $error->is_inaccessible() ) ) {
+			throw $error;
+		}
+		Logger::warning_log( 'A view of an inline database cannot be shown: ' . $error->getMessage(), 'Database View' );
+	}
+
+	/**
 	 * @param array<string, mixed> $view
-	 * @return array{view: array<string, mixed>, records: array<int, array<string, mixed>>, widgets: array<string, array<string, mixed>>}
+	 * @return array{view: array<string, mixed>, records: array<int, array<string, mixed>>, widgets: array<string, array<string, mixed>>, properties: array<string, array<string, mixed>>}
 	 */
 	private function get_view_snapshot( array $view ): array {
 		$widgets = array();
 		if ( 'dashboard' === ( $view['type'] ?? '' ) && empty( $view['dashboard_view_id'] ) ) {
-			$widget_endpoints = array();
+			$widget_ids = array();
 			foreach ( array_column( $view['configuration']['rows'] ?? array(), 'widgets' ) as $row ) {
-				foreach ( array_filter( array_column( $row, 'view_id' ) ) as $widget_id ) {
-					$widget_endpoints[ (string) $widget_id ] = 'views/' . rawurlencode( (string) $widget_id );
-				}
+				$widget_ids = array_merge( $widget_ids, array_filter( array_column( $row, 'view_id' ) ) );
 			}
-			$fetched_widgets = $this->get_all( $widget_endpoints );
+			$fetched_widgets = $this->get_views( $widget_ids );
 			$source_ids      = array();
 			foreach ( $fetched_widgets as $widget ) {
 				$source_id = (string) ( $widget['data_source_id'] ?? '' );
@@ -708,24 +752,34 @@ class API {
 			}
 			foreach ( $fetched_widgets as $widget_id => $widget ) {
 				// A widget may show another data source than the rest of the database.
-				$widgets[ (string) $widget_id ]               = $this->get_view_snapshot( $widget );
-				$widgets[ (string) $widget_id ]['properties'] = $this->get_source_properties( (string) ( $widget['data_source_id'] ?? '' ) );
+				$widgets[ (string) $widget_id ] = $this->get_view_snapshot( $widget );
 			}
 		}
 		$has_records = ! in_array( $view['type'] ?? '', self::VIEWS_WITHOUT_RECORDS, true ) && ! empty( $view['data_source_id'] );
 		return array(
-			'view'    => $view,
-			'records' => $has_records ? $this->get_view_records( $view ) : array(),
-			'widgets' => $widgets,
+			'view'       => $view,
+			'records'    => $has_records ? $this->get_view_records( $view ) : array(),
+			'widgets'    => $widgets,
+			// A view can show another database than the one that it is in, as in a linked view.
+			'properties' => $this->get_source_properties( (string) ( $view['data_source_id'] ?? '' ) ),
 		);
 	}
 
-	/** @return array<string, array<string, mixed>> */
+	/** @return array<string, array<string, mixed>> Empty if the data source cannot be read. */
 	private function get_source_properties( string $source_id ): array {
 		if ( '' === $source_id ) {
 			return array();
 		}
-		$this->source_properties[ $source_id ] ??= $this->send_request( 'data_sources/' . rawurlencode( $source_id ) )['properties'] ?? array();
+		if ( ! isset( $this->source_properties[ $source_id ] ) ) {
+			try {
+				$this->source_properties[ $source_id ] = $this->send_request( 'data_sources/' . rawurlencode( $source_id ) )['properties'] ?? array();
+			} catch ( API_Exception $error ) {
+				if ( ! $error->is_inaccessible() ) {
+					throw $error;
+				}
+				$this->source_properties[ $source_id ] = array();
+			}
+		}
 		return $this->source_properties[ $source_id ];
 	}
 

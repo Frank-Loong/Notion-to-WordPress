@@ -4,7 +4,7 @@ Tags: notion, sync, database, blog, gutenberg
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.16.3
+Stable tag: 2.16.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -100,6 +100,11 @@ Foldship collects no telemetry. It connects to:
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.16.4 =
+* Fixed: Linked views in a database of their own lost their columns, groups, and dates.
+* Fixed: A database with a view that Notion does not give out, such as a feed, appeared as empty. The other views are shown now.
+* Fixed: Views without a name are labeled with their kind, and databases without a title no longer show “New database”.
+
 = 2.16.3 =
 * Fixed: Themes that style post lists and checkboxes no longer put bullets before to-dos or push their checkboxes out of line.
 
@@ -110,17 +115,6 @@ Foldship collects no telemetry. It connects to:
 = 2.16.1 =
 * Changed: Updated plugin copy and docs to match Notion's renamed **Developer connections** (formerly internal integrations).
 * Changed: When Notion rejects an API token, Foldship now notes that it may have expired and links to where to create a new one.
-
-= 2.16.0 =
-* New: Overview lists the most recently updated posts with links to both WordPress and Notion.
-* New: When an initial sync saves everything as drafts, Overview explains why and links straight to the status setting.
-* New: Added a link to the updated Notion starter template (a paper-boat blog featuring a single showcase page with every supported block and all 10 database views).
-* Changed: Sync progress indicator now animates a paper boat.
-* Fixed: Pages containing linked database views now sync cleanly.
-* Fixed: Nested numbered lists follow Notion's `1`, `a`, `i` numbering levels.
-* Fixed: Three- and four-column layouts stay properly aligned instead of wrapping unevenly.
-
-Earlier changes: [full changelog](https://github.com/Frank-Loong/Foldship/blob/main/CHANGELOG.md) and [releases](https://github.com/Frank-Loong/Foldship/releases)
 
 == Upgrade Notice ==
 = 2.16.2 =

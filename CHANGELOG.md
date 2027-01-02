@@ -2,6 +2,12 @@
 
 `readme.txt` lists the latest releases only, because WordPress.org may cut it after 10 KB. Versions before 2.2.0 are on the [Releases page](https://github.com/Frank-Loong/Foldship/releases).
 
+## 2.16.4
+
+* Fixed: Linked views in a database of their own lost their columns, groups, and dates.
+* Fixed: A database with a view that Notion does not give out, such as a feed, appeared as empty. The other views are shown now.
+* Fixed: Views without a name are labeled with their kind, and databases without a title no longer show “New database”.
+
 ## 2.16.3
 
 * Fixed: Themes that style post lists and checkboxes no longer put bullets before to-dos or push their checkboxes out of line.

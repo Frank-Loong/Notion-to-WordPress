@@ -21,17 +21,12 @@
   }
 
   &-list-items {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
     > li {
       display: flex;
       flex-wrap: wrap;
       gap: 0.3em 1em;
       align-items: baseline;
       justify-content: space-between;
-      margin: 0;
       padding: 0.6em 0.2em;
       border-bottom: 1px solid var(--notion-line);
     }
@@ -90,6 +85,47 @@
     content: "▼";
     opacity: 0.85;
   }
+}
+
+/*
+ * A theme gives every list in a post bullets and an indent, such as `.post-content ul`, and every
+ * table cell a box. A class written more than once comes out above such rules.
+ */
+.notion-database-list-items.notion-database-list-items.notion-database-list-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    margin: 0;
+  }
+}
+
+.notion-timeline.notion-timeline.notion-timeline {
+  ul {
+    margin: 0;
+    padding: 0.4em 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+}
+
+.notion-chart-legend.notion-chart-legend.notion-chart-legend,
+.notion-map-list.notion-map-list.notion-map-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+}
+
+.notion-map-list.notion-map-list.notion-map-list {
+  margin-top: 0.8em;
 }
 
 /* Themes and the rules for these set "display". */
@@ -335,7 +371,7 @@
   }
 }
 
-table.notion-calendar-month {
+table.notion-calendar-month.notion-calendar-month {
   width: 100%;
   margin: 0 0 1em;
   border: 0;
@@ -356,6 +392,7 @@ table.notion-calendar-month {
   th {
     padding: 0.4em;
     border: 0;
+    background: none;
     color: var(--notion-muted);
     font-weight: 500;
     text-align: start;
@@ -384,7 +421,7 @@ table.notion-calendar-month {
   }
 }
 
-.notion-calendar-item {
+.notion-calendar-item.notion-calendar-item {
   margin: 0 0 0.3em;
   padding: 0.3em 0.5em;
   border-radius: 4px;
@@ -429,16 +466,9 @@ table.notion-calendar-month {
     }
   }
 
-  ul {
-    margin: 0;
-    padding: 0.4em 0;
-    list-style: none;
-  }
-
   li {
     position: relative;
     height: 2.4em;
-    margin: 0;
   }
 
   &-bar {
@@ -768,15 +798,11 @@ $series: (
     display: flex;
     flex-wrap: wrap;
     gap: 0.3em 1.2em;
-    margin: 0;
-    padding: 0;
-    list-style: none;
 
     li {
       display: flex;
       gap: 0.5em;
       align-items: center;
-      margin: 0;
 
       &::before {
         flex: none;
@@ -924,15 +950,10 @@ $series: (
   }
 
   &-list {
-    margin: 0.8em 0 0;
-    padding: 0;
-    list-style: none;
-
     li {
       display: grid;
       grid-template-columns: 1.6em 1fr;
       gap: 0.8em;
-      margin: 0;
       padding: 0.6em 0;
       border-bottom: 1px solid var(--notion-line);
 

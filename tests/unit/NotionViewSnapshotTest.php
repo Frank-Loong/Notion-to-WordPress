@@ -55,6 +55,7 @@ final class NotionViewSnapshotTest extends PHPUnit\Framework\TestCase {
 				'results'  => array( array( 'id' => 'two' ) ),
 				'has_more' => false,
 			),
+			array( 'properties' => array( 'Status' => array( 'type' => 'status' ) ) ),
 		);
 		$snapshot                = $api->get_database_view_snapshots( 'db' )[0];
 		$this->assertSame( array( 'one', 'two' ), array_column( $snapshot['records'], 'id' ) );
@@ -62,6 +63,8 @@ final class NotionViewSnapshotTest extends PHPUnit\Framework\TestCase {
 		$this->assertSame( $filter, $api->calls[2][2]['filter'] );
 		$this->assertSame( $sorts, $api->calls[2][2]['sorts'] );
 		$this->assertSame( 'next', $api->calls[3][2]['start_cursor'] );
+		// The columns are those of the data source that the view shows.
+		$this->assertSame( array( 'Status' ), array_keys( $snapshot['properties'] ) );
 	}
 
 	public function test_explicit_view_cannot_read_another_database(): void {

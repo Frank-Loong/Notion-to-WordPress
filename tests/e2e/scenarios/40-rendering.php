@@ -266,6 +266,34 @@ E2E::scenario( 'boards, relations and content without access', static function (
 	E2E::check( 'an empty dashboard says so, too', (bool) preg_match( '#<h4 class="notion-database-title">DB</h4><p class="notion-database-note">[^<]+</p>#', E2E::content( $id ) ), E2E::content( $id ) );
 } );
 
+E2E::scenario( 'a view that Notion does not give out leaves the others', static function (): void {
+	$inline = 'c0000000-0000-4000-8000-0000000000fd';
+	$source = 'e0000000-0000-4000-8000-0000000000fd';
+	$view   = static fn( string $type ): array => array( 'id' => E2E::id(), 'type' => $type, 'name' => 'Untitled', 'parent' => array( 'type' => 'database_id', 'database_id' => $inline ), 'data_source_id' => $source );
+	$row    = E2E::page( E2E::id(), 'Only row', array(), array( 'parent' => array( 'type' => 'data_source_id', 'data_source_id' => $source, 'database_id' => $inline ) ) );
+	$block  = array_merge( E2E::block( 'child_database', array( 'title' => 'New database' ) ), array( 'id' => $inline ) );
+	$widget = $view( 'feed' );
+	$board  = array( 'dashboard_view_id' => 'x' ) + $view( 'table' );
+	$dash   = $view( 'dashboard' );
+	$dash   = array( 'data_source_id' => null, 'configuration' => array( 'type' => 'dashboard', 'rows' => array( array( 'widgets' => array( array( 'view_id' => $widget['id'] ), array( 'view_id' => $board['id'] ) ) ) ) ) ) + $dash;
+	$widget['dashboard_view_id'] = $board['dashboard_view_id'] = $dash['id'];
+	E2E::mock( 'put', array( 'databases' => array( E2E::database( $inline, array(), array( 'title' => array() ) ) ), 'sources' => array( array( 'id' => $source, 'properties' => array( 'Depth' => array( 'id' => 'dp', 'type' => 'number' ) ) ) ), 'pages' => array( array( 'properties' => $row['properties'] + array( 'Depth' => array( 'id' => 'dp', 'type' => 'number', 'number' => 4217 ) ) ) + $row ), 'views' => array( $view( 'feed' ), $view( 'table' ), $view( 'board' ), $dash, $widget, $board ) ) );
+	E2E::set_option( 'embedded_database_tabs', 1 );
+	$id = E2E::add( E2E::page( E2E::id(), 'With a feed' ), array( $block ) );
+	E2E::sync();
+	$html = E2E::content( $id );
+	preg_match_all( '#<div class="notion-tab-title">([^<]+)</div>#', $html, $tabs );
+	E2E::same( 'the other views are there, named by their kind', array( 'Table', 'Board', 'Dashboard' ), $tabs[1] );
+	E2E::check( 'with their rows', false !== strpos( $html, 'Only row' ), $html );
+	E2E::check( 'and the properties of the data source that they show', false !== strpos( $html, '4217' ), $html );
+	E2E::check( 'a dashboard keeps its other widgets', 1 === substr_count( $html, '<section class="notion-dashboard-widget' ), $html );
+	E2E::check( 'no placeholder as a title', false === strpos( $html, 'New database' ) && false === strpos( $html, 'Untitled' ), $html );
+	E2E::set_option( 'embedded_database_tabs', 0 );
+	E2E::sync();
+	$html = E2E::content( $id );
+	E2E::check( 'alone, the first view that can be read is shown', false !== strpos( $html, 'notion-database-table' ) && false !== strpos( $html, '4217' ), $html );
+} );
+
 E2E::scenario( 'every kind of view', static function (): void {
 	require_once dirname( __DIR__ ) . '/showcase.php';
 	E2E::set_option( 'embedded_database_tabs', 1 );
