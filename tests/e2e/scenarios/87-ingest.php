@@ -65,6 +65,12 @@ E2E::scenario( 'pages from another machine are stored like the plugin’s own', 
 	$again = $send( 'POST', '', array( 'page' => $page, 'html' => $html( 'c' ) ) )[1];
 	E2E::same( 'restored in Notion', array( 'updated', $post->ID, 'publish' ), array( $again['result'] ?? null, $again['id'] ?? null, E2E::post( $page['id'] )->post_status ?? '' ) );
 
+	$menu = array_replace_recursive( $page, array( 'properties' => array( 'Type' => E2E::select( 'Menu' ) ) ) );
+	E2E::same( 'a menu of NotionNext is taken away', array( 'deleted', 'trash' ), array( $send( 'POST', '', array( 'page' => $menu, 'html' => 'x' ) )[1]['result'] ?? null, get_post_status( $post->ID ) ) );
+	$new = $send( 'POST', '', array( 'page' => array( 'id' => E2E::id() ) + $menu, 'html' => 'x' ) )[1];
+	E2E::same( 'and not made', array( 0, 'skipped' ), array( $new['id'] ?? null, $new['result'] ?? null ) );
+	$send( 'POST', '', array( 'page' => $page, 'html' => $html( 'c' ) ) );
+
 	$late = E2E::page( E2E::id(), 'Late', array(), $elsewhere );
 	$lost = '<figure class="wp-block-image"><img src="' . $signed( 'late.png', 'a' ) . '" alt=""></figure>';
 	E2E::same( 'a file that fails is sent again', 502, $send( 'POST', '', array( 'page' => $late, 'html' => $lost ) )[0] );

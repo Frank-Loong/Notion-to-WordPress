@@ -2,6 +2,11 @@
 
 `readme.txt` lists the latest releases only, because WordPress.org may cut it after 10 KB. Versions before 2.2.0 are on the [Releases page](https://github.com/Frank-Loong/Foldship/releases).
 
+## 2.16.2
+
+* Fixed: A database shared with NotionNext published the rows that set up that site. Menu, SubMenu, Notice, and Config rows are no longer published, and posts made from them move to the trash with the next sync.
+* Fixed: Previewing a sync no longer saves revisions of the posts it would take over.
+
 ## 2.16.1
 
 * Changed: Updated plugin copy and docs to match Notion's renamed **Developer connections** (formerly internal integrations).

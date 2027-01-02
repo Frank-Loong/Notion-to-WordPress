@@ -35,7 +35,7 @@
 
 - [中文模板](https://frankloong.notion.site/22a7544376be808abbadc3d09fde153d?v=22a7544376be813dba3c000c778c0099&source=copy_link)
 - [英文模板](https://frankloong.notion.site/22a7544376be80799930fc75da738a5b?v=22a7544376be819793c8000cc2623ae3&source=copy_link)
-- [NotionNext 中文模板](https://tanghh.notion.site/02ab3b8678004aa69e9e415905ef32a5?v=b7eb215720224ca5827bfaa5ef82cf2d)——字段名称完全兼容，同一个数据库可以同时喂给两个站点
+- [NotionNext 中文模板](https://tanghh.notion.site/02ab3b8678004aa69e9e415905ef32a5?v=b7eb215720224ca5827bfaa5ef82cf2d)——字段名称完全兼容，同一个数据库可以[同时喂给两个站点](#与-notionnext-共用数据库)
 
 Foldship 模板是一个写纸船的小博客，其中《一页看完 Notion 的所有区块》列出了 Foldship 能发布的每种内容，包括全部十种数据库视图；其余几篇演示子页面、访问密码、草稿和私密文章。
 
@@ -123,6 +123,12 @@ define( 'FOLDSHIP_API_KEY', 'ntn_…' );
 
 从 WP Sync for Notion 迁移过来？请看[迁移指南](MIGRATING_FROM_WP_SYNC-zh_CN.md)，里面写了如何接管它创建的文章，包括没有别名属性的独立页面。
 
+### 与 NotionNext 共用数据库
+
+同一个数据库可以同时供 NotionNext 站点和 WordPress 使用。`Type` 为 `Post` 的行发布为文章，`Page` 发布为页面。`Menu`、`SubMenu`、`Notice` 和 `Config` 用来设置 NotionNext 站点本身，不会同步到 WordPress；如果你的 WordPress 里正好有同名的文章类型，则按该类型发布。
+
+`Status` 只有 `Published` 会公开发布。`Invisible` 在 WordPress 中保存为草稿，因为 WordPress 没有“能访问但不列出”这种状态。
+
 ## 同步方式与 Webhook
 
 | 方式 | 适用场景 |
@@ -186,7 +192,7 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 | --- | --- | --- | --- |
 | 标题 | `Title`、`标题` | 标题 | 找不到时自动回退到数据库的标题列 |
 | 状态 | `Status`、`状态` | 状态、选择、复选框 | 详见下方状态对照表 |
-| 文章类型 | `Type`、`类型` | 选择 | `Post`、`Page`、`文章`、`页面` 或自定义文章类型名称；未填写时沿用数据源默认类型，无法识别的词会被忽略。后续修改会迁移文章类型 |
+| 文章类型 | `Type`、`类型` | 选择 | `Post`、`Page`、`文章`、`页面` 或自定义文章类型名称；未填写时沿用数据源默认类型，无法识别的词会被忽略。`Menu`、`SubMenu`、`Notice`、`Config` 是 NotionNext 的站点配置，这些行[不会同步](#与-notionnext-共用数据库)。后续修改会迁移文章类型 |
 | 发布日期 | `Date`、`日期` | 日期 | 仅含日期无时间时按站点时区零点处理；未来日期会自动设为定时发布 |
 | 网址别名（Slug） | `Slug`、`别名` | 文本 | 文章固定链接的最后一段；留空时由 WordPress 按标题生成 |
 | 作者 | `Author`、`作者` | 人员、文本、选择 | 依次按邮箱、用户名、唯一显示名匹配 WordPress 用户；未匹配时保留原作者 |

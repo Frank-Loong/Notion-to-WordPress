@@ -236,3 +236,34 @@ E2E::scenario( 'a preview tells what a sync would do', static function (): void 
 	E2E::sync();
 	E2E::same( 'after the sync, nothing is left', array(), $list() );
 } );
+
+E2E::scenario( 'rows that set up a NotionNext site are not published', static function (): void {
+	$id    = E2E::id();
+	$typed = static fn( string $type, int $minutes ): array => E2E::page( $id, 'Row', array( 'type' => E2E::select( $type ) ), array( 'last_edited_time' => gmdate( 'c', time() - 60 * $minutes ) ) );
+	$ids   = array();
+	foreach ( array( 'Menu', 'SubMenu', 'Notice', 'Config' ) as $type ) {
+		$ids[] = $other = E2E::id();
+		E2E::add( E2E::page( $other, $type, array( 'type' => E2E::select( $type ) ) ), array( E2E::p( 'x' ) ) );
+	}
+	E2E::add( $typed( 'Post', 30 ), array( E2E::p( 'x' ) ) );
+	E2E::sync();
+	E2E::same( 'none of the four became a post', array(), array_filter( array_map( array( E2E::class, 'post' ), $ids ) ) );
+	$post = E2E::post( $id );
+	E2E::same( 'a post is published', 'publish', $post->post_status );
+
+	// As after an update of the plugin: the row has not changed since, but its post was made from it.
+	E2E::add( $typed( 'Menu', 20 ), array( E2E::p( 'x' ) ) );
+	E2E::sync();
+	E2E::same( 'the post of a row that became a menu is in the trash', 'trash', get_post_status( $post->ID ) );
+	E2E::sync();
+	E2E::same( 'and stays there', 'trash', get_post_status( $post->ID ) );
+
+	E2E::add( $typed( 'Post', 10 ), array( E2E::p( 'x' ) ) );
+	E2E::sync();
+	E2E::same( 'it returns when it is a post again', array( $post->ID, 'publish' ), array( E2E::post( $id )->ID, E2E::post( $id )->post_status ) );
+
+	$own = E2E::id();
+	E2E::add( E2E::page( $own, 'Own', array( 'type' => E2E::select( 'Notice' ) ) ), array( E2E::p( 'x' ) ) );
+	E2E::sync_with( "add_action( 'init', static function () { register_post_type( 'notice', array( 'public' => true ) ); } );" );
+	E2E::same( 'a post type of the site with such a name wins', 'notice', E2E::post( $own )->post_type ?? '' );
+} );

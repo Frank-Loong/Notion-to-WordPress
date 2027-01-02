@@ -14,6 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Turns a page's Notion properties into the values WordPress stores. */
 class Metadata_Extractor {
 
+	/** Types with which NotionNext sets up its own site. Such rows are not content. */
+	public const SITE_TYPES = array( 'menu', 'submenu', 'notice', 'config' );
+
 	/**
 	 * Pure function of its arguments: it reads no posts and creates no terms.
 	 *
@@ -52,11 +55,12 @@ class Metadata_Extractor {
 		$text = static fn( string $field ): string => isset( $found[ $field ] ) ? trim( Property_Formatter::to_text( $found[ $field ] ) ) : '';
 
 		$type     = $text( 'post_type' );
+		$is_site  = in_array( strtolower( $type ), self::SITE_TYPES, true ) && '' === Helper::find_post_type( $type );
 		$title    = $text( 'title' );
 		$metadata = array(
 			'title'          => '' !== $title ? $title : self::extract_page_title( $page ),
 			'status'         => isset( $found['status'] ) ? self::status( $found['status'], $status_names ) : ( $defaults['post_status'] ?? 'draft' ),
-			'post_type'      => Helper::normalize_post_type( '' !== $type ? $type : ( $defaults['post_type'] ?? '' ) ),
+			'post_type'      => Helper::normalize_post_type( $is_site ? '' : ( '' !== $type ? $type : ( $defaults['post_type'] ?? '' ) ) ),
 			'date'           => isset( $found['date'] ) ? Property_Formatter::to_iso_date( $found['date'] ) : '',
 			'modified'       => (string) ( $page['last_edited_time'] ?? '' ),
 			'excerpt'        => $text( 'excerpt' ),
@@ -109,6 +113,9 @@ class Metadata_Extractor {
 			$found['post_type'] = null;
 		}
 		$metadata['managed'] = array_keys( array_filter( $found, 'is_array' ) );
+		if ( $is_site ) {
+			$metadata['excluded'] = true;
+		}
 		return $metadata;
 	}
 

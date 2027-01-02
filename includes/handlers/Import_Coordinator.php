@@ -387,14 +387,23 @@ class Import_Coordinator {
 		}
 		$post = $this->posts()[ $id ] ?? null;
 		if ( null === $post ) {
-			return true === $this->is_wanted( $page ) && ( 'skip' !== Settings::get( 'unpublished_pages' ) || ! self::is_unfinished( $this->metadata( $page, $parent_id ) ) );
+			if ( true !== $this->is_wanted( $page ) ) {
+				return false;
+			}
+			$metadata = $this->metadata( $page, $parent_id );
+			return empty( $metadata['excluded'] ) && ( 'skip' !== Settings::get( 'unpublished_pages' ) || ! self::is_unfinished( $metadata ) );
 		}
 		if ( 'trash' === $post['status'] && ! $post['trashed'] ) {
 			// Someone trashed it in WordPress: respect that until the page is edited again.
 			return '' !== $post['edited'] && ( $page['last_edited_time'] ?? '' ) !== $post['edited'];
 		}
+		$metadata = $this->metadata( $page, $parent_id );
+		if ( ! empty( $metadata['excluded'] ) ) {
+			// A post made from it earlier has to go, once.
+			return ! $post['trashed'] && 'trash' !== $post['status'];
+		}
 		return $run['force'] || $post['trashed'] || ( $run['fresh'] && $post['volatile'] )
-			|| $post['fingerprint'] !== $this->fingerprint( $page, $this->metadata( $page, $parent_id ), $parent_id, $post['volatile'] );
+			|| $post['fingerprint'] !== $this->fingerprint( $page, $metadata, $parent_id, $post['volatile'] );
 	}
 
 	/**
@@ -525,7 +534,10 @@ class Import_Coordinator {
 		}
 
 		$metadata = $this->metadata( $page, $parent_id );
-		$blocks   = $this->content( $id, $page, $run );
+		if ( ! empty( $metadata['excluded'] ) ) {
+			return null !== $post && $this->trash_post( $id, $post['id'] ) ? 'deleted' : 'unchanged';
+		}
+		$blocks = $this->content( $id, $page, $run );
 		/**
 		 * The HTML of a page before it is stored. It has already been filtered for safety.
 		 *
@@ -720,7 +732,7 @@ class Import_Coordinator {
 	/** Settings that decide which pages are imported. After a change, unchanged pages have to be looked at again. */
 	private function listing_hash(): string {
 		$optional = array_intersect_key( (array) Settings::get( 'field_mapping' ), self::OPTIONAL_FIELDS );
-		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ), $optional, $this->database['filters'] ?? array() ) ) );
+		return md5( $this->settings_hash() . wp_json_encode( array( Settings::get( 'status_names' ), Settings::get( 'unpublished_pages' ), Metadata_Extractor::SITE_TYPES, $optional, $this->database['filters'] ?? array() ) ) );
 	}
 
 	/**

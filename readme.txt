@@ -4,7 +4,7 @@ Tags: notion, sync, database, blog, gutenberg
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.16.1
+Stable tag: 2.16.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -100,6 +100,10 @@ Foldship collects no telemetry. It connects to:
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.16.2 =
+* Fixed: A database shared with NotionNext published the rows that set up that site. Menu, SubMenu, Notice, and Config rows are no longer published, and posts made from them move to the trash with the next sync.
+* Fixed: Previewing a sync no longer saves revisions of the posts it would take over.
+
 = 2.16.1 =
 * Changed: Updated plugin copy and docs to match Notion's renamed **Developer connections** (formerly internal integrations).
 * Changed: When Notion rejects an API token, Foldship now notes that it may have expired and links to where to create a new one.
@@ -113,14 +117,12 @@ Foldship collects no telemetry. It connects to:
 * Fixed: Nested numbered lists follow Notion's `1`, `a`, `i` numbering levels.
 * Fixed: Three- and four-column layouts stay properly aligned instead of wrapping unevenly.
 
-= 2.15.0 =
-* New: Added a REST ingest endpoint so another machine (such as `foldship-engine`) can fetch Notion pages and push them to servers that can't reach Notion directly.
-* Fixed: Literal HTML entities written in Notion (such as `&lt;`) are preserved instead of being decoded.
-* Fixed: Attached filenames containing spaces or CJK characters display cleanly in database views.
-
 Earlier changes: [full changelog](https://github.com/Frank-Loong/Foldship/blob/main/CHANGELOG.md) and [releases](https://github.com/Frank-Loong/Foldship/releases)
 
 == Upgrade Notice ==
+= 2.16.2 =
+Moves posts made from NotionNext menu, notice, and configuration rows to the trash.
+
 = 2.16.0 =
 Lists recently updated posts in Overview and explains why an initial sync saved pages as drafts.
 
