@@ -181,11 +181,12 @@ class Integrator {
 
 	/**
 	 * A post with the address of a new page that was not made from Notion yet, or 0.
-	 * Its text is kept as a revision.
+	 * Its text is kept as a revision unless $save_revision is false (dry-run / preview).
 	 *
 	 * @param array<string, mixed> $metadata
+	 * @param bool                 $save_revision Whether to save a revision before taking over.
 	 */
-	public static function find_post_to_adopt( array $metadata ): int {
+	public static function find_post_to_adopt( array $metadata, bool $save_revision = true ): int {
 		$slug = sanitize_title( (string) ( $metadata['slug'] ?? '' ) );
 		if ( '' === $slug ) {
 			return 0;
@@ -210,10 +211,14 @@ class Integrator {
 			return 0;
 		}
 		if ( ! wp_revisions_enabled( $posts[0] ) ) {
-			Logger::warning_log( 'Not taken over, because no revision would keep its text: post ' . $posts[0]->ID, 'Integrator' );
+			if ( $save_revision ) {
+				Logger::warning_log( 'Not taken over, because no revision would keep its text: post ' . $posts[0]->ID, 'Integrator' );
+			}
 			return 0;
 		}
-		wp_save_post_revision( $posts[0]->ID );
+		if ( $save_revision ) {
+			wp_save_post_revision( $posts[0]->ID );
+		}
 		return $posts[0]->ID;
 	}
 

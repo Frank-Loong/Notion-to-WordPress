@@ -7,6 +7,7 @@
     "build": "npm run build:assets && node scripts/build.js",
     "build:assets": "node scripts/vendor.js && node scripts/assets.js",
     "build:verify": "node scripts/verify-build.js",
+    "site": "node site/build.mjs",
     "dev": "node scripts/assets.js --watch",
     "test": "vitest run",
     "type-check": "tsc",

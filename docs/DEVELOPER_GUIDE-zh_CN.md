@@ -73,27 +73,27 @@ NOTION_TEST_TOKEN=密钥 NOTION_TEST_DATABASE=链接 FOLDSHIP_DB_USER=root FOLDS
 | `foldship_highlight_code` | `( true )` — 返回 `false` 可禁用内置 Prism 语法高亮（例如改用其他高亮插件） |
 | `foldship_map_tiles` | `( $url )` — 自定义地图瓦片地址模板（须包含 `{z}`、`{x}`、`{y}`）；返回空字符串可隐藏地图只保留地点列表 |
 | `foldship_use_external_featured_image` | `( false )` — 返回 `true` 时，外部网站的特色图片仅保存链接到 `_notion_featured_image_url`，不下载至媒体库 |
-| `foldship_image_width` | `( 1920, $attachment_id )` — 打开**压缩新图片**时允许的最大宽度（像素）；返回 `0` 则不缩小尺寸 |
-| `foldship_cover_image` | `( $make, $post_id )` — 没有图片的文章是否生成带标题的封面 |
-| `foldship_cover_color` | `( $color, $post_id )` — 封面的底色，如 `#3651d4`；默认取区块主题的主色 |
-| `foldship_store_file` | `( '', $path, $attachment_id )` — 把新文件存到别处（例如 S3），返回它的公开 `https://` 地址；本地文件随后删除。不再需要时会触发 `foldship_file_removed` |
+| `foldship_image_width` | `( 1920, $attachment_id )` — 开启**压缩新图片**时的最大允许宽度（像素）；返回 `0` 表示不限宽 |
+| `foldship_cover_image` | `( $make, $post_id )` — 控制无图文章是否自动生成带标题封面 |
+| `foldship_cover_color` | `( $color, $post_id )` — 自动生成封面的背景色（如 `#3651d4`）；默认取区块主题主色 |
+| `foldship_store_file` | `( '', $path, $attachment_id )` — 将新文件上传到外部对象存储（如 S3 / OSS）并返回公开的 `https://` 地址；本地副本随后删除，附件删除时会触发 `foldship_file_removed` |
 | `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — 返回 `false` 可关闭同步后的自动页面缓存清理，改由自定义逻辑接管 |
 | `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — 自定义 `[foldship_nav]` 知识库目录树短代码的输出 HTML |
-| `foldship_notification` | `( $message )` — 修改即将发送的通知（`event`、`site`、`text`，以及 `posts` 或 `errors`）；返回空数组则不发送 |
+| `foldship_notification` | `( $message )` — 在发送群聊通知前修改消息内容（含 `event`、`site`、`text` 以及 `posts` 或 `errors`）；返回空数组则取消发送 |
 
 | 动作（Action） | 签名与触发时机 |
 | --- | --- |
 | `foldship_page_imported` | `( $post_id, $page, $metadata, $is_new )` — 单篇 Notion 页面（含字段与媒体）完成入库后触发 |
 | `foldship_page_removed` | `( $post_id, $page_id )` — 因 Notion 页面被删除而将文章移入回收站或转草稿后触发 |
-| `foldship_file_removed` | `( $url, $attachment_id )` — 文件存在别处的附件即将删除 |
+| `foldship_file_removed` | `( $url, $attachment_id )` — 存储在外部的附件从 WordPress 媒体库删除时触发 |
 | `foldship_sync_finished` | `( $stats, $status, $trigger )` — 整个同步任务结束时触发 |
 | `foldship_cache_purged` | `( $post_ids, $urls )` — 自动清理变更文章的页面缓存后触发 |
 
-其中 `$page` 为 Notion API 返回的原始页面对象。列表较长时，只用设置中填写的属性来判断页面是否有变化；一旦使用 `foldship_metadata`，就会读取全部属性。新增内容或元数据过滤器后，未发生编辑的页面不会被增量同步重复处理，运行一次 `wp notion sync --full` 即可全量刷新。
+其中 `$page` 为 Notion API 返回的原始页面对象。大数据库增量同步时默认只拉取设置中用到的属性；一旦挂载了 `foldship_metadata` 过滤器，插件会自动改为拉取全部属性。新增内容或元数据过滤器后，未发生编辑的页面不会被增量同步重复处理，运行一次 `wp notion sync --full` 即可全量刷新。
 
-## 能力（Abilities）
+## Abilities API
 
-`includes/framework/Abilities.php` 用 WordPress 6.9 的 Abilities API 注册了 `foldship/get-status`、`foldship/preview-sync`、`foldship/sync`、`foldship/publish-page` 和 `foldship/check-page`。管理员可以用应用程序密码通过 REST 调用：
+`includes/framework/Abilities.php` 通过 WordPress 6.9 的 Abilities API 注册了 `foldship/get-status`、`foldship/preview-sync`、`foldship/sync`、`foldship/publish-page` 和 `foldship/check-page`。管理员可使用应用程序密码通过 REST 调用：
 
 ```bash
 curl -u "admin:应用程序密码" -H 'Content-Type: application/json' \
@@ -101,21 +101,21 @@ curl -u "admin:应用程序密码" -H 'Content-Type: application/json' \
   https://example.com/wp-json/wp-abilities/v1/abilities/foldship/publish-page/run
 ```
 
-只读的 `get-status`、`preview-sync` 和 `check-page` 使用 `GET` 请求。MCP Adapter 会把这五项能力提供给 AI 助手。
+只读能力（`get-status`、`preview-sync`、`check-page`）使用 `GET` 请求；安装 MCP Adapter 后，这五项能力会自动暴露给 AI 助手。
 
-## 由其他机器送来的页面
+## 远程推送接口（Ingest API）
 
-服务器连不上 Notion 时，可以让别处的程序读取并渲染页面，再交给插件。它用应用程序密码以管理员身份登录。[foldship-engine](https://github.com/Frank-Loong/foldship-engine/blob/main/README-zh_CN.md#wordpress) 就是这样做的，你也可以自己写程序调用这个接口。
+如果 WordPress 服务器无法直连 Notion，可以让外部机器拉取并渲染页面后，通过管理员应用程序密码推送到本站。[foldship-engine](https://github.com/Frank-Loong/foldship-engine/blob/main/README-zh_CN.md#wordpress) 即基于这套接口实现，也欢迎接入自定义工具：
 
 | 请求 | 用途 |
 | --- | --- |
-| `GET /wp-json/foldship/v1/ingest` | 检查连接，返回插件版本 |
-| `POST /wp-json/foldship/v1/ingest` | 保存一个页面：`{ "page": {…}, "html": "…", "parent": "…" }` |
-| `DELETE /wp-json/foldship/v1/ingest/{id}` | 页面已在 Notion 删除，按设置中的删除方式处理；ID 为 32 位字母和数字 |
+| `GET /wp-json/foldship/v1/ingest` | 检测连通性并返回当前插件版本 |
+| `POST /wp-json/foldship/v1/ingest` | 导入或更新页面：`{ "page": {…}, "html": "…", "parent": "…" }` |
+| `DELETE /wp-json/foldship/v1/ingest/{id}` | 按插件删除策略处理已删除的 Notion 页面（`id` 为 32 位十六进制页面 ID） |
 
-`page` 是 Notion API 的页面对象，标题、状态、字段等都由插件按你的设置从中读取。`html` 是正文，会经过同样的安全过滤；上传到 Notion 的文件会存进媒体库，指向其他 Notion 页面的链接会指向对应文章。`parent` 是上级页面的 Notion ID，没有就不填。
+`page` 为 Notion API 返回的原始页面对象，标题、状态、字段与分类法均按插件设置自动解析；`html` 为渲染后的正文，会经过与本地同步一致的安全过滤、媒体入库与站内链重写；有父页面时通过 `parent` 传入其 Notion ID。
 
-返回 `id`、`url`（文章公开前为空）和 `result`：`imported`、`updated`、没有变化时的 `skipped`，或 `deleted`。状态码 `409` 表示这个页面由插件自己同步，`502` 表示有文件没能复制，需要重新发送这个页面。
+响应返回 `id`、`url`（文章公开前为空）和 `result`（`imported`、`updated`、`skipped` 或 `deleted`）。返回 `409` 表示该页面已由插件自身直接同步；返回 `502` 表示媒体复制失败，调用方应重试推送。
 
 ## 前端资源
 
@@ -154,7 +154,7 @@ npm run build && npm run build:verify
 
 ## 发布新版本
 
-1. 同步更新 `foldship.php`（插件头与 `FOLDSHIP_VERSION`）、`package.json`、`package-lock.json` 和 `readme.txt` 中的版本号，并在 `readme.txt` 补充变更说明。
+1. 同步更新 `foldship.php`（插件头与 `FOLDSHIP_VERSION`）、`package.json`、`package-lock.json` 和 `readme.txt` 中的版本号，并在 `CHANGELOG.md` 和 `readme.txt` 中补充变更说明。`readme.txt` 只保留最近两三个次版本：WordPress.org 可能截断超过 10 KB 的内容，`npm run build:verify` 也会拒绝超过 10,000 字节的文件。
 2. 运行 `bash scripts/i18n.sh` 与 `npm run build`，确认全部检查通过后提交。
 3. 推送标签 `v<version>`。`.github/workflows/release.yml` 会重新跑完检查并自动创建带校验和的 GitHub Release。
 
