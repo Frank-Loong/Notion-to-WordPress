@@ -23,6 +23,8 @@ function e2e_export_demo( string $language, string $folder ): void {
 	}
 	$replace[ '/' . preg_quote( home_url(), '/' ) . '/' ] = '{{home}}';
 
+	// As in English, because encoded addresses are hard to read.
+	$slugs = array( '子页面' => 'subpage', '下水之前' => 'before-you-launch', '池塘守则' => 'rules-of-the-pond', '沉了怎么办' => 'when-it-sinks' );
 	$items = array();
 	foreach ( $posts as $post ) {
 		$content = (string) preg_replace( array_keys( $replace ), array_values( $replace ), (string) $post->post_content );
@@ -34,7 +36,7 @@ function e2e_export_demo( string $language, string $folder ): void {
 			'type'     => $post->post_type,
 			'parent'   => $post->post_parent,
 			'title'    => $post->post_title,
-			'slug'     => urldecode( $post->post_name ),
+			'slug'     => $slugs[ $post->post_title ] ?? urldecode( $post->post_name ),
 			'excerpt'  => $post->post_excerpt,
 			'password' => $post->post_password,
 			'sticky'   => is_sticky( $post->ID ),

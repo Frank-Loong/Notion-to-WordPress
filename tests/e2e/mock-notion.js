@@ -172,7 +172,9 @@ function route(method, url, body, version) {
   if (path === 'search' && method === 'POST') {
     const type = body.filter?.value;
     const items = [
-      ...(type === 'page' ? [] : Object.values(db.databases)),
+      ...(type === 'page'
+        ? []
+        : Object.values(db.databases).filter(one => !one.__linked)),
       ...(type === 'database'
         ? []
         : Object.values(db.pages)

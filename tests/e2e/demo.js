@@ -3,7 +3,7 @@
  * The pictures of the documentation, taken from the real plugin in English and Chinese,
  * and those for WordPress.org, in the folder .wordpress-org next to them.
  *
- *   tests/e2e/run.sh --demo images
+ *   tests/e2e/run.sh --demo images [folder for the films of demo-promo.js]
  *
  * which runs this once for each language, at the same time.
  *
@@ -14,6 +14,7 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const { capture, film } = require('./demo-blocks.js');
+const { promo } = require('./demo-promo.js');
 const { Recording } = require('./demo-recording.js');
 const os = require('os');
 const path = require('path');
@@ -24,6 +25,7 @@ const root = path.resolve(__dirname, '../..');
 const images = path.resolve(process.argv[2] || 'images');
 const directory = '../.wordpress-org';
 const language = process.argv[3];
+const films = process.argv[4] && path.resolve(process.argv[4]);
 const languages = { en: '', zh: '-zh_CN' };
 const webp = name => path.join(images, `${name}.webp`);
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -154,13 +156,13 @@ async function connecting(page, language) {
     `<nav>${list.map((tab, index) => `<span id="${name}-${index}"${index === here ? ' class="is-here"' : ''}>${tab}</span>`).join('')}</nav>`;
   const copy =
     '<svg id="copy" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#787774" stroke-width="1.6"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M6.5 17.5H15a2.5 2.5 0 0 0 2.5-2.5V6.5"/></svg>';
-  await page.setViewportSize({ width: 960, height: 540 });
+  await page.setViewportSize({ width: 800, height: 450 });
   await page.setContent(`<!doctype html><style>
     * { box-sizing: border-box; } [hidden] { display: none !important; }
-    body { margin: 0; width: 960px; height: 540px; overflow: hidden; display: grid; place-items: center; font: 17px/1.5 ${fonts}; color: #37352f; background: linear-gradient(#ffd9c9, #fff0e4); }
-    main { position: relative; width: 860px; height: 462px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 26px 60px rgb(120 40 20 / 22%); }
+    body { margin: 0; width: 800px; height: 450px; overflow: hidden; display: grid; place-items: center; font: 17px/1.5 ${fonts}; color: #37352f; background: linear-gradient(#ffd9c9, #fff0e4); }
+    main { position: relative; width: 744px; height: 402px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 26px 60px rgb(120 40 20 / 22%); }
     #path { padding: 12px 22px; color: #5f5e5b; font-size: 15px; } #path i { margin: 0 9px; color: #c0bdb9; font-style: normal; }
-    main > section { padding: 12px 70px; } h1 { margin: 0 0 12px; font-size: 29px; line-height: 40px; }
+    main > section { padding: 4px 44px; } h1 { margin: 0 0 12px; font-size: 29px; line-height: 40px; }
     nav { display: flex; gap: 8px; margin: 0 0 22px -14px; color: #787774; } nav span { padding: 5px 14px; border-radius: 99px; } nav .is-here { color: #37352f; font-weight: 600; background: #f1f0ef; }
     button { font: inherit; font-size: 16px; font-weight: 600; height: 38px; padding: 0 15px; border: 0; border-radius: 8px; color: #fff; background: #2383e2; }
     table { width: 100%; margin-top: 12px; border-collapse: collapse; color: #787774; font-size: 15px; } th { padding: 9px 12px; border: solid #eeeceb; border-width: 1px 0; text-align: left; font-weight: 400; }
@@ -223,9 +225,9 @@ async function connecting(page, language) {
       swap('#none', '#given');
     });
   });
-  const film = new Recording(page, { x: 0, y: 0, width: 960, height: 540 });
+  const film = new Recording(page, { x: 0, y: 0, width: 800, height: 450 });
   await film.draw();
-  await film.hold(1200);
+  await film.hold(600);
   for (const [id, ms] of [
     ['#section-2', 800],
     ['#add', 500],
@@ -259,6 +261,16 @@ async function take(browser, language, files) {
     deviceScaleFactor: 2,
     colorScheme: 'light',
   });
+  // The version would be old soon, and the messages cover the settings.
+  await context.addInitScript(() =>
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent =
+        '.foldship-brand span, #foldship-toast { display: none !important }';
+      document.head.append(style);
+    })
+  );
+  context.setDefaultNavigationTimeout(90000); // The first page takes longest.
   const page = await context.newPage();
   await page.goto(`${site}/wp-login.php`);
   await page.fill('#user_login', 'admin');
@@ -278,10 +290,11 @@ async function take(browser, language, files) {
       height: 660,
     };
   };
-  await page.addStyleTag({
-    content: '#foldship-toast { display: none !important }',
-  });
   const setup = new Recording(page, await area());
+  const steps = [];
+  const keep = async () =>
+    steps.push(await page.screenshot({ clip: setup.clip }));
+  await keep();
   await setup.draw();
   await setup.hold(900);
   await setup.click(page.locator('#foldship-setup-key'));
@@ -291,13 +304,17 @@ async function take(browser, language, files) {
     .locator('#foldship-setup-sources .foldship-source')
     .first();
   await source.waitFor();
+  await keep();
   await setup.hold(900);
   await setup.click(source);
+  await keep();
   await setup.hold(700);
   await setup.click(page.locator('#foldship-setup-start'));
-  await setup.watch(() =>
-    page.isVisible('#foldship-status[data-result=completed]')
-  );
+  const sync = steps.length;
+  await setup.watch(async () => {
+    await keep();
+    return page.isVisible('#foldship-status[data-result=completed]');
+  });
   await setup.play(6, 80);
   await setup.hold(3200);
   setup.save(webp(`demo-setup${suffix}`), 1200);
@@ -307,6 +324,11 @@ async function take(browser, language, files) {
   await page.waitForSelector('#foldship-status[data-result=completed]');
   await pause(300);
   const overview = await page.screenshot({ clip: await area() });
+  // The steps of the setup, and of the sync as many as can be seen in a second.
+  const syncing = steps.splice(sync);
+  for (let at = 0; at < 6; at += 1)
+    steps.push(syncing[Math.round((at * (syncing.length - 1)) / 5)]);
+  steps.push(overview, overview);
   await still(`settings-overview${suffix}.png`, overview);
   await page.click('#foldship-tab-connection');
   await pause(300);
@@ -369,7 +391,7 @@ async function take(browser, language, files) {
   await live.hold(2600);
   live.save(webp(`demo-webhook${suffix}`), 1200);
   await page.addStyleTag({
-    content: '#demo-pointer, #foldship-toast { display: none !important }',
+    content: '#demo-pointer { display: none !important }',
   });
   const connected = await page.screenshot({ clip: live.clip });
   await page.setViewportSize({ width: 1280, height: 760 });
@@ -440,6 +462,10 @@ async function take(browser, language, files) {
       options.width * (options.scale || 1.6)
     );
   };
+  // The window is cut off at the right, so the menu would be as well.
+  await article.addStyleTag({
+    content: '.wp-block-navigation { visibility: hidden }',
+  });
   const top = await article.screenshot({
     clip: { x: 0, y: 0, width: 1280, height: 1000 },
   });
@@ -488,13 +514,77 @@ async function take(browser, language, files) {
     for (const [index, image] of screenshots.entries())
       await still(`${directory}/screenshot-${index + 1}.png`, image, 1600);
   }
+  const recorded = films && {
+    setup: steps,
+    views: {
+      '16x9': await switching(reader, links[2], 1280, 546),
+      '9x16': await switching(reader, links[2], 648, 912),
+    },
+    report: report(demo.ids.guide),
+  };
   await reader.close();
   await context.close();
-  return links[2];
+  return [links[2], recorded];
 }
 
-/** The film at the top of the README, and its last picture for those who want no motion. */
-async function hero(studio, language, post) {
+/** The database with all views, one after the other, and a search in the table. */
+async function switching(context, post, width, height) {
+  const page = await context.newPage();
+  await page.setViewportSize({ width, height: height + 40 });
+  await page.goto(post, { waitUntil: 'load' });
+  const wide = Math.min(1100, width - 48);
+  await page.addStyleTag({
+    content: `:root, body { --wp--style--global--content-size: ${wide}px !important } html { scroll-behavior: auto !important } .wp-block-search, body::before { display: none !important }`,
+  });
+  await settle(page);
+  const database = page.locator(
+    '.entry-content .notion-database:has(> .notion-tabs)'
+  );
+  const shots = [];
+  const shoot = async () => {
+    await database.evaluate(node =>
+      window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 24)
+    );
+    await pause(600);
+    shots.push(
+      await page.screenshot({
+        clip: {
+          x: Math.round((page.viewportSize().width - wide) / 2) - 24,
+          y: 0,
+          width: wide + 48,
+          height,
+        },
+      })
+    );
+  };
+  for (const index of [0, 1, 4, 5, 6, 8, 2]) {
+    await database.getByRole('tab').nth(index).click();
+    await shoot();
+  }
+  const search = database.locator('input[type=search]:visible');
+  for (const text of language === 'en' ? ['pa', 'page'] : ['号', '号 ']) {
+    await search.fill(text);
+    await shoot();
+  }
+  shots.push(shots.at(-1));
+  await page.close();
+  return shots;
+}
+
+/** What an assistant gets when it publishes a page and checks it, without what differs on each site. */
+function report(page) {
+  const [published, checked] = JSON.parse(run('--publish', page));
+  if (!checked.ok) throw new Error(JSON.stringify(checked));
+  const url = address => address.replace(site, 'https://example.com');
+  return {
+    title: published.title,
+    publish: `status: ${published.status}\nerrors: ${JSON.stringify(published.errors)}\nurl: ${url(published.url)}`,
+    check: `ok: ${checked.ok}\nproblems: ${JSON.stringify(checked.problems)}`,
+  };
+}
+
+/** The film at the top of the README, and a picture from it for those who want no motion. Then the films for other websites. */
+async function hero(studio, language, [post, recorded]) {
   // The full browser, because the small one shows no PDF. The scale reaches the frames of other websites.
   const browser = await chromium.launch({
     channel: 'chromium',
@@ -519,6 +609,15 @@ async function hero(studio, language, post) {
       path.join(images, name)
     );
     await still(`hero-still${languages[language]}.webp`, last, 1120);
+    if (films) {
+      const [notion, wordpress] = shots;
+      await promo(
+        studio,
+        language,
+        { ...recorded, notion, site: wordpress, icon },
+        films
+      );
+    }
   } finally {
     await browser.close();
   }

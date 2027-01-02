@@ -166,7 +166,7 @@ function e2e_demo_content( string $language ): array {
 		$column(
 			array( $file( 'image', 'fold-1.jpg', '**1.** Fold the sheet in half', '**1.** 把纸对折' ) ),
 			array( $file( 'image', 'fold-2.jpg', '**2.** Corners to the middle', '**2.** 两角折向中线' ) ),
-			array( $file( 'image', 'fold-3.jpg', '**3.** Brims up, you have a hat', '**3.** 翻起下边，得到一顶帽子' ) ),
+			array( $file( 'image', 'fold-3.jpg', '**3.** Brims up: it’s a hat', '**3.** 翻起下边，得到帽子' ) ),
 			array( $file( 'image', 'fold-4.jpg', '**4.** Flatten it, pull it open', '**4.** 压平，再拉开' ) )
 		),
 		$todo( 'Write a name on the hull', '在船身写上名字', true ),

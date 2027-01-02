@@ -280,20 +280,45 @@ async function collect(page, side, language, shots) {
     const { top, next } = found;
     const ratio = (width + 48) / size.width;
     const height = size.height * ratio;
+    const clip = {
+      x: Math.max(0, left - 24),
+      y: Math.max(0, top - 22),
+      width: width + 48,
+      height,
+    };
     shots.push({
-      image: await page.screenshot({
-        clip: {
-          x: Math.max(0, left - 24),
-          y: Math.max(0, top - 22),
-          width: width + 48,
-          height,
-        },
-      }),
+      image: await page.screenshot({ clip }),
       // How much of the picture belongs to this part. The rest is in the next picture as well.
       // A view takes the place of the one before it.
       share: isView ? 1 : Math.min(1, (next - top) / height),
       color,
     });
+    // The same once more as with links that have expired.
+    if (side && /^(Pictures|图片)/.test(target)) {
+      const before = await page.evaluateHandle(() => {
+        const images = [...document.querySelectorAll('.entry-content img')];
+        const kept = images.map(image => [image, image.cloneNode()]);
+        for (const image of images) {
+          const { width, height } = image.getBoundingClientRect();
+          image.style.cssText = `display: inline-block; width: ${width}px; height: ${height}px`;
+          image.removeAttribute('srcset');
+          image.alt = 'image.jpg';
+          const caption = image.closest('figure')?.querySelector('figcaption');
+          if (caption) caption.style.visibility = 'hidden';
+          image.src = 'data:image/jpeg;base64,';
+        }
+        return kept;
+      });
+      await page.waitForTimeout(300);
+      shots.at(-1).broken = await page.screenshot({ clip });
+      await before.evaluate(kept =>
+        kept.forEach(([image, copy]) => {
+          image.replaceWith(copy);
+          const caption = copy.closest('figure')?.querySelector('figcaption');
+          if (caption) caption.style.visibility = '';
+        })
+      );
+    }
   }
   return shots;
 }
@@ -478,25 +503,23 @@ function stage(language, [notion, site], icon) {
 }
 
 /**
- * Draws the film with several pages at once, and saves it as AVIF, and as WebP for old browsers.
+ * Draws a film with several pages at once.
  *
  * @param {import('playwright').Browser} browser
- * @param {string} language
- * @param {Buffer[][]} shots
- * @param {string} icon
- * @param {string} file Without its ending.
- * @return {Promise<Buffer>} The picture with everything, for those who want no motion.
+ * @param {{width: number, height: number}} viewport
+ * @param {{html: string, prepare: Function, options: Object, length: number}} scene
+ * @param {(input: string[], count: number) => Promise<void>} encode Gets the options of ffmpeg for the frames.
+ * @param {number} [moment] The second of the picture to return.
+ * @return {Promise<Buffer>} That picture.
  */
-async function film(browser, language, shots, icon, file) {
-  const { html, length, prepare, options } = stage(language, shots, icon);
+async function render(browser, viewport, scene, encode, moment = 0) {
+  const { html, length, prepare, options } = scene;
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'foldship-film-'));
   const count = Math.round(length * rate);
   let next = 0;
   let still;
   const draw = async () => {
-    const page = await browser.newPage({
-      viewport: { width: 1600, height: 900 },
-    });
+    const page = await browser.newPage({ viewport });
     await page.setContent(html);
     await page.evaluate(() =>
       Promise.all([...document.images].map(image => image.decode()))
@@ -517,38 +540,65 @@ async function film(browser, language, shots, icon, file) {
       );
     }
     still ||= await page
-      .evaluate(now => window.show(now), length - 1.7)
+      .evaluate(now => window.show(now), moment)
       .then(() => page.screenshot());
     await page.close();
   };
   try {
     await Promise.all(Array.from({ length: 3 }, draw));
-    const frames = path.join(folder, '%05d.jpg');
-    const encode = (type, options) =>
-      run('ffmpeg', [
-        ...`-y -v error -framerate ${rate} -i`.split(' '),
-        frames,
-        ...options.split(' '),
-        ...['-loop', '0', `${file}.${type}`],
-      ]);
-    await Promise.all([
-      encode(
-        'avif',
-        '-pix_fmt yuv420p -c:v libsvtav1 -crf 32 -preset 6 -g 600'
-      ),
-      encode(
-        'webp',
-        '-vf fps=15,scale=960:-2:flags=lanczos -c:v libwebp_anim -quality 60 -compression_level 4'
-      ),
-    ]);
+    await encode(
+      `-y -v error -framerate ${rate} -i`
+        .split(' ')
+        .concat(path.join(folder, '%05d.jpg')),
+      count
+    );
   } finally {
     fs.rmSync(folder, { recursive: true });
   }
-  for (const type of ['avif', 'webp'])
-    console.log(
-      `${path.basename(file)}.${type}  ${count} frames, ${Math.round(fs.statSync(`${file}.${type}`).size / 1024)} KB`
-    );
   return still;
 }
 
-module.exports = { capture, film };
+/**
+ * Saves the film as AVIF, and as WebP for old browsers.
+ *
+ * @param {import('playwright').Browser} browser
+ * @param {string} language
+ * @param {Buffer[][]} shots
+ * @param {string} icon
+ * @param {string} file Without its ending.
+ * @return {Promise<Buffer>} Code and math on both sides, for those who want no motion.
+ */
+async function film(browser, language, shots, icon, file) {
+  const scene = stage(language, shots, icon);
+  const code = parts.findIndex(([start]) => start.en?.startsWith('Code'));
+  return render(
+    browser,
+    { width: 1600, height: 900 },
+    scene,
+    async (input, count) => {
+      const encode = (type, options) =>
+        run('ffmpeg', [
+          ...input,
+          ...options.split(' '),
+          ...['-loop', '0', `${file}.${type}`],
+        ]);
+      await Promise.all([
+        encode(
+          'avif',
+          '-pix_fmt yuv420p -c:v libsvtav1 -crf 32 -preset 6 -g 600'
+        ),
+        encode(
+          'webp',
+          '-vf fps=15,scale=960:-2:flags=lanczos -c:v libwebp_anim -quality 60 -compression_level 4'
+        ),
+      ]);
+      for (const type of ['avif', 'webp'])
+        console.log(
+          `${path.basename(file)}.${type}  ${count} frames, ${Math.round(fs.statSync(`${file}.${type}`).size / 1024)} KB`
+        );
+    },
+    scene.options.stops[code][1]
+  );
+}
+
+module.exports = { capture, film, parts, render, size };

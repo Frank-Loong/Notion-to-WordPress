@@ -78,6 +78,14 @@ if ( ( $argv[1] ?? '' ) === '--links' ) {
 	echo json_encode( array_map( static fn( string $id ): string => (string) get_permalink( E2E::post( $id )->ID ), array_slice( $argv, 2 ) ), JSON_UNESCAPED_SLASHES ), "\n";
 	exit( 0 );
 }
+if ( ( $argv[1] ?? '' ) === '--publish' ) {
+	// As an assistant does it.
+	wp_set_current_user( 1 );
+	$published = wp_get_ability( 'foldship/publish-page' )->execute( array( 'page' => $argv[2] ) );
+	$checked   = wp_get_ability( 'foldship/check-page' )->execute( array( 'post_id' => $published['post_id'] ) );
+	echo json_encode( array( $published, $checked ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), "\n";
+	exit( 0 );
+}
 if ( ( $argv[1] ?? '' ) === '--benchmark' ) {
 	require __DIR__ . '/benchmark.php';
 	exit( 0 );

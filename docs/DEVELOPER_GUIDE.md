@@ -43,6 +43,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | `tests/e2e/run.sh --packages` | Built ZIP verification: upgrades from the previous release, switching between GitHub and WordPress.org editions, and Plugin Check (run `npm run build` first; requires WP-CLI) |
 | `tests/e2e/run.sh --live` | Sync test against a real Notion database (see below) |
 | `tests/e2e/run.sh --demo images` | Regenerates English and Chinese documentation screenshots and demos (requires `ffmpeg` with SVT-AV1 and Internet access to capture live Notion pages) |
+| `tests/e2e/run.sh --demo images <folder>` | Also saves the 28-second promo films as MP4 (16:9 and 9:16, English and Chinese) to that folder |
 | `FOLDSHIP_WP_VERSION=6.0 tests/e2e/run.sh` | Runs the suite against a specific WordPress version (defaults to `latest`) |
 | `UPDATE_SNAPSHOTS=1 composer test` | Updates converter HTML snapshots under `tests/snapshots` (review diffs carefully) |
 
