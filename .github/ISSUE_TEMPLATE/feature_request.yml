@@ -5,7 +5,7 @@ body:
   - type: textarea
     id: need
     attributes:
-      label: What are you trying to accomplish? · 你想解决什么场景？
+      label: What are you trying to accomplish? · 你想解决什么问题？
       description: Focus on the workflow or outcome rather than a specific UI control. 请重点描述实际使用场景和目标效果。
     validations:
       required: true

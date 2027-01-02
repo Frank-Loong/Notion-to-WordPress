@@ -6,13 +6,13 @@
 
 **Write in Notion. Publish on WordPress.**
 
-Open-source Notion-to-WordPress sync that keeps every block, all 10 database views, nested subpages, and media intact. Direct to your site — no SaaS middleman, no expired images, no paywall.
+Open-source Notion-to-WordPress sync that keeps every block, all 10 database views, nested subpages, and media intact. Direct to your site: no middleware, no expired images, no Pro tier.
 
 [![Release](https://img.shields.io/github/v/release/Frank-Loong/Foldship?color=ea3f2b)](https://github.com/Frank-Loong/Foldship/releases)
 [![Checks](https://img.shields.io/github/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/Frank-Loong/Foldship)](LICENSE)
 
-[Try Live Demo](https://foldship.frankloong.com/demo?ref=github) · [Website](https://foldship.frankloong.com) · [Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [User Guide](docs/Wiki.md) · [Supported Content](docs/CONTENT_COMPATIBILITY.md) · [Ecosystem](#the-foldship-family) · [中文](README-zh_CN.md)
+[Open Live Demo](https://foldship.frankloong.com/demo?ref=github) · [Website](https://foldship.frankloong.com) · [Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [User Guide](docs/Wiki.md) · [Supported Content](docs/CONTENT_COMPATIBILITY.md) · [Ecosystem](#the-foldship-family) · [中文](README-zh_CN.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/hero-still.webp">
@@ -23,7 +23,7 @@ Open-source Notion-to-WordPress sync that keeps every block, all 10 database vie
 </div>
 
 > [!TIP]
-> **See it live in 10 seconds (nothing to install):** [Open the WordPress Playground demo](https://foldship.frankloong.com/demo?ref=github) in your browser and compare it side by side with [the original Notion page](https://frankloong.notion.site/4487544376be817d8c11e95cff526456). Every block and database view shown above is live inside that single post.
+> **See it live in your browser (nothing to install):** [Open the WordPress Playground demo](https://foldship.frankloong.com/demo?ref=github) (5–15s boot) and compare it side by side with [the original Notion page](https://frankloong.notion.site/4487544376be817d8c11e95cff526456). Every block and database view shown above is live inside that single post.
 
 ## Why Foldship?
 

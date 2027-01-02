@@ -8,7 +8,7 @@ Stable tag: 2.16.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Write in Notion, publish on WordPress. Syncs all 10 database views, blocks, subpages, media, formulas, and webhooks — no middleware or paywalls.
+Write in Notion, publish on WordPress. Syncs all 10 database views, blocks, subpages, media, formulas, and webhooks — no middleware or Pro tier.
 
 == Description ==
 Foldship turns Notion databases into WordPress posts, and Notion pages with subpages into structured handbooks or knowledge bases. Paste your Notion API token, pick what to publish, and keep writing in Notion. Your site talks to Notion directly, with no third-party relay and no paid add-ons.
@@ -43,7 +43,7 @@ Foldship turns Notion databases into WordPress posts, and Notion pages with subp
 * Posts go to the trash (or back to draft) only when Notion confirms that the page is in the trash; failed API calls never delete content
 * Webhooks are verified with a secret path token and an HMAC-SHA256 signature
 * WP-CLI commands, Site Health checks, failure emails, and alerts for Slack, Discord, Lark, WeCom, DingTalk, and Telegram
-* AI assistants can preview, sync, and publish through the WordPress Abilities API (6.9+) and the MCP Adapter plugin
+* AI assistants can preview, sync, publish, and check pages through the WordPress Abilities API (6.9+) and the MCP Adapter plugin
 * Admin screens in 24 languages, including RTL
 
 Foldship is an independent open-source project and is not affiliated with or endorsed by Notion Labs, Inc. or the WordPress Foundation.

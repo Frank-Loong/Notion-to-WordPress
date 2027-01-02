@@ -2,7 +2,7 @@
 /**
  * Fills the demo in WordPress Playground with posts that Foldship has made from Notion pages.
  *
- * "tests/e2e/run.sh --demo images" writes the other files of this folder.
+ * "tests/e2e/run.sh --demo images" generates the other files in this folder.
  */
 declare(strict_types=1);
 
@@ -25,7 +25,7 @@ require_once ABSPATH . 'wp-admin/includes/media.php';
 	);
 	wp_delete_post( 1, true );
 	wp_delete_post( 2, true );
-	kses_remove_filters(); // The posts are our own, and nobody is logged in here who may keep checkboxes.
+	kses_remove_filters(); // WordPress's kses filters strip checkbox inputs when no user is logged in.
 
 	$replace = array(
 		'{{home}}'    => home_url(),

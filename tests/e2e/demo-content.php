@@ -141,7 +141,7 @@ function e2e_demo_content( string $language ): array {
 		$block( 'video', array( 'type' => 'external', 'external' => array( 'url' => 'https://www.youtube.com/watch?v=jNQXAC9IVRw' ), 'caption' => e2e_demo_text( $say( 'The first video on YouTube. 19 seconds, and it changed everything', 'YouTube 上的第一个视频，只有 19 秒' ) ) ) ),
 		$block( 'embed', array( 'url' => 'https://open.spotify.com/track/2JzZzZUQj3Qff7wapcbKjc', 'caption' => e2e_demo_text( $say( 'Spotify. Every 10 minutes: see you again', 'Spotify。每 10 分钟，see you again' ) ) ) ),
 		$block( 'link_to_page', array( 'type' => 'page_id', 'page_id' => '{{id:story}}' ) ),
-		$block( 'child_page', array( 'title' => $say( 'A subpage, which becomes a page of its own', '子页面，会成为独立的页面' ) ), array( $block( 'breadcrumb' ), $p( 'The line above is a breadcrumb. It knows the way back.', '上面那一行是面包屑，顺着它就能回去。' ), $p( 'Or jump straight to [the lists]({{page:all#lists}}).', '也可以直接跳到[列表]({{page:all#lists}})那一节。' ) ), 'margin' ),
+		$block( 'child_page', array( 'title' => $say( 'A subpage', '子页面' ) ), array( $block( 'breadcrumb' ), $p( 'The line above is a breadcrumb. It knows the way back.', '上面那一行是面包屑，顺着它就能回去。' ), $p( 'Or jump straight to [the lists]({{page:all#lists}}).', '也可以直接跳到[列表]({{page:all#lists}})那一节。' ) ), 'margin' ),
 
 		$h( 'One database, ten views', '一个数据库，十种视图', 'views' ),
 		$p( 'This is the fleet from [the launch log]({{page:log}}), one database: pick a tab to change the view. Filters, sorting, and colors come from Notion.', '这是[下水记录]({{page:log}})里那支船队的同一个数据库，点标签换视图。筛选、排序和颜色都来自 Notion。' ),
@@ -180,10 +180,10 @@ function e2e_demo_content( string $language ): array {
 		$p( 'Water creeps into the paper and pulls the fibres apart. Wax keeps it out.', '水钻进纸里，把纤维一根根拆开。蜡能把水挡在外面。' ),
 		$table(
 			array( $say( 'Paper', '纸' ), $say( 'Afloat for', '能浮多久' ), $say( 'Verdict', '评价' ) ),
-			array( $say( 'Receipt', '购物小票' ), $say( '1 minute', '1 分钟' ), $say( 'A brave idea', '勇气可嘉' ) ),
+			array( $say( 'Receipt', '小票' ), $say( '1 minute', '1 分钟' ), $say( 'A brave idea', '勇气可嘉' ) ),
 			array( $say( 'Newspaper', '报纸' ), $say( '4 minutes', '4 分钟' ), $say( 'Old news', '旧闻一则' ) ),
 			array( $say( 'Printer paper', '打印纸' ), $say( '1 hour', '1 小时' ), $say( 'Honest work', '老实可靠' ) ),
-			array( $say( '**Waxed paper**', '**打蜡的纸**' ), $say( '**3 hours**', '**3 小时**' ), $say( '==The flagship==', '==旗舰==' ) )
+			array( $say( '**Waxed paper**', '**蜡纸**' ), $say( '**3 hours**', '**3 小时**' ), $say( '==The flagship==', '==旗舰==' ) )
 		),
 		$code( 'mermaid', $say( "graph LR\n  A[Fold] --> B{Does it float?}\n  B -->|Yes| C[Set sail]\n  B -->|No| D[Add wax]\n  D --> A", "graph LR\n  A[折纸] --> B{能浮吗?}\n  B -->|能| C[出发]\n  B -->|不能| D[打点蜡]\n  D --> A" ) ),
 		$text( 'toggle', 'And if it rains?', '下雨怎么办？', array(), array( $p( 'Then it rains on everybody. Rub a candle over the paper before you fold it.', '那就大家一起淋雨。折之前，先用蜡烛在纸上涂一遍。' ) ) ),
@@ -246,13 +246,13 @@ function e2e_demo_content( string $language ): array {
 		$more
 	);
 	$pages = array(
-		$page( 'all', '🧭', 'sea.jpg', $say( 'Every Notion block, on one page', '一页看完 Notion 的所有区块' ), $say( 'Text, media, math, tabs, and ten database views, as they arrive in WordPress.', '文字、媒体、公式、标签页和十种数据库视图，看看它们到了 WordPress 是什么样。' ), 0, $all, array( 'category' => $say( 'Folding', '折纸' ), 'tags' => array( $say( 'Guide', '教程' ), $say( 'Database', '数据库' ) ), 'slug' => 'every-block', 'sticky' => true ) ),
+		$page( 'all', '🧭', 'sea.jpg', $say( 'Every Notion block, on one page', '一页看完 Notion 的所有区块' ), $say( 'Text, media, math, tabs, and ten database views, rendered in WordPress.', '文字、媒体、公式、标签页和十种数据库视图，看看它们到了 WordPress 是什么样。' ), 0, $all, array( 'category' => $say( 'Folding', '折纸' ), 'tags' => array( $say( 'Guide', '教程' ), $say( 'Database', '数据库' ) ), 'slug' => 'every-block', 'sticky' => true ) ),
 		$page( 'guide', '⛵', 'dawn.jpg', $say( 'A field guide to paper boats', '纸船折法指南' ), $say( 'One sheet, four folds, and the physics of staying dry.', '一张纸，四步，以及不湿透的物理学。' ), 1, $guide, array( 'category' => $say( 'Folding', '折纸' ), 'tags' => array( $say( 'Guide', '教程' ), $say( 'Physics', '物理' ) ), 'slug' => 'paper-boats' ) ),
-		$page( 'log', '📒', 'harbour.jpg', $say( 'The launch log', '下水记录' ), $say( 'Every boat, every metre, every duck.', '每一只船，每一米，每一只鸭子。' ), 3, $log, array( 'tags' => array( $say( 'Database', '数据库' ) ), 'slug' => 'launch-log' ) ),
+		$page( 'log', '📒', 'harbour.jpg', $say( 'The launch log', '下水记录' ), $say( 'Every boat, every metre, every duck.', '每一条船，每一米，每一只鸭子。' ), 3, $log, array( 'tags' => array( $say( 'Database', '数据库' ) ), 'slug' => 'launch-log' ) ),
 		$page( 'story', '🦆', 'forest.jpg', $say( 'Forty minutes on the pond', '池塘上的四十分钟' ), $say( 'The voyage of the Tax Return, minute by minute.', '“报税单号”航行实录，精确到分钟。' ), 6, $story, array( 'tags' => array( $say( 'Story', '故事' ) ), 'slug' => 'forty-minutes' ) ),
 		$page( 'handbook', '⚓', 'dawn.jpg', $say( 'The harbour handbook', '港务手册' ), $say( 'For harbours up to one pond in size.', '适用于不超过一个池塘的港口。' ), 9, $handbook, array( 'type' => 'Page', 'category' => $say( 'Folding', '折纸' ), 'slug' => 'handbook' ) ),
-		$page( 'letter', '🍾', 'night.jpg', $say( 'A letter in a bottle', '瓶中信' ), $say( 'Locked. The password is what this blog is about: boat', '已上锁。密码就是这个博客写的东西：boat' ), 12, array( $p( 'You found it! This page has a password in Notion, and WordPress asks for it.', '你找到了！这个页面在 Notion 里设了密码，所以 WordPress 会先问你。' ), $p( 'Write back soon.', '盼复。' ) ), array( 'password' => 'boat', 'slug' => 'letter' ) ),
-		$page( 'edit', '✏️', 'rain.jpg', $say( 'Change this line', '改一改这行字' ), $say( 'The quickest way to see a sync.', '看懂同步的最快办法。' ), 15, array( $note( '👇', 'orange', 'Change the next line in Notion, then click **Sync now** in WordPress.', '在 Notion 里改掉下面这行字，再到 WordPress 点**立即同步**。' ), $p( 'The duck is now the captain.', '现在，鸭子是船长。' ), $p( 'With a webhook, it changes by itself.', '开了 Webhook，它会自己变。' ) ), array( 'category' => $say( 'Folding', '折纸' ), 'slug' => 'change-me' ) ),
+		$page( 'letter', '🍾', 'night.jpg', $say( 'A letter in a bottle', '瓶中信' ), $say( 'Locked. The password is what this blog is about: boat', '已上锁。密码就是这个博客的主题词：boat' ), 12, array( $p( 'You found it! This page has a password in Notion, and WordPress asks for it.', '你找到了！这个页面在 Notion 里设了密码，WordPress 会先验证再显示。' ), $p( 'Write back soon.', '盼复。' ) ), array( 'password' => 'boat', 'slug' => 'letter' ) ),
+		$page( 'edit', '✏️', 'rain.jpg', $say( 'Change this line', '改一改这行字' ), $say( 'The quickest way to see a sync.', '体验同步的最快办法。' ), 15, array( $note( '👇', 'orange', 'Change the next line in Notion, then click **Sync now** in WordPress.', '在 Notion 里改掉下面这行字，再到 WordPress 点**立即同步**。' ), $p( 'The duck is now the captain.', '现在，鸭子是船长。' ), $p( 'With a webhook, it updates automatically.', '开了 Webhook，它会自己变。' ) ), array( 'category' => $say( 'Folding', '折纸' ), 'slug' => 'change-me' ) ),
 		$page( 'draft', '📐', '', $say( 'Still on the desk', '还在书桌上' ), $say( 'A draft. Visitors do not see it.', '草稿，访客看不到。' ), 0, array( $p( 'Idea: a submarine. It is a boat that has already sunk, so nothing can go wrong.', '想法：折一艘潜水艇。它本来就在水下，不会再出问题。' ) ), array( 'status' => 'Draft' ) ),
 		$page( 'secret', '🤫', '', $say( 'Where I keep the good paper', '好纸藏在哪里' ), $say( 'Private. Only you see it when you are signed in.', '私密，只有登录的你能看到。' ), 0, array( $p( 'Second drawer, under the tax returns. Nobody looks there.', '第二个抽屉，压在报税单下面。没人会翻。' ) ), array( 'status' => 'Private' ) ),
 	);

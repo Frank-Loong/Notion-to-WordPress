@@ -35,7 +35,7 @@
 
 - [中文模板](https://frankloong.notion.site/22a7544376be808abbadc3d09fde153d?v=22a7544376be813dba3c000c778c0099&source=copy_link)
 - [英文模板](https://frankloong.notion.site/22a7544376be80799930fc75da738a5b?v=22a7544376be819793c8000cc2623ae3&source=copy_link)
-- [NotionNext 中文模板](https://tanghh.notion.site/02ab3b8678004aa69e9e415905ef32a5?v=b7eb215720224ca5827bfaa5ef82cf2d)——字段名称完全兼容，同一个数据库可以[同时喂给两个站点](#与-notionnext-共用数据库)
+- [NotionNext 中文模板](https://tanghh.notion.site/02ab3b8678004aa69e9e415905ef32a5?v=b7eb215720224ca5827bfaa5ef82cf2d)——字段名称完全兼容，同一个数据库可以[同时用于两个站点](#与-notionnext-共用数据库)
 
 Foldship 模板是一个写纸船的小博客，其中《一页看完 Notion 的所有区块》列出了 Foldship 能发布的每种内容，包括全部十种数据库视图；其余几篇演示子页面、访问密码、草稿和私密文章。
 
@@ -177,7 +177,7 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 
 如果多个 WordPress 站点共用同一个 Notion 连接，可以通过 [foldship-edge](https://github.com/Frank-Loong/foldship-edge) 统一接收 Webhook 并分发到全部站点（还可开启编辑防抖，把连续多次保存合并成一次同步）。
 
-### 通过 Notion 按钮或自动化一键发布
+### 通过 Notion 按钮或自动化触发同步
 
 除了连接自带的 Webhook，也可以在 Notion 的按钮或数据库自动化中添加“发送 Webhook（Send webhook）”动作（Notion 付费方案提供），并填入同一个 Foldship Webhook 地址。点一下按钮就会立刻更新对应页面。由于这类请求不带签名，Foldship 只读取其中的页面 ID，正文依然使用你的 API 令牌向 Notion 接口重新拉取。
 
@@ -304,7 +304,7 @@ WordPress 自带的 `WP-Cron` 依赖访客访问触发。如果你的站点访�
 
 - **公式与图表**：KaTeX、`mhchem` 和 Mermaid 均内置随插件分发，仅在包含公式或图表的页面按需加载；体积较大的 Mermaid 通过 `IntersectionObserver` 在图表接近视口时才延迟加载。你也可以在**内容**中改为通过 CDN 加载。
 - **代码高亮**：内置约 50 种语言的 Prism 语法高亮与一键复制按钮，未收录的语言干净展示为纯文本。
-- **内嵌数据库**：忠实还原 Notion 第一个视图的布局、筛选、排序、分组和可见列。表格支持点击表头排序；10 行以上的数据库自带搜索框；长列表首屏展示 50 行，其余点击**显示更多**展开。在**内容**中开启**显示全部视图**可展示多视图切换标签（最多 20 个），也可以为单个数据库指定特定视图链接或布局。
+- **内嵌数据库**：按 Notion 第一个视图的布局、筛选、排序、分组和可见列渲染。表格支持点击表头排序；10 行以上的数据库自带搜索框；长列表首屏展示 50 行，其余点击**显示更多**展开。在**内容**中开启**显示全部视图**可展示多视图切换标签（最多 20 个），也可以为单个数据库指定特定视图链接或布局。
 - **在任意页面嵌入数据库（`[foldship_database]`）**：想在非 Notion 同步的普通页面里放一份价目表、路线图或团队名录，只需在「**内容 → 放进自己页面的数据库**」中粘贴数据库或视图链接并保存，再插入对应短代码即可：
   ```text
   [foldship_database link="https://www.notion.so/…?v=…"]
