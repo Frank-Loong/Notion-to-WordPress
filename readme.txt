@@ -4,7 +4,7 @@ Tags: notion, sync, database, blog, gutenberg
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.16.2
+Stable tag: 2.16.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -100,6 +100,9 @@ Foldship collects no telemetry. It connects to:
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.16.3 =
+* Fixed: Themes that style post lists and checkboxes no longer put bullets before to-dos or push their checkboxes out of line.
+
 = 2.16.2 =
 * Fixed: A database shared with NotionNext published the rows that set up that site. Menu, SubMenu, Notice, and Config rows are no longer published, and posts made from them move to the trash with the next sync.
 * Fixed: Previewing a sync no longer saves revisions of the posts it would take over.
