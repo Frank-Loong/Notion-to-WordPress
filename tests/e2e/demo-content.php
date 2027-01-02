@@ -86,7 +86,7 @@ function e2e_demo_content( string $language ): array {
 		$p( '**Bold**, *italic*, __underlined__, ~~struck out~~, `code`, a [link](https://github.com/Frank-Loong/Foldship), $E = mc^2$, {red|red}, {blue|blue}, {green|green}, and ==highlighted==.', '**粗体**、*斜体*、__下划线__、~~删除线~~、`行内代码`、[链接](https://github.com/Frank-Loong/Foldship)、$E = mc^2$、{red|红色}、{blue|蓝色}、{green|绿色}，还有==高亮==。' ),
 		$p( 'Mention a page, [[log|The launch log]], or a date, [[2026-10-02]].', '提到一个页面：[[log|下水记录]]，或者一个日期：[[2026-10-02]]。' ),
 		$p( 'A whole paragraph in color.', '整段都可以有颜色。', array( 'color' => 'purple_background' ) ),
-		$text( 'quote', 'A quote. *Ducks have the right of way.*', '引用。*鸭子优先。*' ),
+		$text( 'quote', 'A quote. *We’re gonna need a bigger boat.*', '引用。*我们需要一艘更大的船。*' ),
 		$note( '💡', 'yellow', 'A callout, with more blocks inside:', '标注，里面还能放别的区块：', array( $li( 'a list', '列表' ), $li( 'or anything else', '或者任何内容' ) ) ),
 		$h( 'Heading 1', '一级标题', '', 1 ),
 		$h( 'Heading 2', '二级标题' ),
@@ -101,7 +101,7 @@ function e2e_demo_content( string $language ): array {
 		),
 		$todo( 'A to-do that is done', '做完的待办', true ),
 		$todo( 'A to-do that is not', '没做完的待办', false ),
-		$text( 'toggle', 'A toggle', '折叠列表', array(), array( $p( 'You found the hidden text.', '你找到了藏起来的字。' ) ) ),
+		$text( 'toggle', 'A toggle', '折叠列表', array(), array( $p( 'The cake is a lie.', '蛋糕是个谎言。' ) ) ),
 		$text( 'heading_3', 'A toggle heading', '折叠标题', array( 'is_toggleable' => true ), array( $p( 'A whole chapter fits in here.', '这里能放下一整章。' ) ) ),
 
 		$h( 'Layout', '布局', 'layout' ),
@@ -116,11 +116,11 @@ function e2e_demo_content( string $language ): array {
 		array( 'data' => array( 'table_width' => 3, 'has_column_header' => true, 'has_row_header' => true ) ) + $table(
 			array( $say( 'A table', '表格' ), $say( 'Floats', '能浮' ), $say( 'Sinks', '会沉' ) ),
 			array( $say( 'Paper', '纸' ), $say( 'for an hour', '一小时' ), $say( 'after that', '之后' ) ),
-			array( $say( 'Duck', '鸭子' ), $say( '==always==', '==一直能==' ), $say( '~~never~~', '~~从不~~' ) )
+			array( $say( 'A door', '门板' ), $say( '==always==', '==一直能==' ), $say( 'room for ~~two~~ one', '只够~~两个~~一个人' ) )
 		),
 
 		$h( 'Code, math, and diagrams', '代码、公式和图表', 'code' ),
-		$code( 'python', $say( "def launch(boat):\n    while boat.floats:  # about an hour\n        boat.sail()\n    return \"swim\"", "def launch(boat):\n    while boat.floats:  # 大约一小时\n        boat.sail()\n    return \"游回来\"" ), $say( 'Code with colors, and a button to copy it', '代码有高亮，还能一键复制' ) ),
+		$code( 'python', $say( "def launch(boat):\n    while boat.floats:  # about an hour\n        boat.sail()\n    return \"floats on my machine\"", "def launch(boat):\n    while boat.floats:  # 大约一小时\n        boat.sail()\n    return \"在我电脑上能浮\"" ), $say( 'Code with colors, and a button to copy it', '代码有高亮，还能一键复制' ) ),
 		$column(
 			array( $block( 'equation', array( 'expression' => 'F_b = \\rho g \\int_V \\mathrm{d}V' ) ) ),
 			array( $block( 'equation', array( 'expression' => '\\ce{2H2 + O2 -> 2H2O}' ) ) )
@@ -137,9 +137,10 @@ function e2e_demo_content( string $language ): array {
 		$file( 'pdf', 'paper-boat.pdf', 'A PDF, to read right here', 'PDF，直接在页面里看' ),
 
 		$h( 'Links and embeds', '链接和嵌入', 'embeds' ),
-		$block( 'bookmark', array( 'url' => $say( 'https://en.wikipedia.org/wiki/Duck', 'https://zh.wikipedia.org/wiki/鸭' ), 'caption' => e2e_demo_text( $say( 'A bookmark', '书签' ) ) ) ),
+		$block( 'bookmark', array( 'url' => $say( 'https://en.wikipedia.org/wiki/Ship_of_Theseus', 'https://zh.wikipedia.org/wiki/忒修斯之船' ), 'caption' => e2e_demo_text( $say( 'A bookmark. Replace every plank: is it still the same boat?', '书签。木板全换了一遍，还是原来那条船吗？' ) ) ) ),
 		$block( 'embed', array( 'type' => 'file', 'url' => '{{file:pond.html}}', 'caption' => e2e_demo_text( $say( 'An embedded HTML file. Click the water!', '嵌入的 HTML 文件。点一下水面！' ) ) ) ),
-		$block( 'video', array( 'type' => 'external', 'external' => array( 'url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' ), 'caption' => e2e_demo_text( $say( 'A video from YouTube: Big Buck Bunny, Blender Foundation, CC BY 3.0', 'YouTube 视频：Big Buck Bunny，Blender Foundation，CC BY 3.0' ) ) ) ),
+		$block( 'video', array( 'type' => 'external', 'external' => array( 'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' ), 'caption' => e2e_demo_text( $say( 'YouTube. An important tutorial, please watch to the end', 'YouTube 视频。重要教程，请务必看完' ) ) ) ),
+		$block( 'embed', array( 'url' => 'https://open.spotify.com/track/2JzZzZUQj3Qff7wapcbKjc', 'caption' => e2e_demo_text( $say( 'Spotify. Every 10 minutes: see you again', 'Spotify。每 10 分钟，see you again' ) ) ) ),
 		$block( 'link_to_page', array( 'type' => 'page_id', 'page_id' => '{{id:story}}' ) ),
 		$block( 'child_page', array( 'title' => $say( 'A subpage, which becomes a page of its own', '子页面，会成为独立的页面' ) ), array( $block( 'breadcrumb' ), $p( 'The line above is a breadcrumb. It knows the way back.', '上面那一行是面包屑，顺着它就能回去。' ), $p( 'Or jump straight to [the lists]({{page:all#lists}}).', '也可以直接跳到[列表]({{page:all#lists}})那一节。' ) ), 'margin' ),
 
@@ -219,7 +220,7 @@ function e2e_demo_content( string $language ): array {
 		$h( 'Was it the water?', '是水的错吗？' ),
 		$p( 'Chemically speaking, water does not dissolve paper. It only loosens the bonds between the cellulose, $\ce{(C6H10O5)_n}$.', '从化学上说，水溶解不了纸，只是松开了纤维素 $\ce{(C6H10O5)_n}$ 之间的氢键。' ),
 		$text( 'callout', 'The harbour master advises: read [the rules of the pond]({{page:rules}}) before your first launch.', '港务长提醒：第一次下水前，请先读[池塘守则]({{page:rules}})。', array( 'icon' => array( 'type' => 'emoji', 'emoji' => '⚓' ), 'color' => 'blue_background' ) ),
-		$block( 'bookmark', array( 'url' => $say( 'https://en.wikipedia.org/wiki/Origami', 'https://zh.wikipedia.org/wiki/折紙' ), 'caption' => array() ) ),
+		$block( 'bookmark', array( 'url' => $say( 'https://en.wikipedia.org/wiki/Ever_Given', 'https://zh.wikipedia.org/wiki/長賜號' ), 'caption' => e2e_demo_text( $say( 'Lesson learned elsewhere: never park sideways.', '前车之鉴：别横着停。' ) ) ) ),
 	);
 
 	$handbook = array(

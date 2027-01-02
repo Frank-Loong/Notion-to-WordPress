@@ -30,10 +30,15 @@ function e2e_demo( string $language, string $files ): array {
 	update_option( 'date_format', $say( 'F j, Y', 'Y 年 n 月 j 日' ) );
 
 	// Wikipedia limits the requests of an address, and an empty preview would stay for an hour.
-	$bookmark = $say( 'https://en.wikipedia.org/wiki/Duck', 'https://zh.wikipedia.org/wiki/鸭' );
-	for ( $try = 0; $try < 8 && '' === Foldship\Services\Link_Preview::get( $bookmark )['title']; ++$try ) {
-		delete_transient( 'foldship_link_' . md5( $bookmark ) );
-		sleep( 5 );
+	preg_match_all( '#https://\w+\.wikipedia\.org/[^"]+#', (string) json_encode( $content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), $bookmarks );
+	foreach ( $bookmarks[0] as $bookmark ) {
+		for ( $try = 1; '' === Foldship\Services\Link_Preview::get( $bookmark )['title']; ++$try ) {
+			if ( 12 === $try ) {
+				throw new RuntimeException( "No preview of $bookmark" );
+			}
+			delete_transient( 'foldship_link_' . md5( $bookmark ) );
+			sleep( 10 );
+		}
 	}
 
 	$stored = array();

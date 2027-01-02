@@ -81,8 +81,11 @@ const parts = [
     },
   ],
   [
-    ['.notion-video-block', '.notion-video'],
-    { en: 'YouTube|Page links|Subpages', zh: 'YouTube|页面链接|子页面' },
+    ['.notion-embed-block', '.notion-embed'],
+    {
+      en: 'YouTube|Spotify|Page links|Subpages',
+      zh: 'YouTube|Spotify|页面链接|子页面',
+    },
   ],
   [{ en: 'Gallery', zh: '画廊' }],
   [{ en: 'Board', zh: '看板' }],
@@ -220,6 +223,16 @@ async function collect(page, side, language, shots) {
         found.top < 90
           ? calm + 1
           : 0;
+    }
+    if (/^\.notion-embed/.test(target)) {
+      await page
+        .locator(target)
+        .last()
+        .frameLocator('iframe')
+        .getByRole('button')
+        .first()
+        .waitFor({ timeout: 30000 });
+      await page.waitForTimeout(1500);
     }
     const { top, next } = found;
     const ratio = (width + 48) / size.width;

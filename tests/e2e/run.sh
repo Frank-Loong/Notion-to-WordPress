@@ -151,7 +151,7 @@ if [ "${1:-}" = '--demo' ]; then
     curl -fsSL "https://downloads.wordpress.org/translation/core/$release/zh_CN.zip" -o "$folder/chinese.zip"
     unzip -qo "$folder/chinese.zip" -d "$languages"
   fi
-  export FOLDSHIP_MORE_HOSTS=',*.wikipedia.org' # For the preview of a bookmark.
+  export FOLDSHIP_MORE_HOSTS=',*.wikipedia.org,*.spotify.com' # For previews and the player.
   install 4 & install 5 & wait
   serve 4
   serve 5
