@@ -8,14 +8,14 @@
 
 - **单一内容源**：以 Notion 为唯一数据源。每次同步都会更新 WordPress 中受管的正文与映射字段，同时保留评论与未映射字段不动。
 - **高保真呈现**：数学公式、化学式、Mermaid 图表、全部 10 种内嵌数据库视图、任意层级的嵌套区块与子页面树都在本站原生还原。
-- **媒体本地化**：上传至 Notion 的文件会自动转存至 WordPress 媒体库并按稳定链接哈希去重；外链图片默认保持原地址，也可按需开启本地保存。没有图片的文章可以生成封面，在你的服务器上绘制。
+- **媒体本地化与瘦身**：上传至 Notion 的文件会自动转存至 WordPress 媒体库并按稳定链接哈希去重（也支持压缩转 WebP 或托管到 Cloudflare R2）；外链图片默认保持原地址，也可按需开启本地保存。没有特色图片的文章可选在服务器本地自动绘制 1200×630 带标题封面。
 - **灵活的同步触发**：默认每 10 分钟增量定时同步，同时支持后台手动同步、WP-CLI 触发以及 Notion Webhook 实时推送。
 - **零误删底线**：只有在 Notion API 明确确认页面已进入回收站时，才处理对应的 WordPress 文章。
 
 ### 刻意不做的功能
 
 - **双向同步**：当两端都可以同时编辑同一篇正文时，冲突与互相覆盖迟早会发生。Foldship 唯一可选写回 Notion 的数据，只有已发布文章的固定链接。
-- **第三方中转服务**：你的 WordPress 服务器直接请求 `api.notion.com`，无需注册外部账号，也不依赖任何中间代理或订阅服务。
+- **强制第三方中转**：你的 WordPress 服务器直接请求 `api.notion.com`，无需注册外部账号或购买中转订阅。（可选的自托管伴侣工具——Cloudflare Worker [foldship-edge](https://github.com/Frank-Loong/foldship-edge) 与独立 Go 引擎 [foldship-engine](https://github.com/Frank-Loong/foldship-engine)——全部开源独立部署在你自己的账号或机器下。）
 - **免费/付费功能阉割**：所有功能全部开源内置于同一个插件中。
 
 ## 可靠性保障机制
@@ -28,8 +28,8 @@
 | 同步进行期间又有新编辑 | 记录本次同步开始时间（并预留 2 分钟重叠窗口），确保同步期间产生的修改一定会被下一次增量同步捕获。 |
 | 页面区块读取不完整 | 完整拉取整棵区块树后才会进入转换与入库阶段；只要任意子请求失败，绝不写入残缺 HTML。 |
 | 页面从数据库列表中消失 | 不做草率删除，而是逐个调用 `GET /v1/pages/{id}` 二次确认；仅当返回 `in_trash: true` 或 `archived: true` 时才移入回收站或转草稿。权限撤销（`404`/`403`）绝不删文。 |
-| Notion 文件签名链接过期 | 上传文件永久存入媒体库；下载失败的页面不会写入完成指纹，后续同步会自动重试（最多 3 次）。 |
-| 伪造 Webhook 请求 | 回调接口同时校验高熵随机路径令牌与 HMAC-SHA256 签名（并支持可选 IP 白名单）。即便请求通过校验，也只会触发插件持自身密钥去 Notion 重新拉取内容，绝不直接写入请求体中的数据。 |
+| Notion 文件签名链接过期 | 上传文件永久存入媒体库（或已配置的 R2 桶）；下载失败的页面不会写入完成指纹，后续同步会自动重试（最多 3 次）。 |
+| 伪造 Webhook 请求 | 回调接口同时校验高熵随机路径令牌与 HMAC-SHA256 签名（并支持可选 IP 白名单）。即便请求通过校验，也只会触发插件持自身令牌去 Notion 重新拉取内容，绝不直接写入请求体中的数据。 |
 
 ## 代码结构
 
@@ -48,9 +48,9 @@ Sync_Manager ── Import_Coordinator ── Integrator ──▶ WordPress
 
 | 目录 | 职责 |
 | --- | --- |
-| `includes/services` | Notion API 客户端、区块转换器、内嵌数据库视图渲染、元数据提取、媒体下载与去重、同步任务管理 |
-| `includes/handlers` | 导入编排、文章/字段/SEO/多语言写入（字段支持 ACF、Meta Box、Pods 和 JetEngine；支持 WooCommerce 商品）、Webhook 接收与队列、网址写回 Notion、自动缓存清理、消息通知 |
-| `includes/framework` | 插件启动、安装/卸载/定时任务维护、前台按需资源加载、`[foldship_nav]` 与 `[foldship_database]` 短代码、供 AI 助手使用的能力、旧链接 301 重定向、WP-CLI 命令、GitHub 更新器、PSR-4 自动加载器 |
+| `includes/services` | Notion API 客户端、区块转换器、内嵌数据库视图渲染、元数据提取、媒体下载去重与 WebP/封面生成、同步任务管理 |
+| `includes/handlers` | 导入编排、文章/字段/SEO/多语言写入（ACF、Meta Box、Pods、JetEngine 字段与 WooCommerce 商品）、Webhook 接收与队列、远程推送接口、网址写回 Notion、自动缓存清理、群聊消息通知 |
+| `includes/framework` | 插件启动、安装/卸载/定时任务维护、前台按需资源加载、`[foldship_nav]` 与 `[foldship_database]` 短代码、WordPress 6.9 AI Abilities API、旧链接 301 重定向、WP-CLI 命令、GitHub 更新器、PSR-4 自动加载器 |
 | `includes/core`、`includes/utils` | 配置项定义与校验、富文本与站内链解析、KSES 与 SSRF 安全防护、滚动日志、原子同步锁、并发 HTTP 传输、可选 `postmeta` 索引 |
 | `admin`、`src` | 后台设置应用、文章列表/编辑器/工具栏快捷操作、站点健康检查；TypeScript 与 SCSS 源码 |
 

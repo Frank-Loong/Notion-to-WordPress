@@ -2,9 +2,9 @@
 
 # Supported Content
 
-This reference documents how each Notion block and inline database view maps to WordPress. Content can be stored either as clean HTML or as native Gutenberg blocks—in block mode, paragraphs, headings, lists, quotes, images, and dividers become native core blocks while richer Notion structures use HTML blocks.
+This reference documents how each Notion block and inline database view maps to WordPress. Content can be stored either as clean HTML or as native Gutenberg blocks: in block mode, paragraphs, headings, lists, quotes, images, and dividers become native core blocks while richer Notion structures use HTML blocks.
 
-To see it all at once, compare [one page in Notion](https://frankloong.notion.site/4487544376be817d8c11e95cff526456) with [the same page in WordPress](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json).
+To see everything live at once, compare [the source page in Notion](https://frankloong.notion.site/4487544376be817d8c11e95cff526456) with [the same post in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json).
 
 ## Blocks
 
@@ -40,13 +40,13 @@ To see it all at once, compare [one page in Notion](https://frankloong.notion.si
 
 ## Inline databases
 
-- **View fidelity**: Filters, quick filters, sorts, visible columns, and grouping come directly from your Notion view. Linked views of a database work like the original. By default Foldship uses the database's first view; you can override the view or layout per database under **Content**.
+- **View fidelity**: Filters, quick filters, sorts, visible columns, and grouping come directly from your Notion view. Linked database views work identically to original inline databases. By default Foldship renders the first view; you can override the view or layout per database under **Content**.
 - **Card covers**: Gallery and board cards display either the page cover or the first image from the property configured as the view's card preview.
-- **Property types**: All Notion property types are rendered—including formulas, rollups, relations, people, files, unique IDs, places, and buttons (rendered empty).
+- **Property types**: All Notion property types are rendered, including formulas, rollups, relations, people, files, unique IDs, places, and buttons (rendered empty).
 - **Multi-view tabs**: Enable **Show all views** under **Content** to let visitors switch between up to 20 Notion views using tabs.
-- **Search**: Databases with 10 or more rows can be searched. Long lists show 50 rows at first; printed pages contain them all.
+- **Search & paging**: Databases with 10+ rows include a client-side search box. Long lists show 50 rows initially (with a **Show more** button); printed pages include every row.
 - **Row links**: Entries whose Notion pages are synced link straight to your WordPress site; unsynced rows link to Notion.
-- **Refresh cadence**: Because Notion doesn't bump a host page's `last_edited_time` when an embedded database changes, pages with inline databases refresh automatically about once per hour, or immediately on a manual sync. Databases placed with `[foldship_database]` are refreshed by every completed sync.
+- **Refresh cadence**: Because Notion doesn't bump a host page's `last_edited_time` when an embedded database changes, pages with inline databases refresh automatically about once per hour, or immediately on a manual sync. Standalone databases embedded with `[foldship_database]` refresh after every completed sync.
 
 | Notion view | On WordPress |
 | --- | --- |
