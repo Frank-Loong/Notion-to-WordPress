@@ -51,6 +51,7 @@ jobs:
       - name: The committed files belong to these sources
         run: test -z "$(git status --porcelain)" || { git status --short; exit 1; }
       - run: npm run build:verify
+      - run: npm run site
 
   wordpress:
     name: WordPress ${{ matrix.wordpress }}, PHP ${{ matrix.php }}

@@ -54,7 +54,7 @@ Foldship is an independent open-source project and is not affiliated with or end
 3. Under **Content access**, select the databases and pages you want to publish.
 4. In WordPress, open **Foldship**, paste the token, choose what to publish, and click **Connect and sync**.
 
-Documentation: [English](https://github.com/Frank-Loong/Foldship/blob/main/docs/Wiki.md) · [中文](https://github.com/Frank-Loong/Foldship/blob/main/docs/Wiki.zh_CN.md)
+Website & demo: https://foldship.frankloong.com · Docs: [English](https://github.com/Frank-Loong/Foldship/blob/main/docs/Wiki.md) · [中文](https://github.com/Frank-Loong/Foldship/blob/main/docs/Wiki.zh_CN.md)
 
 == Frequently Asked Questions ==
 = Why didn't a page publish publicly? =

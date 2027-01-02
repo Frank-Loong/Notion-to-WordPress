@@ -96,7 +96,7 @@ class Import_Coordinator {
 			$id       = (string) $id;
 			$page     = $this->pages[ $id ]['page'] ?? null;
 			$metadata = is_array( $page ) ? $this->metadata( $page, 0 ) : array();
-			$action   = isset( $this->posts()[ $id ] ) || ( $metadata && Settings::get( 'adopt_posts' ) && Integrator::find_post_to_adopt( $metadata ) > 0 ) ? 'update' : 'create';
+			$action   = isset( $this->posts()[ $id ] ) || ( $metadata && Settings::get( 'adopt_posts' ) && Integrator::find_post_to_adopt( $metadata, false ) > 0 ) ? 'update' : 'create';
 			$pages[]  = array(
 				'id'     => $id,
 				'title'  => $this->page_label( $id ),

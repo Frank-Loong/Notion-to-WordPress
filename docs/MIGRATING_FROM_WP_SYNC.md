@@ -1,4 +1,4 @@
-[Foldship](../README.md) · [User Guide](Wiki.md) · [Supported Content](CONTENT_COMPATIBILITY.md) · [Architecture](PROJECT_OVERVIEW.md) · [Developer Guide](DEVELOPER_GUIDE.md)
+[Foldship](../README.md) · [User Guide](Wiki.md) · [Supported Content](CONTENT_COMPATIBILITY.md) · [Architecture](PROJECT_OVERVIEW.md) · [Developer Guide](DEVELOPER_GUIDE.md) · [中文](MIGRATING_FROM_WP_SYNC-zh_CN.md)
 
 # Migrating from WP Sync for Notion to Foldship
 
@@ -20,7 +20,7 @@ This guide moves a site from WP Sync for Notion to Foldship without publishing a
 
 *Status checked on January 2, 2027.*
 
-On November 22, 2026, backdoored releases of six WP connect plugins, including WP Sync for Notion 1.7.4, were submitted to WordPress.org ([CVE-2026-135202](https://www.cve.org/CVERecord?id=CVE-2026-135202), CVSS 9.8). WordPress.org's release hold stopped them before they reached any site. Three of the six plugins have since been restored. WP Sync for Notion is still [temporarily closed](https://wordpress.org/plugins/wp-sync-for-notion/) pending a full review, and the vendor has submitted a clean version, 1.7.5. The vendor keeps an [incident page](https://wpconnect.co/security-incident-november-2026/) up to date.
+On November 22, 2026, backdoored releases of six WP connect plugins, including WP Sync for Notion 1.7.4, were submitted to WordPress.org ([CVE-2026-135202](https://www.cve.org/CVERecord?id=CVE-2026-135202), CVSS 9.8). WordPress.org's release hold stopped them before they reached any site. Three of the six plugins have since been restored. WP Sync for Notion remains [temporarily closed](https://wordpress.org/plugins/wp-sync-for-notion/) (closed as of December 21, 2026) pending a full review, and the vendor has submitted a clean version, 1.7.5. The vendor keeps an [incident page](https://wpconnect.co/security-incident-november-2026/) up to date.
 
 **If you installed the plugin from WordPress.org, you did not receive the backdoored release.** You don't need to clean up your site, and waiting for 1.7.5 is a reasonable choice. Until the review is finished, though, the free version can't be installed or updated from WordPress.org.
 
