@@ -29,6 +29,8 @@ try {
     assert.ok(fs.readFileSync(packed).equals(archive), `packing ${file} again gives another archive`);
   }
   const [release, directory] = Object.values(archives).map(archive => unzipSync(archive));
+  const readmeSize = release[`${name}/readme.txt`].length;
+  assert.ok(readmeSize <= 10_000, `readme.txt has ${readmeSize} bytes, WordPress.org may cut it after 10 KB: move old releases to CHANGELOG.md`);
 
   const entries = Object.keys(release);
   for (const required of [
