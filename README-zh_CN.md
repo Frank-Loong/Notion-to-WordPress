@@ -27,24 +27,24 @@
 
 ## 为什么选 Foldship？
 
-市面上的 Notion → WordPress 工具，常见的问题是内嵌数据库被压平、内容要经过另一套服务，或者常用功能要付费才能用。Foldship 就运行在你的 WordPress 站点里，直接连 Notion，所有功能完整开源。
+Foldship 就运行在你的 WordPress 站点里，直接连 Notion。它和同类工具的区别主要有两点：内嵌数据库会按你在 Notion 里搭好的视图呈现，10 种全部支持；WooCommerce、ACF、SEO、多语言和 Webhook 都包含在免费开源的插件里。
 
 ## 与同类方案对比
 
 *竞品价格与状态核实于 2027 年 1 月 2 日。*
 
-| 能力 | Foldship | [WP Sync for Notion](https://wpconnect.co/downloads/notion-wordpress-integration/) | [Notipo](https://notipo.com/) |
-| :--- | :--- | :--- | :--- |
-| **费用与许可** | **完全免费开源（GPL-3.0）** | 免费版限 1 个连接、仅同步页面；Pro $149/年起，或 $16/月 | 开源（AGPL-3.0），可免费自托管；托管版免费 5 篇/月，Pro $19/月 |
-| **运行架构** | **WordPress 插件，直连 Notion** | WordPress 插件，直连 Notion | 托管 SaaS，或独立的自托管应用 |
-| **WordPress.org 状态** | 尚未上架 | 免费版临时关闭，等待审核 | 无需插件 |
-| **Notion 数据库视图** | **表格、看板、画廊、列表、日历、时间线、图表、地图、表单（以链接呈现）、仪表盘** | 仅表格 | 不支持内嵌数据库 |
-| **上传的图片** | **下载去重到媒体库（可选 R2）** | 下载到媒体库 | 上传到媒体库 |
-| **ACF / 自定义文章类型 / SEO 插件** | **全部免费内置** | 需 Pro | SEO 字段、分类和标签 |
-| **WooCommerce 商品 / 多语言** | **全部免费内置（Polylang、WPML）** | Pro 支持 Weglot、TranslatePress；未列出 WooCommerce | 未列出 |
-| **同步方式** | **增量同步 + Webhook + 断点续传** | 手动或定时；即时同步需 Pro | 改状态触发；即时 Webhook 需 Pro |
-| **接管已有 WordPress 文章** | **可按 Slug 认领（需开启）** | 只能更新由它创建的文章 | 文档未说明 |
-| **AI / MCP** | **WordPress Abilities API (6.9+ / 7.x) + MCP Adapter** | 未提及 | 自带 MCP 服务 |
+| 能力 | Foldship | [Pagerail](https://wordpress.org/plugins/pagerail/) | [WP Sync for Notion](https://wpconnect.co/downloads/notion-wordpress-integration/) | [Notipo](https://notipo.com/) |
+| :--- | :--- | :--- | :--- | :--- |
+| **费用与许可** | **完全免费开源（GPL-3.0）** | 免费插件（GPL-2.0+），不限数据库和行数；Pro 扩展一次性 $79 起 | 免费版限 1 个连接、仅同步页面；Pro $149/年起，或 $16/月 | 开源（AGPL-3.0），可免费自托管；托管版免费 5 篇/月，Pro $19/月 |
+| **运行架构** | **WordPress 插件，直连 Notion** | WordPress 插件，直连 Notion | WordPress 插件，直连 Notion | 托管 SaaS，或独立的自托管应用 |
+| **WordPress.org 状态** | 尚未上架 | 已上架 | 免费版临时关闭，等待审核 | 无需插件 |
+| **Notion 数据库视图** | **表格、看板、画廊、列表、日历、时间线、图表、地图、表单（以链接呈现）、仪表盘** | 跳过内嵌数据库 | 仅表格 | 不支持内嵌数据库 |
+| **上传的图片** | **下载去重到媒体库（可选 R2）** | 下载去重到媒体库 | 下载到媒体库 | 上传到媒体库 |
+| **ACF / 自定义文章类型 / SEO 插件** | **全部免费内置** | 自定义文章类型免费；ACF、Yoast SEO、Rank Math 需 Pro | 需 Pro | SEO 字段、分类和标签 |
+| **WooCommerce 商品 / 多语言** | **全部免费内置（Polylang、WPML）** | 未列出 | Pro 支持 Weglot、TranslatePress；未列出 WooCommerce | 未列出 |
+| **同步方式** | **增量同步 + Webhook + 断点续传** | 增量 + 定时 + 断点续传；Webhook 需 Pro | 手动或定时；即时同步需 Pro | 改状态触发；即时 Webhook 需 Pro |
+| **接管已有 WordPress 文章** | **可按 Slug 认领（需开启）** | 可按 Slug 或 WP ID 认领（需开启） | 只能更新由它创建的文章 | 文档未说明 |
+| **AI / MCP** | **WordPress Abilities API (6.9+ / 7.x) + MCP Adapter** | 未提及 | 未提及 | 自带 MCP 服务 |
 
 ## 两步即可上手
 

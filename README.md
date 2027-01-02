@@ -27,24 +27,24 @@ Open-source Notion-to-WordPress sync that keeps every block, all 10 database vie
 
 ## Why Foldship?
 
-Notion-to-WordPress tools tend to flatten inline databases, route your content through a separate service, or keep everyday features for a paid plan. Foldship runs inside your WordPress site, talks straight to Notion, and is open source with nothing held back.
+Foldship runs inside your WordPress site and talks straight to Notion. Two things set it apart: inline databases arrive as the views you built in Notion, all 10 types of them, and the WooCommerce, ACF, SEO, multilingual, and webhook integrations are all part of the free, open-source plugin.
 
 ## How Foldship compares
 
 *Competitor pricing and status checked on January 2, 2027.*
 
-| Feature | Foldship | [WP Sync for Notion](https://wpconnect.co/downloads/notion-wordpress-integration/) | [Notipo](https://notipo.com/) |
-| :--- | :--- | :--- | :--- |
-| **Pricing & license** | **Free & open source (GPL-3.0)** | Free plugin (1 connection, pages only); Pro from $149/yr or $16/mo | Open source (AGPL-3.0), free to self-host; hosted free tier (5 posts/mo), Pro $19/mo |
-| **Architecture** | **WordPress plugin, direct to Notion** | WordPress plugin, direct to Notion | Hosted SaaS or separate self-hosted app |
-| **WordPress.org status** | Not listed yet | Free version temporarily closed, pending review | No plugin required |
-| **Notion database views** | **Table, Board, Gallery, List, Calendar, Timeline, Chart, Map, Form (as a link), Dashboard** | Table only | Inline databases not supported |
-| **Uploaded images** | **Saved and deduplicated in the WP Media Library (optional R2)** | Saved in the WP Media Library | Saved in the WP Media Library |
-| **ACF, custom post types, SEO plugins** | **Included free** | Pro | SEO metadata, categories and tags |
-| **WooCommerce products, multilingual** | **Included free (Polylang, WPML)** | Weglot and TranslatePress in Pro; WooCommerce not listed | Not listed |
-| **Sync** | **Incremental, webhooks, crash-resumable** | Manual or scheduled; instant sync in Pro | Triggered by a status change; instant webhooks in Pro |
-| **Existing WordPress posts** | **Can be adopted by matching slug (optional)** | Only updates posts it created | Not documented |
-| **AI / MCP** | **WordPress Abilities API (6.9+ / 7.x) + MCP Adapter** | Not listed | Built-in MCP server |
+| Feature | Foldship | [Pagerail](https://wordpress.org/plugins/pagerail/) | [WP Sync for Notion](https://wpconnect.co/downloads/notion-wordpress-integration/) | [Notipo](https://notipo.com/) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pricing & license** | **Free & open source (GPL-3.0)** | Free plugin (GPL-2.0+), unlimited databases and rows; Pro add-on from $79, one-time | Free plugin (1 connection, pages only); Pro from $149/yr or $16/mo | Open source (AGPL-3.0), free to self-host; hosted free tier (5 posts/mo), Pro $19/mo |
+| **Architecture** | **WordPress plugin, direct to Notion** | WordPress plugin, direct to Notion | WordPress plugin, direct to Notion | Hosted SaaS or separate self-hosted app |
+| **WordPress.org status** | Not listed yet | Listed | Free version temporarily closed, pending review | No plugin required |
+| **Notion database views** | **Table, Board, Gallery, List, Calendar, Timeline, Chart, Map, Form (as a link), Dashboard** | Inline databases are skipped | Table only | Inline databases not supported |
+| **Uploaded images** | **Saved and deduplicated in the WP Media Library (optional R2)** | Saved and deduplicated in the WP Media Library | Saved in the WP Media Library | Saved in the WP Media Library |
+| **ACF, custom post types, SEO plugins** | **Included free** | Custom post types free; ACF, Yoast SEO and Rank Math in Pro | Pro | SEO metadata, categories and tags |
+| **WooCommerce products, multilingual** | **Included free (Polylang, WPML)** | Not listed | Weglot and TranslatePress in Pro; WooCommerce not listed | Not listed |
+| **Sync** | **Incremental, webhooks, crash-resumable** | Incremental, scheduled, resumable; webhooks in Pro | Manual or scheduled; instant sync in Pro | Triggered by a status change; instant webhooks in Pro |
+| **Existing WordPress posts** | **Can be adopted by matching slug (optional)** | Can be adopted by slug or WP ID (optional) | Only updates posts it created | Not documented |
+| **AI / MCP** | **WordPress Abilities API (6.9+ / 7.x) + MCP Adapter** | Not listed | Not listed | Built-in MCP server |
 
 ## Up and running in two steps
 
