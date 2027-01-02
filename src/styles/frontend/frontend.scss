@@ -427,14 +427,17 @@ $tokens: (
 
 /* ---------- Navigation ---------- */
 
-.notion-table-of-contents ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+/* A class written more than once comes out above `.post-content ul` and the like in themes. */
+.notion-table-of-contents.notion-table-of-contents.notion-table-of-contents {
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-.notion-table-of-contents li {
-  margin: 0.35em 0;
+  li {
+    margin: 0.35em 0;
+  }
 }
 
 .notion-table-of-contents a,
@@ -607,7 +610,7 @@ $tokens: (
   overflow-x: auto;
 }
 
-.notion-table {
+.notion-table.notion-table {
   width: 100%;
   margin: 0;
   border: 0;
@@ -632,13 +635,13 @@ $tokens: (
     background-color: var(--notion-surface);
   }
 
-  &-title-cell {
+  .notion-table-title-cell {
     min-width: 12em;
     font-weight: 500;
   }
 }
 
-.notion-table .notion-table-number {
+.notion-table .notion-table-number.notion-table-number {
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
@@ -747,7 +750,7 @@ pre.mermaid {
   }
 }
 
-.notion-kb-nav {
+.notion-kb-nav.notion-kb-nav.notion-kb-nav {
   margin-block: 1.5em;
   padding: 0.9em 1.1em;
   border: 1px solid var(--notion-line);
@@ -755,7 +758,7 @@ pre.mermaid {
   font-size: 0.95em;
   line-height: 1.55;
 
-  &-root {
+  .notion-kb-nav-root {
     margin-bottom: 0.55em;
     padding-bottom: 0.45em;
     border-bottom: 1px solid var(--notion-line);
@@ -791,7 +794,7 @@ pre.mermaid {
     }
   }
 
-  &-group {
+  .notion-kb-nav-group {
     > summary {
       cursor: pointer;
     }

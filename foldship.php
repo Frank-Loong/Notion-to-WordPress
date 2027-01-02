@@ -8,7 +8,7 @@
  * Plugin Name:       Foldship
  * Plugin URI:        https://github.com/Frank-Loong/Foldship
  * Description:       Publishes Notion databases as WordPress posts and keeps them up to date.
- * Version: 2.16.3
+ * Version: 2.16.4
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Frank-Loong
@@ -37,7 +37,7 @@ if ( defined( 'FOLDSHIP_FILE' ) ) {
 }
 
 define( 'FOLDSHIP_FILE', __FILE__ );
-define( 'FOLDSHIP_VERSION', '2.16.3' );
+define( 'FOLDSHIP_VERSION', '2.16.4' );
 
 require_once __DIR__ . '/includes/framework/Autoloader.php';
 Autoloader::register( __DIR__ );

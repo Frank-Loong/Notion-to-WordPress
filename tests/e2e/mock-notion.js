@@ -250,6 +250,9 @@ function route(method, url, body, version) {
   }
   if ((m = path.match(/^views\/([^/]+)$/)) && method === 'GET') {
     const view = db.views[key(m[1])];
+    // Notion lists the views of some kinds, but does not give them out.
+    if (view?.type === 'feed')
+      return error(400, 'validation_error', 'Unsupported view type: feed');
     return view
       ? { status: 200, body: view }
       : error(404, 'object_not_found', 'Could not find view');

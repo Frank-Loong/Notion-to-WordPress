@@ -44,6 +44,7 @@ To see everything live at once, compare [the source page in Notion](https://fran
 - **Card covers**: Gallery and board cards display either the page cover or the first image from the property configured as the view's card preview.
 - **Property types**: All Notion property types are rendered, including formulas, rollups, relations, people, files, unique IDs, places, and buttons (rendered empty).
 - **Multi-view tabs**: Enable **Show all views** under **Content** to let visitors switch between up to 20 Notion views using tabs.
+- **Views that cannot be read**: Notion’s API does not give out some views, such as the feed. They are left out, and the other views are shown as usual.
 - **Search & paging**: Databases with 10+ rows include a client-side search box. Long lists show 50 rows initially (with a **Show more** button); printed pages include every row.
 - **Row links**: Entries whose Notion pages are synced link straight to your WordPress site; unsynced rows link to Notion.
 - **Refresh cadence**: Because Notion doesn't bump a host page's `last_edited_time` when an embedded database changes, pages with inline databases refresh automatically about once per hour, or immediately on a manual sync. Standalone databases embedded with `[foldship_database]` refresh after every completed sync.
