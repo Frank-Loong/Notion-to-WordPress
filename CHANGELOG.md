@@ -2,6 +2,10 @@
 
 `readme.txt` lists the latest releases only, because WordPress.org may cut it after 10 KB. Versions before 2.2.0 are on the [Releases page](https://github.com/Frank-Loong/Foldship/releases).
 
+## 2.16.3
+
+* Fixed: Themes that style post lists and checkboxes no longer put bullets before to-dos or push their checkboxes out of line.
+
 ## 2.16.2
 
 * Fixed: A database shared with NotionNext published the rows that set up that site. Menu, SubMenu, Notice, and Config rows are no longer published, and posts made from them move to the trash with the next sync.

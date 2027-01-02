@@ -146,13 +146,15 @@ span[class*="notion-color-"][class*="_background"] {
   margin-inline-end: 0.35em;
 }
 
-.notion-to-do-list {
+/* Themes give the lists and checkboxes of a post styles of their own: the class is repeated to outweigh them. */
+.notion-to-do-list.notion-to-do-list.notion-to-do-list {
   padding-inline-start: 0;
   list-style: none;
 
   li {
     position: relative;
     padding-inline-start: 1.8em;
+    list-style: none;
   }
 
   /* Themes style labels for their forms. */
@@ -164,7 +166,7 @@ span[class*="notion-color-"][class*="_background"] {
     font: inherit;
   }
 
-  input {
+  input[type='checkbox'] {
     position: absolute;
     inset-inline-start: 0.2em;
     top: 0.45em;
