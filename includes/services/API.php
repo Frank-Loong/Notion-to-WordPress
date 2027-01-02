@@ -50,7 +50,7 @@ class API {
 			if ( Settings::is_api_key( $api_key ) ) {
 				$this->api_key = $api_key;
 			} else {
-				Logger::warning_log( 'The Notion secret is not valid.', 'API Configuration' );
+				Logger::warning_log( 'The Notion key is not valid.', 'API Configuration' );
 			}
 		}
 		$this->concurrency = max( 1, min( 10, (int) Settings::get( 'concurrent_requests' ) ) );
@@ -167,8 +167,10 @@ class API {
 
 		$body        = is_array( $body ) ? $body : array();
 		$retry_after = wp_remote_retrieve_header( $response, 'retry-after' );
-		/* translators: %1$d: HTTP status code, %2$s: error message returned by Notion. */
-		$message = sprintf( __( 'Notion API error (%1$d): %2$s', 'foldship' ), $status, (string) ( $body['message'] ?? __( 'The response could not be read', 'foldship' ) ) );
+		$message     = 401 === $status
+			? __( 'Notion does not accept this key. It may have expired. Copy it again from your connection in Notion.', 'foldship' )
+			/* translators: %1$d: HTTP status code, %2$s: error message returned by Notion. */
+			: sprintf( __( 'Notion API error (%1$d): %2$s', 'foldship' ), $status, (string) ( $body['message'] ?? __( 'The response could not be read', 'foldship' ) ) );
 		return new API_Exception( $message, $status >= 200 && $status < 300 ? 502 : $status, $body, is_numeric( $retry_after ) ? max( 0.0, (float) $retry_after ) : null );
 	}
 

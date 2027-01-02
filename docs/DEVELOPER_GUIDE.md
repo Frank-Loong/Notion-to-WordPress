@@ -42,7 +42,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | `tests/e2e/run.sh --plugins` | Live integration tests against real ACF, Meta Box, Pods, All in One SEO, Polylang, WooCommerce, and MCP Adapter installed from WordPress.org |
 | `tests/e2e/run.sh --packages` | Built ZIP verification: upgrades from the previous release, switching between GitHub and WordPress.org editions, and Plugin Check (run `npm run build` first; requires WP-CLI) |
 | `tests/e2e/run.sh --live` | Sync test against a real Notion database (see below) |
-| `tests/e2e/run.sh --demo images` | Regenerates English and Chinese documentation screenshots and demos (requires `ffmpeg` and Internet access, because the film shows the real Notion) |
+| `tests/e2e/run.sh --demo images` | Regenerates English and Chinese documentation screenshots and demos (requires `ffmpeg` with SVT-AV1 and Internet access, because the film shows the real Notion) |
 | `FOLDSHIP_WP_VERSION=6.0 tests/e2e/run.sh` | Runs the suite against a specific WordPress version (defaults to `latest`) |
 | `UPDATE_SNAPSHOTS=1 composer test` | Updates converter HTML snapshots under `tests/snapshots` (review diffs carefully) |
 
@@ -54,8 +54,8 @@ WP-CLI scenarios run automatically when `wp` is on `PATH` or pointed to via `FOL
 
 `.github/workflows/weekly.yml` runs the full test suite every Monday against the latest WordPress release to catch upstream regressions early. If you add two repository secrets, it also runs a live sync test against Notion:
 
-1. Create a read-only Notion internal integration and connect it to a test database containing a few sample pages.
-2. In your GitHub repo, go to **Settings → Secrets and variables → Actions** and add `NOTION_TEST_TOKEN` (the integration secret) and `NOTION_TEST_DATABASE` (the database URL).
+1. Create a Notion connection that can only read content, and give it access to a test database containing a few sample pages.
+2. In your GitHub repo, go to **Settings → Secrets and variables → Actions** and add `NOTION_TEST_TOKEN` (the API token) and `NOTION_TEST_DATABASE` (the database URL).
 
 Because workflow logs are public, CI prints only block counts and types. To inspect full output locally:
 

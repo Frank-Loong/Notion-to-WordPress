@@ -14,6 +14,7 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/hero-still.webp">
+  <source type="image/avif" srcset="images/hero.avif">
   <img src="images/hero.webp" alt="The same page in Notion and in WordPress, side by side: text, lists, columns, tabs, code, math, media, embeds, and every database view" width="100%">
 </picture>
 
@@ -25,9 +26,9 @@ Want a look first? The [live demo](https://playground.wordpress.net/?blueprint-u
 
 ## Up and running in two steps
 
-Paste your Notion integration secret, pick a database or page from the list, and sync. Everything else works out of the box with sensible defaults.
+Paste the API token of your Notion connection, pick a database or page from the list, and sync. Everything else works out of the box with sensible defaults.
 
-<img src="images/demo-setup.webp" alt="Demo: pasting an integration secret and syncing a whole blog" width="100%">
+<img src="images/demo-setup.webp" alt="Demo: pasting an API token and syncing a whole blog" width="100%">
 
 ## Database views, just like Notion
 
@@ -61,8 +62,8 @@ The admin interface is translated into 24 languages, including RTL support.
 Requires WordPress 6.0+ and PHP 8.0+.
 
 1. Download `foldship-<version>.zip` from [Releases](https://github.com/Frank-Loong/Foldship/releases/latest) and upload it under **Plugins → Add New → Upload Plugin**.
-2. Create an [internal integration](https://www.notion.so/profile/integrations) in Notion and grant it access to your database or page via **··· → Connections**.
-3. Open **Foldship** in WordPress, paste your integration secret, pick a source from the list, and click **Connect and sync**.
+2. In Notion, create a connection under [**Developer connections**](https://app.notion.com/developers/connections). Copy its API token from **Configuration**, and choose your databases and pages under **Content access**.
+3. Open **Foldship** in WordPress, paste the token, pick a source from the list, and click **Connect and sync**.
 
 Updates appear under **Dashboard → Updates** just like any other plugin. See the [User Guide](docs/Wiki.md) for Notion templates, field mapping, webhooks, shortcodes, AI assistants, and troubleshooting.
 

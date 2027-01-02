@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Shows Notion databases on any page of the site, via the [foldship_database] shortcode.
  *
  * Only databases from the settings can be shown. Otherwise everybody who may write a draft
- * could read whatever the integration has access to. Every sync renders them again, so
+ * could read whatever the connection has access to. Every sync renders them again, so
  * visitors never wait for Notion, and still see the last state while it is down.
  */
 final class Placed_Databases {

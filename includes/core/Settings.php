@@ -199,7 +199,7 @@ class Settings {
 		} elseif ( '' !== $api_key ) {
 			// The page never shows the key, so an empty field means "unchanged".
 			if ( ! self::is_api_key( $api_key ) ) {
-				return new WP_Error( 'invalid', __( 'This does not look like a key. Copy the complete secret from the Notion integration page.', 'foldship' ), 'notion_api_key' );
+				return new WP_Error( 'invalid', __( 'This does not look like a key. Copy the complete API token from your connection in Notion.', 'foldship' ), 'notion_api_key' );
 			}
 			$settings['notion_api_key'] = $api_key;
 		}

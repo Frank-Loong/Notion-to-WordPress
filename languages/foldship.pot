@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Foldship 2.16.0\n"
+"Project-Id-Version: Foldship 2.16.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Frank-Loong/Foldship/issues\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -321,14 +321,16 @@ msgstr ""
 msgid "Enter a valid Notion key first."
 msgstr ""
 
-#: admin/Settings_Page.php
-msgid "Notion does not accept this key. Please copy it again."
+#: admin/Settings_Page.php includes/services/API.php
+msgid ""
+"Notion does not accept this key. It may have expired. Copy it again from "
+"your connection in Notion."
 msgstr ""
 
 #: admin/Settings_Page.php
 msgid ""
-"Not found. Open the database or page in Notion and choose your integration "
-"under “Connections” in the “···” menu."
+"Not found. In Notion, open your connection and choose the database or page "
+"under “Content access”."
 msgstr ""
 
 #: admin/Settings_Page.php includes/core/Settings.php
@@ -715,9 +717,8 @@ msgstr ""
 
 #: admin/Settings_Page.php
 msgid ""
-"The key works, but nothing is shared with it yet. In Notion, open the "
-"database or page and choose your integration under “Connections” in the "
-"“···” menu."
+"The key works, but it cannot read anything yet. In Notion, open your "
+"connection and choose the databases or pages under “Content access”."
 msgstr ""
 
 #: admin/Settings_Page.php
@@ -941,7 +942,7 @@ msgid "Notion key"
 msgstr ""
 
 #: admin/views/connection.php
-msgid "Internal integration secret"
+msgid "API token"
 msgstr ""
 
 #: admin/views/connection.php
@@ -974,12 +975,12 @@ msgstr ""
 
 #: admin/views/connection.php
 msgid ""
-"Give access in Notion first: open the database or page and choose your "
-"integration under “Connections” in the “···” menu."
+"Give access in Notion first: open your connection and choose the databases "
+"or pages under “Content access”."
 msgstr ""
 
 #: admin/views/connection.php
-msgid "Also shared with the integration"
+msgid "Also shared with the connection"
 msgstr ""
 
 #: admin/views/content.php
@@ -1381,7 +1382,7 @@ msgid "Write the address of the post to"
 msgstr ""
 
 #: admin/views/mapping.php
-msgid "The integration needs the capability to update content for this."
+msgid "The connection needs the capability to update content for this."
 msgstr ""
 
 #: admin/views/mapping.php
@@ -1402,11 +1403,11 @@ msgid "Paste the Notion key"
 msgstr ""
 
 #: admin/views/overview.php
-msgid "Create an internal integration in Notion, then copy its secret."
+msgid "In Notion, create a connection and copy its API token."
 msgstr ""
 
 #: admin/views/overview.php admin/views/sync.php
-msgid "Open Notion integrations"
+msgid "Open developer connections"
 msgstr ""
 
 #: admin/views/overview.php
@@ -1415,9 +1416,8 @@ msgstr ""
 
 #: admin/views/overview.php
 msgid ""
-"In Notion, open the database or page and choose the integration under "
-"“Connections” in the “···” menu. It then appears here. You can also paste "
-"its link."
+"In Notion, open your connection and choose the databases or pages under "
+"“Content access”. They then appear here. You can also paste a link."
 msgstr ""
 
 #: admin/views/overview.php
@@ -1709,8 +1709,8 @@ msgstr ""
 
 #: admin/views/sync.php
 msgid ""
-"Open your integration in Notion, create a subscription on its Webhooks page, "
-"and paste this address:"
+"Open your connection in Notion, create a subscription under “Webhooks”, and "
+"paste this address:"
 msgstr ""
 
 #: admin/views/sync.php includes/framework/Frontend.php
@@ -1753,8 +1753,8 @@ msgstr ""
 
 #: includes/core/Settings.php
 msgid ""
-"This does not look like a key. Copy the complete secret from the Notion "
-"integration page."
+"This does not look like a key. Copy the complete API token from your "
+"connection in Notion."
 msgstr ""
 
 #: includes/core/Settings.php includes/handlers/Notifier.php
@@ -1847,7 +1847,7 @@ msgstr ""
 
 #: includes/handlers/Import_Coordinator.php
 msgid ""
-"The integration may not change pages. In its settings in Notion, allow it to "
+"The connection may not change pages. In its settings in Notion, allow it to "
 "update content."
 msgstr ""
 

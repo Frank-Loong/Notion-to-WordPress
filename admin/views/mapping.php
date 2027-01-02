@@ -145,7 +145,7 @@ $form->close( __( 'Saved as WordPress custom fields. Advanced Custom Fields, Met
 
 $form->open( __( 'Address in Notion', 'foldship' ) );
 $print_name( 'address_property', 'address_property', __( 'Write the address of the post to', 'foldship' ), __( 'A property of the type URL or text. Leave it empty, and the plugin changes nothing in Notion.', 'foldship' ), (string) $settings['address_property'], '', 'properties' );
-$form->close( __( 'The integration needs the capability to update content for this.', 'foldship' ) );
+$form->close( __( 'The connection needs the capability to update content for this.', 'foldship' ) );
 ?>
 <section class="foldship-group">
 	<div class="foldship-rows"><div class="foldship-row"><?php Form::button( __( 'Restore default names', 'foldship' ), 'foldship-reset-mapping', 'is-plain' ); ?></div></div>

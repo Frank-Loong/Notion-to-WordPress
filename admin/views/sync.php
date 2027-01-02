@@ -81,7 +81,7 @@ $form->toggle( 'webhook_enabled', __( 'Receive change notifications from Notion'
 <div id="foldship-webhook" class="foldship-subrows" hidden>
 	<ol class="foldship-steps">
 		<li>
-			<label for="webhook_url"><?php esc_html_e( 'Open your integration in Notion, create a subscription on its Webhooks page, and paste this address:', 'foldship' ); ?></label>
+			<label for="webhook_url"><?php esc_html_e( 'Open your connection in Notion, create a subscription under “Webhooks”, and paste this address:', 'foldship' ); ?></label>
 			<div class="foldship-input-group">
 				<?php
 				Form::input(
@@ -98,7 +98,7 @@ $form->toggle( 'webhook_enabled', __( 'Receive change notifications from Notion'
 			<?php if ( 0 !== strpos( $webhook_url, 'https://' ) ) : ?>
 				<p class="foldship-help is-warning"><?php esc_html_e( 'Notion only accepts public addresses that start with https://. Turn on HTTPS for your site first.', 'foldship' ); ?></p>
 			<?php endif; ?>
-			<p class="foldship-help"><?php Form::link( __( 'Open Notion integrations', 'foldship' ), 'https://www.notion.so/my-integrations' ); ?></p>
+			<p class="foldship-help"><?php Form::link( __( 'Open developer connections', 'foldship' ), 'https://app.notion.com/developers/connections' ); ?></p>
 		</li>
 		<li>
 			<label for="verification_token"><?php esc_html_e( 'Notion sends a verification token right away, and it appears here by itself. Paste it back into Notion:', 'foldship' ); ?></label>

@@ -212,10 +212,10 @@ final class Settings_Page {
 			return $read( new API( $api_key ) );
 		} catch ( API_Exception $error ) {
 			if ( 401 === $error->getCode() ) {
-				return new WP_Error( 'invalid', __( 'Notion does not accept this key. Please copy it again.', 'foldship' ), 'notion_api_key' );
+				return new WP_Error( 'invalid', __( 'Notion does not accept this key. It may have expired. Copy it again from your connection in Notion.', 'foldship' ), 'notion_api_key' );
 			}
 			if ( $error->is_inaccessible() ) {
-				return new WP_Error( 'invalid', __( 'Not found. Open the database or page in Notion and choose your integration under “Connections” in the “···” menu.', 'foldship' ), 'database' );
+				return new WP_Error( 'invalid', __( 'Not found. In Notion, open your connection and choose the database or page under “Content access”.', 'foldship' ), 'database' );
 			}
 			throw $error;
 		}
@@ -584,7 +584,7 @@ final class Settings_Page {
 			'untitled'          => __( 'Untitled', 'foldship' ),
 			'open_in_notion'    => __( 'Open in Notion', 'foldship' ),
 			'finding'           => __( 'Looking for what the key can read…', 'foldship' ),
-			'nothing_shared'    => __( 'The key works, but nothing is shared with it yet. In Notion, open the database or page and choose your integration under “Connections” in the “···” menu.', 'foldship' ),
+			'nothing_shared'    => __( 'The key works, but it cannot read anything yet. In Notion, open your connection and choose the databases or pages under “Content access”.', 'foldship' ),
 			'pages_only'        => __( 'Pages without a database have no properties. Their title and cover are used.', 'foldship' ),
 			'reading'           => __( 'Reading properties…', 'foldship' ),
 			'no_properties'     => __( 'The properties of the database could not be read. Check the Connection page.', 'foldship' ),

@@ -57,7 +57,7 @@ final class Address_Writer {
 			return true;
 		}
 		list( $name, $type ) = $property;
-		// The first one shows whether the integration may write at all.
+		// The first one shows whether the connection may write at all.
 		$batches = array_merge( array( array_slice( $posts, 0, 1, true ) ), array_chunk( array_slice( $posts, 1, null, true ), self::BATCH, true ) );
 		foreach ( $batches as $batch ) {
 			$addresses = array_map( array( self::class, 'address' ), $batch );

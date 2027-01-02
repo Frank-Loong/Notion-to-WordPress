@@ -22,7 +22,7 @@
 | PHP | 8.0 or later with `curl`, `mbstring`, and `json`; `dom` is recommended for bookmark link cards |
 | Database | MySQL or MariaDB |
 | Outbound network | Server can reach `api.notion.com` and Notion's file hosts (`*.amazonaws.com`, `*.notionusercontent.com`) |
-| Notion permissions | Permission to create an internal integration and connect it to your database or page |
+| Notion permissions | Permission to create a connection and give it access to your database or page |
 
 > [!TIP]
 > If your WordPress site already has live content, test your first sync on a staging site before connecting production.
@@ -45,17 +45,22 @@ Only a title property is required. If your database has no status property, sync
 
 **No database needed for handbooks:** You can also pick a regular Notion page as a source. Foldship publishes it together with all of its nested subpages in the same hierarchy, which works well for documentation and knowledge bases. Standalone pages have no database properties, so Foldship uses their title and cover image.
 
-### 2. Create a Notion internal integration
+### 2. Create a connection in Notion
 
-1. Open [Notion Integrations](https://www.notion.so/profile/integrations) and create a new **internal integration** inside the workspace that holds your database.
-2. **Read content** is the only capability required. To match WordPress authors by email, also enable **Read user information including email addresses**. Foldship never modifies Notion unless you opt in to [writing post URLs back to Notion](#writing-post-urls-back-to-notion).
-3. Copy the integration secret (starts with `ntn_` or `secret_`).
+1. Open [**Developer connections**](https://app.notion.com/developers/connections) in the workspace that holds your database, and click **New connection**. Give it a name, choose **API token** as the authentication method, and leave the token without an expiration date. If Notion shows no developer tools, turn them on in its settings under **Developer** first.
+2. Under **Configuration**, **Read content** is the only capability required. To match WordPress authors by email, also enable **Read user information including email addresses**. Foldship never modifies Notion unless you opt in to [writing post URLs back to Notion](#writing-post-urls-back-to-notion).
+3. Copy the **API token** from the same place. It starts with `ntn_`.
 
-### 3. Share your database or page with the integration
+> [!IMPORTANT]
+> By default, a token never expires. If you give it an expiration date or replace it in Notion, syncing stops until you paste the new token into Foldship. Your posts stay as they are.
 
-Open your Notion database or page, click the **···** menu in the top-right corner, go to **Connections**, and add the integration you just created.
+### 3. Choose what the connection may read
 
-<img src="../images/notion-connect.webp" alt="Demo: creating the integration, copying its secret, and choosing it under Connections" width="600">
+Open **Content access** of the connection, click **Edit access**, and choose your databases and pages. Everything inside a page is included.
+
+You can do the same from a page: open its **···** menu, then **Connections**, and add your connection.
+
+<img src="../images/notion-connect.webp" alt="Demo: creating a connection, copying its API token, and choosing a database under Content access" width="600">
 
 *Simplified drawing of steps 2 and 3. Notion itself looks a little different.*
 
@@ -71,7 +76,7 @@ wp plugin install foldship-<version>.zip --activate
 
 ### 5. Connect and run your first sync
 
-1. Open **Foldship** in WordPress and paste your integration secret. Every database and top-level page shared with that integration appears below; click one to select it. Newly shared items can take a few seconds to appear in Notion's search index. Click **Look again** or paste the Notion link directly if yours isn't listed yet.
+1. Open **Foldship** in WordPress and paste your API token. Every database and top-level page shared with that connection appears below; click one to select it. Newly shared items can take a few seconds to appear in Notion's search index. Click **Look again** or paste the Notion link directly if yours isn't listed yet.
 2. Click **Connect and sync**. Any validation or connection errors appear inline right below the relevant field.
 
 Once syncing starts, feel free to close the tab; it keeps running in the background. When it finishes, **Overview** shows counts of imported, updated, removed, and failed pages, along with the exact reason for any failures. Below that are the posts that changed last, each with a link to its page in Notion. If everything arrived as drafts, **Overview** tells you why and where to change it.
@@ -80,7 +85,7 @@ Once syncing starts, feel free to close the tab; it keeps running in the backgro
 
 <img src="../images/demo-setup.webp" alt="Demo: connecting a Notion database and running the initial sync" width="720">
 
-You can connect additional databases and pages anytime under **Connection**. Unconnected items shared with your integration are listed there for one-click addition. Each source can define its own default post type and fallback status; field mappings are shared across databases.
+You can connect additional databases and pages anytime under **Connection**. Unconnected items shared with your connection are listed there for one-click addition. Each source can define its own default post type and fallback status; field mappings are shared across databases.
 
 <img src="../images/settings-connection.png" alt="Foldship Connection settings" width="720">
 
@@ -102,7 +107,7 @@ With several conditions, a page has to meet all of them, for example `Site` is `
 
 The names under **Fields** apply to all databases. If one of them calls a property something else, expand it under **Connection**, open **Different property names**, and fill in just that name. Everything you leave empty keeps using **Fields**.
 
-### Keeping the integration secret in `wp-config.php`
+### Keeping the API token in `wp-config.php`
 
 If you prefer not to store your Notion key in the WordPress database, define it in `wp-config.php`:
 
@@ -129,7 +134,7 @@ On the next sync, Foldship links and updates that post in place, preserving its 
 
 Only one sync runs at a time. Jobs execute in short, checkpointed steps so they survive timeouts and crashes cleanly. Rate limits and transient Notion outages are retried automatically, and any page that still fails is retried on the next run.
 
-If Notion remains unreachable for 24 hours (for instance, after revoking an integration), Foldship sends a single alert email to the site administrator explaining why. You can toggle this under **Sync → Email when syncing stops working**.
+If Notion remains unreachable for 24 hours (for instance, after the token has expired), Foldship sends a single alert email to the site administrator explaining why. You can toggle this under **Sync → Email when syncing stops working**.
 
 ### Messages in Slack, Discord, and other chats
 
@@ -155,18 +160,18 @@ If you can't add cron jobs to your server, [foldship-edge](https://github.com/Fr
 Your site must be publicly reachable over HTTPS.
 
 1. Under **Sync**, toggle on **Receive change notifications from Notion**. It activates immediately without clicking Save.
-2. Copy the generated webhook URL. In Notion, open your integration's **Webhooks** tab, create a subscription with that URL, and subscribe to page, database, and data source events.
+2. Copy the generated webhook URL. In Notion, open your connection's **Webhooks** tab, create a subscription with that URL, and subscribe to page, database, and data source events.
 3. Notion sends a verification token right away. Foldship catches and displays it automatically; copy it and paste it back into Notion to complete verification.
 
 <img src="../images/demo-webhook.webp" alt="Demo: automatic webhook verification token capture" width="720">
 
 The status line beneath the token reports when notifications arrive and why any request was rejected. Keep your webhook URL private since it contains a secret path token. If you recreate your Notion subscription later, click **Receive a new one** first before resending the verification token.
 
-If several sites use the same Notion integration, [foldship-edge](https://github.com/Frank-Loong/foldship-edge) passes each notification on to all of them.
+If several sites use the same Notion connection, [foldship-edge](https://github.com/Frank-Loong/foldship-edge) passes each notification on to all of them.
 
 ### Triggering updates from a Notion button or automation
 
-In addition to integration webhooks, you can attach Notion's **Send webhook** action (available on paid Notion plans) to a page button or database automation using the same Foldship webhook URL. Clicking the button updates that specific page immediately. Because Notion does not sign automation webhooks, Foldship extracts only the page ID and fetches the actual content directly from Notion using your API key.
+In addition to the webhooks of a connection, you can attach Notion's **Send webhook** action (available on paid Notion plans) to a page button or database automation using the same Foldship webhook URL. Clicking the button updates that specific page immediately. Because Notion does not sign automation webhooks, Foldship extracts only the page ID and fetches the actual content directly from Notion using your API key.
 
 > [!NOTE]
 > Keep scheduled sync enabled alongside webhooks. Webhook deliveries can occasionally be delayed or dropped, and periodic cron sync catches anything missed.
@@ -237,7 +242,7 @@ A page whose type is `product` becomes a product. Set **Product** as the default
 
 ### Writing post URLs back to Notion
 
-Want to see each published permalink directly inside Notion? Add a **URL** or **Text** property to your Notion database and enter its name under **Fields → Address in Notion**. After every sync, Foldship writes the URL of new and updated published posts to that column. This is the only write Foldship ever makes to Notion. It stays off until configured, and requires enabling **Update content** on your Notion integration.
+Want to see each published permalink directly inside Notion? Add a **URL** or **Text** property to your Notion database and enter its name under **Fields → Address in Notion**. After every sync, Foldship writes the URL of new and updated published posts to that column. This is the only write Foldship ever makes to Notion. It stays off until configured, and requires enabling **Update content** under **Configuration** of your Notion connection.
 
 ## Publishing with an AI assistant
 
@@ -271,7 +276,7 @@ On WordPress 6.9 and later, assistants that support the Model Context Protocol (
 | `foldship/publish-page` | Imports one page by its Notion link, and returns its address, status, and problems |
 | `foldship/check-page` | Opens a published post like a visitor, and lists missing text, broken files and links, blocks that cannot be shown, and links that still lead to Notion |
 
-Only administrators can use them. An assistant cannot read your integration secret or change settings through Foldship, and whether a page becomes public still depends on its status in Notion. An application password gives access to everything its user may do on the site, so revoke it when you no longer need it.
+Only administrators can use them. An assistant cannot read your API token or change settings through Foldship, and whether a page becomes public still depends on its status in Notion. An application password gives access to everything its user may do on the site, so revoke it when you no longer need it.
 
 ## Multilingual sites
 
@@ -334,9 +339,9 @@ Start with the per-page errors listed on **Overview**, then inspect the logs und
 
 | Symptom | What to check |
 | --- | --- |
-| Invalid API key | Re-copy the full integration secret from Notion and confirm the integration hasn't been deleted. |
+| Invalid API key | The token may have expired or been replaced. Copy the full API token again from **Configuration** of your connection in Notion, and make sure the connection still exists. |
 | Your server cannot reach Notion | Run [foldship-engine](https://github.com/Frank-Loong/foldship-engine#wordpress) on another machine. It reads Notion there and sends the pages to your site. |
-| Database or page not found | Share the database or page with your integration under **··· → Connections**. Wait a few seconds and click **Look again**. |
+| Database or page not found | Choose the database or page under **Content access** of your connection in Notion. Wait a few seconds and click **Look again**. |
 | Syncing a database creates one page instead of posts | You pasted the URL of the parent page containing an inline database rather than the database itself. Open the database as a full page and copy its URL. |
 | Pages publish as drafts or don't appear | Verify your status property name and allowed publish values under **Fields**. |
 | Subpages take a while to update | Notion doesn't emit subpage edits in database queries, so cron checks up to 100 subpages per run. Set up a webhook for instant updates. |
