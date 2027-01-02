@@ -121,6 +121,8 @@ define( 'FOLDSHIP_API_KEY', 'ntn_…' );
 
 下次同步时，Foldship 会直接更新原文章——原链接和评论完整保留，旧正文会自动存为一条 WordPress 修订版本。由于文章状态同样以 Notion 为准，建议等页面确认可公开后再填写别名。接管机制仅适用于文章类型一致、启用了修订版本且尚未绑定其他 Notion 页面的文章。
 
+从 WP Sync for Notion 迁移过来？请看[迁移指南（英文）](MIGRATING_FROM_WP_SYNC.md)，里面写了如何接管它创建的文章，包括没有别名属性的独立页面。
+
 ## 同步方式与 Webhook
 
 | 方式 | 适用场景 |

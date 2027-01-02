@@ -121,6 +121,8 @@ By default, every Notion page creates a new WordPress post. To connect Notion pa
 
 On the next sync, Foldship links and updates that post in place, preserving its URL, comments, and original content (saved automatically as a WordPress revision). Because Notion also controls post status, wait until the page is ready to go live before assigning a live post's slug. Only posts of the same post type that support revisions and aren't already linked to Notion can be adopted.
 
+Coming from WP Sync for Notion? The [migration guide](MIGRATING_FROM_WP_SYNC.md) walks you through taking over the posts it created, including pages that have no slug property.
+
 ## Sync modes & webhooks
 
 | Mode | When to use it |
