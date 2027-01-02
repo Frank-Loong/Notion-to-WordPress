@@ -83,7 +83,7 @@ function e2e_demo_content( string $language ): array {
 		$block( 'table_of_contents', array( 'color' => 'gray' ) ),
 
 		$h( 'Text', '文字', 'text' ),
-		$p( '**Bold**, *italic*, __underlined__, ~~struck out~~, `code`, a [link](https://github.com/Frank-Loong/Foldship), $E = mc^2$, {red|red}, {blue|blue}, {green|green}, and ==highlighted==.', '**粗体**、*斜体*、__下划线__、~~删除线~~、`行内代码`、[链接](https://github.com/Frank-Loong/Foldship)、$E = mc^2$、{red|红色}、{blue|蓝色}、{green|绿色}，还有==高亮==。' ),
+		$p( '**Bold**, *italic*, __underlined__, ~~struck out~~, `code`, a [link](https://www.youtube.com/watch?v=dQw4w9WgXcQ), $E = mc^2$, {red|red}, {blue|blue}, {green|green}, and ==highlighted==.', '**粗体**、*斜体*、__下划线__、~~删除线~~、`行内代码`、[链接](https://www.youtube.com/watch?v=dQw4w9WgXcQ)、$E = mc^2$、{red|红色}、{blue|蓝色}、{green|绿色}，还有==高亮==。' ),
 		$p( 'Mention a page, [[log|The launch log]], or a date, [[2026-10-02]].', '提到一个页面：[[log|下水记录]]，或者一个日期：[[2026-10-02]]。' ),
 		$p( 'A whole paragraph in color.', '整段都可以有颜色。', array( 'color' => 'purple_background' ) ),
 		$text( 'quote', 'A quote. *We’re gonna need a bigger boat.*', '引用。*我们需要一艘更大的船。*' ),
@@ -139,7 +139,7 @@ function e2e_demo_content( string $language ): array {
 		$h( 'Links and embeds', '链接和嵌入', 'embeds' ),
 		$block( 'bookmark', array( 'url' => $say( 'https://en.wikipedia.org/wiki/Ship_of_Theseus', 'https://zh.wikipedia.org/wiki/忒修斯之船' ), 'caption' => e2e_demo_text( $say( 'A bookmark. Replace every plank: is it still the same boat?', '书签。木板全换了一遍，还是原来那条船吗？' ) ) ) ),
 		$block( 'embed', array( 'type' => 'file', 'url' => '{{file:pond.html}}', 'caption' => e2e_demo_text( $say( 'An embedded HTML file. Click the water!', '嵌入的 HTML 文件。点一下水面！' ) ) ) ),
-		$block( 'video', array( 'type' => 'external', 'external' => array( 'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' ), 'caption' => e2e_demo_text( $say( 'YouTube. An important tutorial, please watch to the end', 'YouTube 视频。重要教程，请务必看完' ) ) ) ),
+		$block( 'video', array( 'type' => 'external', 'external' => array( 'url' => 'https://www.youtube.com/watch?v=jNQXAC9IVRw' ), 'caption' => e2e_demo_text( $say( 'The first video on YouTube. 19 seconds, and it changed everything', 'YouTube 上的第一个视频，只有 19 秒' ) ) ) ),
 		$block( 'embed', array( 'url' => 'https://open.spotify.com/track/2JzZzZUQj3Qff7wapcbKjc', 'caption' => e2e_demo_text( $say( 'Spotify. Every 10 minutes: see you again', 'Spotify。每 10 分钟，see you again' ) ) ) ),
 		$block( 'link_to_page', array( 'type' => 'page_id', 'page_id' => '{{id:story}}' ) ),
 		$block( 'child_page', array( 'title' => $say( 'A subpage, which becomes a page of its own', '子页面，会成为独立的页面' ) ), array( $block( 'breadcrumb' ), $p( 'The line above is a breadcrumb. It knows the way back.', '上面那一行是面包屑，顺着它就能回去。' ), $p( 'Or jump straight to [the lists]({{page:all#lists}}).', '也可以直接跳到[列表]({{page:all#lists}})那一节。' ) ), 'margin' ),
