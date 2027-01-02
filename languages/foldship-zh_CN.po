@@ -50,8 +50,8 @@ msgid ""
 "sites share a database. Separate values with commas if one of them is "
 "enough. A checkbox needs no value."
 msgstr ""
-"只发布满足全部条件的页面，适合几个网站共用一个数据库等情况。多个值满足其中一"
-"个即可时，用逗号分隔。复选框不用填值。"
+"只发布同时满足全部条件的页面（例如多站点共用一个数据库）。同一条件有多个"
+"可选值时，用英文逗号分隔，满足其一即可。复选框留空即可。"
 
 msgid "Add condition"
 msgstr "添加条件"
@@ -75,7 +75,7 @@ msgid "Remove this condition"
 msgstr "删除此条件"
 
 msgid "Different property names"
-msgstr "使用不同的属性名称"
+msgstr "覆盖属性名称"
 
 msgid ""
 "Fill in only what has another name in this database. The rest comes from "
@@ -232,7 +232,7 @@ msgstr "登录状态已过期，请刷新页面。"
 
 msgid ""
 "Your server cannot do this. It needs the PHP extension GD with FreeType."
-msgstr "你的服务器不支持此功能，需要带 FreeType 的 PHP 扩展 GD。"
+msgstr "此功能需要安装并启用支持 FreeType 的 PHP GD 扩展。"
 
 msgid ""
 "The font could not be downloaded. Your server must be able to reach fonts."
@@ -240,18 +240,19 @@ msgid ""
 msgstr "字体下载失败。你的服务器需要能访问 fonts.gstatic.com。"
 
 msgid "Enter a valid Notion key first."
-msgstr "请先填写有效的 Notion 密钥。"
+msgstr "请先填写有效的 Notion API 令牌。"
 
 msgid ""
 "Notion does not accept this key. It may have expired. Copy it again from "
 "your connection in Notion."
-msgstr "Notion 不接受这个密钥，它可能已经过期。请从 Notion 的连接中重新复制。"
+msgstr "Notion 拒绝了此令牌，可能已过期或被撤销。请到 Notion 的连接设置中重新复制。"
 
 msgid ""
 "Not found. In Notion, open your connection and choose the database or page "
 "under “Content access”."
 msgstr ""
-"找不到。请在 Notion 中打开你的连接，在“内容访问权限”里选中该数据库或页面。"
+"找不到该数据库或页面。请在 Notion 中打开你的连接，在“内容访问权限”里选中该数"
+"据库或页面。"
 
 msgid ""
 "This is not a Notion link. Paste the link of a database or page, or its 32-"
@@ -322,7 +323,7 @@ msgid "Waiting for Notion to send the token…"
 msgstr "等待 Notion 发送令牌…"
 
 msgid "The token is here. Paste it into the verification window in Notion."
-msgstr "已收到令牌。把它粘贴到 Notion 的验证窗口。"
+msgstr "已收到验证令牌，请将其粘贴到 Notion 的验证窗口。"
 
 #. translators: %1$s: relative time, such as "3 minutes ago".
 #, php-format
@@ -332,7 +333,7 @@ msgstr "已连接，上次通知：%1$s"
 #. translators: 1: relative time, such as "3 minutes ago". 2: reason.
 #, php-format
 msgid "%1$s, a request was refused: %2$s"
-msgstr "%1$s拒绝了一次请求：%2$s"
+msgstr "%1$s，拒绝了一次请求：%2$s"
 
 #. translators: %1$s: technical reason, such as "HTTP 403".
 #, php-format
@@ -396,7 +397,7 @@ msgid ""
 msgstr "当前令牌会失效。收到新令牌之前，不接收变更通知。"
 
 msgid "Receive a new one"
-msgstr "重新接收"
+msgstr "重新获取"
 
 msgid "Never"
 msgstr "从未"
@@ -408,7 +409,7 @@ msgid "Just now"
 msgstr "刚刚"
 
 msgid "Any moment"
-msgstr "即将"
+msgstr "即将开始"
 
 msgid "Ready to sync"
 msgstr "准备就绪"
@@ -550,13 +551,13 @@ msgid "Untitled"
 msgstr "无标题"
 
 msgid "Looking for what the key can read…"
-msgstr "正在查找密钥能读取的内容…"
+msgstr "正在查找令牌能读取的内容…"
 
 msgid ""
 "The key works, but it cannot read anything yet. In Notion, open your "
 "connection and choose the databases or pages under “Content access”."
 msgstr ""
-"密钥有效，但还读取不到任何内容。请在 Notion 中打开你的连接，在“内容访问权"
+"令牌有效，但还读取不到任何内容。请在 Notion 中打开你的连接，在“内容访问权"
 "限”里选择数据库或页面。"
 
 msgid ""
@@ -736,7 +737,7 @@ msgstr ""
 "步。"
 
 msgid "Notion key"
-msgstr "Notion 密钥"
+msgstr "Notion API 令牌"
 
 msgid "API token"
 msgstr "API 令牌"
@@ -745,16 +746,16 @@ msgid "Set by FOLDSHIP_API_KEY in wp-config.php."
 msgstr "由 wp-config.php 中的 FOLDSHIP_API_KEY 设定。"
 
 msgid "Show key"
-msgstr "显示密钥"
+msgstr "显示令牌"
 
 msgid "Remove"
 msgstr "移除"
 
 msgid "Get a key"
-msgstr "获取密钥"
+msgstr "获取令牌"
 
 msgid "The key stays on your site and is only sent to Notion."
-msgstr "密钥保存在你的网站上，只会发给 Notion。"
+msgstr "令牌保存在你的网站上，只会发给 Notion。"
 
 msgid "Databases and pages"
 msgstr "数据库和页面"
@@ -785,8 +786,8 @@ msgid ""
 "Images uploaded to Notion are always stored, because their addresses expire. "
 "By default, images from other websites load from there."
 msgstr ""
-"上传到 Notion 的图片总是保存到媒体库，因为它们的地址很快失效。其他网站的图片"
-"默认直接引用原地址。"
+"上传到 Notion 的图片会自动保存到媒体库（链接约一小时后失效）。外链图片默认"
+"直接引用原地址。"
 
 msgid "Store images from other websites, too"
 msgstr "把外链图片也存到媒体库"
@@ -814,15 +815,15 @@ msgstr ""
 "言从 Google Fonts 下载一次（最大 11 MB），保存在你的网站上。"
 
 msgid "Store new files in Cloudflare R2"
-msgstr "新文件存到 Cloudflare R2"
+msgstr "将新文件存入 Cloudflare R2"
 
 msgid ""
 "File address of your foldship-edge Worker. New images and attachments go "
 "there instead of the uploads folder, and the media library still lists them. "
 "Leave empty to keep them on your server."
 msgstr ""
-"填写 foldship-edge Worker 的文件地址。新图片和附件会存到那里，不再占用上传目"
-"录，媒体库里仍能看到。留空则存在你的服务器上。"
+"填写 foldship-edge Worker 的文件接口地址（如 https://…/<KEY>/files）。新图片和"
+"附件会存到那里，不再占用上传目录，媒体库里仍能看到。留空则存在你的服务器上。"
 
 msgid ""
 "Separate with commas. Websites that WordPress itself supports, such as X and "
@@ -859,7 +860,7 @@ msgid "Paste the link of a view to use its filters, sorting and properties."
 msgstr "粘贴某个视图的链接，会使用该视图的筛选、排序和属性。"
 
 msgid "Databases on your own pages"
-msgstr "放进自己页面的数据库"
+msgstr "通过短代码嵌入的数据库"
 
 msgid "Add a database"
 msgstr "添加数据库"
@@ -901,8 +902,8 @@ msgid ""
 "public, the others are saved as drafts. Pages that failed, and why, are "
 "listed on the Overview page."
 msgstr ""
-"先查看“连接”中的数据库是否可以访问。然后检查状态属性：值为“Published”或“已发"
-"布”的页面才会公开，其他页面保存为草稿。导入失败的页面及原因显示在“概览”中。"
+"先查看“连接”中的数据库是否可以访问。然后检查状态属性：默认情况下，值为“Published”"
+"或“已发布”的页面才会公开，其他页面保存为草稿。导入失败的页面及原因显示在“概览”中。"
 
 msgid "Why does a page not appear in WordPress?"
 msgstr "页面没有出现在 WordPress 中"
@@ -924,7 +925,7 @@ msgid ""
 "Notion” on its edit screen."
 msgstr ""
 "只有 Notion 明确返回“页面已在回收站”时，文章才会移入 WordPress 回收站。网络故"
-"障、限流或取消授权都会保留文章。要始终保留某篇文章，请在它的编辑页面打开“在 "
+"障、限流或撤销访问权限都不会删除文章。要始终保留某篇文章，请在它的编辑页面打开“在 "
 "Notion 中删除后仍保留”。"
 
 msgid "What removes a post?"
@@ -1049,7 +1050,7 @@ msgid ""
 msgstr "用于类型为“product”的页面。分类和标签使用商店自己的。"
 
 msgid "Values that publish the page, separated by commas."
-msgstr "使页面发布的值，用逗号分隔。"
+msgstr "使页面发布的值，用英文逗号分隔。"
 
 msgid "Values that wait for approval in WordPress."
 msgstr "填写这些值的页面，在 WordPress 中等待审核。"
@@ -1127,10 +1128,10 @@ msgstr "连接 Notion"
 
 msgid ""
 "Write in Notion, publish here. All it takes is a key, and a database or page."
-msgstr "在 Notion 中写作，在这里发布。只需要密钥，以及一个数据库或页面。"
+msgstr "在 Notion 中写作，在这里发布。只需要 API 令牌，以及一个数据库或页面。"
 
 msgid "Paste the Notion key"
-msgstr "粘贴 Notion 密钥"
+msgstr "粘贴 API 令牌"
 
 msgid "In Notion, create a connection and copy its API token."
 msgstr "在 Notion 中新建一个连接，然后复制它的 API 令牌。"
@@ -1414,7 +1415,7 @@ msgstr "正文过长，无法检查其中的嵌入内容。"
 msgid ""
 "This does not look like a key. Copy the complete API token from your "
 "connection in Notion."
-msgstr "密钥格式不正确。请从 Notion 的连接中完整复制 API 令牌。"
+msgstr "令牌格式不正确。请从 Notion 的连接中完整复制 API 令牌。"
 
 msgid "Enter an address that starts with https://."
 msgstr "请填写以 https:// 开头的地址。"
@@ -1429,7 +1430,7 @@ msgid "Check published page"
 msgstr "检查已发布的页面"
 
 msgid "Enter the Notion key and a database first."
-msgstr "请先填写 Notion 密钥和数据库。"
+msgstr "请先填写 Notion API 令牌和数据库。"
 
 msgid "Previous month"
 msgstr "上个月"
@@ -1501,7 +1502,7 @@ msgstr "新发布"
 #. translators: %d: HTTP status code.
 #, php-format
 msgid "The address answered with error %d."
-msgstr "对方返回错误 %d。"
+msgstr "目标地址返回错误 %d。"
 
 msgid "The sender’s IP address is not allowed."
 msgstr "来源 IP 不在允许范围内。"
@@ -1533,7 +1534,7 @@ msgid ""
 msgstr "签名不正确。如果在 Notion 中新建了订阅，请点击“重新接收”。"
 
 msgid "There is no valid Notion key yet."
-msgstr "还没有填写有效的 Notion 密钥。"
+msgstr "还没有填写有效的 Notion API 令牌。"
 
 msgid "Could not connect to Notion: "
 msgstr "无法连接 Notion："
@@ -1541,7 +1542,7 @@ msgstr "无法连接 Notion："
 #. translators: %1$d: HTTP status code, %2$s: error message returned by Notion.
 #, php-format
 msgid "Notion API error (%1$d): %2$s"
-msgstr "Notion API 错误 (%1$d): %2$s"
+msgstr "Notion API 错误（%1$d）：%2$s"
 
 msgid "The response could not be read"
 msgstr "响应无法解析"
@@ -1554,7 +1555,7 @@ msgstr "Notion 数据库过大，无法完整列出页面。"
 
 msgid ""
 "Notion returned wrong page cursors. Stopped to avoid incomplete content."
-msgstr "Notion 返回的分页信息有误，已停止，以免内容不完整。"
+msgstr "Notion 返回的分页游标无效，已停止同步以免内容不完整。"
 
 msgid "The data source of this Notion database cannot be accessed."
 msgstr "无法访问这个 Notion 数据库的数据源。"

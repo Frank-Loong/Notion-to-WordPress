@@ -214,7 +214,7 @@ for (const t of Object.values(pages)) {
 }
 
 if (!preview) {
-  const missing = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found · Foldship</title><body style="margin:15vh auto;max-width:30em;padding:0 16px;font:17px/1.6 system-ui;background:#fddbcb;color:#3b130c"><h1>This page does not exist</h1><p><a href="/" style="color:inherit">Foldship</a> · <a href="/zh" lang="zh-CN" style="color:inherit">中文</a></p></body></html>\n`;
+  const missing = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found · 页面不存在 · Foldship</title><body style="margin:15vh auto;max-width:30em;padding:0 16px;font:17px/1.6 system-ui;background:#fddbcb;color:#3b130c"><h1>Page not found / 页面不存在</h1><p><a href="/" style="color:inherit">Foldship</a> · <a href="/zh" lang="zh-CN" style="color:inherit">中文</a></p></body></html>\n`;
   fs.writeFileSync(path.join(out, '404.html'), missing);
   fs.writeFileSync(path.join(out, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/assets/*\n  Cache-Control: public, max-age=86400\n');
   // The short links are for people: crawlers would only blur the count.

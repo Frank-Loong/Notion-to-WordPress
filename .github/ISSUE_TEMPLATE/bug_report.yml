@@ -19,7 +19,7 @@ body:
     id: environment
     attributes:
       label: Environment · 运行环境
-      description: "You can copy this from Tools → Site Health → Info → Copy. 可直接在「工具 → 站点健康 → 信息 → 复制」一键获取。"
+      description: "You can copy this from Tools → Site Health → Info → Copy. 可在「工具 → 站点健康 → 信息 → 复制」中直接获取。"
       placeholder: |
         Foldship:
         WordPress:
@@ -31,5 +31,5 @@ body:
     id: log
     attributes:
       label: Relevant log · 相关日志
-      description: "Set Foldship → Advanced → Record to Everything, reproduce the issue, then copy the relevant lines (remove any private page titles or URLs). 可先在「高级 → 日志」中将记录级别设为“全部”，复现后复制关键片段（注意脱敏私密标题或链接）。"
+      description: "Set Foldship → Advanced → Record to Everything, reproduce the issue, then copy the relevant lines (remove any private page titles or URLs). 可先在「高级 → 日志 → 记录内容」中设为“全部”，复现后复制关键片段（注意脱敏私密标题或链接）。"
       render: text

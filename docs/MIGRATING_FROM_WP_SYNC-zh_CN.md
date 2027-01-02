@@ -1,8 +1,8 @@
-[Foldship](../README-zh_CN.md) · [使用指南](Wiki.zh_CN.md) · [支持的内容](CONTENT_COMPATIBILITY-zh_CN.md) · [架构概览](PROJECT_OVERVIEW-zh_CN.md) · [开发者指南](DEVELOPER_GUIDE-zh_CN.md) · [English](MIGRATING_FROM_WP_SYNC.md)
+[Foldship](../README-zh_CN.md) · [使用指南](Wiki.zh_CN.md) · [支持的内容](CONTENT_COMPATIBILITY-zh_CN.md) · [架构与原理](PROJECT_OVERVIEW-zh_CN.md) · [开发者指南](DEVELOPER_GUIDE-zh_CN.md) · [English](MIGRATING_FROM_WP_SYNC.md)
 
 # 从 WP Sync for Notion 迁移到 Foldship
 
-本指南介绍如何把站点从 WP Sync for Notion 平滑迁移到 Foldship，且不产生重复文章。Foldship 会原地接管旧插件创建的文章，保留原有的文章 ID、网址、评论和修订历史。
+本指南介绍如何把站点从 WP Sync for Notion 迁移到 Foldship，且不产生重复文章。Foldship 会原地接管旧插件创建的文章，保留原有的文章 ID、网址、评论和修订历史。
 
 - [你需要迁移吗？](#你需要迁移吗)
 - [迁移前准备](#迁移前准备)
@@ -22,7 +22,7 @@
 
 2026 年 11 月 22 日，WP connect 旗下六款插件被提交了植入后门的版本，其中包括 WP Sync for Notion 1.7.4（[CVE-2026-135202](https://www.cve.org/CVERecord?id=CVE-2026-135202)，CVSS 9.8）。WordPress.org 的发布拦截机制在上线前拦下了这些版本，没有分发给任何站点。目前六款插件中已有三款恢复上架，WP Sync for Notion 仍处于[临时关闭状态](https://wordpress.org/plugins/wp-sync-for-notion/)（2026 年 12 月 21 日起等待完整审核），开发者已提交干净的 1.7.5 版本并在[安全事件说明页](https://wpconnect.co/security-incident-november-2026/)持续更新进展。
 
-**如果你是从 WordPress.org 安装的，你的站点并未收到带后门的版本。** 无需做入侵清理，继续等待 1.7.5 过审也是合理选择。但在审核完成前，免费版无法在 WordPress.org 安装或更新；如果你本来也想换用支持全部 10 种数据库视图、且无付费墙的开源方案，可以按本文步骤迁移到 Foldship。
+**如果你是从 WordPress.org 安装的，你的站点并未收到带后门的版本。** 无需做入侵清理，继续等待 1.7.5 过审也是合理选择。但在审核完成前，免费版无法在 WordPress.org 安装或更新。
 
 <details>
 <summary><strong>仅当你从其他渠道安装过 1.7.4 时需要检查</strong>（例如 GitHub ZIP 或预览包）</summary>
@@ -106,11 +106,11 @@ Notion 里的数据库和页面保持原样即可，Foldship 只需要只读权�
 [下载 Foldship](https://github.com/Frank-Loong/Foldship/releases/latest)，在「**插件 → 安装插件 → 上传插件**」上传并启用。
 
 > [!WARNING]
-> **先不要点首屏的「连接并开始同步」**。它会立刻开始导入，而“接管同名文章”**默认是关闭的**，直接点会生成一批重复文章。
+> **先不要点首屏的「连接并开始同步」**。它会立刻开始导入，而“接管别名相同的文章”**默认是关闭的**，直接点会生成一批重复文章。
 
 打开 **Foldship**，按以下顺序改完后统一点击底部的**保存**：
 
-1. **字段 → 已有文章**：开启**接管同别名文章**（Take over posts with the same slug）。
+1. **字段 → 已有文章**：开启**接管别名相同的文章**（Take over posts with the same slug）。
 2. **同步 → 同步频率**：先选**仅手动**（Manual only），避免配置完之前定时任务抢跑。
 3. **连接**：粘贴 API 令牌，点击**添加数据库或页面**，把旧插件同步的来源逐个加进来；数据库来源需将默认文章类型设为原文章对应的类型。
 4. 点击**保存**。
