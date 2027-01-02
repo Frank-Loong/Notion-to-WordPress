@@ -39,7 +39,7 @@ Foldship turns Notion databases into WordPress posts, and Notion pages with subp
 
 *Control and safety*
 
-* Adopts existing posts by matching slug, and adds 301 redirects when a slug or parent changes in Notion
+* Can adopt existing posts by matching slug (off by default), and adds 301 redirects when a slug or parent changes in Notion
 * Posts go to the trash (or back to draft) only when Notion confirms that the page is in the trash; failed API calls never delete content
 * Webhooks are verified with a secret path token and an HMAC-SHA256 signature
 * WP-CLI commands, Site Health checks, failure emails, and alerts for Slack, Discord, Lark, WeCom, DingTalk, and Telegram
