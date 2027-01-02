@@ -154,7 +154,7 @@ npm run build && npm run build:verify
 
 ## 发布新版本
 
-1. 同步更新 `foldship.php`（插件头与 `FOLDSHIP_VERSION`）、`package.json`、`package-lock.json` 和 `readme.txt` 中的版本号，并在 `readme.txt` 补充变更说明。
+1. 同步更新 `foldship.php`（插件头与 `FOLDSHIP_VERSION`）、`package.json`、`package-lock.json` 和 `readme.txt` 中的版本号，并在 `CHANGELOG.md` 和 `readme.txt` 中补充变更说明。`readme.txt` 只保留最近两三个次版本：WordPress.org 可能截断超过 10 KB 的内容，`npm run build:verify` 也会拒绝超过 10,000 字节的文件。
 2. 运行 `bash scripts/i18n.sh` 与 `npm run build`，确认全部检查通过后提交。
 3. 推送标签 `v<version>`。`.github/workflows/release.yml` 会重新跑完检查并自动创建带校验和的 GitHub Release。
 

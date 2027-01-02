@@ -154,7 +154,7 @@ Both editions share the exact same database options and post metadata. If instal
 
 ## Releasing a new version
 
-1. Bump the version in `foldship.php` (plugin header and `FOLDSHIP_VERSION`), `package.json`, `package-lock.json`, and `readme.txt`, and add release notes to `readme.txt`.
+1. Bump the version in `foldship.php` (plugin header and `FOLDSHIP_VERSION`), `package.json`, `package-lock.json`, and `readme.txt`, and add release notes to both `CHANGELOG.md` and `readme.txt`. Keep only the last two or three minor versions in `readme.txt`: WordPress.org may cut it after 10 KB, and `npm run build:verify` refuses more than 10,000 bytes.
 2. Run `bash scripts/i18n.sh` and `npm run build`, verify everything passes, and commit.
 3. Push the tag `v<version>`. `.github/workflows/release.yml` re-runs all checks and publishes the GitHub Release with checksums.
 
