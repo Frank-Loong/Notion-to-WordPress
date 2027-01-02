@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "foldship-site",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../build/site",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Everything else is a file, which is free and has no daily limit.
+    "run_worker_first": ["/demo", "/demo/", "/demo-zh", "/demo-zh/"]
+  },
+  "analytics_engine_datasets": [{ "binding": "CLICKS", "dataset": "foldship_demo" }]
+}

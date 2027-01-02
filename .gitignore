@@ -5,6 +5,7 @@ node_modules/
 # Built files
 /build/
 /dist/
+.wrangler/
 
 # Tests
 .phpunit.result.cache

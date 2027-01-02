@@ -22,5 +22,9 @@ export default defineConfig(
   {
     files: ['scripts/*.js', 'tests/**/*.js'],
     languageOptions: { sourceType: 'commonjs', globals: Object.fromEntries(['require', 'module', 'process', 'console', '__dirname', 'Buffer', 'URL', 'setTimeout', 'clearTimeout', 'performance', 'window', 'document', 'location', 'getComputedStyle', 'fetch', 'NodeFilter', 'navigator'].map(name => [name, 'readonly'])) },
+  },
+  {
+    files: ['site/*.mjs'],
+    languageOptions: { globals: Object.fromEntries(['process', 'console', 'URL', 'Request', 'Response', 'fetch'].map(name => [name, 'readonly'])) },
   }
 );
