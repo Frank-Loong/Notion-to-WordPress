@@ -2,9 +2,8 @@
 /**
  * Build the website into build/site.
  *
- * SITE_ORIGIN     Its address, such as https://example.com. Without one, search engines are told to stay away.
- * SITE_ANALYTICS  The token of its Cloudflare Web Analytics, which is public.
- * SITE_PREVIEW    Any value: link straight to the demos, for a host without the Worker.
+ * With SITE_PREVIEW set to anything, for another host without the Worker: links go straight
+ * to the demos, and search engines are told to stay away.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,9 +13,8 @@ import { demos } from './worker.mjs';
 const site = import.meta.dirname;
 const root = path.dirname(site);
 const out = path.join(root, 'build/site');
-const origin = process.env.SITE_ORIGIN?.replace(/\/$/, '');
-const analytics = process.env.SITE_ANALYTICS;
 const preview = Boolean(process.env.SITE_PREVIEW);
+const origin = 'https://foldship.frankloong.com';
 
 const download = 'https://github.com/Frank-Loong/Foldship/releases/latest';
 const logo = fs.readFileSync(path.join(root, 'assets/icon.svg'), 'utf8').trim();
@@ -142,13 +140,13 @@ function page(t) {
   const go = `<div class="go">${demoLinks}\n<a href="${download}">${t.download}</a></div>`;
   const nav = `${t.nav.map(([label, url]) => `<a href="${url}">${label}</a>`).join('\n')}
 <a href="${preview ? other.file : other.path}"${preview ? '' : ' data-ref'} lang="${t.other.lang}" hreflang="${t.other.lang}">${t.other.label}</a>`;
-  const address = origin
-    ? `<link rel="canonical" href="${origin}${t.path}">
+  const address = preview
+    ? '<meta name="robots" content="noindex">'
+    : `<link rel="canonical" href="${origin}${t.path}">
 ${Object.values(pages).map(one => `<link rel="alternate" hreflang="${one.lang}" href="${origin}${one.path}">`).join('\n')}
 <meta property="og:url" content="${origin}${t.path}">
 <meta property="og:image" content="${origin}/assets/social.png">
-<meta name="twitter:card" content="summary_large_image">`
-    : '<meta name="robots" content="noindex">';
+<meta name="twitter:card" content="summary_large_image">`;
 
   return `<!DOCTYPE html>
 <html lang="${t.lang}">
@@ -190,7 +188,7 @@ ${list(t.family.map(([name, url, text]) => [`<a href="${url}">${name}</a>`, text
 </main>
 <footer><div class="in"><nav>${nav}
 <a href="https://github.com/Frank-Loong/Foldship/blob/main/LICENSE">${t.license}</a></nav><p>${t.legal}</p></div></footer>
-<script>${script}</script>${analytics ? `\n<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: analytics })}'></script>` : ''}
+<script>${script}</script>
 </body>
 </html>
 `;
@@ -217,10 +215,8 @@ if (!preview) {
   fs.writeFileSync(path.join(out, '404.html'), missing);
   fs.writeFileSync(path.join(out, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/assets/*\n  Cache-Control: public, max-age=86400\n');
   // The short links are for people: crawlers would only blur the count.
-  fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nDisallow: /demo\n${origin ? `Sitemap: ${origin}/sitemap.xml\n` : ''}`);
-  if (origin) {
-    const urls = Object.values(pages).map(one => `<url><loc>${origin}${one.path}</loc></url>`).join('');
-    fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`);
-  }
+  fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nDisallow: /demo\nSitemap: ${origin}/sitemap.xml\n`);
+  const urls = Object.values(pages).map(one => `<url><loc>${origin}${one.path}</loc></url>`).join('');
+  fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`);
 }
-console.log(`Built the website${origin ? ` for ${origin}` : ', without an address'}`);
+console.log(`Built the website${preview ? ' as a preview' : ''}`);

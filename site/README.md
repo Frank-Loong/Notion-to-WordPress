@@ -11,14 +11,12 @@ The landing page in English (`/`) and Chinese (`/zh`), and the short links `/dem
 | `assets/` | First frames of the films in `images/`, and [Inter](https://github.com/rsms/inter) Bold ([OFL 1.1](https://openfontlicense.org)) |
 
 ```bash
-npm run site                              # Build, without an address: search engines are told to stay away
-npx wrangler dev -c site/wrangler.jsonc   # http://localhost:8787, with the short links
-
-SITE_ORIGIN=https://example.com npm run site
-npx wrangler deploy -c site/wrangler.jsonc --domain example.com
+npm run site                                 # Build
+npx wrangler dev -c site/wrangler.jsonc      # http://localhost:8787, with the short links
+npx wrangler deploy -c site/wrangler.jsonc   # https://foldship.frankloong.com
 ```
 
-`SITE_ANALYTICS` takes the token of a Cloudflare Web Analytics site and adds its script, which sets no cookies.
+To move to another domain, change it in `build.mjs` and `wrangler.jsonc`, and redirect the old one.
 
 ## Channels
 
