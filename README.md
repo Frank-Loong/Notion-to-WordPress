@@ -44,6 +44,8 @@ Paste your Notion API token, pick a database or page from the list, and click **
 
 <img src="images/demo-setup.webp" alt="Demo: pasting a Notion API token and syncing a full blog" width="100%">
 
+**Already on NotionNext?** Foldship recognizes NotionNext's default property names (`type`, `title`, `status`, `slug`, `summary`, `category`, `tags`, `date`, `password`), so one database can feed both NotionNext and WordPress without renaming anything. If yours also holds `Menu` or `Notice` rows, add the condition `type` is `Post, Page` under **Only some pages** to keep them out of WordPress.
+
 ## All 10 database views, just like Notion
 
 Inline and linked databases render as tables, boards, galleries, lists, calendars, timelines, charts, maps, forms, and dashboards, preserving your Notion filters, sorts, groups, and colors. Visitors can sort table columns, search databases with 10+ rows, and switch between up to 20 views in tabs when **Show all views** is on. Need a pricing table, roadmap, or team directory on a non-Notion page? Drop it anywhere with `[foldship_database]`.
@@ -79,7 +81,7 @@ One Notion rendering core, three ways to use it:
 | --- | --- | --- |
 | **Foldship** *(this repo)* | WordPress sites | Full WordPress plugin: install one ZIP, paste your token, and get native Gutenberg/HTML output, WooCommerce, SEO, Polylang/WPML, and MCP support with zero external servers. |
 | [**foldship-engine**](https://github.com/Frank-Loong/foldship-engine) | Hugo, Astro, VitePress, Ghost — or WP servers that can't reach Notion | Standalone, zero-dependency Go binary with the exact same 10-view renderer. Runs in GitHub Actions, cron, or locally, and can also push remotely to Foldship 2.15+. |
-| [**foldship-edge**](https://github.com/Frank-Loong/foldship-edge) | Multi-site WordPress setups, low-traffic sites, or R2 media | Optional Cloudflare Worker (runs on Cloudflare's free tier for up to 50 sites): multi-site webhook fan-out, edit debouncing, 5-minute cron trigger, and Cloudflare R2 media hosting. |
+| [**foldship-edge**](https://github.com/Frank-Loong/foldship-edge) | Multi-site WordPress setups, low-traffic sites, or R2 media | Optional Cloudflare Worker with [one-click deploy](https://github.com/Frank-Loong/foldship-edge#setup), free for up to 50 sites on Cloudflare's free tier: lets them share one Notion connection through webhook fan-out, wakes `wp-cron.php` every 5 minutes, and can debounce rapid edits and host media on Cloudflare R2. |
 
 ## Quick install
 
@@ -114,7 +116,9 @@ Bug reports, ideas, and pull requests are always welcome. If a translation reads
 
 If Foldship saves you time, a star helps more people find it.
 
+<!-- Bring this back at 100 stars:
 [![Star history](https://api.star-history.com/svg?repos=Frank-Loong/Foldship&type=Date)](https://www.star-history.com/#Frank-Loong/Foldship&Date)
+-->
 
 ## Credits
 
