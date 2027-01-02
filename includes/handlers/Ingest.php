@@ -99,6 +99,9 @@ final class Ingest {
 		$parent    = Database_Config::normalize_hex_id( (string) $request['parent'] );
 		$parent_id = '' === $parent ? 0 : Integrator::get_post_by_notion_id( $parent );
 		$metadata  = Import_Coordinator::page_metadata( $page, array(), $parent_id );
+		if ( ! empty( $metadata['excluded'] ) ) {
+			return self::answer( $existing, self::drop( $existing, $id ) ? 'deleted' : 'skipped' );
+		}
 
 		$html        = (string) $request['html'];
 		$context     = array_intersect_key( Settings::all(), array_flip( array( 'output_format', 'store_external_images', 'iframe_whitelist', 'cover_images' ) ) );
@@ -151,8 +154,12 @@ final class Ingest {
 		if ( self::has_own_sync( '', $post_id ) ) {
 			return new WP_Error( 'own_sync', 'The plugin syncs this page itself.', array( 'status' => 409 ) );
 		}
-		$is_removed = $post_id > 0 && 'trash' !== get_post_status( $post_id ) && '' === get_post_meta( $post_id, '_notion_trashed', true ) && Integrator::remove_post( $post_id, $id );
-		return self::answer( $post_id, $is_removed ? 'deleted' : 'skipped' );
+		return self::answer( $post_id, self::drop( $post_id, $id ) ? 'deleted' : 'skipped' );
+	}
+
+	/** Remove the post of a page that should no longer have one, unless that was already done. */
+	private static function drop( int $post_id, string $page_id ): bool {
+		return $post_id > 0 && 'trash' !== get_post_status( $post_id ) && '' === get_post_meta( $post_id, '_notion_trashed', true ) && Integrator::remove_post( $post_id, $page_id );
 	}
 
 	private static function answer( int $post_id, string $result ): WP_REST_Response {

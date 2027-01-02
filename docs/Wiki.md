@@ -35,7 +35,7 @@ You can connect any existing database or duplicate one of these ready-made templ
 
 - [English template](https://frankloong.notion.site/22a7544376be80799930fc75da738a5b?v=22a7544376be819793c8000cc2623ae3&source=copy_link)
 - [Chinese template](https://frankloong.notion.site/22a7544376be808abbadc3d09fde153d?v=22a7544376be813dba3c000c778c0099&source=copy_link)
-- [NotionNext English template](https://www.notion.so/tanghh/7c1d570661754c8fbc568e00a01fd70e?v=8c801924de3840b3814aea6f13c8484f&pvs=4) — uses the exact same property names, so one database can power both sites
+- [NotionNext English template](https://www.notion.so/tanghh/7c1d570661754c8fbc568e00a01fd70e?v=8c801924de3840b3814aea6f13c8484f&pvs=4) — uses the exact same property names, so [one database can power both sites](#sharing-a-database-with-notionnext)
 
 The Foldship templates are a small blog about paper boats. One of its pages, *Every Notion block, on one page*, shows each kind of content Foldship can publish, down to all ten database views. The others show subpages, a password, drafts, and private posts.
 
@@ -121,6 +121,12 @@ By default, every Notion page creates a new WordPress post. To connect Notion pa
 
 On the next sync, Foldship links and updates that post in place, preserving its URL, comments, and original content (saved automatically as a WordPress revision). Because Notion also controls post status, wait until the page is ready to go live before assigning a live post's slug. Only posts of the same post type that support revisions and aren't already linked to Notion can be adopted.
 
+### Sharing a database with NotionNext
+
+One database can power a NotionNext site and WordPress at the same time. Rows with the `Type` `Post` become posts, and `Page` rows become pages. `Menu`, `SubMenu`, `Notice`, and `Config` rows set up the NotionNext site itself and are not published to WordPress. If your site has a post type with one of these names, rows of that type are published as it.
+
+Of the `Status` values, only `Published` makes a post public. `Invisible` rows are saved as drafts, as WordPress has no status for pages that can be visited but are not listed.
+
 ## Sync modes & webhooks
 
 | Mode | When to use it |
@@ -184,7 +190,7 @@ Under **Fields**, Foldship shows which property in your Notion database maps to 
 | --- | --- | --- | --- |
 | Title | `Title`, `标题` | Title | Falls back to the database's title property |
 | Status | `Status`, `状态` | Status, Select, Checkbox | See status table below |
-| Post type | `Type`, `类型` | Select | `Post`, `Page`, or any registered custom post type slug. Falls back to the source's default type; unrecognized values are ignored. Changing it later migrates the post. |
+| Post type | `Type`, `类型` | Select | `Post`, `Page`, or any registered custom post type slug. Falls back to the source's default type; unrecognized values are ignored. Changing it later migrates the post.. Rows typed `Menu`, `SubMenu`, `Notice`, or `Config` set up a NotionNext site and are [not published](#sharing-a-database-with-notionnext) |
 | Publish date | `Date`, `日期` | Date | Date-only values default to midnight in your site's timezone; future dates schedule the post |
 | Slug | `Slug`, `别名` | Text | URL slug. If left empty, WordPress generates one from the title |
 | Author | `Author`, `作者` | Person, Text, Select | Matches WordPress users by email, username, or unique display name; leaves existing author unchanged if no match is found |

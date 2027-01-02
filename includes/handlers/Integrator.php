@@ -170,7 +170,7 @@ class Integrator {
 		update_post_meta( $post_id, Incremental_Detector::META_FINGERPRINT, '' );
 
 		/**
-		 * A post has been trashed, or made a draft, because its page was deleted in Notion.
+		 * A post has been trashed, or made a draft, because its page was deleted in Notion or is not content any more.
 		 *
 		 * @param int    $post_id
 		 * @param string $page_id

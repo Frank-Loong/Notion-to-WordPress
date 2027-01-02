@@ -4,7 +4,7 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.16.1
+Stable tag: 2.16.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -121,6 +121,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.16.2 =
+* Fixed: A database shared with NotionNext published the rows that set up that site. Menu, SubMenu, Notice, and Config rows are no longer published, and posts made from them move to the trash with the next sync.
+
 = 2.16.1 =
 * Changed: All texts and the guide follow Notion's new developer connections, which used to be called integrations.
 * Changed: When Notion refuses the key, Foldship says that it may have expired, and where to get a new one.
@@ -216,6 +219,9 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 Earlier releases: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
+= 2.16.2 =
+Moves posts made from NotionNext menu, notice, and configuration rows to the trash.
+
 = 2.16.0 =
 Shows recently updated posts, and explains why a first sync has made drafts.
 
