@@ -42,7 +42,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | `tests/e2e/run.sh --plugins` | Live integration tests against real ACF, Meta Box, Pods, All in One SEO, Polylang, WooCommerce, and MCP Adapter installed from WordPress.org |
 | `tests/e2e/run.sh --packages` | Built ZIP verification: upgrades from the previous release, switching between GitHub and WordPress.org editions, and Plugin Check (run `npm run build` first; requires WP-CLI) |
 | `tests/e2e/run.sh --live` | Sync test against a real Notion database (see below) |
-| `tests/e2e/run.sh --demo images` | Regenerates English and Chinese documentation screenshots and demos (requires `ffmpeg` with SVT-AV1 and Internet access, because the film shows the real Notion) |
+| `tests/e2e/run.sh --demo images` | Regenerates English and Chinese documentation screenshots and demos (requires `ffmpeg` with SVT-AV1 and Internet access to capture live Notion pages) |
 | `FOLDSHIP_WP_VERSION=6.0 tests/e2e/run.sh` | Runs the suite against a specific WordPress version (defaults to `latest`) |
 | `UPDATE_SNAPSHOTS=1 composer test` | Updates converter HTML snapshots under `tests/snapshots` (review diffs carefully) |
 
@@ -54,7 +54,7 @@ WP-CLI scenarios run automatically when `wp` is on `PATH` or pointed to via `FOL
 
 `.github/workflows/weekly.yml` runs the full test suite every Monday against the latest WordPress release to catch upstream regressions early. If you add two repository secrets, it also runs a live sync test against Notion:
 
-1. Create a Notion connection that can only read content, and give it access to a test database containing a few sample pages.
+1. Create a Notion connection with **Read content** access to a test database containing a few sample pages.
 2. In your GitHub repo, go to **Settings → Secrets and variables → Actions** and add `NOTION_TEST_TOKEN` (the API token) and `NOTION_TEST_DATABASE` (the database URL).
 
 Because workflow logs are public, CI prints only block counts and types. To inspect full output locally:
@@ -73,27 +73,27 @@ NOTION_TEST_TOKEN=secret NOTION_TEST_DATABASE=url FOLDSHIP_DB_USER=root FOLDSHIP
 | `foldship_highlight_code` | `( true )` — Return `false` to disable Prism syntax highlighting (e.g., if another plugin handles it) |
 | `foldship_map_tiles` | `( $url )` — Override the map tile URL template (must include `{z}`, `{x}`, and `{y}`); return `''` to hide map tiles while keeping the place list |
 | `foldship_use_external_featured_image` | `( false )` — Return `true` to store external featured image URLs in `_notion_featured_image_url` instead of downloading them |
-| `foldship_image_width` | `( 1920, $attachment_id )` — Largest width, in pixels, when **Reduce the size of new images** is on; return `0` to keep the width |
-| `foldship_cover_image` | `( $make, $post_id )` — Whether a post without an image gets a cover with its title |
-| `foldship_cover_color` | `( $color, $post_id )` — Background of the covers, such as `#3651d4`; by default, the main color of the block theme |
-| `foldship_store_file` | `( '', $path, $attachment_id )` — Store a new file elsewhere, such as in S3, and return its public `https://` address. The local copy is deleted. `foldship_file_removed` tells when it is no longer needed |
+| `foldship_image_width` | `( 1920, $attachment_id )` — Maximum image width in pixels when **Reduce the size of new images** is enabled; return `0` to skip resizing |
+| `foldship_cover_image` | `( $make, $post_id )` — Control whether a post without a featured image gets an auto-generated title cover |
+| `foldship_cover_color` | `( $color, $post_id )` — Background color for auto-generated covers (e.g., `#3651d4`); defaults to the block theme's accent color |
+| `foldship_store_file` | `( '', $path, $attachment_id )` — Upload a new file to external storage (such as S3) and return its public `https://` URL. The local copy is removed afterward; `foldship_file_removed` fires when the attachment is deleted |
 | `foldship_purge_cache` | `( true, $post_ids, $stats, $status, $trigger )` — Return `false` to disable automatic page cache purging after syncs |
 | `foldship_nav_html` | `( $html, $root_id, $current_id, $atts )` — Customize the rendered HTML of the `[foldship_nav]` shortcode |
-| `foldship_notification` | `( $message )` — Change a chat message before it is sent (`event`, `site`, `text`, and `posts` or `errors`); return an empty array to send nothing |
+| `foldship_notification` | `( $message )` — Modify a chat notification payload (`event`, `site`, `text`, plus `posts` or `errors`) before sending; return an empty array to suppress it |
 
 | Action | Signature & when it fires |
 | --- | --- |
 | `foldship_page_imported` | `( $post_id, $page, $metadata, $is_new )` — After a Notion page, its fields, and its media have been saved |
 | `foldship_page_removed` | `( $post_id, $page_id )` — After a post is trashed or drafted because its Notion page was deleted |
-| `foldship_file_removed` | `( $url, $attachment_id )` — An attachment whose file is stored elsewhere is being deleted |
+| `foldship_file_removed` | `( $url, $attachment_id )` — Fired when an externally stored attachment is deleted from WordPress |
 | `foldship_sync_finished` | `( $stats, $status, $trigger )` — After a sync job finishes |
 | `foldship_cache_purged` | `( $post_ids, $urls )` — After automatic cache purging runs for changed posts |
 
-`$page` is the raw Notion API page object. On long lists, unchanged pages are compared by the properties named in the settings; as soon as `foldship_metadata` is used, all properties are read. Because incremental sync skips unchanged pages, run `wp notion sync --full` once after adding a content or metadata filter.
+`$page` is the raw Notion API page object. On large databases, incremental sync requests only the properties referenced in settings; as soon as a `foldship_metadata` filter is registered, Foldship fetches all properties instead. Because incremental sync skips unchanged pages, run `wp notion sync --full` once after adding a content or metadata filter.
 
 ## Abilities
 
-`includes/framework/Abilities.php` registers `foldship/get-status`, `foldship/preview-sync`, `foldship/sync`, `foldship/publish-page`, and `foldship/check-page` with the Abilities API of WordPress 6.9. Administrators can call them over REST, with an application password:
+`includes/framework/Abilities.php` registers `foldship/get-status`, `foldship/preview-sync`, `foldship/sync`, `foldship/publish-page`, and `foldship/check-page` via WordPress 6.9's Abilities API. Administrators can invoke them over REST with an application password:
 
 ```bash
 curl -u "admin:application password" -H 'Content-Type: application/json' \
@@ -101,21 +101,21 @@ curl -u "admin:application password" -H 'Content-Type: application/json' \
   https://example.com/wp-json/wp-abilities/v1/abilities/foldship/publish-page/run
 ```
 
-The ones that only read, `get-status`, `preview-sync`, and `check-page`, are `GET` requests. MCP Adapter offers all five to AI assistants.
+The read-only abilities (`get-status`, `preview-sync`, and `check-page`) accept `GET` requests. Installing MCP Adapter exposes all five to AI assistants.
 
-## Pages from another machine
+## Remote page ingestion
 
-If your server cannot reach Notion, a program elsewhere can read and render the pages and hand them over. It signs in as an administrator with an application password. [foldship-engine](https://github.com/Frank-Loong/foldship-engine#wordpress) does this, and the endpoint is open to programs of your own.
+When a WordPress server cannot reach Notion directly, an external worker can fetch and render pages and push them over REST using an administrator's application password. [foldship-engine](https://github.com/Frank-Loong/foldship-engine#wordpress) uses this endpoint, and it is open to custom integrations too:
 
 | Request | Purpose |
 | --- | --- |
-| `GET /wp-json/foldship/v1/ingest` | Check the connection; returns the version of the plugin |
-| `POST /wp-json/foldship/v1/ingest` | Store a page: `{ "page": {…}, "html": "…", "parent": "…" }` |
-| `DELETE /wp-json/foldship/v1/ingest/{id}` | Handle a page deleted in Notion as set under **Deletions**; the ID has 32 letters and digits |
+| `GET /wp-json/foldship/v1/ingest` | Verify connectivity and return the installed plugin version |
+| `POST /wp-json/foldship/v1/ingest` | Import or update a page: `{ "page": {…}, "html": "…", "parent": "…" }` |
+| `DELETE /wp-json/foldship/v1/ingest/{id}` | Handle a Notion deletion using your configured deletion policy (`id` is the 32-character hex page ID) |
 
-`page` is the page object of the Notion API. The plugin reads title, status, fields, and everything else from it, with your settings. `html` is the content; it is filtered like all content, files uploaded to Notion are copied to the media library, and links to other Notion pages lead to their posts. `parent` is the Notion ID of the page above, if there is one.
+`page` is the raw Notion API page object (Foldship extracts title, status, fields, and taxonomies using your plugin settings). `html` is the rendered body, passed through the same KSES sanitization, media mirroring, and internal link rewriting as a direct sync. `parent` is the parent page's Notion ID when applicable.
 
-The answer contains `id`, `url` (empty until the post is public), and `result`: `imported`, `updated`, `skipped` if nothing has changed, or `deleted`. Status `409` means that the plugin syncs the page itself, and `502` that a file could not be copied, so the page has to be sent again.
+Responses include `id`, `url` (empty until published), and `result` (`imported`, `updated`, `skipped`, or `deleted`). HTTP `409` indicates that the page belongs to a database synced directly by the plugin; HTTP `502` indicates a media download failure so the caller should retry the page.
 
 ## Frontend assets
 

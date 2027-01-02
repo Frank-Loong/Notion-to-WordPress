@@ -8,14 +8,14 @@ Stable tag: 2.16.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Write in Notion, publish on WordPress. Syncs databases, views, subpages, media, formulas, and webhooks directly, with no middleware or paywalls.
+Write in Notion, publish on WordPress. Syncs all 10 database views, blocks, subpages, media, formulas, and webhooks — no middleware or paywalls.
 
 == Description ==
-Foldship turns Notion databases into WordPress posts and turns Notion pages with subpages into structured handbooks or knowledge bases. Paste the API token of your Notion connection, pick what to publish, and keep writing in Notion. Your WordPress site stays in sync automatically, with no third-party relay in between.
+Foldship turns Notion databases into WordPress posts and turns Notion pages with subpages into structured handbooks or knowledge bases. Paste your Notion API token, pick what to publish, and keep writing in Notion. Your WordPress site stays in sync directly, with no third-party relay and no paid add-ons.
 
 *Syncing*
 
-* Runs every 10 minutes by default, on demand, via WP-CLI, or near-instantly through Notion webhooks
+* Runs every 10 minutes by default, on demand, via WP-CLI, or right away through Notion webhooks
 * Incremental sync fetches only changed pages; edits made while a sync is running are caught by the next pass
 * Checkpointed background steps survive PHP timeouts, Notion rate limits, and server crashes
 * Clears cached pages after changes in WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, FlyingPress, SiteGround Speed Optimizer, and Cache Enabler
@@ -25,22 +25,22 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 * Full block fidelity: headings, lists, simple tables, toggles, callouts, columns, tabs, synced blocks, bookmarks, and embeds, nested to any depth
 * Syntax-highlighted code for ~50 languages (Prism) with a one-click copy button
 * KaTeX math, chemistry (`mhchem`), and Mermaid diagrams bundled locally and loaded only on posts that use them
-* All 10 inline database views (table with sortable columns, board, gallery, list, calendar, timeline, chart, map, form, and dashboard), preserving Notion filters, sorts, groups, colors, and multi-view tabs; longer databases can be searched
-* Shows a Notion database on any page with the `[foldship_database]` shortcode, updated by every sync
-* Recursive subpages published as hierarchical WordPress pages, with a `[foldship_nav]` shortcode for collapsible knowledge base navigation and automatic internal link/block-anchor rewriting
-* Uploaded Notion images and files are mirrored once into the Media Library before their signed links expire; external images stay at their original URLs unless you choose to store them locally
-* Optionally converts new images to WebP and limits their width to save space
-* Optionally makes a cover with the title for posts without an image
+* All 10 inline and linked database views (table with sortable columns, board, gallery, list, calendar, timeline, chart, map, form, and dashboard), preserving Notion filters, sorts, groups, colors, and multi-view tabs; databases with 10+ rows include search
+* Embed any Notion database on any WordPress page with the `[foldship_database]` shortcode, refreshed automatically on sync
+* Recursive subpages published as hierarchical WordPress pages, with a zero-JS `[foldship_nav]` shortcode for collapsible knowledge base navigation and automatic internal link and block-anchor rewriting
+* Uploaded Notion images and files are mirrored once to the Media Library before their signed links expire; external images stay at their original URLs unless you opt to mirror them locally
+* Optional WebP conversion and width capping (1920px) for new uploads to save disk space
+* Optional auto-generated 1200×630 title covers for posts without a featured image
 * Stores content as clean HTML or native Gutenberg blocks
 
 *Fields & integrations*
 
 * Maps title, slug, status, publish date, author, excerpt, nested categories, tags, featured image, password, sticky, and comments
 * Supports custom fields, Advanced Custom Fields (ACF), Meta Box, Pods, JetEngine, custom taxonomies, and custom post types
-* Publishes WooCommerce products with price, sale price, SKU, stock, and gallery; sales are never undone by a sync
+* Syncs WooCommerce products with price, sale price, SKU, stock, and gallery; live store sales are never overwritten by a sync
 * Writes SEO metadata directly to Yoast SEO, All in One SEO, Rank Math, SEOPress, and The SEO Framework
 * Connects multilingual posts and translations with Polylang and WPML
-* Connects multiple databases and standalone pages, each with its own post type, property names, and conditions, so several sites can share one Notion database
+* Connects multiple databases and standalone pages, each with its own post type, per-database property overrides, and multi-condition filters so several sites can share one Notion database
 
 *Control & tooling*
 
@@ -50,24 +50,25 @@ Foldship turns Notion databases into WordPress posts and turns Notion pages with
 * Automatic 301 redirects whenever a synced page or subpage changes slug or parent in Notion
 * Protect individual posts from deletion, or adopt existing WordPress posts by matching slug (preserving revisions)
 * Trigger page updates from a Notion button or automation, and optionally write published permalinks back to Notion
-* Keep your API key out of the database via `FOLDSHIP_API_KEY` in `wp-config.php`
+* Keep your API token out of the database via `FOLDSHIP_API_KEY` in `wp-config.php`
 * Admin interface in 24 languages, including RTL locales
 * WP-CLI support (`wp notion sync [--full] [--dry-run]`, `wp notion update`, `wp notion check`, `wp notion status`), Site Health checks, and email alerts if syncing stops working for 24 hours
-* Announce new posts and sync problems in Slack, Discord, Lark, WeCom, DingTalk, Telegram, or at an address of your own
-* AI assistants can preview, sync, and publish pages through the Abilities API of WordPress 6.9 and the plugin MCP Adapter
+* Send publish and error alerts to Slack, Discord, Lark, WeCom, DingTalk, Telegram, or any custom webhook URL
+* AI assistants can preview, sync, publish, and audit pages through WordPress 6.9's Abilities API and the MCP Adapter plugin
+* Optional open-source companions: [foldship-edge](https://github.com/Frank-Loong/foldship-edge) (Cloudflare Worker for multi-site webhooks, edit debouncing, cron, and R2 media) and [foldship-engine](https://github.com/Frank-Loong/foldship-engine) (standalone Go binary for remote WordPress pushing or static/Ghost sites)
 
 *Safety*
 
 * Posts are moved to trash (or switched to draft) only when Notion explicitly confirms the page is in the trash; failed API calls and revoked permissions never delete content
 * Restoring a page in Notion brings the WordPress post back automatically
-* Webhook endpoints verify a secret path token and HMAC-SHA256 signature (and optional IP allowlist); unsigned Notion button webhooks only pass the page ID so content is always fetched securely with your API key
+* Webhook endpoints verify a secret path token and HMAC-SHA256 signature (and optional IP allowlist); unsigned Notion button webhooks only pass the page ID so content is always fetched securely with your API token
 
 Foldship is an independent open-source project and is not affiliated with or endorsed by Notion Labs, Inc. or the WordPress Foundation.
 
 == Installation ==
 1. Install Foldship via **Plugins → Add New** (or upload the ZIP file) and activate it.
 2. In Notion, create a connection under **Developer connections** (https://app.notion.com/developers/connections) and copy its API token from **Configuration**.
-3. Under **Content access** of the connection, choose the databases and pages to publish.
+3. Under **Content access**, select the databases and pages you want to publish.
 4. In WordPress, open **Foldship**, paste the token, choose what to publish, and click **Connect and sync**.
 
 Full documentation (English and Chinese) is available on GitHub:
@@ -87,14 +88,14 @@ No, unless you explicitly configure a property under **Fields → Address in Not
 No. A post is moved to trash (or draft) only when Notion explicitly reports the source page as trashed. You can also lock individual posts against deletion from the post editor.
 
 = Which external services does Foldship connect to? =
-* **Notion** (https://www.notion.so): Connects to `api.notion.com` using the API token of your connection to read pages/databases, download uploaded files, and optionally write post permalinks back. Terms: https://notion.notion.site/Terms-and-Privacy-28ffdd083dc3473e9c2da6ec011b58ac · Privacy: https://www.notion.com/trust/privacy-policy
+* **Notion** (https://www.notion.so): Connects to `api.notion.com` using your connection's API token to read pages and databases, download uploaded files, and optionally write post permalinks back. Terms: https://notion.notion.site/Terms-and-Privacy-28ffdd083dc3473e9c2da6ec011b58ac · Privacy: https://www.notion.com/trust/privacy-policy
 * **Linked websites**: When generating bookmark cards, your server fetches page metadata (title, description, preview image) from the linked URL. External images load directly in visitors' browsers unless you opt to mirror them locally.
 * **OpenStreetMap**: Used only when rendering a Notion map view; visitors' browsers load map tiles from `tile.openstreetmap.org`. Tile policy: https://operations.osmfoundation.org/policies/tiles/ · Privacy: https://osmfoundation.org/wiki/Privacy_Policy
 * **Embedded providers**: Videos and allowed embeds (such as YouTube or WordPress core oEmbed providers) load directly from their respective hosts in visitors' browsers.
 * **A CDN (optional)**: Only when enabled under Content settings; visitors' browsers load KaTeX and Mermaid scripts from your chosen provider (such as jsDelivr, https://www.jsdelivr.com/terms/terms-of-use). By default, all assets are served locally from your own site.
-* **Notifications (optional)**: Only when you enter an address under Sync, your server sends it the site name and address, titles and links of new posts, and sync errors. The terms of the service you choose apply, such as Slack (https://slack.com/terms-of-service, https://slack.com/privacy-policy) or Discord (https://discord.com/terms, https://discord.com/privacy).
-* **Fonts for covers (optional)**: Only when you turn on covers for posts without an image, your server downloads a font (Noto Sans, SIL Open Font License) once from Google Fonts (`fonts.gstatic.com`) and keeps it. Visitors' browsers do not connect to Google. Terms: https://developers.google.com/fonts/terms · Privacy: https://policies.google.com/privacy
-* **File store (optional)**: Only when you enter an address under Content, your server uploads new images and attachments to it, and deletes them there when you delete them in the media library. It belongs to your own Cloudflare account (https://www.cloudflare.com/terms/, https://www.cloudflare.com/privacypolicy/).
+* **Notifications (optional)**: Only when you enter a webhook URL under Sync; your server posts your site name, site URL, new post titles/links, and sync errors to that service. The provider's terms apply, such as Slack (https://slack.com/terms-of-service, https://slack.com/privacy-policy) or Discord (https://discord.com/terms, https://discord.com/privacy).
+* **Fonts for covers (optional)**: Only when you turn on auto-generated covers; your server downloads Noto Sans (SIL Open Font License) once from Google Fonts (`fonts.gstatic.com`) and caches it locally. Visitors' browsers never connect to Google. Terms: https://developers.google.com/fonts/terms · Privacy: https://policies.google.com/privacy
+* **File store (optional)**: Only when you enter an R2 Worker URL under Content; your server uploads new images and attachments there, and removes them when deleted from the Media Library. It runs on your own Cloudflare account (https://www.cloudflare.com/terms/, https://www.cloudflare.com/privacypolicy/).
 * **GitHub** (https://github.com): WordPress queries `api.github.com` twice a day for new Foldship releases without transmitting your site URL. Privacy statement: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
 
 Foldship collects no telemetry or usage analytics.
@@ -122,52 +123,51 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 
 == Changelog ==
 = 2.16.1 =
-* Changed: All texts and the guide follow Notion's new developer connections, which used to be called integrations.
-* Changed: When Notion refuses the key, Foldship says that it may have expired, and where to get a new one.
+* Changed: Updated plugin copy and docs to match Notion's renamed **Developer connections** (formerly internal integrations).
+* Changed: When Notion rejects an API token, Foldship now notes that it may have expired and links to where to create a new one.
 
 = 2.16.0 =
-* New: The overview lists the posts that changed last, with links to the post and to its page in Notion.
-* New: When a sync has saved everything as drafts, the overview says why, and leads to the setting.
-* New: A link to the Notion template in the first steps. The template is new as well: a small blog about paper boats, with one article that shows every kind of content Foldship can publish.
-* Changed: A paper boat shows how far a sync has come.
-* Fixed: A page with a linked view of a database could not be synced.
-* Fixed: Numbered lists inside each other now count 1, a, i, like in Notion.
-* Fixed: Three columns could appear as two and one.
-* Fixed: Four columns could appear as three and one. They now stand in one row, or two by two.
+* New: Overview lists the most recently updated posts with links to both WordPress and Notion.
+* New: When an initial sync saves everything as drafts, Overview explains why and links straight to the status setting.
+* New: Added a link to the updated Notion starter template (a paper-boat blog featuring a single showcase page with every supported block and all 10 database views).
+* Changed: Sync progress indicator now animates a paper boat.
+* Fixed: Pages containing linked database views now sync cleanly.
+* Fixed: Nested numbered lists follow Notion's `1`, `a`, `i` numbering levels.
+* Fixed: Three- and four-column layouts stay properly aligned instead of wrapping unevenly.
 
 = 2.15.0 =
-* New: A REST endpoint takes pages from a program on another machine, for servers that cannot reach Notion. See the developer guide.
-* Fixed: HTML entities written in Notion, such as `&lt;` in an article about HTML, appeared as the characters they stand for.
-* Fixed: Names of attached files with spaces or Chinese characters were hard to read in databases.
+* New: Added a REST ingest endpoint so another machine (such as `foldship-engine`) can fetch Notion pages and push them to servers that can't reach Notion directly.
+* Fixed: Literal HTML entities written in Notion (such as `&lt;`) are preserved instead of being decoded.
+* Fixed: Attached filenames containing spaces or CJK characters display cleanly in database views.
 
 = 2.14.0 =
-* New: Covers for posts without an image, 1200 × 630 pixels, with the title, category, and theme color. This is off by default, and a font is downloaded when you turn it on.
+* New: Optional auto-generated 1200×630 title covers for posts without a featured image, styled with the post title, primary category, and block-theme accent color (downloads Noto Sans once when enabled).
 
 = 2.13.0 =
-* New: WooCommerce products. Price, sale price, SKU, stock, and more images come from Notion, and categories and tags go to those of the shop.
+* New: WooCommerce product sync for price, sale price, SKU, stock, gallery images, and shop categories/tags.
 
 = 2.12.0 =
-* New: Images and attachments can be stored in Cloudflare R2 with foldship-edge, or elsewhere with the `foldship_store_file` filter.
-* New: `wp notion check` and the ability `foldship/check-page` open published posts like a visitor, and list what is wrong with them.
-* New: Notifications in Telegram, and custom fields made with JetEngine.
-* Improved: When Foldship checks a large database for changes, it reads only the properties it needs.
+* New: Optional Cloudflare R2 media storage via `foldship-edge`, plus a `foldship_store_file` filter for custom external storage (such as S3).
+* New: `wp notion check` and the `foldship/check-page` ability inspect published posts as a visitor and flag missing content, broken media, or leftover Notion links.
+* New: Telegram notifications and JetEngine custom field support.
+* Improved: Incremental checks on large databases fetch only the properties needed for change detection.
 
 = 2.11.0 =
-* New: The `[foldship_database]` shortcode shows a Notion database on any page. Choose the databases under Content.
-* New: Visitors can search databases with 10 or more rows. Long lists show 50 rows at first.
-* New: AI assistants can preview a sync, run it, and publish a page, through the Abilities API of WordPress 6.9 and the plugin MCP Adapter.
+* New: `[foldship_database]` shortcode embeds any configured Notion database on any WordPress page.
+* New: Client-side search box for inline databases with 10+ rows, with initial 50-row paging on long lists.
+* New: AI assistants can preview, sync, and publish pages through WordPress 6.9's Abilities API and the MCP Adapter plugin.
 
 = 2.10.0 =
-* New: Messages about published posts and sync problems in Slack, Discord, Lark, WeCom, DingTalk, or at an address of your own, with the `foldship_notification` filter.
-* New: Custom fields made with Meta Box and Pods are supported, like those of Advanced Custom Fields.
+* New: Publish and error notifications for Slack, Discord, Lark, WeCom, DingTalk, or any custom webhook URL, with the `foldship_notification` filter.
+* New: Native custom field formatting for Meta Box and Pods alongside Advanced Custom Fields.
 
 = 2.9.0 =
-* New: Several conditions can decide which pages of a database are published, including "is not".
-* New: A database can have property names of its own, where it calls them differently from the others.
-* New: New images can be converted to WebP and limited to a width of 1920 pixels. This is off by default.
-* Fixed: Clearing the page cache had no effect in FlyingPress. The Cloudflare plugin, Nginx Helper and Breeze are no longer listed, because they notice changed posts on their own.
-* Fixed: Tables are sorted by the actual date, number or option of a column, not by the text shown.
-* Improved: `[foldship_nav]` needs far fewer database queries on large sites.
+* New: Combine multiple filter conditions per database, including "is not".
+* New: Override mapped Notion property names on individual databases.
+* New: Optional WebP conversion and 1920px width cap for new image uploads (off by default).
+* Fixed: Page cache purging in FlyingPress; removed redundant explicit calls for Cloudflare, Nginx Helper, and Breeze since they detect updated posts automatically.
+* Fixed: Table column sorting now compares underlying dates, numbers, and select options rather than formatted text.
+* Improved: `[foldship_nav]` uses significantly fewer database queries on large sites.
 
 = 2.8.0 =
 * New: Automatic page cache purging after sync for WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, FlyingPress, SiteGround Speed Optimizer, Cache Enabler, Breeze, Nginx Helper, and Cloudflare (with `foldship_purge_cache` and `foldship_cache_purged` hooks).
@@ -217,28 +217,28 @@ Earlier releases: https://github.com/Frank-Loong/Foldship/releases
 
 == Upgrade Notice ==
 = 2.16.0 =
-Shows recently updated posts, and explains why a first sync has made drafts.
+Lists recently updated posts in Overview and explains why an initial sync saved pages as drafts.
 
 = 2.15.0 =
-Fixes HTML entities in text and code. Posts are refreshed once.
+Preserves literal HTML entities in text and code, and adds remote page ingestion. Existing posts refresh once.
 
 = 2.14.0 =
-Can make covers for posts without an image.
+Optional auto-generated title covers for posts without a featured image.
 
 = 2.13.0 =
-Publishes WooCommerce products from Notion.
+Sync WooCommerce products (price, SKU, stock, and gallery) directly from Notion.
 
 = 2.12.0 =
-Stores files in Cloudflare R2, checks published pages, supports Telegram and JetEngine, and reads less when it checks large databases.
+Optional Cloudflare R2 storage, live page health checks, Telegram & JetEngine support, and leaner queries on large databases.
 
 = 2.11.0 =
-Shows Notion databases on any page, lets visitors search them, and lets AI assistants publish.
+Embed Notion databases anywhere with `[foldship_database]`, search long databases, and publish via AI assistants (MCP).
 
 = 2.10.0 =
-Announces published posts and sync problems in a chat channel, and fills fields of Meta Box and Pods.
+Chat notifications for Slack/Discord/Lark/WeCom/DingTalk and native Meta Box & Pods support.
 
 = 2.9.0 =
-Combine conditions for the pages to publish, give a database property names of its own, and shrink new images. Fixes sorting by date in tables.
+Multi-condition database filters, per-database property overrides, optional WebP image compression, and improved table sorting.
 
 = 2.8.0 =
 Automatic cache purging after sync, `[foldship_nav]` knowledge base navigation, sortable inline database tables, and faster multi-view/media syncs.

@@ -8,14 +8,14 @@ A concise look under the hood at how Foldship syncs Notion content into WordPres
 
 - **Single source of truth**: Notion owns the content. Syncs update the post body and any mapped fields in WordPress while leaving comments and unmapped fields alone.
 - **High-fidelity rendering**: Formulas, chemistry, Mermaid diagrams, all 10 inline database views, nested blocks, and subpage hierarchies render faithfully on your own site.
-- **Local media durability**: Files uploaded to Notion are mirrored into the WordPress Media Library (deduplicated by stable URL hash); external images stay external unless you opt to mirror them. Posts without an image can get a cover that is drawn on your server.
+- **Local media durability**: Files uploaded to Notion are mirrored into the WordPress Media Library (deduplicated by stable URL hash); external images stay external unless you opt to mirror them. Posts without a featured image can optionally get a server-rendered 1200×630 title cover, and uploads can be compressed to WebP or offloaded to Cloudflare R2.
 - **Flexible triggers**: Incremental cron sync every 10 minutes by default, on-demand manual/WP-CLI sync, or near-instant updates via Notion webhooks.
 - **Zero accidental data loss**: A post is trashed only when Notion explicitly confirms the source page is in the trash.
 
 ### Deliberate non-goals
 
 - **Two-way sync**: When both Notion and WordPress can mutate the same prose, conflicts and overwritten edits are inevitable. The only optional write back to Notion is storing a published post's permalink.
-- **Middleware / SaaS relays**: Your WordPress server talks straight to `api.notion.com`. No third-party account, proxy, or recurring subscription.
+- **Mandatory SaaS relays**: Your WordPress server talks straight to `api.notion.com`. No third-party account, hosted proxy, or recurring subscription. (Optional self-hosted companions — [foldship-edge](https://github.com/Frank-Loong/foldship-edge) on Cloudflare Workers and [foldship-engine](https://github.com/Frank-Loong/foldship-engine) as a standalone Go binary — stay completely separate and under your own control.)
 - **Freemium gating**: Every feature lives in the same open-source codebase.
 
 ## Reliability guarantees
@@ -28,8 +28,8 @@ A concise look under the hood at how Foldship syncs Notion content into WordPres
 | Edits made while a sync is in progress | Each sync records its start timestamp (with a 2-minute safety overlap) so concurrent edits are picked up on the next run. |
 | Partial or truncated block reads | Block trees are fetched completely before conversion. If any request fails, incomplete HTML is never written to WordPress. |
 | Pages vanishing from a database query | Missing pages are verified individually via `GET /v1/pages/{id}` and acted on only when Notion explicitly returns `in_trash: true` or `archived: true`. Revoked access (`404`/`403`) never deletes posts. |
-| Expiring Notion file URLs | Uploaded media is stored permanently in the Media Library. Failed downloads keep the page's fingerprint unset so later syncs retry (up to 3 attempts). |
-| Forged webhook requests | Endpoints require a random secret path token plus HMAC-SHA256 signature verification (and optional IP allowlisting). Even a valid notification only triggers a fresh read from Notion using your API key—it never writes untrusted payload content. |
+| Expiring Notion file URLs | Uploaded media is stored permanently in the Media Library (or R2 when configured). Failed downloads keep the page's fingerprint unset so later syncs retry (up to 3 attempts). |
+| Forged webhook requests | Endpoints require a random secret path token plus HMAC-SHA256 signature verification (and optional IP allowlisting). Even a valid notification only triggers a fresh read from Notion using your API token; it never writes untrusted payload content. |
 
 ## Codebase layout
 
@@ -48,9 +48,9 @@ Sync_Manager ── Import_Coordinator ── Integrator ──▶ WordPress
 
 | Directory | Responsibility |
 | --- | --- |
-| `includes/services` | Notion API client, block-to-HTML/Gutenberg converter, inline database view renderers, property extraction, media processor, sync job manager |
-| `includes/handlers` | Import orchestration, post/field/SEO/language writers (fields for ACF, Meta Box, Pods, and JetEngine; products of WooCommerce), webhook receiver, permalink write-back, automatic cache purging, chat notifications |
-| `includes/framework` | Bootstrap, activation/uninstall/cron setup, conditional frontend asset loader, `[foldship_nav]` and `[foldship_database]` shortcodes, abilities for AI assistants, 301 redirect tracker, WP-CLI commands, GitHub updater, PSR-4 autoloader |
+| `includes/services` | Notion API client, block-to-HTML/Gutenberg converter, inline database view renderers, property extraction, media processor & WebP/cover generator, sync job manager |
+| `includes/handlers` | Import orchestration, post/field/SEO/language writers (ACF, Meta Box, Pods, JetEngine fields; WooCommerce products), webhook receiver, remote ingest endpoint, permalink write-back, automatic cache purging, chat notifications |
+| `includes/framework` | Bootstrap, activation/uninstall/cron setup, conditional frontend asset loader, `[foldship_nav]` and `[foldship_database]` shortcodes, WordPress 6.9 Abilities API for AI assistants, 301 redirect tracker, WP-CLI commands, GitHub updater, PSR-4 autoloader |
 | `includes/core`, `includes/utils` | Settings schema, rich-text/link resolver, KSES & SSRF security guards, rolling logs, atomic sync lock, concurrent HTTP transport, optional `postmeta` index |
 | `admin`, `src` | Admin settings app, post list/editor/toolbar actions, Site Health diagnostics; TypeScript and SCSS sources |
 
