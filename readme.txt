@@ -4,14 +4,14 @@ Tags: notion, sync, import, webhook, math
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.16.0
+Stable tag: 2.16.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 Write in Notion, publish on WordPress. Syncs databases, views, subpages, media, formulas, and webhooks directly, with no middleware or paywalls.
 
 == Description ==
-Foldship turns Notion databases into WordPress posts and turns Notion pages with subpages into structured handbooks or knowledge bases. Paste your integration secret, pick what to publish, and keep writing in Notion. Your WordPress site stays in sync automatically, with no third-party relay in between.
+Foldship turns Notion databases into WordPress posts and turns Notion pages with subpages into structured handbooks or knowledge bases. Paste the API token of your Notion connection, pick what to publish, and keep writing in Notion. Your WordPress site stays in sync automatically, with no third-party relay in between.
 
 *Syncing*
 
@@ -66,9 +66,9 @@ Foldship is an independent open-source project and is not affiliated with or end
 
 == Installation ==
 1. Install Foldship via **Plugins → Add New** (or upload the ZIP file) and activate it.
-2. Create an internal integration at https://www.notion.so/profile/integrations and copy its secret.
-3. In Notion, open your database or page, click **··· → Connections**, and add the integration.
-4. In WordPress, open **Foldship**, paste the secret, choose what to publish, and click **Connect and sync**.
+2. In Notion, create a connection under **Developer connections** (https://app.notion.com/developers/connections) and copy its API token from **Configuration**.
+3. Under **Content access** of the connection, choose the databases and pages to publish.
+4. In WordPress, open **Foldship**, paste the token, choose what to publish, and click **Connect and sync**.
 
 Full documentation (English and Chinese) is available on GitHub:
 https://github.com/Frank-Loong/Foldship/blob/main/docs/Wiki.md
@@ -87,7 +87,7 @@ No, unless you explicitly configure a property under **Fields → Address in Not
 No. A post is moved to trash (or draft) only when Notion explicitly reports the source page as trashed. You can also lock individual posts against deletion from the post editor.
 
 = Which external services does Foldship connect to? =
-* **Notion** (https://www.notion.so): Connects to `api.notion.com` using your integration secret to read pages/databases, download uploaded files, and optionally write post permalinks back. Terms: https://notion.notion.site/Terms-and-Privacy-28ffdd083dc3473e9c2da6ec011b58ac · Privacy: https://www.notion.com/trust/privacy-policy
+* **Notion** (https://www.notion.so): Connects to `api.notion.com` using the API token of your connection to read pages/databases, download uploaded files, and optionally write post permalinks back. Terms: https://notion.notion.site/Terms-and-Privacy-28ffdd083dc3473e9c2da6ec011b58ac · Privacy: https://www.notion.com/trust/privacy-policy
 * **Linked websites**: When generating bookmark cards, your server fetches page metadata (title, description, preview image) from the linked URL. External images load directly in visitors' browsers unless you opt to mirror them locally.
 * **OpenStreetMap**: Used only when rendering a Notion map view; visitors' browsers load map tiles from `tile.openstreetmap.org`. Tile policy: https://operations.osmfoundation.org/policies/tiles/ · Privacy: https://osmfoundation.org/wiki/Privacy_Policy
 * **Embedded providers**: Videos and allowed embeds (such as YouTube or WordPress core oEmbed providers) load directly from their respective hosts in visitors' browsers.
@@ -109,7 +109,7 @@ https://github.com/Frank-Loong/Foldship
 Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:assets`. Files in `assets/vendor` are unmodified upstream distributions of KaTeX (https://github.com/KaTeX/KaTeX) and Mermaid (https://github.com/mermaid-js/mermaid). Syntax highlighting uses Prism (https://github.com/PrismJS/prism).
 
 == Screenshots ==
-1. Paste your integration secret and pick a Notion database or page.
+1. Paste your API token and pick a Notion database or page.
 2. Overview showing sync status, counts, and recent runs.
 3. An inline Notion database with a tab for each view.
 4. A synced post featuring callouts, columns, KaTeX math, highlighted code, and a Mermaid diagram.
@@ -121,6 +121,10 @@ Files in `assets/dist` are compiled from `src` via `npm ci && npm run build:asse
 * Notion forms open on Notion's website for submission.
 
 == Changelog ==
+= 2.16.1 =
+* Changed: All texts and the guide follow Notion's new developer connections, which used to be called integrations.
+* Changed: When Notion refuses the key, Foldship says that it may have expired, and where to get a new one.
+
 = 2.16.0 =
 * New: The overview lists the posts that changed last, with links to the post and to its page in Notion.
 * New: When a sync has saved everything as drafts, the overview says why, and leads to the setting.

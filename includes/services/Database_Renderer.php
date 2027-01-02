@@ -68,7 +68,7 @@ class Database_Renderer {
 			if ( ! $error->is_inaccessible() ) {
 				throw $error;
 			}
-			Logger::warning_log( sprintf( 'The integration has no access to the inline database “%s”, so only its title is shown.', $title ), 'Database View' );
+			Logger::warning_log( sprintf( 'The connection has no access to the inline database “%s”, so only its title is shown.', $title ), 'Database View' );
 			return '<div class="notion-database notion-database-empty">' . esc_html( '' !== $title ? $title : __( 'Database', 'foldship' ) ) . '</div>';
 		}
 	}

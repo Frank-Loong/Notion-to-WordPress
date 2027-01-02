@@ -62,15 +62,15 @@ class Recording {
       x: box.x + Math.min(box.width / 2, 160),
       y: box.y + box.height / 2,
     };
-    for (let step = 1; step <= 9; step += 1) {
-      const eased = 0.5 - Math.cos((step / 9) * Math.PI) / 2;
+    for (let step = 1; step <= 24; step += 1) {
+      const eased = 0.5 - Math.cos((step / 24) * Math.PI) / 2;
       this.pointer = {
         x: from.x + (to.x - from.x) * eased,
         y: from.y + (to.y - from.y) * eased,
       };
       await this.page.mouse.move(this.pointer.x, this.pointer.y);
       await this.draw();
-      await this.hold(35);
+      await this.hold(17);
     }
     await this.draw(0.82);
     await this.hold(70);

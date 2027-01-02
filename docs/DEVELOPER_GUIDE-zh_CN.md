@@ -42,7 +42,7 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 | `tests/e2e/run.sh --plugins` | 安装 WordPress.org 真实的 ACF、Meta Box、Pods、All in One SEO、Polylang、WooCommerce 与 MCP Adapter 跑集成测试 |
 | `tests/e2e/run.sh --packages` | 验证构建出的压缩包：旧版升级、GitHub 版与 WordPress.org 版互切及官方 Plugin Check（需先执行 `npm run build` 并安装 WP-CLI） |
 | `tests/e2e/run.sh --live` | 对接真实 Notion 数据库同步实测（见下文） |
-| `tests/e2e/run.sh --demo images` | 重新录制并生成中英文文档截图与演示动图（需安装 `ffmpeg` 并能访问外网，因为动图里是真实的 Notion 页面） |
+| `tests/e2e/run.sh --demo images` | 重新录制并生成中英文文档截图与演示动图（需安装带 SVT-AV1 的 `ffmpeg` 并能访问外网，因为动图里是真实的 Notion 页面） |
 | `FOLDSHIP_WP_VERSION=6.0 tests/e2e/run.sh` | 指定 WordPress 版本运行测试（默认为 `latest`） |
 | `UPDATE_SNAPSHOTS=1 composer test` | 更新 `tests/snapshots` 下的转换输出快照（提交前务必仔细核对 diff） |
 
@@ -54,8 +54,8 @@ FOLDSHIP_DB_USER=root FOLDSHIP_DB_PASSWORD=secret composer test:e2e
 
 `.github/workflows/weekly.yml` 会在每周一基于最新版 WordPress 重跑全套测试，及时发现 WordPress 上游变更引起的兼容性问题。配置以下两个仓库 Secrets 后，工作流还会同步一个真实的 Notion 数据库：
 
-1. 在 Notion 中创建一个仅有**读取内容**权限的内部集成，并连接到一个包含若干测试页面的数据库。
-2. 在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 中添加 `NOTION_TEST_TOKEN`（集成密钥）与 `NOTION_TEST_DATABASE`（数据库链接）。
+1. 在 Notion 中创建一个仅有**读取内容**权限的连接，并授权它访问一个包含若干测试页面的数据库。
+2. 在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 中添加 `NOTION_TEST_TOKEN`（API 令牌）与 `NOTION_TEST_DATABASE`（数据库链接）。
 
 考虑到公开仓库日志可见性，CI 输出仅打印数量与区块类型。如需在本地查看完整详情：
 

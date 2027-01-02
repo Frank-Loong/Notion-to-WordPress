@@ -6,10 +6,18 @@
  */
 'use strict';
 
+const { execFile } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { promisify } = require('util');
 const { boat, waves } = require('./demo-files.js');
-const { Recording } = require('./demo-recording.js');
 
+const run = promisify(execFile);
 const size = { width: 580, height: 500 };
+/** Frames in a second, and how many seconds it takes to get to the next part. */
+const rate = 60;
+const move = 0.55;
 const words = {
   en: {
     notion: 'https://frankloong.notion.site/4487544376be817d8c11e95cff526456',
@@ -94,32 +102,41 @@ const view = { en: 'view', zh: '视图' };
 
 /** Both windows show the same part. Adds the pictures of one side that are missing. */
 async function collect(page, side, language, shots) {
-  const { left, width } = await page
+  const { left, width, color } = await page
     .locator('.notion-page-content [data-block-id], .entry-content > *')
     .first()
     .evaluate(node => {
       const box = node.getBoundingClientRect();
-      return { left: box.left, width: box.width };
+      const { backgroundColor } = getComputedStyle(document.body);
+      return { left: box.left, width: box.width, color: backgroundColor };
     });
-  for (const [start, list] of parts.slice(shots.length)) {
-    const target = Array.isArray(start) ? start[side] : start[language];
+  const targets = parts.map(([start, list]) => ({
+    target: Array.isArray(start) ? start[side] : start[language],
+    isSelector: Array.isArray(start),
+    isView: !list,
+  }));
+  while (shots.length < parts.length) {
+    const { target } = targets[shots.length];
     const place = async () =>
       page.evaluate(
-        ({ target, isSelector, isView }) => {
+        ([{ target, isSelector, isView }, after]) => {
           const content = document.querySelector(
             '.notion-page-content, .entry-content'
           );
-          const found = isSelector
-            ? [...content.querySelectorAll(target)].at(-1)
-            : [
-                ...content.querySelectorAll(
-                  isView
-                    ? '.notion-collection-view-tab, .notion-database-title'
-                    : 'h1, h2, h3'
-                ),
-              ]
-                .filter(node => node.textContent.trim() === target)
-                .at(-1);
+          const find = ({ target, isSelector, isView }) =>
+            isSelector
+              ? [...content.querySelectorAll(target)].at(-1)
+              : [
+                  ...content.querySelectorAll(
+                    isView
+                      ? '.notion-collection-view-tab, .notion-database-title'
+                      : 'h1, h2, h3'
+                  ),
+                ]
+                  .filter(node => node.textContent.trim() === target)
+                  .at(-1);
+          const found = find({ target, isSelector, isView });
+          const next = after && find(after);
           const scroller =
             document.querySelector('.notion-scroller.vertical') ||
             document.scrollingElement;
@@ -138,6 +155,18 @@ async function collect(page, side, language, shots) {
             ...content.querySelectorAll('.notion-collection_view-block'),
           ];
           const view = views.find(node => node.contains(found));
+          // Notion opens a calendar at today, WordPress at the last entries.
+          const isOtherMonth =
+            /^(Calendar|日历)$/.test(target) &&
+            view &&
+            !/December 2026|2026年12月/.test(view.innerText);
+          if (isOtherMonth) {
+            const buttons = [...view.querySelectorAll('[role=button]')];
+            const today = buttons.findIndex(node =>
+              /^(Today|今天)$/.test(node.textContent.trim())
+            );
+            buttons[today - 1]?.click();
+          }
           const isEmpty = views.some(node => {
             const box = node.getBoundingClientRect();
             return (
@@ -149,19 +178,27 @@ async function collect(page, side, language, shots) {
           });
           return {
             moved,
-            isOffline: /Go online to view|连接网络后查看/.test(
-              content.innerText
-            ),
+            isOffline: [...content.querySelectorAll('div')].some(node => {
+              const { top } = node.getBoundingClientRect();
+              return (
+                !node.children.length &&
+                top > 0 &&
+                top < 500 &&
+                /^(Go online to view|连接网络后查看)/.test(node.textContent)
+              );
+            }),
             isReady:
               !isEmpty &&
+              !isOtherMonth &&
               (!view ||
                 (view.getBoundingClientRect().height > 150 &&
                   (view.innerText.length > 20 ||
                     view.querySelector('canvas')))),
             top: found.getBoundingClientRect().top,
+            next: next?.getBoundingClientRect().top ?? Infinity,
           };
         },
-        { target, isSelector: Array.isArray(start), isView: !list }
+        targets.slice(shots.length, shots.length + 2)
       );
     // What loads on the way moves the place, so it has to stay for a while.
     let found = null;
@@ -176,22 +213,30 @@ async function collect(page, side, language, shots) {
       const before = found;
       found = await place();
       calm =
-        before && found?.isReady && Math.abs(found.moved) < 2 && found.top < 90
+        before &&
+        found?.isReady &&
+        !found.isOffline &&
+        Math.abs(found.moved) < 2 &&
+        found.top < 90
           ? calm + 1
           : 0;
     }
-    const { top } = found;
+    const { top, next } = found;
     const ratio = (width + 48) / size.width;
-    shots.push(
-      await page.screenshot({
+    const height = size.height * ratio;
+    shots.push({
+      image: await page.screenshot({
         clip: {
           x: Math.max(0, left - 24),
           y: Math.max(0, top - 22),
           width: width + 48,
-          height: size.height * ratio,
+          height,
         },
-      })
-    );
+      }),
+      // How much of the picture belongs to this part. The rest is in the next picture as well.
+      share: Math.min(1, (next - top) / height),
+      color,
+    });
   }
   return shots;
 }
@@ -238,119 +283,211 @@ async function capture(browser, language, post = '', shots = [], retries = 8) {
   return capture(browser, language, post, shots, retries - 1);
 }
 
-/** @return {Promise<Recording>} */
-async function blocks(browser, language, [notion, site], icon) {
-  const say = words[language];
-
+/**
+ * The film as a page. `show(seconds)` draws any moment of it, so that no frame depends on how
+ * fast this computer is. Both windows follow the same clock, and the end leads into the beginning.
+ */
+function stage(language, [notion, site], icon) {
   const names = parts.map(([start, list]) =>
     list
       ? list[language].split('|')
       : [language === 'en' ? `${start.en} ${view.en}` : `${start.zh}${view.zh}`]
   );
   const all = names.flat().concat(language === 'en' ? 'Form view' : '表单视图');
-  const stage = await browser.newPage({
-    viewport: { width: 1280, height: 720 },
-    deviceScaleFactor: 1,
+  const chips = list =>
+    list.map(name => `<span class="name"><b>✓</b>${name}</span>`).join('');
+  const strip = shots =>
+    `<div class="view"><div class="strip">${shots
+      .map(
+        ({ image, share, color }) =>
+          `<div><img src="data:image/png;base64,${image.toString('base64')}"><i style="top: ${share * 100}%; background: ${color}"></i></div>`
+      )
+      .join('')}</div></div>`;
+  const sea = (...wave) =>
+    `<g class="wave">${[-1, 0, 1].map(turn => `<g transform="translate(${turn * 1599})">${waves(...wave)}</g>`).join('')}</g>`;
+
+  // When each part has arrived, and when the next one sets off.
+  let clock = 0;
+  const stops = parts.map(([, list], index) => {
+    const from = index ? clock + move : 0;
+    clock = from + (list ? 1 : 0.7);
+    return [from, clock];
   });
-  const show = image =>
-    `<img src="data:image/png;base64,${image.toString('base64')}">`;
-  await stage.setContent(`<!doctype html><style>
-    * { box-sizing: border-box; }
+  const length = clock + 4;
+
+  const html = `<!doctype html><style>
+    * { box-sizing: border-box; } html { zoom: 1.25; }
     body { margin: 0; width: 1280px; height: 720px; overflow: hidden; position: relative; font: 600 20px Inter, "Noto Sans CJK SC", "Helvetica Neue", sans-serif; background: linear-gradient(#ffd9c9, #fff0e4 80%); }
     .window { position: absolute; top: 80px; width: ${size.width}px; height: ${size.height + 34}px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 22px 50px rgb(120 40 20 / 22%), 0 2px 10px rgb(120 40 20 / 12%); }
     .bar { position: relative; z-index: 2; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #6b625e; background: #f7f4f2; border-bottom: 1px solid #ece7e4; }
     .bar i { position: absolute; top: 12px; left: 14px; width: 10px; height: 10px; border-radius: 50%; background: #dcd5d1; } .bar i + i { left: 30px } .bar i + i + i { left: 46px }
-    .window img { position: absolute; top: 34px; left: 0; width: 100%; visibility: hidden; }
-    #names { position: absolute; top: 20px; left: 40px; right: 40px; height: 42px; display: flex; justify-content: center; gap: 10px; }
-    .name { padding: 7px 16px; border-radius: 99px; white-space: nowrap; color: #8a2a17; background: #fff; box-shadow: 0 2px 8px rgb(120 40 20 / 12%); opacity: .45; }
-    .name.is-here { opacity: 1; } .name.is-here::before { content: "✓ "; color: #2e9e5b; }
-    #sea { position: absolute; left: 0; bottom: 0; }
-    #end { position: absolute; inset: 0; z-index: 5; display: none; padding: 56px 70px; text-align: center; background: linear-gradient(#ffd9c9, #fff0e4 80%); }
+    .view { height: ${size.height}px; overflow: hidden; }
+    .strip { will-change: transform; } .strip div { position: relative; height: ${size.height}px; } .strip img { display: block; width: 100%; height: 100%; } .strip i { position: absolute; inset: auto 0 0; opacity: 0; }
+    .names { position: absolute; top: 20px; left: 40px; right: 40px; height: 42px; display: flex; justify-content: center; gap: 10px; }
+    .name { padding: 7px 16px; border-radius: 99px; white-space: nowrap; color: #8a2a17; background: #fff; box-shadow: 0 2px 8px rgb(120 40 20 / 12%); }
+    .name b { display: inline-block; margin-right: 7px; color: #2e9e5b; }
+    #sea { position: absolute; left: 0; bottom: 0; z-index: 6; }
+    #end { position: absolute; inset: 0; z-index: 5; padding: 56px 70px; text-align: center; background: linear-gradient(#ffd9c9, #fff0e4 80%); }
     #end h1 { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 0 0 30px; font-size: 52px; letter-spacing: -0.03em; color: #3c130a; } #end svg { width: 76px; height: 76px; }
     #end div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; } #end .name { font-size: 19px; }
-  </style><div id="names"></div>
-  <div class="window" id="left" style="left: 40px"><div class="bar"><i></i><i></i><i></i>Notion</div>${notion.map(show).join('')}</div>
-  <div class="window" id="right" style="right: 40px"><div class="bar"><i></i><i></i><i></i>WordPress</div>${site.map(show).join('')}</div>
-  <div id="end"><h1>${icon}${say.end(all.length)}</h1><div>${all
-    .map(name => `<span class="name is-here">${name}</span>`)
-    .join('')}</div></div>
-  <svg id="sea" style="z-index: 6" width="1280" height="106" viewBox="0 730 1600 132"></svg>`);
-  const film = new Recording(stage, { x: 0, y: 0, width: 1280, height: 720 });
-  let turn = 0;
-  const draw = async ({ part, left = 1, right = 1, at, done, ms }) => {
-    turn += 0.25;
-    await stage.evaluate(
-      ({ part, left, right, names, done, sea }) => {
-        const slide = (window, moved) =>
-          document
-            .querySelectorAll(`#${window} img`)
-            .forEach((image, index) => {
-              image.style.visibility =
-                index === part || (index === part - 1 && moved < 1)
-                  ? 'visible'
-                  : 'hidden';
-              image.style.transform = `translateY(${(index === part ? 1 - moved : -moved) * 100}%)`;
-            });
-        slide('left', left);
-        slide('right', right);
-        document.querySelector('#names').innerHTML = names
-          .map(
-            name => `<span class="name${done ? ' is-here' : ''}">${name}</span>`
-          )
-          .join('');
-        document.querySelector('#sea').innerHTML = sea;
-      },
-      {
-        part,
-        left,
-        right,
-        names: names[part],
-        done,
-        sea:
-          waves(796, 6, 4, '#7fbdd3', turn) +
-          boat(
-            at,
-            822 + 3 * Math.sin(turn),
-            104,
-            undefined,
-            3 * Math.cos(turn)
-          ) +
-          waves(816, 7, 3, '#2e80aa', -turn),
-      }
-    );
-    await film.hold(ms);
-  };
-  const ease = step => 0.5 - Math.cos(step * Math.PI) / 2;
-  const way = part => 110 + (1380 * part) / (parts.length - 1);
-  await draw({ part: 0, at: way(0), done: true, ms: 1200 });
-  for (let part = 1; part < parts.length; part += 1) {
-    for (let step = 1; step <= 8; step += 1)
-      await draw({
-        part,
-        left: ease(Math.min(1, step / 4)),
-        right: ease(Math.max(0, (step - 4) / 4)),
-        at: way(part - 1 + ease(step / 8)),
-        done: step === 8,
-        ms: 45,
+  </style>${names.map(list => `<div class="names">${chips(list)}</div>`).join('')}
+  <div class="window" style="left: 40px"><div class="bar"><i></i><i></i><i></i>Notion</div>${strip(notion)}</div>
+  <div class="window" style="right: 40px"><div class="bar"><i></i><i></i><i></i>WordPress</div>${strip(site)}</div>
+  <div id="end"><h1>${icon}${words[language].end(all.length)}</h1><div>${chips(all)}</div></div>
+  <svg id="sea" width="1280" height="106" viewBox="0 730 1600 132">${sea(796, 6, 4, '#7fbdd3')}<g id="boat">${boat(0, 0, 104)}</g>${sea(816, 7, 3, '#2e80aa')}</svg>`;
+
+  const prepare = ({ stops, length, move, height }) => {
+    const $$ = selector => [...document.querySelectorAll(selector)];
+    const [strips, covers, rows, seas] = [
+      '.strip',
+      '.strip i',
+      '.names',
+      '.wave',
+    ].map($$);
+    const end = document.querySelector('#end');
+    const wall = $$('#end .name');
+    const boat = document.querySelector('#boat');
+    const between = (from, to, at) =>
+      Math.min(1, Math.max(0, (at - from) / (to - from)));
+    const ease = at => (at < 0.5 ? 4 * at ** 3 : 1 - (-2 * at + 2) ** 3 / 2);
+    const land = at => 1 - (1 - at) ** 3;
+    // A little too far, and back.
+    const pop = at => 1 + 2.7 * (at - 1) ** 3 + 1.7 * (at - 1) ** 2;
+    const last = stops.length - 1;
+    const close = stops[last][1];
+
+    window.show = now => {
+      const turn = (now / length) * 2 * Math.PI;
+      const up = ease(between(close, close + 0.7, now));
+      const away = ease(between(length - 0.7, length, now));
+      let place = 0;
+      for (let index = 1; index <= last; index += 1)
+        place += ease(between(stops[index][0] - move, stops[index][0], now));
+      const shown = away ? 0 : place;
+      for (const strip of strips)
+        strip.style.transform = `translateY(${-shown * height}px)`;
+      // What the next picture shows as well leaves before that one comes.
+      covers.forEach((cover, index) => {
+        cover.style.opacity = between(0, 0.04, shown - (index % rows.length));
       });
-    await draw({
-      part,
-      at: way(part),
-      done: true,
-      ms: parts[part][1] ? 1150 : 800,
-    });
-  }
-  await stage.evaluate(() => {
-    document.querySelector('#end').style.display = 'block';
-  });
-  await draw({
-    part: parts.length - 1,
-    at: way(parts.length - 1),
-    done: true,
-    ms: 2800,
-  });
-  await stage.close();
-  return film;
+      rows.forEach((row, index) => {
+        const gone = between(0, 0.45, shown - index);
+        const isNear = Math.abs(shown - index) < 1;
+        row.style.visibility = isNear ? 'visible' : 'hidden';
+        if (!isNear) return;
+        const come = index && !away ? now - stops[index][0] + 0.3 : 9;
+        [...row.children].forEach((chip, order) => {
+          const at = between(0, 0.28, come - order * 0.05);
+          chip.style.opacity = Math.min(land(at), 1 - gone);
+          chip.style.transform = `translateY(${16 * (1 - land(at)) - 16 * gone}px)`;
+          chip.firstChild.style.transform = `scale(${pop(between(0.12, 0.45, come - order * 0.05))})`;
+        });
+      });
+      end.style.transform = `translateY(${(1 - up - away) * 100}%)`;
+      wall.forEach((chip, index) => {
+        const at = between(0, 0.35, now - close - 0.45 - index * 0.022);
+        chip.style.opacity = land(at);
+        chip.style.transform = `scale(${0.6 + 0.4 * pop(at)})`;
+      });
+      // Over the sea from left to right, and once around the world at the end.
+      const first = 110;
+      const way = first + (1380 * place) / last;
+      const x =
+        now < close
+          ? way
+          : now < length - 1.6
+            ? 1490 + 260 * between(close, close + 1.2, now) ** 2
+            : -130 + (first + 130) * land(between(length - 1.6, length, now));
+      const swing = turn * 12;
+      boat.setAttribute(
+        'transform',
+        `translate(${x} ${822 + 3 * Math.sin(swing)}) rotate(${3 * Math.cos(swing)})`
+      );
+      const drift = rounds => (((rounds * now) / length) % 1) * 1600;
+      seas[0].setAttribute('transform', `translate(${-drift(2)})`);
+      seas[1].setAttribute('transform', `translate(${drift(3)})`);
+    };
+  };
+  return {
+    html,
+    length,
+    prepare,
+    options: { stops, length, move, height: size.height },
+  };
 }
 
-module.exports = { blocks, capture };
+/**
+ * Draws the film with several pages at once, and saves it as AVIF, and as WebP for old browsers.
+ *
+ * @param {import('playwright').Browser} browser
+ * @param {string} language
+ * @param {Buffer[][]} shots
+ * @param {string} icon
+ * @param {string} file Without its ending.
+ * @return {Promise<Buffer>} The picture with everything, for those who want no motion.
+ */
+async function film(browser, language, shots, icon, file) {
+  const { html, length, prepare, options } = stage(language, shots, icon);
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'foldship-film-'));
+  const count = Math.round(length * rate);
+  let next = 0;
+  let still;
+  const draw = async () => {
+    const page = await browser.newPage({
+      viewport: { width: 1600, height: 900 },
+    });
+    await page.setContent(html);
+    await page.evaluate(() =>
+      Promise.all([...document.images].map(image => image.decode()))
+    );
+    await page.evaluate(prepare, options);
+    const session = await page.context().newCDPSession(page);
+    while (next < count) {
+      const index = next;
+      next += 1;
+      await page.evaluate(now => window.show(now), index / rate);
+      const { data } = await session.send('Page.captureScreenshot', {
+        format: 'jpeg',
+        quality: 97,
+      });
+      fs.writeFileSync(
+        path.join(folder, `${String(index).padStart(5, '0')}.jpg`),
+        Buffer.from(data, 'base64')
+      );
+    }
+    still ||= await page
+      .evaluate(now => window.show(now), length - 1.7)
+      .then(() => page.screenshot());
+    await page.close();
+  };
+  try {
+    await Promise.all(Array.from({ length: 3 }, draw));
+    const frames = path.join(folder, '%05d.jpg');
+    const encode = (type, options) =>
+      run('ffmpeg', [
+        ...`-y -v error -framerate ${rate} -i`.split(' '),
+        frames,
+        ...options.split(' '),
+        ...['-loop', '0', `${file}.${type}`],
+      ]);
+    await Promise.all([
+      encode(
+        'avif',
+        '-pix_fmt yuv420p -c:v libsvtav1 -crf 32 -preset 6 -g 600'
+      ),
+      encode(
+        'webp',
+        '-vf fps=15,scale=960:-2:flags=lanczos -c:v libwebp_anim -quality 60 -compression_level 4'
+      ),
+    ]);
+  } finally {
+    fs.rmSync(folder, { recursive: true });
+  }
+  for (const type of ['avif', 'webp'])
+    console.log(
+      `${path.basename(file)}.${type}  ${count} frames, ${Math.round(fs.statSync(`${file}.${type}`).size / 1024)} KB`
+    );
+  return still;
+}
+
+module.exports = { capture, film };

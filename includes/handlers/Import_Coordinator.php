@@ -796,7 +796,7 @@ class Import_Coordinator {
 			return ( new Address_Writer( $this->notion_api, $this->database_id ) )->write( $posts, static fn(): bool => $checkpoint( $run ) );
 		} catch ( Throwable $error ) {
 			Logger::error_log( 'Addresses could not be written to Notion: ' . $error->getMessage(), 'Address' );
-			self::add_error( $run, __( 'Address in Notion', 'foldship' ), $error instanceof API_Exception && 403 === $error->getCode() ? __( 'The integration may not change pages. In its settings in Notion, allow it to update content.', 'foldship' ) : $error->getMessage() );
+			self::add_error( $run, __( 'Address in Notion', 'foldship' ), $error instanceof API_Exception && 403 === $error->getCode() ? __( 'The connection may not change pages. In its settings in Notion, allow it to update content.', 'foldship' ) : $error->getMessage() );
 			return true;
 		}
 	}

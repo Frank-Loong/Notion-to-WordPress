@@ -14,6 +14,7 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/hero-still-zh_CN.webp">
+  <source type="image/avif" srcset="images/hero-zh_CN.avif">
   <img src="images/hero-zh_CN.webp" alt="同一个页面在 Notion 和 WordPress 里的对照：文字、列表、分栏、标签页、代码、公式、媒体、嵌入和所有数据库视图" width="100%">
 </picture>
 
@@ -25,9 +26,9 @@ Foldship 是一款免费开源的 WordPress 插件。它既能把 Notion 数据�
 
 ## 两步即可上手
 
-粘贴 Notion 内部集成密钥，从列表里勾选数据库或页面即可开始同步。其余配置都已设好默认值，不改也能直接用。
+粘贴 Notion 连接的 API 令牌，从列表里勾选数据库或页面即可开始同步。其余配置都已设好默认值，不改也能直接用。
 
-<img src="images/demo-setup-zh_CN.webp" alt="演示：粘贴集成密钥并一键同步整个博客" width="100%">
+<img src="images/demo-setup-zh_CN.webp" alt="演示：粘贴 API 令牌并一键同步整个博客" width="100%">
 
 ## 原汁原味的数据库视图
 
@@ -61,8 +62,8 @@ Claude 等 AI 助手可以通过 WordPress 自带的 Abilities API 和 [MCP Adap
 需要 WordPress 6.0+ 与 PHP 8.0+。
 
 1. 前往 [Releases](https://github.com/Frank-Loong/Foldship/releases/latest) 下载 `foldship-<版本>.zip`，在 WordPress 后台「**插件 → 安装插件 → 上传插件**」中上传并启用。
-2. 前往 Notion 创建一个[内部集成](https://www.notion.so/profile/integrations)，并在目标数据库或页面的「**··· → 连接**」中添加该集成。
-3. 在 WordPress 后台打开 **Foldship**，粘贴密钥、选择要发布的内容，点击**连接并开始同步**即可。
+2. 在 Notion 的[**开发者连接**](https://app.notion.com/developers/connections)里新建一个连接，从「**配置**」复制 API 令牌，再到「**内容访问权限**」里选择要同步的数据库和页面。
+3. 在 WordPress 后台打开 **Foldship**，粘贴令牌、选择要发布的内容，点击**连接并开始同步**即可。
 
 后续新版本会直接出现在「**仪表盘 → 更新**」中，像常规插件一样一键升级。数据库模板、字段映射、Webhook、短代码、AI 助手与问题排查详见[使用指南](docs/Wiki.zh_CN.md)。
 

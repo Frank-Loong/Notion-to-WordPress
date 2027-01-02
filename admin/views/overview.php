@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<ol class="foldship-steps">
 		<li>
 			<label for="foldship-setup-key"><?php esc_html_e( 'Paste the Notion key', 'foldship' ); ?></label>
-			<p class="foldship-help"><?php esc_html_e( 'Create an internal integration in Notion, then copy its secret.', 'foldship' ); ?> <?php Form::link( __( 'Open Notion integrations', 'foldship' ), 'https://www.notion.so/my-integrations' ); ?></p>
+			<p class="foldship-help"><?php esc_html_e( 'In Notion, create a connection and copy its API token.', 'foldship' ); ?> <?php Form::link( __( 'Open developer connections', 'foldship' ), 'https://app.notion.com/developers/connections' ); ?></p>
 			<?php
 			Form::input(
 				array(
@@ -41,7 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</li>
 		<li>
 			<label for="foldship-setup-database"><?php esc_html_e( 'Choose what to publish', 'foldship' ); ?></label>
-			<p class="foldship-help" id="foldship-setup-help" role="status"><?php esc_html_e( 'In Notion, open the database or page and choose the integration under “Connections” in the “···” menu. It then appears here. You can also paste its link.', 'foldship' ); ?></p>
+			<p class="foldship-help" id="foldship-setup-help" role="status"><?php esc_html_e( 'In Notion, open your connection and choose the databases or pages under “Content access”. They then appear here. You can also paste a link.', 'foldship' ); ?></p>
 			<div class="foldship-sources" id="foldship-setup-sources" hidden></div>
 			<?php Form::button( __( 'Look again', 'foldship' ), 'foldship-setup-refresh', 'is-plain', 'sync', array( 'hidden' => '' ) ); ?>
 			<?php

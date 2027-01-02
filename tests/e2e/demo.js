@@ -7,13 +7,13 @@
  *
  * which runs this once for each language, at the same time.
  *
- * Needs what browser.js needs, and ffmpeg with WebP. The content is in demo-content.php.
+ * Needs what browser.js needs, and ffmpeg with WebP and SVT-AV1. The content is in demo-content.php.
  */
 'use strict';
 
 const { execFileSync } = require('child_process');
 const fs = require('fs');
-const { blocks, capture } = require('./demo-blocks.js');
+const { capture, film } = require('./demo-blocks.js');
 const { Recording } = require('./demo-recording.js');
 const os = require('os');
 const path = require('path');
@@ -98,110 +98,154 @@ const run = (...options) =>
 /** What the drawn windows say. */
 const words = {
   en: {
-    form: 'New integration',
-    name: 'Name',
-    type: 'Type',
-    internal: 'Internal',
-    create: 'Create',
-    secret: 'Internal integration secret',
-    copy: 'Copy',
-    copied: 'Copied',
-    content: 'Read content',
-    page: 'Paper Boat',
-    rows: [
-      'A field guide to paper boats',
-      'The launch log',
-      'Forty minutes on the pond',
+    tools: 'Developer tools',
+    sections: [
+      'Get started',
+      'Workers',
+      'Developer connections',
+      'Personal access tokens',
     ],
-    menu: ['Copy link', 'Move to', 'Import', 'Connections'],
-    add: 'Add connection',
+    start: 'Create a connection',
+    add: 'New connection',
+    columns: ['Connection', 'Authentication', 'Owner'],
+    name: 'Connection name',
+    method: 'Authentication method',
+    token: 'API token',
+    create: 'Create connection',
+    tabs: ['Configuration', 'Content access', 'Webhooks'],
+    never: 'Never expires',
+    copied: 'Copied',
+    capabilities: 'Capabilities',
+    read: 'Read content',
+    none: 'This connection cannot read anything yet.',
+    edit: 'Edit access',
+    pages: ['Paper Boat', 'Shopping list', 'Travel plans'],
+    save: 'Save',
     done: 'Foldship can read this database',
   },
   zh: {
-    form: '新建集成',
-    name: '名称',
-    type: '类型',
-    internal: '内部',
-    create: '创建',
-    secret: '内部集成密钥',
-    copy: '复制',
+    tools: '开发者工具',
+    sections: ['开始', 'Workers', '开发者连接', '个人访问令牌'],
+    start: '创建连接',
+    add: '新连接',
+    columns: ['连接', '授权类型', '所有者'],
+    name: '连接名称',
+    method: '验证方式',
+    token: 'API 令牌',
+    create: '创建连接',
+    tabs: ['配置', '内容访问权限', 'Webhooks'],
+    never: '永不过期',
     copied: '已复制',
-    content: '读取内容',
-    page: '纸船笔记',
-    rows: ['纸船折法指南', '下水记录', '池塘上的四十分钟'],
-    menu: ['拷贝链接', '移动到', '导入', '连接'],
-    add: '添加连接',
+    capabilities: '功能',
+    read: '读取内容',
+    none: '这个连接还不能访问任何内容。',
+    edit: '编辑访问权限',
+    pages: ['纸船笔记', '购物清单', '旅行计划'],
+    save: '保存',
     done: 'Foldship 现在可以读取这个数据库',
   },
 };
 const fonts = 'Inter, "Noto Sans CJK SC", "Helvetica Neue", sans-serif';
 
-/** What to click in Notion, redrawn in a simple way: create an integration, and connect the database. */
+/** What to click in Notion, redrawn in a simple way: create a connection, copy its token, choose the database. */
 async function connecting(page, language) {
   const say = words[language];
+  const tabs = (name, list, here) =>
+    `<nav>${list.map((tab, index) => `<span id="${name}-${index}"${index === here ? ' class="is-here"' : ''}>${tab}</span>`).join('')}</nav>`;
+  const copy =
+    '<svg id="copy" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#787774" stroke-width="1.6"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M6.5 17.5H15a2.5 2.5 0 0 0 2.5-2.5V6.5"/></svg>';
   await page.setViewportSize({ width: 960, height: 540 });
   await page.setContent(`<!doctype html><style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; } [hidden] { display: none !important; }
     body { margin: 0; width: 960px; height: 540px; overflow: hidden; display: grid; place-items: center; font: 17px/1.5 ${fonts}; color: #37352f; background: linear-gradient(#ffd9c9, #fff0e4); }
-    body > section { width: 700px; height: 420px; padding: 34px 44px; border-radius: 14px; background: #fff; box-shadow: 0 26px 60px rgb(120 40 20 / 22%); position: relative; }
-    section[hidden], [hidden] { display: none !important; }
-    h1 { margin: 0 0 20px; font-size: 27px; } label { display: block; margin-bottom: 15px; color: #787774; font-size: 15px; }
-    .field { display: flex; align-items: center; height: 44px; padding: 0 13px; margin-top: 5px; border: 1px solid #dcd8d5; border-radius: 8px; color: #37352f; font-size: 17px; }
-    button { font: inherit; font-weight: 600; height: 42px; padding: 0 20px; border: 0; border-radius: 8px; color: #fff; background: #2383e2; }
-    .field button { margin: 0 -9px 0 auto; height: 32px; padding: 0 13px; font-size: 15px; }
-    .row { padding: 12px 2px; border-top: 1px solid #ece9e6; } .row::before { content: "⛵"; margin-right: 10px; }
-    .dots { position: absolute; top: 30px; right: 36px; height: 34px; padding: 0 11px; color: #5f5e5b; background: none; letter-spacing: 1px; font-size: 21px; line-height: 20px; }
-    .menu { position: absolute; top: 70px; right: 36px; width: 230px; padding: 6px; border-radius: 10px; background: #fff; box-shadow: 0 10px 34px rgb(0 0 0 / 18%), 0 0 0 1px rgb(0 0 0 / 6%); }
-    .menu div { padding: 8px 12px; border-radius: 6px; } .menu .last { display: flex; justify-content: space-between; } .menu .last::after { content: "›"; color: #9b9a97; }
-    .menu .app { display: flex; align-items: center; gap: 9px; } .menu .app svg { width: 24px; height: 24px; }
-    .menu small { display: block; padding: 7px 12px 2px; color: #787774; }
-    .hover { background: #f1efed; } .ok { position: absolute; left: 44px; bottom: 30px; color: #2d7a4b; font-weight: 600; }
-  </style>
-  <section id="one"><h1>${say.form}</h1><label>${say.name}<span class="field">Foldship</span></label><label>${say.type}<span class="field">${say.internal}</span></label><button id="create" style="margin-top:10px">${say.create}</button></section>
-  <section id="two" hidden><h1>Foldship</h1><label>${say.secret}<span class="field">ntn_••••••••••••••••••••<button id="copy">${say.copy}</button></span></label><label style="margin-top:26px;color:inherit;font-size:17px">✅ ${say.content}</label></section>
-  <section id="three" hidden><h1>⛵ ${say.page}</h1><button class="dots" id="dots">•••</button>${say.rows.map(row => `<div class="row">${row}</div>`).join('')}
-    <div class="menu" id="menu" hidden>${say.menu.map((item, index) => `<div ${index === 3 ? 'class="last" id="connections"' : ''}>${item}</div>`).join('')}</div>
-    <div class="menu" id="apps" style="right:272px;top:150px" hidden><small>${say.add}</small><div class="app" id="app">${fs.readFileSync(path.join(root, 'assets/icon.svg'), 'utf8')}Foldship</div></div>
-    <div class="ok" hidden>✓ ${say.done}</div></section>`);
-  await page.evaluate(copied => {
+    main { position: relative; width: 860px; height: 462px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 26px 60px rgb(120 40 20 / 22%); }
+    #path { padding: 12px 22px; color: #5f5e5b; font-size: 15px; } #path i { margin: 0 9px; color: #c0bdb9; font-style: normal; }
+    main > section { padding: 12px 70px; } h1 { margin: 0 0 12px; font-size: 29px; line-height: 40px; }
+    nav { display: flex; gap: 8px; margin: 0 0 22px -14px; color: #787774; } nav span { padding: 5px 14px; border-radius: 99px; } nav .is-here { color: #37352f; font-weight: 600; background: #f1f0ef; }
+    button { font: inherit; font-size: 16px; font-weight: 600; height: 38px; padding: 0 15px; border: 0; border-radius: 8px; color: #fff; background: #2383e2; }
+    table { width: 100%; margin-top: 12px; border-collapse: collapse; color: #787774; font-size: 15px; } th { padding: 9px 12px; border: solid #eeeceb; border-width: 1px 0; text-align: left; font-weight: 400; }
+    label { display: block; margin-bottom: 14px; font-size: 15px; font-weight: 600; } label.is-plain { color: #787774; font-weight: 400; }
+    .field { display: flex; align-items: center; height: 42px; padding: 0 13px; margin-top: 6px; border: 1px solid #e3e0dd; border-radius: 8px; font-size: 17px; font-weight: 400; color: #37352f; background: #f9f8f7; }
+    .is-typed { border-color: #2383e2; background: #fff; } .is-typed::after { content: ""; width: 1.5px; height: 21px; margin-left: 2px; background: #37352f; } .is-chosen { border: 1.5px solid #2383e2; background: #fff; }
+    .dot { width: 18px; height: 18px; margin-right: 11px; border: 5px solid #2383e2; border-radius: 50%; }
+    #copied { margin-left: auto; margin-right: 10px; color: #2d7a4b; font-size: 15px; font-weight: 600; visibility: hidden; }
+    .card { padding: 20px 26px 12px; border: 1px solid #eeeceb; border-radius: 12px; } .card small { display: block; margin: -8px 0 12px; color: #91918e; font-size: 14px; }
+    .box { width: 20px; height: 20px; flex: none; margin-right: 11px; border: 1.5px solid #c8c5c1; border-radius: 5px; color: #fff; font: 700 14px/17px sans-serif; text-align: center; }
+    .is-on .box { border-color: #2383e2; background: #2383e2; } .is-on .box::before { content: "✓"; }
+    .line { display: flex; align-items: center; padding: 9px 0; } .pages .line { padding: 11px 4px; border-top: 1px solid #f0eeec; } .ok { color: #2d7a4b; font-weight: 600; }
+    .veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(15 15 15 / 50%); } .veil > div { width: 440px; padding: 24px 28px; border-radius: 14px; background: #fff; box-shadow: 0 14px 44px rgb(0 0 0 / 22%); } .veil h1 { margin: 0 0 14px; font-size: 20px; line-height: 28px; } .veil footer { margin-top: 18px; text-align: right; }
+  </style><main><div id="path">${say.tools}<span id="path-1" hidden><i>/</i>${say.sections[2]}</span><span id="path-2" hidden><i>/</i>Foldship</span></div>
+  <section id="tools"><h1>${say.tools}</h1>${tabs('section', say.sections, 0)}
+    <div id="start" style="font-size:21px;font-weight:600;padding-top:14px">${say.start}</div>
+    <div id="list" style="text-align:right" hidden><button id="add">＋ ${say.add}</button><table><tr>${say.columns.map(name => `<th>${name}</th>`).join('')}</tr></table></div></section>
+  <section id="connection" hidden><h1>Foldship</h1>${tabs('tab', say.tabs, 0)}
+    <div id="configuration" class="card"><label class="is-plain">${say.token}<span class="field">••••••••••••••••••••••••<b id="copied">✓ ${say.copied}</b>${copy}</span></label><small>${say.never}</small><label style="margin:20px 0 0">${say.capabilities}</label><div class="line is-on"><i class="box"></i>${say.read}</div></div>
+    <div id="access" class="card" hidden><div id="none"><p style="margin:0 0 16px;color:#787774">${say.none}</p><button id="edit" style="margin-bottom:8px">${say.edit}</button></div><div id="given" hidden><div class="line">⛵&ensp;${say.pages[0]}</div><p class="ok" style="margin:6px 0 10px">✓ ${say.done}</p></div></div></section>
+  <div class="veil" id="form" hidden><div><h1>${say.add}</h1><label>${say.name}<span class="field is-typed" id="name"></span></label><label>${say.method}<span class="field is-chosen"><i class="dot"></i>${say.token}</span><span class="field" style="background:#fff"><i class="dot" style="border:1.5px solid #c8c5c1"></i>OAuth</span></label><footer><button id="create">${say.create}</button></footer></div></div>
+  <div class="veil" id="choice" hidden><div><h1>${say.edit}</h1><div class="pages">${say.pages.map((name, index) => `<div class="line" id="page-${index}"><i class="box"></i>${['⛵', '🛒', '🧳'][index]}&ensp;${name}</div>`).join('')}</div><footer><button id="save">${say.save}</button></footer></div></div></main>`);
+  await page.evaluate(() => {
     const $ = selector => document.querySelector(selector);
     const on = (id, action) => $(id).addEventListener('click', action);
     const swap = (from, to) => {
       $(from).hidden = true;
       $(to).hidden = false;
     };
-    on('#create', () => swap('#one', '#two'));
+    const go = tab => {
+      tab.parentNode.querySelector('.is-here').classList.remove('is-here');
+      tab.classList.add('is-here');
+    };
+    on('#section-2', () => {
+      go($('#section-2'));
+      swap('#start', '#list');
+      $('#path-1').hidden = false;
+    });
+    on('#add', () => {
+      $('#form').hidden = false;
+    });
+    on('#create', () => {
+      $('#form').hidden = true;
+      swap('#tools', '#connection');
+      $('#path-2').hidden = false;
+    });
     on('#copy', () => {
-      $('#copy').textContent = `✓ ${copied}`;
+      $('#copied').style.visibility = 'visible';
     });
-    on('#dots', () => {
-      $('#menu').hidden = false;
+    on('#tab-1', () => {
+      go($('#tab-1'));
+      swap('#configuration', '#access');
     });
-    on('#connections', () => {
-      $('#connections').classList.add('hover');
-      $('#apps').hidden = false;
+    on('#edit', () => {
+      $('#choice').hidden = false;
     });
-    on('#app', () => {
-      $('#menu').hidden = $('#apps').hidden = true;
-      $('.ok').hidden = false;
+    on('#page-0', () => $('#page-0').classList.add('is-on'));
+    on('#save', () => {
+      $('#choice').hidden = true;
+      swap('#none', '#given');
     });
-    window.next = () => swap('#two', '#three');
-  }, say.copied);
+  });
   const film = new Recording(page, { x: 0, y: 0, width: 960, height: 540 });
   await film.draw();
   await film.hold(1200);
   for (const [id, ms] of [
-    ['#create', 900],
+    ['#section-2', 800],
+    ['#add', 500],
+    ['#create', 1000],
     ['#copy', 1300],
-    ['#dots', 700],
-    ['#connections', 800],
-    ['#app', 2600],
+    ['#tab-1', 900],
+    ['#edit', 700],
+    ['#page-0', 600],
+    ['#save', 2600],
   ]) {
     await film.click(page.locator(id));
     await film.hold(ms);
-    if (id === '#copy') {
-      await page.evaluate(() => window.next());
-      await film.hold(1000);
+    if (id === '#add') {
+      for (const letter of 'Foldship') {
+        await page.evaluate(letter => {
+          document.querySelector('#name').textContent += letter;
+        }, letter);
+        await film.hold(80);
+      }
+      await film.hold(500);
     }
   }
   film.save(webp(`notion-connect${languages[language]}`), 960);
@@ -450,7 +494,7 @@ async function take(browser, language, files) {
 }
 
 /** The film at the top of the README, and its last picture for those who want no motion. */
-async function hero(language, post) {
+async function hero(studio, language, post) {
   // The full browser, because the small one shows no PDF. The scale reaches the frames of other websites.
   const browser = await chromium.launch({
     channel: 'chromium',
@@ -466,13 +510,15 @@ async function hero(language, post) {
       capture(browser, language, post),
     ]);
     const icon = fs.readFileSync(path.join(root, 'assets/icon.svg'), 'utf8');
-    const film = await blocks(browser, language, shots, icon);
-    film.save(webp(`hero${languages[language]}`), 1120, 74);
-    await still(
-      `hero-still${languages[language]}.webp`,
-      film.frames.at(-1).image,
-      1120
+    const name = `hero${languages[language]}`;
+    const last = await film(
+      studio,
+      language,
+      shots,
+      icon,
+      path.join(images, name)
     );
+    await still(`hero-still${languages[language]}.webp`, last, 1120);
   } finally {
     await browser.close();
   }
@@ -486,7 +532,7 @@ async function hero(language, post) {
   ]);
   const browser = await chromium.launch();
   try {
-    await hero(language, await take(browser, language, files));
+    await hero(browser, language, await take(browser, language, files));
   } finally {
     fs.rmSync(files, { recursive: true });
     await browser.close();
