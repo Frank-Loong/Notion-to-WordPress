@@ -6,7 +6,7 @@
 
 **Write in Notion. Publish on WordPress.**
 
-Open-source Notion-to-WordPress sync that keeps every block, all 10 database views, nested subpages, and media intact. Direct to your site — no SaaS middleman, no expired images, no $300/yr paywall.
+Open-source Notion-to-WordPress sync that keeps every block, all 10 database views, nested subpages, and media intact. Direct to your site — no SaaS middleman, no expired images, no paywall.
 
 [![Release](https://img.shields.io/github/v/release/Frank-Loong/Foldship?color=ea3f2b)](https://github.com/Frank-Loong/Foldship/releases)
 [![Checks](https://img.shields.io/github/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
@@ -27,22 +27,32 @@ Open-source Notion-to-WordPress sync that keeps every block, all 10 database vie
 
 ## Why Foldship?
 
-Most Notion-to-WordPress tools either break complex layouts, drop your inline databases, route your content through a third-party server, or lock basic features behind $199–$399/yr licenses. Foldship connects your WordPress site straight to Notion and keeps everything open-source.
+Foldship runs inside your WordPress site and talks straight to Notion. Two things set it apart: inline databases arrive as the views you built in Notion, all 10 types of them, and the WooCommerce, ACF, SEO, multilingual, and webhook integrations are all part of the free, open-source plugin.
 
-| | **Foldship** | Typical paid WP plugins ($199–$399/yr) | SaaS sync relays ($29–$99+/mo) |
-| --- | --- | --- | --- |
-| **Pricing** | Free & open-source (GPL-3.0), zero paywalls | Core integrations gated behind Pro / Pro+ | Recurring subscription + page/sync caps |
-| **Architecture** | Direct Notion → WordPress, no external accounts | Plugin + remote license server | Third-party cloud holds your Notion token |
-| **Inline database views** | All 10 views (incl. charts, maps, timelines, dashboards, view tabs, search & sorting) | Plain tables or links only | Plain text or basic tables |
-| **Blocks, math & diagrams** | Nested blocks to any depth, KaTeX + `mhchem` chemistry, Mermaid, tabs, synced blocks, block-anchor auto-expand | Partial block support; nested layouts often break | Limited HTML/Markdown export |
-| **Knowledge bases & subpages** | Recursive subpages, `[foldship_nav]` tree, automatic 301 redirects on moves/renames | Flat posts only | Flat posts only |
-| **WordPress ecosystem** | Gutenberg or HTML, WooCommerce, ACF / Meta Box / Pods / JetEngine, 5 SEO plugins, Polylang / WPML, MCP Abilities | Split across expensive tiers | Restricted by standard WP REST API |
+## How Foldship compares
+
+*Competitor pricing and status checked on January 2, 2027.*
+
+| Feature | Foldship | [Pagerail](https://wordpress.org/plugins/pagerail/) | [WP Sync for Notion](https://wpconnect.co/downloads/notion-wordpress-integration/) | [Notipo](https://notipo.com/) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pricing & license** | **Free & open source (GPL-3.0)** | Free plugin (GPL-2.0+), unlimited databases and rows; Pro add-on from $79, one-time | Free plugin (1 connection, pages only); Pro from $149/yr or $16/mo | Open source (AGPL-3.0), free to self-host; hosted free tier (5 posts/mo), Pro $19/mo |
+| **Architecture** | **WordPress plugin, direct to Notion** | WordPress plugin, direct to Notion | WordPress plugin, direct to Notion | Hosted SaaS or separate self-hosted app |
+| **WordPress.org status** | Not listed yet | Listed | Free version temporarily closed, pending review | No plugin required |
+| **Notion database views** | **Table, Board, Gallery, List, Calendar, Timeline, Chart, Map, Form (as a link), Dashboard** | Inline databases are skipped | Table only | Inline databases not supported |
+| **Uploaded images** | **Saved and deduplicated in the WP Media Library (optional R2)** | Saved and deduplicated in the WP Media Library | Saved in the WP Media Library | Saved in the WP Media Library |
+| **ACF, custom post types, SEO plugins** | **Included free** | Custom post types free; ACF, Yoast SEO and Rank Math in Pro | Pro | SEO metadata, categories and tags |
+| **WooCommerce products, multilingual** | **Included free (Polylang, WPML)** | Not listed | Weglot and TranslatePress in Pro; WooCommerce not listed | Not listed |
+| **Sync** | **Incremental, webhooks, crash-resumable** | Incremental, scheduled, resumable; webhooks in Pro | Manual or scheduled; instant sync in Pro | Triggered by a status change; instant webhooks in Pro |
+| **Existing WordPress posts** | **Can be adopted by matching slug (optional)** | Can be adopted by slug or WP ID (optional) | Only updates posts it created | Not documented |
+| **AI / MCP** | **WordPress Abilities API (6.9+ / 7.x) + MCP Adapter** | Not listed | Not listed | Built-in MCP server |
 
 ## Up and running in two steps
 
 Paste your Notion API token, pick a database or page from the list, and click **Connect and sync**. Everything else comes pre-configured with sensible defaults.
 
 <img src="images/demo-setup.webp" alt="Demo: pasting a Notion API token and syncing a full blog" width="100%">
+
+**Already on NotionNext?** Foldship recognizes NotionNext's default property names (`type`, `title`, `status`, `slug`, `summary`, `category`, `tags`, `date`, `password`), so one database can feed both NotionNext and WordPress without renaming anything. If yours also holds `Menu` or `Notice` rows, add the condition `type` is `Post, Page` under **Only some pages** to keep them out of WordPress.
 
 ## All 10 database views, just like Notion
 
@@ -79,7 +89,7 @@ One Notion rendering core, three ways to use it:
 | --- | --- | --- |
 | **Foldship** *(this repo)* | WordPress sites | Full WordPress plugin: install one ZIP, paste your token, and get native Gutenberg/HTML output, WooCommerce, SEO, Polylang/WPML, and MCP support with zero external servers. |
 | [**foldship-engine**](https://github.com/Frank-Loong/foldship-engine) | Hugo, Astro, VitePress, Ghost — or WP servers that can't reach Notion | Standalone, zero-dependency Go binary with the exact same 10-view renderer. Runs in GitHub Actions, cron, or locally, and can also push remotely to Foldship 2.15+. |
-| [**foldship-edge**](https://github.com/Frank-Loong/foldship-edge) | Multi-site WordPress setups, low-traffic sites, or R2 media | Optional Cloudflare Worker (runs on Cloudflare's free tier for up to 50 sites): multi-site webhook fan-out, edit debouncing, 5-minute cron trigger, and Cloudflare R2 media hosting. |
+| [**foldship-edge**](https://github.com/Frank-Loong/foldship-edge) | Multi-site WordPress setups, low-traffic sites, or R2 media | Optional Cloudflare Worker with [one-click deploy](https://github.com/Frank-Loong/foldship-edge#setup), free for up to 50 sites on Cloudflare's free tier: lets them share one Notion connection through webhook fan-out, wakes `wp-cron.php` every 5 minutes, and can debounce rapid edits and host media on Cloudflare R2. |
 
 ## Quick install
 
@@ -114,7 +124,9 @@ Bug reports, ideas, and pull requests are always welcome. If a translation reads
 
 If Foldship saves you time, a star helps more people find it.
 
+<!-- Bring this back at 100 stars:
 [![Star history](https://api.star-history.com/svg?repos=Frank-Loong/Foldship&type=Date)](https://www.star-history.com/#Frank-Loong/Foldship&Date)
+-->
 
 ## Credits
 

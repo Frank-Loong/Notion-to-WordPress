@@ -6,7 +6,7 @@
 
 **在 Notion 写作，在 WordPress 发布。**
 
-免费开源的 WordPress 同步插件，完整还原 Notion 全部区块、10 种数据库视图、多级子页面与媒体文件。直连同步、不经第三方中转、告别图片失效，也没有动辄上千元的年费订阅。
+免费开源的 WordPress 同步插件，完整还原 Notion 全部区块、10 种数据库视图、多级子页面与媒体文件。直连同步、不经第三方中转、告别图片失效，也没有付费墙。
 
 [![Release](https://img.shields.io/github/v/release/Frank-Loong/Foldship?color=ea3f2b)](https://github.com/Frank-Loong/Foldship/releases)
 [![Checks](https://img.shields.io/github/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
@@ -27,22 +27,32 @@
 
 ## 为什么选 Foldship？
 
-市面上的 Notion → WordPress 工具大多有三个通病：稍微复杂的排版或内嵌数据库一同步就散架、内容必须经过第三方服务器中转，或者核心功能全锁在每年 $199–$399 的付费墙后面。Foldship 让你的 WordPress 站点直接连 Notion，所有能力完整开源。
+Foldship 就运行在你的 WordPress 站点里，直接连 Notion。它和同类工具的区别主要有两点：内嵌数据库会按你在 Notion 里搭好的视图呈现，10 种全部支持；WooCommerce、ACF、SEO、多语言和 Webhook 都包含在免费开源的插件里。
 
-| | **Foldship** | 常见商业 WP 插件（$199–$399/年） | SaaS 同步中转（$29–$99+/月） |
-| --- | --- | --- | --- |
-| **价格与授权** | 免费开源（GPL-3.0），全功能无阉割 | 核心集成锁在 Pro / Pro+ 阶梯 | 按月订阅，常有页面数或同步次数限制 |
-| **运行架构** | WordPress 直连 Notion，无需外部账号 | 插件 + 远程授权校验 | 第三方云端托管你的 Notion 令牌 |
-| **内嵌数据库视图** | 全部 10 种视图（含图表、地图、时间线、仪表盘、多视图标签、搜索与排序） | 仅简单表格或纯链接 | 仅纯文本或基础表格 |
-| **区块、公式与图表** | 任意深度嵌套、KaTeX + `mhchem` 化学式、Mermaid、标签页、同步块、块级锚点自动展开折叠块 | 部分区块支持，深层嵌套易错位 | 仅基础 Markdown / HTML 导出 |
-| **知识库与子页面** | 递归发布子页面、`[foldship_nav]` 目录树、改名或移动自动 301 重定向 | 仅扁平文章 | 仅扁平文章 |
-| **WordPress 原生生态** | Gutenberg / HTML、WooCommerce 商品、ACF / Meta Box / Pods / JetEngine、5 大 SEO、Polylang / WPML、MCP AI 发布 | 往往拆分在不同付费档位 | 受限于标准 WP REST API |
+## 与同类方案对比
+
+*竞品价格与状态核实于 2027 年 1 月 2 日。*
+
+| 能力 | Foldship | [Pagerail](https://wordpress.org/plugins/pagerail/) | [WP Sync for Notion](https://wpconnect.co/downloads/notion-wordpress-integration/) | [Notipo](https://notipo.com/) |
+| :--- | :--- | :--- | :--- | :--- |
+| **费用与许可** | **完全免费开源（GPL-3.0）** | 免费插件（GPL-2.0+），不限数据库和行数；Pro 扩展一次性 $79 起 | 免费版限 1 个连接、仅同步页面；Pro $149/年起，或 $16/月 | 开源（AGPL-3.0），可免费自托管；托管版免费 5 篇/月，Pro $19/月 |
+| **运行架构** | **WordPress 插件，直连 Notion** | WordPress 插件，直连 Notion | WordPress 插件，直连 Notion | 托管 SaaS，或独立的自托管应用 |
+| **WordPress.org 状态** | 尚未上架 | 已上架 | 免费版临时关闭，等待审核 | 无需插件 |
+| **Notion 数据库视图** | **表格、看板、画廊、列表、日历、时间线、图表、地图、表单（以链接呈现）、仪表盘** | 跳过内嵌数据库 | 仅表格 | 不支持内嵌数据库 |
+| **上传的图片** | **下载去重到媒体库（可选 R2）** | 下载去重到媒体库 | 下载到媒体库 | 上传到媒体库 |
+| **ACF / 自定义文章类型 / SEO 插件** | **全部免费内置** | 自定义文章类型免费；ACF、Yoast SEO、Rank Math 需 Pro | 需 Pro | SEO 字段、分类和标签 |
+| **WooCommerce 商品 / 多语言** | **全部免费内置（Polylang、WPML）** | 未列出 | Pro 支持 Weglot、TranslatePress；未列出 WooCommerce | 未列出 |
+| **同步方式** | **增量同步 + Webhook + 断点续传** | 增量 + 定时 + 断点续传；Webhook 需 Pro | 手动或定时；即时同步需 Pro | 改状态触发；即时 Webhook 需 Pro |
+| **接管已有 WordPress 文章** | **可按 Slug 认领（需开启）** | 可按 Slug 或 WP ID 认领（需开启） | 只能更新由它创建的文章 | 文档未说明 |
+| **AI / MCP** | **WordPress Abilities API (6.9+ / 7.x) + MCP Adapter** | 未提及 | 未提及 | 自带 MCP 服务 |
 
 ## 两步即可上手
 
 粘贴 Notion 连接的 API 令牌，从列表里勾选数据库或页面，点击**连接并开始同步**。其余选项都已配好合理的默认值，不改也能直接用。
 
 <img src="images/demo-setup-zh_CN.webp" alt="演示：粘贴 API 令牌并一键同步整个博客" width="100%">
+
+**已经在用 NotionNext？** Foldship 直接识别 NotionNext 默认的属性名（`type`、`title`、`status`、`slug`、`summary`、`category`、`tags`、`date`、`password`），不用改名，同一个数据库就能同时驱动 NotionNext 和 WordPress。如果库里还有 `Menu`、`Notice` 这类行，在**只发布部分页面**里加一条 `type` 为 `Post, Page` 的条件，它们就不会进入 WordPress。
 
 ## 原汁原味的 10 种数据库视图
 
@@ -79,7 +89,7 @@
 | --- | --- | --- |
 | **Foldship**（本仓库） | WordPress 站点 | 零运维主力插件：上传一个 ZIP 即可使用，完整覆盖 Gutenberg / HTML、WooCommerce、5 大 SEO、Polylang / WPML 与 MCP AI 发布，无需额外服务器。 |
 | [**foldship-engine**](https://github.com/Frank-Loong/foldship-engine) | Hugo、Astro、VitePress、Ghost，或连不上 Notion 的 WP 服务器 | 零依赖单一 Go 二进制程序，复用完全一致的 10 种数据库视图与区块渲染引擎；可跑在 GitHub Actions、定时任务或本地，也支持远程推送至 Foldship 2.15+ 插件。 |
-| [**foldship-edge**](https://github.com/Frank-Loong/foldship-edge) | 多站共用连接、低流量站点或 R2 图床 | 可选的 Cloudflare Worker 伴侣（Cloudflare 免费套餐可带 50 个站）：多站 Webhook 分发、编辑防抖聚合、每 5 分钟准点触发 Cron 与 Cloudflare R2 图床托管。 |
+| [**foldship-edge**](https://github.com/Frank-Loong/foldship-edge) | 多站共用连接、低流量站点或 R2 图床 | 可选的 Cloudflare Worker 伴侣，[一键部署](https://github.com/Frank-Loong/foldship-edge/blob/main/README-zh_CN.md#部署步骤)，Cloudflare 免费套餐最多可带 50 个站：通过 Webhook 分发让多站共用一个 Notion 连接，每 5 分钟唤醒一次 `wp-cron.php`，还可开启编辑防抖与 Cloudflare R2 图床托管。 |
 
 ## 安装与配置
 
@@ -114,7 +124,9 @@ Foldship 以 Notion 为唯一内容源。下次同步时，正文和已映射的
 
 如果 Foldship 对你有帮助，点个 Star 可以让更多人看到它。
 
+<!-- Star 满 100 后恢复：
 [![Star history](https://api.star-history.com/svg?repos=Frank-Loong/Foldship&type=Date)](https://www.star-history.com/#Frank-Loong/Foldship&Date)
+-->
 
 ## 致谢
 
