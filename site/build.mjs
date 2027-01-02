@@ -15,30 +15,31 @@ const root = path.dirname(site);
 const out = path.join(root, 'build/site');
 const preview = Boolean(process.env.SITE_PREVIEW);
 const origin = 'https://foldship.frankloong.com';
+const assetPrefix = preview ? 'assets/' : '/assets/';
 
 const download = 'https://github.com/Frank-Loong/Foldship/releases/latest';
 const logo = fs.readFileSync(path.join(root, 'assets/icon.svg'), 'utf8').trim();
 
 const css = `
-@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(assets/inter-700.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(${assetPrefix}inter-700.woff2) format("woff2")}
 :root{color-scheme:light;--ink:#3b130c;--soft:#74453a;--sky:#fddbcb;--haze:#feece0;--sea:#24709a;--deep:#174e6e;--red:#cf3420}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,h3,.brand{font-family:Inter,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.025em;margin:0;text-wrap:balance}
 :lang(zh) :is(h1,h2,h3){letter-spacing:0;line-height:1.25}
-h1{font-size:clamp(36px,4.2vw,54px)}h2{font-size:clamp(28px,3.4vw,42px)}h3{font-size:20px;letter-spacing:-.01em}
+h1{font-size:clamp(34px,3.9vw,50px)}h2{font-size:clamp(28px,3.4vw,42px)}h3{font-size:20px;letter-spacing:-.01em}
 p{margin:0}a{color:inherit;text-underline-offset:3px}
 a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--ink)}
 code{font-size:.9em;overflow-wrap:anywhere}
 .in{max-width:1200px;margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
-header{display:flex;align-items:center;gap:8px 24px;padding-block:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding-block:14px}
 .brand{display:flex;align-items:center;gap:10px;font-size:22px;margin-inline-end:auto;text-decoration:none}
 .brand svg{width:36px;height:36px}
-header a:not(.brand){padding-block:10px;font-size:16px;text-decoration:none}header a:hover{text-decoration:underline}
-.top{display:grid;grid-template-columns:6fr 5fr;gap:20px 40px;align-items:center;padding-block:clamp(20px,3.5vw,44px) clamp(20px,3vw,36px)}
+header a:not(.brand){padding-block:10px;font-size:16px;text-decoration:none;white-space:nowrap}header a:hover{text-decoration:underline}
+.top{display:grid;grid-template-columns:1.08fr 1fr;gap:20px 32px;align-items:center;padding-block:clamp(20px,3.5vw,44px) clamp(20px,3vw,36px)}
 .lead{font-size:19px;line-height:1.5}
 .go{display:flex;flex-wrap:wrap;gap:12px;margin-block:20px 14px}
-.go a{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:12px;background:#fff;color:var(--ink);font-weight:600;text-decoration:none}
+.go a{display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:600;text-decoration:none;white-space:nowrap}
 .go a:first-child{background:var(--red);color:#fff}.go a:hover{text-decoration:underline}
 .note{font-size:15px;color:var(--soft)}
 .film{position:relative;margin:0}
@@ -61,14 +62,14 @@ header a:not(.brand){padding-block:10px;font-size:16px;text-decoration:none}head
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px;line-height:1.45}
 th,td{padding:12px 14px;text-align:start;vertical-align:top;border-top:1px solid #ecd5ca}
 thead th{border:0;font-size:17px}tr>:first-child{width:19%;padding-inline-start:0}
-tr>:nth-child(2){background:#ffece3;font-weight:600}thead th:nth-child(2){border-radius:10px 10px 0 0}
+tr>:nth-child(2){background:#ffece3;font-weight:600}thead th:nth-child(2){border-radius:10px 10px 0 0}tbody tr:last-child>:nth-child(2){border-radius:0 0 10px 10px}
 .views{background:#fff6ef;padding-block:clamp(48px,6vw,88px)}
 .pair{display:grid;grid-template-columns:5fr 7fr;gap:28px 56px;align-items:center}
 .pair p{margin-top:16px;max-width:60ch}
 .views .film{border-radius:16px;overflow:hidden;border:1px solid #f0d5c7;background:#fff}
 .views h2+.grid{margin-top:28px}.family{margin-top:clamp(48px,6vw,88px)}
 .start{background:var(--sky);padding-block:clamp(48px,6vw,88px)}
-.start .pair{grid-template-columns:5fr 7fr;align-items:start}
+.start .pair{grid-template-columns:1.05fr 1fr;gap:28px 40px;align-items:start}
 ol{margin:0;padding:0;list-style:none;counter-reset:n}
 li{counter-increment:n;display:grid;grid-template-columns:44px 1fr;padding-block:16px;border-top:2px solid var(--ink)}
 li::before{content:counter(n);font:700 24px/1.15 Inter,sans-serif;color:var(--red)}
@@ -76,8 +77,10 @@ footer{background:var(--deep);color:#fff;padding-block:32px;font-size:15px}
 footer .in{display:grid;grid-template-columns:auto 1fr;gap:12px 48px}footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}footer p{max-width:75ch}
 @media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.pair,.start .pair{grid-template-columns:1fr}}
 @media(max-width:760px){thead{display:none}tr{display:block;padding-block:14px;border-top:2px solid var(--ink)}tr>:first-child{width:auto}
-tbody th,td{display:block;border:0;padding:6px 0}td{display:grid;grid-template-columns:7.5em 1fr;gap:12px}td::before{content:attr(data-tool);font-weight:400;color:var(--soft)}tr>:nth-child(2){padding-inline:8px;margin-inline:-8px;border-radius:8px}
-.top,.grid,footer .in{grid-template-columns:1fr}header{gap:8px 16px}.grid{gap:28px}}
+tbody th,td{display:block;border:0;padding:6px 0}td{display:grid;grid-template-columns:7.5em 1fr;gap:12px}td::before{content:attr(data-tool);font-weight:400;color:var(--soft)}tr>:nth-child(2),tbody tr:last-child>:nth-child(2){padding-inline:8px;margin-inline:-8px;border-radius:8px}
+.film button{width:38px;height:38px;right:8px;bottom:8px;border-width:4px}.hero .film button{right:calc(var(--side) + 8px)}
+.top,.grid,footer .in{grid-template-columns:1fr}header{gap:4px 16px}.grid{gap:28px}}
+@media(max-width:560px){.brand{width:100%}header a:not(.brand){padding-block:6px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.boat{animation:none!important}}
 `.trim();
 
@@ -116,9 +119,9 @@ const waves = `<div class="waves" aria-hidden="true">
 const attribute = text => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 
 function film(t, name, alt, [width, height], avif) {
-  const poster = `<img src="assets/${name}-poster${t.suffix}.webp" data-film="assets/${name}${t.suffix}.webp" alt="${attribute(alt)}" width="${width}" height="${height}"${name === 'hero' ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
+  const poster = `<img src="${assetPrefix}${name}-poster${t.suffix}.webp" data-film="${assetPrefix}${name}${t.suffix}.webp" alt="${attribute(alt)}" width="${width}" height="${height}"${name === 'hero' ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
   // AVIF files cannot be shown in a preview.
-  const source = avif && !preview ? `<source type="image/avif" data-film="assets/${name}${t.suffix}.avif">` : '';
+  const source = avif && !preview ? `<source type="image/avif" data-film="${assetPrefix}${name}${t.suffix}.avif">` : '';
   return `<figure class="film"><picture>${source}${poster}</picture><button type="button" hidden data-play="${t.play}" data-pause="${t.pause}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M6 3v14l11-7Z"/><path class="pause" d="M5 3h3.5v14H5Zm6.5 0H15v14h-3.5Z"/></svg></button></figure>`;
 }
 
@@ -159,8 +162,8 @@ ${Object.values(pages).map(one => `<link rel="alternate" hreflang="${one.lang}" 
 <meta property="og:title" content="${attribute(t.title)}">
 <meta property="og:description" content="${attribute(t.description)}">
 ${address}
-<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/inter-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="${assetPrefix}icon.svg" type="image/svg+xml">
+<link rel="preload" href="${assetPrefix}inter-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
 </head>
 <body>

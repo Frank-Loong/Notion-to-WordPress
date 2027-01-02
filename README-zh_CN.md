@@ -12,7 +12,7 @@
 [![Checks](https://img.shields.io/github/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/Frank-Loong/Foldship)](LICENSE)
 
-[10 秒在线体验](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint-zh_CN.json) · [下载安装包](https://github.com/Frank-Loong/Foldship/releases/latest) · [使用指南](docs/Wiki.zh_CN.md) · [支持的内容](docs/CONTENT_COMPATIBILITY-zh_CN.md) · [全家桶生态](#foldship-全家桶) · [English](README.md)
+[10 秒在线体验](https://foldship.frankloong.com/demo-zh?ref=github) · [官网](https://foldship.frankloong.com/zh) · [下载安装包](https://github.com/Frank-Loong/Foldship/releases/latest) · [使用指南](docs/Wiki.zh_CN.md) · [支持的内容](docs/CONTENT_COMPATIBILITY-zh_CN.md) · [全家桶生态](#foldship-全家桶) · [English](README.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/hero-still-zh_CN.webp">
@@ -23,7 +23,7 @@
 </div>
 
 > [!TIP]
-> **免安装直接看真机效果**：点开 [WordPress Playground 在线演示](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint-zh_CN.json)，再对照打开 [Notion 原文](https://frankloong.notion.site/4487544376be818c869ff088c7cba625)——上面动图里的每一种区块和全部 10 种数据库视图，都在这篇线上文章里完整呈现。
+> **免安装直接看真机效果**：点开 [WordPress Playground 在线演示](https://foldship.frankloong.com/demo-zh?ref=github)，再对照打开 [Notion 原文](https://frankloong.notion.site/4487544376be818c869ff088c7cba625)——上面动图里的每一种区块和全部 10 种数据库视图，都在这篇线上文章里完整呈现。
 
 ## 为什么选 Foldship？
 
@@ -35,7 +35,7 @@ Foldship 就运行在你的 WordPress 站点里，直接连 Notion。它和同�
 
 | 能力 | Foldship | [Pagerail](https://wordpress.org/plugins/pagerail/) | [WP Sync for Notion](https://wpconnect.co/downloads/notion-wordpress-integration/) | [Notipo](https://notipo.com/) |
 | :--- | :--- | :--- | :--- | :--- |
-| **费用与许可** | **完全免费开源（GPL-3.0）** | 免费插件（GPL-2.0+），不限数据库和行数；Pro 扩展一次性 $79 起 | 免费版限 1 个连接、仅同步页面；Pro $149/年起，或 $16/月 | 开源（AGPL-3.0），可免费自托管；托管版免费 5 篇/月，Pro $19/月 |
+| **费用与许可** | **完全免费开源（GPL-3.0）** | 免费插件（GPL-2.0+），不限数据库和行数；Pro 扩展一次性 $79 起 | 免费版限 1 个连接、仅同步页面；Pro $200/年起（按年折合 $16.67/月），或 $20/月 | 开源（AGPL-3.0），可免费自托管；托管版免费 5 篇/月，Pro $19/月 |
 | **运行架构** | **WordPress 插件，直连 Notion** | WordPress 插件，直连 Notion | WordPress 插件，直连 Notion | 托管 SaaS，或独立的自托管应用 |
 | **WordPress.org 状态** | 尚未上架 | 已上架 | 免费版临时关闭，等待审核 | 无需插件 |
 | **Notion 数据库视图** | **表格、看板、画廊、列表、日历、时间线、图表、地图、表单（以链接呈现）、仪表盘** | 跳过内嵌数据库 | 仅表格 | 不支持内嵌数据库 |
@@ -102,7 +102,7 @@ Foldship 就运行在你的 WordPress 站点里，直接连 Notion。它和同�
 后续新版本会直接出现在「**仪表盘 → 更新**」中一键升级。数据库模板、字段映射、Webhook、短代码、AI 助手与排查详见[使用指南](docs/Wiki.zh_CN.md)。
 
 > [!TIP]
-> 如果线上站点已有大量存量内容，建议先在测试站点试跑一次同步。
+> 如果线上站点已有大量存量内容，建议先在测试站点试跑一次同步。从 WP Sync for Notion 迁移过来？详见[迁移指南](docs/MIGRATING_FROM_WP_SYNC-zh_CN.md)，可无损接管已有文章、不产生重复内容。
 
 ## 常见问题
 

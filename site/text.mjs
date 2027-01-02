@@ -14,14 +14,12 @@ export const pages = {
     other: { label: '中文', lang: 'zh-CN' },
     nav: [
       ['Guide', `${github}/Foldship/blob/main/docs/Wiki.md`],
+      ['Migration', `${github}/Foldship/blob/main/docs/MIGRATING_FROM_WP_SYNC.md`],
       ['GitHub', `${github}/Foldship`],
     ],
     heading: 'Write in Notion.<br>Publish on WordPress.',
     lead: 'Foldship is a free, open-source plugin that syncs Notion to WordPress. No paywall and no middleware: your site talks straight to the Notion API.',
-    demos: [
-      ['/demo', 'Try Live Demo (No Install)'],
-      ['/demo-zh', '<span lang="zh-CN">中文演示</span>'],
-    ],
+    demos: [['/demo', 'Try Live Demo (No Install)']],
     download: 'Download on GitHub',
     demoNote:
       'The demo starts a whole WordPress in your browser, so give it 5 to 15 seconds. Compare it with <a href="https://frankloong.notion.site/4487544376be817d8c11e95cff526456">the same page in Notion</a>.',
@@ -43,7 +41,7 @@ export const pages = {
     // The same table as in the README: change both.
     compare: [
       ['Feature', 'Foldship', '<a href="https://wordpress.org/plugins/pagerail/">Pagerail</a>', '<a href="https://wpconnect.co/downloads/notion-wordpress-integration/">WP Sync for Notion</a>', '<a href="https://notipo.com/">Notipo</a>'],
-      ['Pricing &amp; license', 'Free &amp; open source (GPL-3.0)', 'Free plugin (GPL-2.0+), unlimited databases and rows; Pro add-on from $79, one-time', 'Free plugin (1 connection, pages only); Pro from $149/yr or $16/mo', 'Open source (AGPL-3.0), free to self-host; hosted free tier (5 posts/mo), Pro $19/mo'],
+      ['Pricing &amp; license', 'Free &amp; open source (GPL-3.0)', 'Free plugin (GPL-2.0+), unlimited databases and rows; Pro add-on from $79, one-time', 'Free plugin (1 connection, pages only); Pro from $200/yr ($16.67/mo billed annually) or $20/mo', 'Open source (AGPL-3.0), free to self-host; hosted free tier (5 posts/mo), Pro $19/mo'],
       ['Architecture', 'WordPress plugin, direct to Notion', 'WordPress plugin, direct to Notion', 'WordPress plugin, direct to Notion', 'Hosted SaaS or separate self-hosted app'],
       ['WordPress.org status', 'Not listed yet', 'Listed', 'Free version temporarily closed, pending review', 'No plugin required'],
       ['Notion database views', 'Table, Board, Gallery, List, Calendar, Timeline, Chart, Map, Form (as a link), Dashboard', 'Inline databases are skipped', 'Table only', 'Inline databases not supported'],
@@ -58,7 +56,7 @@ export const pages = {
     viewsText:
       'Visitors can sort a table, search a database and switch between its views in tabs. Put the same database on any other page with the <code>[foldship_database]</code> shortcode.',
     viewsAlt: 'One Notion database on a WordPress page, shown as gallery, board, table, calendar, timeline, chart and dashboard',
-    familyHeading: 'Works with more than one WordPress site',
+    familyHeading: 'Beyond a single WordPress site',
     family: [
       ['foldship-engine', `${github}/foldship-engine`, 'A single Go program that publishes Notion to Hugo, Astro, VitePress and Ghost, or pushes to a WordPress server that can’t reach Notion.'],
       ['foldship-edge', `${github}/foldship-edge`, 'An optional Cloudflare Worker that shares one Notion connection with up to 50 sites, wakes WP-Cron every 5 minutes and can keep media on R2.'],
@@ -86,10 +84,11 @@ export const pages = {
     other: { label: 'English', lang: 'en' },
     nav: [
       ['使用指南', `${github}/Foldship/blob/main/docs/Wiki.zh_CN.md`],
+      ['迁移指南', `${github}/Foldship/blob/main/docs/MIGRATING_FROM_WP_SYNC-zh_CN.md`],
       ['GitHub', `${github}/Foldship`],
     ],
     heading: '在 Notion 里写，<br>在 WordPress 上发。',
-    lead: 'Foldship 是免费开源的 Notion 到 WordPress 同步插件。没有付费墙，没有中间商，你的站点直接连接 Notion API。',
+    lead: 'Foldship 是免费开源的 Notion 到 WordPress 同步插件，直连 Notion API，没有付费墙和中间商。',
     demos: [['/demo-zh', '在线试玩（免安装）']],
     download: '到 GitHub 下载',
     demoNote:
@@ -111,7 +110,7 @@ export const pages = {
     // The same table as in the README: change both.
     compare: [
       ['能力', 'Foldship', '<a href="https://wordpress.org/plugins/pagerail/">Pagerail</a>', '<a href="https://wpconnect.co/downloads/notion-wordpress-integration/">WP Sync for Notion</a>', '<a href="https://notipo.com/">Notipo</a>'],
-      ['费用与许可', '完全免费开源（GPL-3.0）', '免费插件（GPL-2.0+），不限数据库和行数；Pro 扩展一次性 $79 起', '免费版限 1 个连接、仅同步页面；Pro $149/年起，或 $16/月', '开源（AGPL-3.0），可免费自托管；托管版免费 5 篇/月，Pro $19/月'],
+      ['费用与许可', '完全免费开源（GPL-3.0）', '免费插件（GPL-2.0+），不限数据库和行数；Pro 扩展一次性 $79 起', '免费版限 1 个连接、仅同步页面；Pro $200/年起（按年折合 $16.67/月），或 $20/月', '开源（AGPL-3.0），可免费自托管；托管版免费 5 篇/月，Pro $19/月'],
       ['运行架构', 'WordPress 插件，直连 Notion', 'WordPress 插件，直连 Notion', 'WordPress 插件，直连 Notion', '托管 SaaS，或独立的自托管应用'],
       ['WordPress.org 状态', '尚未上架', '已上架', '免费版临时关闭，等待审核', '无需插件'],
       ['Notion 数据库视图', '表格、看板、画廊、列表、日历、时间线、图表、地图、表单（以链接呈现）、仪表盘', '跳过内嵌数据库', '仅表格', '不支持内嵌数据库'],
@@ -125,7 +124,7 @@ export const pages = {
     viewsHeading: '访客也能操作的数据库视图',
     viewsText: '访客可以给表格排序、搜索数据库，并用标签页切换视图。想把同一个数据库放到别的页面，插入 <code>[foldship_database]</code> 短代码即可。',
     viewsAlt: '同一个 Notion 数据库在 WordPress 页面中以画廊、看板、表格、日历、时间线、图表和仪表盘呈现',
-    familyHeading: '不止一个 WordPress 站点',
+    familyHeading: '不止单个 WordPress 站点',
     family: [
       ['foldship-engine', `${github}/foldship-engine`, 'Go 单文件程序，把 Notion 发布到 Hugo、Astro、VitePress 和 Ghost，也能向连不上 Notion 的 WordPress 服务器推送内容。'],
       ['foldship-edge', `${github}/foldship-edge`, '可选的 Cloudflare Worker，让最多 50 个站点共用一个 Notion 连接，每 5 分钟唤醒一次 WP-Cron，还可以用 R2 存放媒体。'],
@@ -133,7 +132,7 @@ export const pages = {
     ],
     startHeading: '从安装到第一篇文章',
     steps: [
-      '下载 ZIP，在 WordPress 后台的<b>插件 → 安装插件 → 上传插件</b>中上传并启用。',
+      '下载 ZIP，在后台「<b>插件 → 安装插件 → 上传插件</b>」中上传启用。',
       '在 Notion 打开<a href="https://app.notion.com/developers/connections">开发者连接</a>，新建连接，在<b>内容访问权限</b>里勾选页面，再复制 API 令牌。',
       '在 WordPress 后台打开 <b>Foldship</b>，粘贴令牌，选择来源，点击<b>连接并开始同步</b>。',
     ],

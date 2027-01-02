@@ -12,7 +12,7 @@ Open-source Notion-to-WordPress sync that keeps every block, all 10 database vie
 [![Checks](https://img.shields.io/github/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Frank-Loong/Foldship/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/Frank-Loong/Foldship)](LICENSE)
 
-[Try Live Demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) · [Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [User Guide](docs/Wiki.md) · [Supported Content](docs/CONTENT_COMPATIBILITY.md) · [Ecosystem](#the-foldship-family) · [中文](README-zh_CN.md)
+[Try Live Demo](https://foldship.frankloong.com/demo?ref=github) · [Website](https://foldship.frankloong.com) · [Download](https://github.com/Frank-Loong/Foldship/releases/latest) · [User Guide](docs/Wiki.md) · [Supported Content](docs/CONTENT_COMPATIBILITY.md) · [Ecosystem](#the-foldship-family) · [中文](README-zh_CN.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/hero-still.webp">
@@ -23,7 +23,7 @@ Open-source Notion-to-WordPress sync that keeps every block, all 10 database vie
 </div>
 
 > [!TIP]
-> **See it live in 10 seconds (nothing to install):** [Open the WordPress Playground demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Frank-Loong/Foldship/main/demo/blueprint.json) in your browser and compare it side by side with [the original Notion page](https://frankloong.notion.site/4487544376be817d8c11e95cff526456). Every block and database view shown above is live inside that single post.
+> **See it live in 10 seconds (nothing to install):** [Open the WordPress Playground demo](https://foldship.frankloong.com/demo?ref=github) in your browser and compare it side by side with [the original Notion page](https://frankloong.notion.site/4487544376be817d8c11e95cff526456). Every block and database view shown above is live inside that single post.
 
 ## Why Foldship?
 
@@ -35,7 +35,7 @@ Foldship runs inside your WordPress site and talks straight to Notion. Two thing
 
 | Feature | Foldship | [Pagerail](https://wordpress.org/plugins/pagerail/) | [WP Sync for Notion](https://wpconnect.co/downloads/notion-wordpress-integration/) | [Notipo](https://notipo.com/) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Pricing & license** | **Free & open source (GPL-3.0)** | Free plugin (GPL-2.0+), unlimited databases and rows; Pro add-on from $79, one-time | Free plugin (1 connection, pages only); Pro from $149/yr or $16/mo | Open source (AGPL-3.0), free to self-host; hosted free tier (5 posts/mo), Pro $19/mo |
+| **Pricing & license** | **Free & open source (GPL-3.0)** | Free plugin (GPL-2.0+), unlimited databases and rows; Pro add-on from $79, one-time | Free plugin (1 connection, pages only); Pro from $200/yr ($16.67/mo billed annually) or $20/mo | Open source (AGPL-3.0), free to self-host; hosted free tier (5 posts/mo), Pro $19/mo |
 | **Architecture** | **WordPress plugin, direct to Notion** | WordPress plugin, direct to Notion | WordPress plugin, direct to Notion | Hosted SaaS or separate self-hosted app |
 | **WordPress.org status** | Not listed yet | Listed | Free version temporarily closed, pending review | No plugin required |
 | **Notion database views** | **Table, Board, Gallery, List, Calendar, Timeline, Chart, Map, Form (as a link), Dashboard** | Inline databases are skipped | Table only | Inline databases not supported |
@@ -102,7 +102,7 @@ Requires WordPress 6.0+ and PHP 8.0+.
 Updates show up under **Dashboard → Updates** just like any other plugin. See the [User Guide](docs/Wiki.md) for Notion templates, field mapping, webhooks, shortcodes, AI assistants, and troubleshooting.
 
 > [!TIP]
-> Running on an established site? Test your first sync on a staging site before connecting production.
+> Running on an established site? Test your first sync on a staging site before connecting production. Coming from WP Sync for Notion? See the [migration guide](docs/MIGRATING_FROM_WP_SYNC.md) to adopt existing posts without duplicates.
 
 ## FAQ
 

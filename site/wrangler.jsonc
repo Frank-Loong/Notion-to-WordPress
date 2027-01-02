@@ -2,7 +2,13 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "foldship-site",
   "main": "worker.mjs",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2027-01-02",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
   "routes": [{ "pattern": "foldship.frankloong.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
