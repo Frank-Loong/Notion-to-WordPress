@@ -80,9 +80,10 @@ const parts = [
       zh: '书签|嵌入|HTML 文件',
     },
   ],
+  [['.notion-video-block', '.notion-video'], { en: 'YouTube', zh: 'YouTube' }],
   [
-    ['.notion-video-block', '.notion-video'],
-    { en: 'YouTube|Page links|Subpages', zh: 'YouTube|页面链接|子页面' },
+    ['.notion-embed-block', '.notion-embed'],
+    { en: 'Spotify|Page links|Subpages', zh: 'Spotify|页面链接|子页面' },
   ],
   [{ en: 'Gallery', zh: '画廊' }],
   [{ en: 'Board', zh: '看板' }],
@@ -178,7 +179,7 @@ async function collect(page, side, language, shots) {
           });
           return {
             moved,
-            isOffline: [...content.querySelectorAll('div')].some(node => {
+            isOffline: [...content.querySelectorAll('*')].some(node => {
               const { top } = node.getBoundingClientRect();
               return (
                 !node.children.length &&
@@ -221,6 +222,17 @@ async function collect(page, side, language, shots) {
           ? calm + 1
           : 0;
     }
+    if (/^\.notion-(embed|video)/.test(target)) {
+      await page
+        .locator(target)
+        .last()
+        .frameLocator('iframe')
+        .getByRole('button')
+        .first()
+        .waitFor({ timeout: 30000 });
+      await page.waitForTimeout(1500);
+      if ((await place()).isOffline) throw new Error(`Offline: ${target}`);
+    }
     const { top, next } = found;
     const ratio = (width + 48) / size.width;
     const height = size.height * ratio;
@@ -260,16 +272,20 @@ async function capture(browser, language, post = '', shots = [], retries = 8) {
       waitUntil: 'domcontentloaded',
     });
     await page.waitForSelector('.notion-page-content, .entry-content');
-    await page.addStyleTag({
-      content: post
-        ? ':root, body { --wp--style--global--content-size: 600px !important } .wp-block-search, body::before { display: none !important } html { scroll-behavior: auto !important }'
-        : '.notion-topbar, .notion-floating-table-of-contents { visibility: hidden !important }',
-    });
-    // The last part, too, can be at the top of the window.
-    await page.addStyleTag({
-      content:
-        '.notion-page-content, .entry-content { padding-bottom: 900px !important }',
-    });
+    // Not addStyleTag: it fails whenever Notion's own statistics are blocked at that moment.
+    await page.evaluate(
+      css => {
+        const style = document.createElement('style');
+        style.textContent = css;
+        document.head.append(style);
+      },
+      // The last part, too, can be at the top of the window.
+      `.notion-page-content, .entry-content { padding-bottom: 900px !important } ${
+        post
+          ? ':root, body { --wp--style--global--content-size: 600px !important } .wp-block-search, body::before { display: none !important } html { scroll-behavior: auto !important }'
+          : '.notion-topbar, .notion-floating-table-of-contents { visibility: hidden !important }'
+      }`
+    );
     await page.waitForTimeout(4000);
     await collect(page, post ? 1 : 0, language, shots);
     return shots;
