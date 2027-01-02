@@ -809,6 +809,25 @@ async function settingsPage(browser, urls) {
     page.waitForSelector('#foldship-status[data-result=completed]', {
       timeout: 60000,
     });
+  // Starts to look before the click, because a small sync is over in a moment.
+  const syncs = async start => {
+    const done = page.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const status = document.querySelector('#foldship-status');
+          const voyage = document.querySelector('#foldship-voyage');
+          let hasSailed = false;
+          new window.MutationObserver((_, observer) => {
+            hasSailed ||= !voyage.hidden;
+            if (!hasSailed || status.dataset.result !== 'completed') return;
+            observer.disconnect();
+            resolve();
+          }).observe(status, { attributes: true, subtree: true });
+          setTimeout(() => reject(new Error('The sync did not end')), 60000);
+        })
+    );
+    await Promise.all([done, start()]);
+  };
   const saveIsOff = () => page.isDisabled('#foldship-save');
 
   await open('overview');
@@ -1123,9 +1142,7 @@ async function settingsPage(browser, urls) {
         properties: change(item.properties),
       })),
     });
-    await page.click('#foldship-sync-smart');
-    await page.waitForSelector('#foldship-voyage:not([hidden])');
-    await synced();
+    await syncs(() => page.click('#foldship-sync-smart'));
   };
   // Only WordPress still knows the post of another database.
   const nonce = await (
@@ -1264,10 +1281,10 @@ async function settingsPage(browser, urls) {
     'a full sync can be declined',
     !(await page.isVisible('#foldship-voyage'))
   );
-  await page.click('#foldship-sync-full');
-  await answer('#foldship-dialog-yes');
-  await page.waitForSelector('#foldship-voyage:not([hidden])');
-  await synced();
+  await syncs(async () => {
+    await page.click('#foldship-sync-full');
+    await answer('#foldship-dialog-yes');
+  });
   check(
     'a full sync reports its result',
     /2/.test(await page.textContent('#foldship-status-text')),
