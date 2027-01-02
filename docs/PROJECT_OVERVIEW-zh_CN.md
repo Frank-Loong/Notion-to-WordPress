@@ -7,7 +7,7 @@
 ## 设计目标
 
 - **单一内容源**：以 Notion 为唯一数据源。每次同步都会更新 WordPress 中受管的正文与映射字段，同时保留评论与未映射字段不动。
-- **高保真呈现**：数学公式、化学式、Mermaid 图表、全部 10 种内嵌数据库视图、任意层级的嵌套区块与子页面树都在本站原生还原。
+- **完整呈现**：数学公式、化学式、Mermaid 图表、全部 10 种内嵌数据库视图、任意层级的嵌套区块与子页面树都在本站本地渲染。
 - **媒体本地化与瘦身**：上传至 Notion 的文件会自动转存至 WordPress 媒体库并按稳定链接哈希去重（也支持压缩转 WebP 或托管到 Cloudflare R2）；外链图片默认保持原地址，也可按需开启本地保存。没有特色图片的文章可选在服务器本地自动绘制 1200×630 带标题封面。
 - **灵活的同步触发**：默认每 10 分钟增量定时同步，同时支持后台手动同步、WP-CLI 触发以及 Notion Webhook 实时推送。
 - **零误删底线**：只有在 Notion API 明确确认页面已进入回收站时，才处理对应的 WordPress 文章。
@@ -15,8 +15,8 @@
 ### 刻意不做的功能
 
 - **双向同步**：当两端都可以同时编辑同一篇正文时，冲突与互相覆盖迟早会发生。Foldship 唯一可选写回 Notion 的数据，只有已发布文章的固定链接。
-- **强制第三方中转**：你的 WordPress 服务器直接请求 `api.notion.com`，无需注册外部账号或购买中转订阅。（可选的自托管伴侣工具——Cloudflare Worker [foldship-edge](https://github.com/Frank-Loong/foldship-edge) 与独立 Go 引擎 [foldship-engine](https://github.com/Frank-Loong/foldship-engine)——全部开源独立部署在你自己的账号或机器下。）
-- **免费/付费功能阉割**：所有功能全部开源内置于同一个插件中。
+- **强制第三方中转**：你的 WordPress 服务器直接请求 `api.notion.com`，无需注册外部账号或购买中转订阅。（可选的自托管工具——Cloudflare Worker [foldship-edge](https://github.com/Frank-Loong/foldship-edge) 与独立 Go 引擎 [foldship-engine](https://github.com/Frank-Loong/foldship-engine)——全部开源独立部署在你自己的账号或机器下。）
+- **免费/付费拆分**：所有功能都在同一个开源代码库中，不设 Pro 版或付费限制。
 
 ## 可靠性保障机制
 

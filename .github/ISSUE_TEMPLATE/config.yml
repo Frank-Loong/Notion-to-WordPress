@@ -3,6 +3,6 @@ contact_links:
   - name: Report a vulnerability · 报告安全漏洞
     url: https://github.com/Frank-Loong/Foldship/security/policy
     about: Please do not describe vulnerabilities in a public issue. 请不要在公开 issue 中描述安全漏洞。
-  - name: Guide · 使用说明
+  - name: Guide · 使用指南
     url: https://github.com/Frank-Loong/Foldship/blob/main/docs/Wiki.md
     about: Setup, field names and troubleshooting. 配置、字段名称和故障排查。
