@@ -58,7 +58,7 @@ function e2e_demo( string $language, string $files ): array {
 	$turn  = static function ( array $nodes, string $page ) use ( &$turn, &$ids, &$pages, $content ): array {
 		$blocks = array();
 		foreach ( $nodes as $node ) {
-			if ( in_array( $node['type'], array( 'fleet', 'linked', 'form', 'crew' ), true ) ) {
+			if ( in_array( $node['type'], array( 'fleet', 'linked', 'crew' ), true ) ) {
 				array_push( $blocks, ...( 'e2e_demo_' . $node['type'] )( $content, $node['data'] ) );
 				continue;
 			}
@@ -252,10 +252,9 @@ function e2e_demo_fleet( array $content ): array {
 /**
  * The views of the fleet, and the widgets of its dashboard.
  *
- * @param string $only The name of a single view.
  * @return array<int, array<string, mixed>>
  */
-function e2e_demo_views( array $fleet, string $only = '' ): array {
+function e2e_demo_views( array $fleet ): array {
 	$names = $fleet['views'];
 	$show  = static fn( string ...$shown ): array => e2e_demo_columns( array_keys( $fleet['fields'] ), ...$shown );
 	$by    = static fn( string $type, string $property, array $more = array() ): array => array( 'type' => $type, 'property_id' => $property, 'sort' => array( 'type' => 'ascending' ), 'hide_empty_groups' => false ) + $more;
@@ -275,31 +274,29 @@ function e2e_demo_views( array $fleet, string $only = '' ): array {
 		'dashboard' => array( 'dashboard', array( 'rows' => array( array( 'id' => 'r1', 'widgets' => array( array( 'view_id' => 'w0', 'width' => 3 ), array( 'view_id' => 'w1', 'width' => 9 ) ) ), array( 'id' => 'r2', 'widgets' => array( array( 'view_id' => 'w2', 'width' => 6 ), array( 'view_id' => 'w3', 'width' => 6 ) ) ) ) ) ),
 	);
 	$items = array();
-	foreach ( '' === $only ? $views : array( $only => $views[ $only ] ) as $key => list( $type, $configuration ) ) {
+	foreach ( $views as $key => list( $type, $configuration ) ) {
 		$items[] = array( 'name' => $names[ $key ], 'type' => $type, 'sorts' => 'table' === $key ? array( array( 'property' => 'distance', 'direction' => 'descending' ) ) : array(), 'configuration' => array( 'type' => $type ) + $configuration );
 	}
-	if ( '' === $only ) {
-		foreach ( array(
-			'total'   => array( 'chart_type' => 'number', 'value' => $sum ),
-			'months'  => array( 'chart_type' => 'line', 'x_axis' => $month, 'y_axis' => $sum, 'cumulative' => true, 'smooth_line' => true, 'height' => 'small' ),
-			'kinds'   => array( 'chart_type' => 'donut', 'x_axis' => $by( 'select', 'paper' ), 'y_axis' => array( 'aggregator' => 'count' ), 'height' => 'small' ),
-			'average' => array( 'chart_type' => 'bar', 'x_axis' => $by( 'select', 'paper' ), 'y_axis' => array( 'aggregator' => 'average', 'property_id' => 'distance' ), 'show_data_labels' => true ),
-		) as $key => $configuration ) {
-			$items[] = array( 'id' => 'w' . ( count( $items ) - count( $views ) ), 'name' => $names[ $key ], 'type' => 'chart', 'dashboard_view_id' => 'dashboard', 'configuration' => array( 'type' => 'chart' ) + $configuration );
-		}
+	foreach ( array(
+		'total'   => array( 'chart_type' => 'number', 'value' => $sum ),
+		'months'  => array( 'chart_type' => 'line', 'x_axis' => $month, 'y_axis' => $sum, 'cumulative' => true, 'smooth_line' => true, 'height' => 'small' ),
+		'kinds'   => array( 'chart_type' => 'donut', 'x_axis' => $by( 'select', 'paper' ), 'y_axis' => array( 'aggregator' => 'count' ), 'height' => 'small' ),
+		'average' => array( 'chart_type' => 'bar', 'x_axis' => $by( 'select', 'paper' ), 'y_axis' => array( 'aggregator' => 'average', 'property_id' => 'distance' ), 'show_data_labels' => true ),
+	) as $key => $configuration ) {
+		$items[] = array( 'id' => 'w' . ( count( $items ) - count( $views ) ), 'name' => $names[ $key ], 'type' => 'chart', 'dashboard_view_id' => 'dashboard', 'configuration' => array( 'type' => 'chart' ) + $configuration );
 	}
 	return $items;
 }
 
-/** One view of the fleet, on another page. */
+/** The fleet once more, on another page: a linked database with its views in an order and with names of their own. */
 function e2e_demo_linked( array $content, array $data ): array {
 	$source = e2e_demo_id( 'e', 201 );
-	return array( e2e_demo_place( E2E::id(), $data['title'], $source, e2e_demo_views( $content['fleet'], $data['view'] ), array( 'data_sources' => array( array( 'id' => $source, 'name' => $content['fleet']['title'] ) ), 'show_data_source_title' => false, '__linked' => true ) ) );
-}
-
-/** A database that only shows its form. */
-function e2e_demo_form( array $content ): array {
-	return array( e2e_demo_place( e2e_demo_id( 'c', 203 ), $content['form']['title'], e2e_demo_id( 'e', 203 ), array( array( 'name' => $content['form']['title'], 'type' => 'form', 'configuration' => array( 'type' => 'form', 'is_form_closed' => false ) ) ) ) );
+	$fleet  = array( 'views' => $data['views'] + $content['fleet']['views'] ) + $content['fleet'];
+	$order  = array_keys( $data['views'] );
+	$views  = e2e_demo_views( $fleet );
+	// The widgets of the dashboard come last.
+	usort( $views, static fn( array $a, array $b ): int => array( isset( $a['dashboard_view_id'] ), array_search( $a['type'], $order, true ) ) <=> array( isset( $b['dashboard_view_id'] ), array_search( $b['type'], $order, true ) ) );
+	return array( e2e_demo_place( E2E::id(), $data['title'], $source, $views, array( 'data_sources' => array( array( 'id' => $source, 'name' => $content['fleet']['title'] ) ), '__linked' => true ) ) );
 }
 
 /** The crew, with one property of each type, in two tables that fit on a page. */

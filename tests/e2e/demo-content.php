@@ -77,7 +77,6 @@ function e2e_demo_content( string $language ): array {
 	$paper = static fn( string $english, string $chinese, string $color ): array => array( $text( 'callout', $english, $chinese, array( 'icon' => array( 'type' => 'emoji', 'emoji' => '⛵' ), 'color' => $color . '_background' ) ) );
 	$tab   = static fn( string $emoji, string $english, string $chinese, array ...$blocks ): array => $text( 'paragraph', $english, $chinese, array( 'icon' => array( 'type' => 'emoji', 'emoji' => $emoji ) ), $blocks );
 	$rule  = static fn(): array => array( $text( 'callout', '**Synced block.** Change it here, and every copy follows.', '**同步块**，改一处，处处都变。', array( 'icon' => array( 'type' => 'emoji', 'emoji' => '🔁' ), 'color' => 'red_background' ) ) );
-	$view  = static fn( string $name, string $english, string $chinese ): array => $block( 'linked', array( 'view' => $name, 'title' => $say( $english, $chinese ) ) );
 	$all   = array(
 		$note( '⛵', 'blue', 'This page is written in Notion. Foldship made it a WordPress post: **the text, the media, the math, and all ten database views**.', '这一页写在 Notion 里，由 Foldship 变成 WordPress 文章：**文字、媒体、公式，还有全部十种数据库视图**。' ),
 		$block( 'table_of_contents', array( 'color' => 'gray' ) ),
@@ -145,17 +144,15 @@ function e2e_demo_content( string $language ): array {
 		$block( 'child_page', array( 'title' => $say( 'A subpage, which becomes a page of its own', '子页面，会成为独立的页面' ) ), array( $block( 'breadcrumb' ), $p( 'The line above is a breadcrumb. It knows the way back.', '上面那一行是面包屑，顺着它就能回去。' ), $p( 'Or jump straight to [the lists]({{page:all#lists}}).', '也可以直接跳到[列表]({{page:all#lists}})那一节。' ) ), 'margin' ),
 
 		$h( 'One database, ten views', '一个数据库，十种视图', 'views' ),
-		$p( 'These are linked views of the fleet from [the launch log]({{page:log}}). Filters, sorting, and colors come from Notion.', '下面都是[下水记录]({{page:log}})里那支船队的关联视图。筛选、排序和颜色都来自 Notion。' ),
-		$view( 'gallery', 'Gallery', '画廊' ),
-		$view( 'board', 'Board', '看板' ),
-		$view( 'table', 'Table', '表格' ),
-		$view( 'list', 'List', '列表' ),
-		$view( 'calendar', 'Calendar', '日历' ),
-		$view( 'timeline', 'Timeline', '时间线' ),
-		$view( 'chart', 'Chart', '图表' ),
-		$view( 'map', 'Map', '地图' ),
-		$view( 'dashboard', 'Dashboard', '仪表盘' ),
-		$block( 'form', array( 'title' => $say( 'Form', '表单' ) ) ),
+		$p( 'This is the fleet from [the launch log]({{page:log}}), one database: pick a tab to change the view. Filters, sorting, and colors come from Notion.', '这是[下水记录]({{page:log}})里那支船队的同一个数据库，点标签换视图。筛选、排序和颜色都来自 Notion。' ),
+		// The names of the kinds, so that a reader sees which is which.
+		$block(
+			'linked',
+			array(
+				'title' => $say( 'The fleet', '船队' ),
+				'views' => array( 'gallery' => $say( 'Gallery', '画廊' ), 'board' => $say( 'Board', '看板' ), 'table' => $say( 'Table', '表格' ), 'list' => $say( 'List', '列表' ), 'calendar' => $say( 'Calendar', '日历' ), 'timeline' => $say( 'Timeline', '时间线' ), 'chart' => $say( 'Chart', '图表' ), 'map' => $say( 'Map', '地图' ), 'dashboard' => $say( 'Dashboard', '仪表盘' ), 'form' => $say( 'Form', '表单' ) ),
+			)
+		),
 
 		$h( 'Every kind of property', '各种属性', 'properties' ),
 		$block( 'crew' ),
@@ -316,6 +313,5 @@ function e2e_demo_content( string $language ): array {
 			'skills' => $skills,
 			'rows'   => $sailors,
 		),
-		'form'  => array( 'title' => $say( 'Form', '表单' ), 'fields' => array( $say( 'Name of your boat', '船名' ), $say( 'Any ducks?', '附近有鸭子吗？' ) ) ),
 	);
 }

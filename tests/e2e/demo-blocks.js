@@ -21,15 +21,20 @@ const move = 0.55;
 const words = {
   en: {
     notion: 'https://frankloong.notion.site/4487544376be817d8c11e95cff526456',
+    database: '44975443-76be-814e-9c04-dc7109502cda',
     end: count => `${count} kinds of content. One click.`,
   },
   zh: {
     notion: 'https://frankloong.notion.site/4487544376be818c869ff088c7cba625',
+    database: '44975443-76be-8162-97ae-efb62186a08c',
     end: count => `${count} 种内容，一键同步`,
   },
 };
 
-/** Each part: where it begins, in both languages or as selectors for Notion and WordPress, and what is in it. */
+/**
+ * Each part: where it begins, in both languages or as selectors for Notion and WordPress, and what
+ * is in it. A part without a list is the view of that name in the database.
+ */
 const parts = [
   [
     { en: 'Text', zh: '文字' },
@@ -101,6 +106,18 @@ const parts = [
 ];
 const view = { en: 'view', zh: '视图' };
 
+/** Picks a view of the database. Notion keeps those that do not fit its tab bar in a menu. */
+async function pick(page, database, name) {
+  const tab = database.getByRole('tab', { name, exact: true });
+  if (await tab.count()) {
+    // A press on the view that is shown already opens its menu.
+    if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+    return;
+  }
+  await database.getByRole('button', { name: /\d+ more|其他 \d+ 个/ }).click();
+  await page.getByRole('dialog').getByText(name, { exact: true }).click();
+}
+
 /** Both windows show the same part. Adds the pictures of one side that are missing. */
 async function collect(page, side, language, shots) {
   const { left, width, color } = await page
@@ -111,32 +128,36 @@ async function collect(page, side, language, shots) {
       const { backgroundColor } = getComputedStyle(document.body);
       return { left: box.left, width: box.width, color: backgroundColor };
     });
+  // The database with all the views: its block in Notion, the first with tabs in the post.
+  const block = side
+    ? '.entry-content .notion-database:has(> .notion-tabs)'
+    : `[data-block-id="${words[language].database}"].notion-collection_view-block`;
   const targets = parts.map(([start, list]) => ({
     target: Array.isArray(start) ? start[side] : start[language],
     isSelector: Array.isArray(start),
     isView: !list,
+    block,
   }));
   while (shots.length < parts.length) {
-    const { target } = targets[shots.length];
+    const { target, isView } = targets[shots.length];
     const place = async () =>
       page.evaluate(
-        ([{ target, isSelector, isView }, after]) => {
+        ([{ target, isSelector, isView, block }, after]) => {
           const content = document.querySelector(
             '.notion-page-content, .entry-content'
           );
-          const find = ({ target, isSelector, isView }) =>
-            isSelector
-              ? [...content.querySelectorAll(target)].at(-1)
-              : [
-                  ...content.querySelectorAll(
-                    isView
-                      ? '.notion-collection-view-tab, .notion-database-title'
-                      : 'h1, h2, h3'
-                  ),
-                ]
-                  .filter(node => node.textContent.trim() === target)
-                  .at(-1);
-          const found = find({ target, isSelector, isView });
+          const find = ({ target, isSelector, isView, block }) => {
+            if (isView)
+              return [...document.querySelectorAll(block)].find(node =>
+                node.querySelector('[role=tab]')
+              );
+            return [
+              ...content.querySelectorAll(isSelector ? target : 'h1, h2, h3'),
+            ]
+              .filter(node => isSelector || node.textContent.trim() === target)
+              .at(-1);
+          };
+          const found = find({ target, isSelector, isView, block });
           const next = after && find(after);
           const scroller =
             document.querySelector('.notion-scroller.vertical') ||
@@ -204,6 +225,7 @@ async function collect(page, side, language, shots) {
     // What loads on the way moves the place, so it has to stay for a while.
     let found = null;
     let offline = 0;
+    let isPicked = !isView;
     for (let [calm, attempt] = [0, 0]; calm < 5; attempt += 1) {
       // Now and then Notion believes it is offline, until the page is opened again.
       offline += found?.isOffline ? 1 : 0;
@@ -211,6 +233,28 @@ async function collect(page, side, language, shots) {
         throw new Error(`Not on the page: ${target} ${JSON.stringify(found)}`);
       }
       await page.waitForTimeout(found ? 400 : 250);
+      if (found && !isPicked) {
+        await pick(page, page.locator(block).first(), target);
+        // Out of the way, or it leaves a tooltip in the picture.
+        await page.mouse.move(0, 0);
+        // Notion opens a timeline at today, WordPress at the first entries.
+        if (!side && /^(Timeline|时间线)$/.test(target)) {
+          await page.waitForTimeout(2000);
+          await page
+            .locator(block)
+            .first()
+            .evaluate(node => {
+              const buttons = [...node.querySelectorAll('[role=button]')];
+              const today = buttons.findIndex(button =>
+                /^(Today|今天)$/.test(button.textContent.trim())
+              );
+              buttons[today - 1]?.click();
+            });
+        }
+        isPicked = true;
+        found = null;
+        await page.waitForTimeout(1000);
+      }
       const before = found;
       found = await place();
       calm =
@@ -246,7 +290,8 @@ async function collect(page, side, language, shots) {
         },
       }),
       // How much of the picture belongs to this part. The rest is in the next picture as well.
-      share: Math.min(1, (next - top) / height),
+      // A view takes the place of the one before it.
+      share: isView ? 1 : Math.min(1, (next - top) / height),
       color,
     });
   }
